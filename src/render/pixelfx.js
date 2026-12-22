@@ -1,0 +1,37 @@
+// Optional pixel-art accents: frames baked from PixelFX (MIT, github.com/patch-gg/pixelfx) drawn as tinted billboards in one instanced call.
+import * as THREE from 'three';
+import { fx, Batch, PREMUL } from './fx.js';
+import { SAFE } from './materials.js';
+import { G } from '../core/state.js';
+import { FX, W, H } from './pixelfx-data.js';
+import url from '../assets/pixelfx.png';
+
+const MAX = 48, up = new THREE.Vector3(), right = new THREE.Vector3();
+const mat = new THREE.ShaderMaterial({
+  ...PREMUL, uniforms: { uMap: { value: null } }, side: THREE.DoubleSide,
+  vertexShader: /* glsl */`attribute vec4 iA,iB,iC,iD; varying vec2 vU; varying vec4 vC;
+  void main(){ vC=iC; vU=iD.xy+vec2(position.x*.5+.5,.5-position.y*.5)*iD.zw; vec4 c=viewMatrix*vec4(iA.xyz,1.); c.xy+=iB.xy+position.xy*vec2(iA.w,iB.z); c.z+=iB.w; gl_Position=projectionMatrix*c; }`,
+  // R brightness, G coverage, B glow: shade runs dark tint -> tint -> near white, so any colour keeps a hot core
+  fragmentShader: SAFE + /* glsl */`uniform sampler2D uMap; varying vec2 vU; varying vec4 vC;
+  void main(){ vec3 t=texture2D(uMap,vU).rgb; if(t.g+t.b<.03) discard; vec3 c=mix(vC.rgb*vC.rgb*.22+.01,vC.rgb,ss(.12,.62,t.r)); c=mix(c,vC.rgb*.5+.55,ss(.66,.97,t.r)); gl_FragColor=vec4((c*t.g+vC.rgb*t.b*.5)*vC.a,t.g*vC.a); }`,
+});
+const CAP = { hit: 2, poof: 4, zap: 4, shatter: 4, dark: 4 }, used = {}; // starts allowed per 90 ms, so a swing through a crowd stays readable
+const live = Array.from({ length: MAX }, () => ({ t: 9, k: null })); let at = 0, batch = null, ready = false, asked = false;
+export const pfx = {
+  init(scene) { batch = new Batch(MAX, mat, 5.5); scene.add(batch.mesh); fx.px = (...a) => this.play(...a); this.load(); },
+  /** fetched only while the setting is on, so switching the layer off costs nothing */
+  load() { if (asked || !G.settings.pixelfx) return; asked = true; new THREE.TextureLoader().load(url, (t) => { t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.flipY = false; mat.uniforms.uMap.value = t; ready = true; }, undefined, () => { asked = false; }); },
+  get on() { return ready && G.settings.pixelfx; },
+  /** s: world units per pixel. ang: direction of the hit, mirrors the frame. follow: entity to stick to. Returns whether it played. */
+  play(name, x, y, z, c, s = 0.042, ang, follow) {
+    if (!this.on) { this.load(); return false; } const k = FX[name]; if (!k) return false; if (CAP[name]) { const u = (used[name] ||= { t: -9, n: 0 }); if (G.time - u.t > 0.09 || G.time < u.t) { u.t = G.time; u.n = 0; } if (++u.n > CAP[name]) return false; } const l = live[at = (at + 1) % MAX]; l.k = k; l.t = 0; l.x = x; l.y = y + fx.H(x, z); l.y0 = y; l.z = z; l.c = c; l.s = s; l.fw = follow || null; l.fl = ang !== undefined && right.x * Math.sin(ang) + right.z * Math.cos(ang) < 0; return true;
+  },
+  update(dt, cam) {
+    if (!batch) return; up.setFromMatrixColumn(cam.matrixWorld, 1); right.setFromMatrixColumn(cam.matrixWorld, 0); const a = G.settings.reduced ? 0.6 : 1;
+    if (this.on) for (const l of live) { if (!l.k) continue; const f = l.k.f, i = (l.t / l.k.d * f.length) | 0; l.t += dt; if (i >= f.length) { l.k = l.fw = null; continue; } const [u, v, w, h, ox, oy] = f[i]; if (!w) continue;
+      const s = l.s, m = l.fl ? -1 : 1, e = l.fw, last = f.length - i < 4 ? (f.length - i) / 4 : 1;
+      batch.push(e ? e.x : l.x, e ? l.y0 + (e.vy || 0) : l.y, e ? e.z : l.z, w * s / 2, (w / 2 - ox) * s * m, (oy - h / 2) * s, h * s / 2, 1.2, l.c[0], l.c[1], l.c[2], a * last, l.fl ? (u + w) / W : u / W, v / H, l.fl ? -w / W : w / W, h / H); }
+    batch.flush();
+  },
+  clear() { for (const l of live) l.k = l.fw = null; },
+};

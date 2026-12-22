@@ -1,0 +1,91 @@
+// Pure geometry of a chamber: footprint, holes, height, cover and path-finding. No rendering, so node tests can sweep thousands of seeds.
+import { hypot, clamp, rnd, angOf } from '../core/utils.js';
+
+export const CELL = 0.8, STEP = 0.55, HR = 0.2; // floor cell, tallest walkable step, height-grid resolution
+const boxD = (x, z, s) => { const a = Math.abs(x - s[0]) - s[2] + 2, b = Math.abs(z - s[1]) - s[3] + 2; return hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - 2; };
+const ellD = (x, z, s) => (hypot((x - s[0]) / s[2], (z - s[1]) / s[3]) - 1) * Math.min(s[2], s[3]);
+const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+/** shapes, holes: [x,z,rx,rz,box?]  terr: {x0,z0,x1,z1,h}  stairs: {x0,z0,x1,z1,h0,h1,dx,dz}  obs: {x,z,r | hx,hz, y,h,low} */
+export class Field {
+  constructor() { this.shapes = []; this.holes = []; this.terr = []; this.stairs = []; this.obs = []; this.ph = [0, 0]; this.top = 0; }
+  // ------------------------------------------------------------ footprint
+  outer(x, z) {
+    let d = 1e9; for (const s of this.shapes) { const q = s[4] ? boxD(x, z, s) : ellD(x, z, s), h = clamp(0.5 + (0.5 * (d - q)) / 1.6, 0, 1); d = d * (1 - h) + q * h - 1.6 * h * (1 - h); }
+    return d + 0.35 * Math.sin(x * 0.55 + this.ph[0]) * Math.sin(z * 0.5 + this.ph[1]);
+  }
+  /** signed distance to the edge of the floor, negative inside */
+  sdf(x, z) { let d = this.outer(x, z); for (const h of this.holes) d = Math.max(d, -(h[4] ? boxD(x, z, h) : ellD(x, z, h))); return d; }
+  // ------------------------------------------------------------ height
+  /** exact height; stairs are a ramp here and get their steps from the mesh */
+  height(x, z) {
+    let y = 0; for (const t of this.terr) if (t.h > y && x >= t.x0 && x < t.x1 && z >= t.z0 && z < t.z1) y = t.h;
+    for (const s of this.stairs) if (x >= s.x0 && x < s.x1 && z >= s.z0 && z < s.z1) y = Math.max(y, this.stairY(s, x, z)); return y;
+  }
+  stairY(s, x, z) { const t = s.dx ? (x - s.x0) / (s.x1 - s.x0) : (z - s.z0) / (s.z1 - s.z0), k = s.dx + s.dz > 0 ? t : 1 - t; return s.h0 + (s.h1 - s.h0) * clamp(k, 0, 1); }
+  /** call once the footprint and terraces are final */
+  bake() {
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const s of this.shapes) { x0 = Math.min(x0, s[0] - s[2]); x1 = Math.max(x1, s[0] + s[2]); z0 = Math.min(z0, s[1] - s[3]); z1 = Math.max(z1, s[1] + s[3]); }
+    const f = (v) => Math.floor((v - 2) / CELL) * CELL, c = (v) => Math.ceil((v + 2) / CELL) * CELL; this.x0 = x0 = f(x0); this.z0 = z0 = f(z0); this.x1 = x1 = c(x1); this.z1 = z1 = c(z1); this.nx = Math.round((x1 - x0) / CELL); this.nz = Math.round((z1 - z0) / CELL); this.cx = (x0 + x1) / 2; this.cz = (z0 + z1) / 2;
+    this.top = Math.max(0, ...this.terr.map((t) => t.h)); const W = (this.hw = Math.round((x1 - x0) / HR)), D = (this.hd = Math.round((z1 - z0) / HR)), H = (this.hg = new Float32Array(W * D)); if (this.top) for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) H[j * W + i] = this.height(x0 + (i + 0.5) * HR, z0 + (j + 0.5) * HR);
+    const n = this.nx * this.nz; this.walk = new Uint8Array(n); this.hc = new Float32Array(n); this.dist = new Float32Array(n).fill(1e9); this.q = new Int32Array(n * 6); this.sc = new Uint8Array(n); for (let k = 0; k < n; k++) { const x = this.X(k), z = this.Z(k); this.hc[k] = this.height(x, z); this.sc[k] = 1 + this.stairs.findIndex((s) => x >= s.x0 && x < s.x1 && z >= s.z0 && z < s.z1); } this.nav();
+  }
+  hAt(x, z) { if (!this.top) return 0; const i = clamp(((x - this.x0) / HR) | 0, 0, this.hw - 1), j = clamp(((z - this.z0) / HR) | 0, 0, this.hd - 1); return this.hg[j * this.hw + i]; }
+  X(k) { return this.x0 + ((k % this.nx) + 0.5) * CELL; } Z(k) { return this.z0 + (((k / this.nx) | 0) + 0.5) * CELL; }
+  cell(x, z) { const i = ((x - this.x0) / CELL) | 0, j = ((z - this.z0) / CELL) | 0; return i < 0 || j < 0 || i >= this.nx || j >= this.nz ? -1 : j * this.nx + i; }
+  /** ground contact: snaps up steps, falls off ledges. Returns the drop when something lands. */
+  settle(e, dt) {
+    const h = this.hAt(e.x, e.z); if (e.gy === undefined) { e.gy = e.vy = h; e.fv = 0; return 0; } let f = 0;
+    if (h >= e.gy - 0.35 || e.fly) { if (e.fv) f = e.from - h; e.gy = h; e.fv = 0; } else { if (!e.fv) e.from = e.gy; e.fv += 34 * dt; e.gy -= e.fv * dt; if (e.gy <= h) { e.gy = h; f = e.from - h; e.fv = 0; } }
+    e.vy += (e.gy - e.vy) * (e.fv ? 1 : 1 - Math.exp(-20 * dt)); return f;
+  }
+  // ------------------------------------------------------------ solids
+  obD(o, x, z) { if (o.r) return hypot(x - o.x, z - o.z) - o.r; const a = Math.abs(x - o.x) - o.hx, b = Math.abs(z - o.z) - o.hz; return hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0); }
+  /** push a circle inside bounds, off ledges it cannot climb and out of cover; true if it touched something */
+  collide(e, r) {
+    let hit = false; const d = this.sdf(e.x, e.z) + r;
+    if (d > 0) { const h = 0.08; let nx = this.sdf(e.x + h, e.z) - this.sdf(e.x - h, e.z), nz = this.sdf(e.x, e.z + h) - this.sdf(e.x, e.z - h); const l = hypot(nx, nz) || 1; e.x -= (nx / l) * d; e.z -= (nz / l) * d; hit = true; }
+    const gy = e.gy ?? this.hAt(e.x, e.z), dash = e.dashT > 0;
+    if (this.top && !e.fly) { const lim = gy + (dash ? 1.7 : STEP + r * 0.25); for (const t of this.terr) if (t.h > lim && this.pushBox(e, r, t.x0, t.z0, t.x1, t.z1)) hit = true; for (const s of this.stairs) if (Math.max(s.h0, s.h1) > lim && this.stairY(s, clamp(e.x, s.x0, s.x1), clamp(e.z, s.z0, s.z1)) > lim && this.pushBox(e, r, s.x0, s.z0, s.x1, s.z1)) hit = true; }
+    for (const o of this.obs) { if (Math.abs((o.y || 0) - gy) > 1 || (dash && o.low)) continue; if (o.r) { const dx = e.x - o.x, dz = e.z - o.z, rr = o.r + r, q = dx * dx + dz * dz; if (q < rr * rr) { const l = Math.sqrt(q) || 0.01; e.x = o.x + (dx / l) * rr; e.z = o.z + (dz / l) * rr; hit = true; } } else if (this.pushBox(e, r, o.x - o.hx, o.z - o.hz, o.x + o.hx, o.z + o.hz)) hit = true; }
+    return hit;
+  }
+  pushBox(e, r, x0, z0, x1, z1) {
+    const cx = clamp(e.x, x0, x1), cz = clamp(e.z, z0, z1), dx = e.x - cx, dz = e.z - cz, q = dx * dx + dz * dz; if (q >= r * r) return false;
+    if (q > 1e-8) { const l = Math.sqrt(q); e.x = cx + (dx / l) * r; e.z = cz + (dz / l) * r; return true; }
+    const a = e.x - x0, b = x1 - e.x, c = e.z - z0, d = z1 - e.z, m = Math.min(a, b, c, d); if (m === a) e.x = x0 - r; else if (m === b) e.x = x1 + r; else if (m === c) e.z = z0 - r; else e.z = z1 + r; return true;
+  }
+  /** can something standing at height gy not enter this spot? */
+  blocked(x, z, r = 0.1, gy) { if (this.sdf(x, z) > -r + 0.35) return true; const g = gy ?? this.hAt(x, z); if (gy !== undefined && this.hAt(x, z) > gy + STEP) return true; for (const o of this.obs) if (Math.abs((o.y || 0) - g) < 1 && this.obD(o, x, z) < r) return true; return false; }
+  /** shots cross pits and fly off high ground, but cover and ledges stop them */
+  shotStop(x, z, r, gy) { if (this.outer(x, z) > -r + 0.35 || this.hAt(x, z) > gy + 0.75) return true; for (const o of this.obs) if (gy < (o.y || 0) + (o.h ?? 2) - 0.5 && gy > (o.y || 0) - 1 && this.obD(o, x, z) < r) return true; return false; }
+  free(x, z, r) { if (this.sdf(x, z) > -r) return false; const g = this.hAt(x, z); if (this.top) for (const [a, b] of N8) if (Math.abs(this.hAt(x + a * r, z + b * r) - g) > 0.6) return false; for (const o of this.obs) if (Math.abs((o.y || 0) - g) < 1 && this.obD(o, x, z) < r) return false; return true; }
+  sees(ax, az, bx, bz, gy) { const l = hypot(bx - ax, bz - az), n = Math.ceil(l / 0.45); for (let i = 1; i < n; i++) if (this.shotStop(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, 0.1, gy)) return false; return true; }
+  /** straight walk without meeting an edge, a ledge or cover */
+  walkable(ax, az, bx, bz, gy, r) { const l = hypot(bx - ax, bz - az), n = Math.ceil(l / 0.5); let h = gy; for (let i = 1; i < n; i++) { const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n; if (this.blocked(x, z, r, h)) return false; h = this.hAt(x, z); } return true; }
+  // ------------------------------------------------------------ paths
+  /** r: clearance a walker needs */
+  nav(r = 0.55) { const n = this.walk.length; for (let k = 0; k < n; k++) { const x = this.X(k), z = this.Z(k); let ok = this.sdf(x, z) < -r; if (ok) for (const o of this.obs) if (Math.abs((o.y || 0) - this.hc[k]) < 1 && this.obD(o, x, z) < r) { ok = false; break; } this.walk[k] = ok ? 1 : 0; } this.flowK = -1; }
+  /** may a walker go from cell a to cell b? drops are fine, climbs are not, and a staircase is climbed from its foot, never from its side */
+  step(a, b) { const d = this.hc[b] - this.hc[a]; if (d <= 0.25) return true; if (d > STEP + 0.1) return false; const p = this.sc[a], q = this.sc[b]; if (p === q) return true; const s = this.stairs[(q || p) - 1]; return Math.abs(a - b) === (s.dx ? 1 : this.nx); }
+  /** walking distance from every cell to the target, over walkable cells */
+  flow(x, z) {
+    const s = this.near(x, z); if (s < 0 || s === this.flowK) return; this.flowK = s; const D = this.dist, W = this.walk, Q = this.q, nx = this.nx, L = Q.length; D.fill(1e9); D[s] = 0; let a = 0, b = 0; Q[b++] = s;
+    while (a !== b) { const k = Q[a]; a = (a + 1) % L; const i = k % nx, j = (k / nx) | 0; for (const [u, v] of N8) { const p = i + u, q = j + v; if (p < 0 || q < 0 || p >= nx || q >= this.nz) continue; const n = q * nx + p; if (!W[n] || !this.step(n, k)) continue; if (u && v && !(W[j * nx + p] && W[q * nx + i] && this.step(n, j * nx + p) && this.step(n, q * nx + i))) continue; const c = D[k] + (u && v ? 1.42 : 1); if (c < D[n] - 1e-3) { D[n] = c; Q[b] = n; b = (b + 1) % L; } } }
+  }
+  /** nearest walkable cell */
+  near(x, z) { const c = this.cell(x, z); if (c >= 0 && this.walk[c]) return c; let best = -1, bd = 1e9; const i = ((x - this.x0) / CELL) | 0, j = ((z - this.z0) / CELL) | 0; for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) { const p = i + u, q = j + v; if (p < 0 || q < 0 || p >= this.nx || q >= this.nz) continue; const k = q * this.nx + p; if (!this.walk[k]) continue; const d = hypot(this.X(k) - x, this.Z(k) - z) + Math.abs(this.hc[k] - this.hAt(x, z)); if (d < bd) { bd = d; best = k; } } return best; }
+  /** looks two cells ahead, but never cuts the corner of a staircase */
+  /** heading that follows the flow field, or null when no path is known */
+  heading(x, z) {
+    let k = this.near(x, z), k0 = k; if (k < 0 || this.dist[k] > 1e8) return null; const nx = this.nx; for (let s = 0; s < 2; s++) { const i = k % nx, j = (k / nx) | 0; let b = k, bd = this.dist[k]; for (const [u, v] of N8) { const p = i + u, q = j + v; if (p < 0 || q < 0 || p >= nx || q >= this.nz) continue; const n = q * nx + p; if (this.walk[n] && this.dist[n] < bd - 0.3 && this.step(k, n) && (!(u && v) || (this.walk[j * nx + p] && this.walk[q * nx + i]))) { bd = this.dist[n]; b = n; } } if (s && (this.sc[k0] || this.sc[k] || this.sc[b]) && b - k !== k - k0) break; k0 = k; k = b; }
+    const dx = this.X(k) - x, dz = this.Z(k) - z; return hypot(dx, dz) < 0.05 ? null : angOf(dx, dz);
+  }
+  /** cells that can be reached from a point and can also reach it */
+  loopSet(x, z) { const s = this.near(x, z), n = this.walk.length, F = new Uint8Array(n); if (s < 0) return []; const st = [s]; F[s] = 1; while (st.length) { const k = st.pop(), i = k % this.nx, j = (k / this.nx) | 0; for (let e = 0; e < 4; e++) { const p = i + N8[e][0], q = j + N8[e][1]; if (p < 0 || q < 0 || p >= this.nx || q >= this.nz) continue; const m = q * this.nx + p; if (!F[m] && this.walk[m] && this.step(k, m)) { F[m] = 1; st.push(m); } } } this.flowK = -1; this.flow(x, z); const out = []; for (let k = 0; k < n; k++) if (F[k] && this.dist[k] < 1e8) out.push(k); this.flowK = -1; return out; }
+  /** a random reachable spot; want: 'high' prefers raised ground */
+  randomPoint(r = 1.2, avoid, minD = 0, want) {
+    const L = this.cells; if (L?.length) for (let i = 0; i < 90; i++) { const k = L[(rnd() * L.length) | 0], x = this.X(k) + (rnd() - 0.5) * 0.6, z = this.Z(k) + (rnd() - 0.5) * 0.6; if (want === 'high' && i < 30 && this.hc[k] < 0.9) continue; if (this.free(x, z, i < 60 ? r : 0.5) && (!avoid || hypot(x - avoid.x, z - avoid.z) > minD * (1 - i / 110))) return { x, z }; }
+    return { x: this.shapes[0][0], z: this.shapes[0][1] };
+  }
+}

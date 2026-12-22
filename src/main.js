@@ -1,0 +1,65 @@
+import '@fontsource/grenze-gotisch/500.css';
+import '@fontsource/grenze-gotisch/600.css';
+import '@fontsource/grenze-gotisch/700.css';
+import '@fontsource/alegreya-sans/500.css';
+import '@fontsource/alegreya-sans/700.css';
+import '@fontsource/alegreya-sans/800.css';
+import './ui/style.css';
+import './ui/skin.css';
+import { G, tickLater } from './core/state.js';
+import { loadSave } from './core/save.js';
+import { input, initInput } from './core/input.js';
+import { audio } from './core/audio.js';
+import { seedRandom, clamp } from './core/utils.js';
+import { R } from './render/renderer.js';
+import { pfx } from './render/pixelfx.js';
+import { fx } from './render/fx.js';
+import { U } from './render/materials.js';
+import { setRigScene } from './render/rig.js';
+import { setArenaRoot } from './world/arena.js';
+import { buildAtlas } from './ui/icons.js';
+import { ui } from './ui/ui.js';
+import { updateProj, updateHaz, updateZones } from './game/combat.js';
+import { updateFoes, updateRun, updateWorld, tickSwap, tickCutscene, enterHub, transition, startRun, enterRoom, ORDER } from './game/run.js';
+import { spawnFoe } from './game/foekit.js';
+import { gainBoon, BOONS } from './game/boons.js';
+import { afflict, cure } from './game/afflict.js';
+import { DIFF, OMEN, plan, RANK } from './game/rules.js';
+import { DEF } from './game/foekit.js';
+import { addXp, STEP } from './game/growth.js';
+
+const bar = document.querySelector('#load i'), msg = document.querySelector('#load p'), step = (p, t) => { bar.style.width = p + '%'; if (t) msg.textContent = t; return new Promise((r) => setTimeout(r, 16)); };
+let lastT = 0, held = false, frames = 0, still = false;
+
+/** Order: clock, input, cutscene, player, foes, shots, hazards, world, camera, effects, draw, HUD. */
+function sim(raw) {
+  G.real += raw; let dt = raw; if (G.hitstop > 0) { G.hitstop -= raw; dt *= 0.05; } if (G.slowT > 0) { G.slowT -= raw; dt *= G.slow; }
+  if ((G.paused && G.mode !== 'title') || still) dt = 0; G.dt = dt; G.time += dt; U.uTime.value = G.time; input.update(raw); tickSwap(raw);
+  if (dt > 0) { tickLater(dt); tickCutscene(dt); G.player.update(dt); updateFoes(dt); updateProj(dt); updateHaz(dt); updateZones(dt); updateRun(dt); }
+  if (!still && !G.paused) updateWorld(dt); else if (G.paused) updateWorld(0); G.arena.update(dt); U.uDark.value = Math.max(G.dark, R.gloom * 0.94);
+  R.camera(G.paused ? 0 : raw); fx.update(G.paused || still ? 0 : dt > 0 ? Math.max(dt, raw * 0.3) : 0, R.cam); pfx.update(G.paused || still ? 0 : dt, R.cam); fx.flush(dt);
+}
+function frame(t) {
+  requestAnimationFrame(frame); const ms = t - lastT; lastT = t; if (held) return; const raw = clamp(ms / 1000, 0.001, 0.05);
+  sim(raw); R.render(raw); G.calls = R.r.info.render.calls; if (!G.paused && document.visibilityState === 'visible') R.adapt(ms); ui.tick(); frames++;
+}
+
+async function boot() {
+  loadSave(); if (matchMedia('(prefers-reduced-motion: reduce)').matches && !G.save.runs) G.settings.reduced = true; await step(8, 'Trimming the wick');
+  try { R.init(document.querySelector('#c')); } catch (e) { msg.textContent = 'This browser could not start WebGL 2. Try updating it, or turn on hardware acceleration.'; console.error(e); return; }
+  setRigScene(R.scene); setArenaRoot(R.scene); fx.init(R.scene); pfx.init(R.scene); await step(30, 'Naming the stars'); await Promise.all([document.fonts.load('800 60px "Alegreya Sans"'), document.fonts.load('600 60px "Grenze Gotisch"'), document.fonts.load('500 20px "Alegreya Sans"')]).catch(() => {}); buildAtlas(); await step(50, 'Laying the floor');
+  R.onTier = () => { for (const o of G.arena?.outs || []) o.visible = R.t.outline; }; ui.init(); initInput(document.querySelector('#c')); await step(66, 'Waking the Lamphouse'); enterHub(true); await step(84, 'Warming the glass'); sim(0.016); fx.warm(true); R.r.compile(R.scene, R.cam); R.render(0.016); fx.warm(false); R.r.compile(R.scene, R.cam); R.render(0.016); await step(100, 'Lit');
+  document.addEventListener('visibilitychange', () => { const c = audio.master?.context; if (c) document.hidden ? c.suspend() : c.resume(); });
+  const wake = () => { audio.start(); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); }; addEventListener('pointerdown', wake); addEventListener('keydown', wake);
+  document.querySelector('#c').addEventListener('webglcontextlost', (e) => { e.preventDefault(); ui.toast('Graphics paused', 'The graphics driver reset. Reload the page to continue.'); }); document.querySelector('#load').classList.add('done'); setTimeout(() => document.querySelector('#load')?.remove(), 600); lastT = performance.now(); requestAnimationFrame(frame);
+}
+
+// ------------------------------------------------------------ diagnostics and test hooks (the QA contract from threejs-game-skills)
+window.__THREE_GAME_DIAGNOSTICS__ = { get renderer() { return R.r.info; }, get state() { const p = G.player, r = G.run; return { frame: frames, mode: G.mode, paused: G.paused, fps: Math.round(R.fps), ms: +R.ms.toFixed(2), tier: R.tier, scale: +R.scale.toFixed(2), calls: G.calls, triangles: R.r.info.render.triangles, geometries: R.r.info.memory.geometries, textures: R.r.info.memory.textures, player: p && { x: +p.x.toFixed(2), z: +p.z.toFixed(2), hp: p.hp, maxHp: p.maxHp, dead: p.dead }, enemies: G.enemies.filter((e) => !e.dead).length, score: G.runStats?.kills || 0, realm: r && ORDER[r.realm], room: r?.room, roomState: r?.state, complete: r?.state === 'won', failed: !!p?.dead }; } };
+if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) window.__THREE_GAME_TEST_HOOKS__ = {
+  G, R, fx, ui, input, sim, spawnFoe, BOONS, DEF, DIFF, OMEN, RANK, STEP, plan, afflict, cure, addXp, seed: seedRandom, setPausedForScreenshot(v) { still = v; }, setReducedMotion(v) { G.settings.reduced = v; }, hold(v) { held = v; },
+  /** advance n fixed steps without waiting for the display */
+  advance(n = 60, dt = 1 / 60) { for (let i = 0; i < n; i++) { sim(dt); ui.tick(); } R.render(dt); G.calls = R.r.info.render.calls; return window.__THREE_GAME_DIAGNOSTICS__.state; },
+  start: startRun, room(realm, room, type = 'combat', reward = { kind: 'boon', star: 'ember' }, o = {}) { if (!G.run) { startRun(); G.swap = null; } G.run.realm = realm; G.run.room = room - 1; G.run.open = 0; if (o.theme) G.run.themes[realm] = [o.theme, o.theme]; enterRoom({ type, reward, ...o }); R.fade = R.fadeT = 0; }, boon(id, rar = 1, lvl = 1) { return gainBoon({ id, rar, lvl }); }, hub: () => transition(() => enterHub()),
+};
+boot();

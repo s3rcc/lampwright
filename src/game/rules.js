@@ -1,0 +1,55 @@
+// Tunable rules: foe ranks, difficulty, chamber omens, and the planner that turns them into waves.
+import { G } from '../core/state.js';
+import { chance, pick, shuffle, weighted } from '../core/utils.js';
+import { DEF } from './foekit.js';
+import { THEMES } from '../world/themes.js';
+
+/** Rank decides how often a foe appears, how many may share a wave, and what it is worth. Crowned is any foe wearing a crown. */
+/** share: measured by tests/ranks.mjs over 600 Medium chambers; run it again after changing weights */
+export const RANK = [null,
+  { name: 'Stray', c: 0xcfc0b0, cap: 8, share: 56, from: 1, coin: [1, 2], xp: 2, d: 'Common. Comes in packs.' },
+  { name: 'Fell', c: 0x5fb4ff, cap: 4, share: 29, from: 1, coin: [3, 5], xp: 5, d: 'Uncommon. Brings an affliction or a trick.' },
+  { name: 'Dread', c: 0xc07aff, cap: 2, share: 9, from: 3, coin: [8, 11], xp: 12, d: 'Rare. One can decide a fight.' },
+  { name: 'Crowned', c: 0xffb03a, cap: 1, share: 6, from: 3, coin: [14, 18], xp: 15, d: 'Very rare. Any foe, grown, armoured and given a twist.' }];
+export const rankOf = (e) => (e.elite ? 4 : e.def.rank || 1);
+/** relative spawn weight of ranks 1-3 at a depth of 1-24 */
+export function rankWeights(depth, room, D = DIFF.med) { return [0, Math.max(34, 64 - depth * 1.1), depth === 1 ? 0 : 24 + depth * 0.8, room < RANK[3].from && depth < 9 ? 0 : (4 + depth * 0.6) * D.rare]; }
+export const crownChance = (depth, D, vow = 0) => (depth < (D.rare > 1.5 ? 2 : 3) ? 0 : (0.025 + depth * 0.005) * D.rare * (1 + vow * 0.6));
+
+export const DIFF = {
+  easy: { name: 'Easy', sub: 'A still night. Learn the way down.', c: 0x7fe0a0, hp: 0.75, dmg: 0.65, count: 0.8, haste: 0, aff: 0.6, atk: -1, rare: 0.6, ash: 0.8, gold: 1 },
+  med: { name: 'Medium', sub: 'The descent as it was meant to be.', c: 0xffc65a, hp: 1, dmg: 1, count: 1, haste: 0, aff: 1, atk: 0, rare: 1, ash: 1, gold: 1 },
+  hard: { name: 'Hard', sub: 'They have been waiting for you.', c: 0xff8a4a, hp: 1.25, dmg: 1.3, count: 1.2, haste: 0.08, aff: 1.2, atk: 1, rare: 1.5, ash: 1.35, gold: 1.15 },
+  hell: { name: 'Hell', sub: 'No one has come back to say.', c: 0xff3a50, hp: 1.55, dmg: 1.7, count: 1.4, haste: 0.15, aff: 1.4, atk: 2, rare: 2.2, ash: 1.8, gold: 1.3 },
+};
+export const diff = () => DIFF[G.run?.diff] || DIFF.med;
+
+/** A door may carry an omen: the next chamber is harder in one way and pays for it. */
+export const OMEN = {
+  eclipse: { name: 'Eclipse', icon: 'gloom', c: 0x9a7ad8, d: 'You see only a few steps. Better gifts, 50% more Glints.', dark: 0.8, gold: 1.5, bonus: 0.35 },
+  swarm: { name: 'Swarm', icon: 'skull', c: 0xb8f060, d: 'Half again as many Strays. 60% more experience.', count: 1.5, stray: 1, xp: 1.6 },
+  gilded: { name: 'Gilded', icon: 'gold', c: 0xffd060, d: 'Foes act 15% faster and drop double Glints.', haste: 0.15, gold: 2 },
+  blood: { name: 'Blood Moon', icon: 'heart', c: 0xff4a5a, d: 'Foes deal 35% more damage. A far better gift.', dmg: 1.35, bonus: 0.6, gold: 1.25 },
+  hunt: { name: 'The Hunt', icon: 'elite', c: 0xffb03a, d: 'A Crowned foe and a Gilt Magpie are inside.', crown: 1, magpie: 1 },
+  brittle: { name: 'Brittle', icon: 'shard', c: 0x8affe0, d: 'Everyone deals 50% more damage, you included.', dmg: 1.5, mine: 0.5, xp: 1.3 },
+};
+
+/** Which foes a chamber may use: a few per rank, leaning toward the ones its theme favours. */
+export function cast(realm, theme, room, depth) {
+  const bias = THEMES[realm][theme].foes || {}, all = Object.keys(DEF).filter((k) => DEF[k].realm === realm && DEF[k].rank), out = [null, [], [], []];
+  for (const [rank, n] of [[1, room > 4 ? 3 : 2], [2, room > 2 ? 3 : 2], [3, room > 5 ? 2 : 1]]) { const l = all.filter((k) => DEF[k].rank === rank && (DEF[k].from || 1) <= (depth > 8 ? 9 : room)); while (out[rank].length < n && l.length) { const k = weighted(l, (q) => bias[q] || 0.8); out[rank].push(k); l.splice(l.indexOf(k), 1); } } return out;
+}
+/** Waves of {id, elite}. Budget buys foes by cost; rank weights choose, rank caps hold the line. */
+export function plan(o) {
+  const { realm, theme, room, depth, type, vows = {}, omen } = o, D = DIFF[o.diff] || DIFF.med, C = cast(realm, theme, room, depth), R = ['wood', 'brass', 'abyss'].indexOf(realm), W = rankWeights(depth, room, D), waves = depth === 1 ? 2 : room > 3 ? 3 : 2, out = []; if (omen?.stray) { W[1] *= 3; }
+  const budget = (4.6 + R * 1.1 + room * 0.75) * (1 + (vows.crowd || 0) * 0.2) * D.count * (omen?.count || 1), max = Math.round(9 * Math.min(1.35, D.count * (omen?.count || 1))), extra = D.count > 1.3 ? 1 : 0;
+  for (let i = 0; i < waves; i++) {
+    const g = [], n = [0, 0, 0, 0, 0]; let b = budget * (0.75 + i * 0.2), fixed = 0, guard = 0;
+    while (b > 0.5 && g.length < max && guard++ < 60) {
+      const ranks = [1, 2, 3].filter((k) => W[k] && n[k] < RANK[k].cap + extra + (omen?.stray && k === 1 ? 3 : 0) && C[k].some((id) => DEF[id].cost <= b + 0.4 && !(DEF[id].fixed && fixed > 1))); if (!ranks.length) break;
+      const k = weighted(ranks, (q) => W[q]), id = pick(C[k].filter((q) => DEF[q].cost <= b + 0.4 && !(DEF[q].fixed && fixed > 1))); n[k]++; if (DEF[id].fixed) fixed++; b -= DEF[id].cost; let el = false; if (!n[4] && DEF[id].cost >= 1 && chance(crownChance(depth, D, vows.elite))) { el = true; n[4]++; b -= DEF[id].cost * 0.8; } g.push({ id, elite: el });
+    }
+    if (type === 'elite' || (omen?.crown && i === waves - 1)) { const need = type === 'elite' ? (i ? 2 : 1) : 1; for (const q of shuffle(g.filter((e) => !e.elite && DEF[e.id].cost >= 1))) { if (g.filter((e) => e.elite).length >= need) break; q.elite = true; } }
+    if (!i && (omen?.magpie || (depth > 1 && type === 'combat' && chance(0.09)))) g.push({ id: 'magpie', elite: false }); out.push(g);
+  } return out;
+}
