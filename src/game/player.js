@@ -68,7 +68,7 @@ export class Player {
   inputDir() { const k = Math.SQRT1_2, x = input.mx, y = input.my; return [(x - y) * k, (-x - y) * k]; }
   lethal() {
     if (this.wicks > 0) { this.wicks--; this.hp = Math.round(this.maxHp * 0.5); this.inv = 2.5; audio.play('nova'); audio.play('boon', { v: 0.8 }); fx.boom(this.x, this.z, 7, C.gold, 1.5); fx.wave(this.x, this.z, 11, C.gold, 0.8, 0.2, 1.5); G.slow = 0.2; G.slowT = 0.9; fx.climax(this.x, this.z, 1); hitCircle(this.x, this.z, 7, 80, 'nova', { heavy: true, kb: 16 }); G.ui?.toast('Second Wick', 'The lantern catches again.'); return; }
-    this.hp = 0; this.dead = true; this.stop(); this.deadT = 0; audio.play('death'); music.stop(); G.slow = 0.15; G.slowT = 1.2; fx.shake(1); fx.burst({ n: 40, x: this.x, z: this.z, y: 1, c: C.gold, sp: 6, up: 6, life: 1.6, grav: 2 }); G.onDeath?.();
+    this.hp = 0; this.dead = true; this.stop(); this.deadT = 0; audio.play('death'); music.set('fall'); G.slow = 0.15; G.slowT = 1.2; fx.shake(1); fx.burst({ n: 40, x: this.x, z: this.z, y: 1, c: C.gold, sp: 6, up: 6, life: 1.6, grav: 2 }); G.onDeath?.();
   }
   update(dt) {
     const s = this.st; this.animT += dt; for (const k of ['inv', 'dashCd', 'dashHot', 'castCd', 'rage', 'stillT', 'locked', 'hop', 'slowT', 'rushT', 'zenT']) if (this[k] > 0) this[k] -= dt; this.flash = Math.max(0, this.flash - dt * 6); G.foeTime = this.stillT > 0 ? 0.15 : 1; if (!this.dead) tickAff(dt); if (this.zenT > 0) { this.lumen = this.maxLumen; fx.rune(this.x, this.z, 1.5, C.gold, 0.7, 1, 3); }

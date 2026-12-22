@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Lampwright listening room</title>
+<style>body{background:#0d0a18;color:#eadfca;font:16px/1.5 Georgia,serif;margin:0 auto;padding:28px 20px 60px;max-width:960px}h1{font-size:28px;margin:0}h2{font-size:19px;margin:28px 0 10px;color:#ffca7a}p{color:#b9ac98;margin:6px 0}button{font:inherit;background:#221a35;color:inherit;border:1px solid #54426f;border-radius:6px;padding:9px 13px;margin:0 6px 8px 0;cursor:pointer}button:hover,button:focus-visible{border-color:#ffca7a}button.on{background:#7a2433;border-color:#ffca7a}input{width:260px;max-width:60vw;vertical-align:middle;accent-color:#ffca7a}</style>
+<h1>Listening room</h1><p id="s">Press any track. Samples take a moment to build the first time.</p>
+<h2>Music</h2><div id="m"></div><label>Fight intensity <input id="i" type="range" min="0" max="1" step="0.05" value="0.3"></label> <button id="x">Stop</button>
+<h2>Sound effects</h2><p>Each press plays another take.</p><div id="f"></div>
+<script type="module">
+import { G } from './src/core/state.js'; import { loadSave as load } from './src/core/save.js'; import { audio, music } from './src/core/audio.js'; import { FX } from './src/audio/effects.js';
+load(); window.room = { audio, music }; const $ = (q) => document.querySelector(q), T = { hub: 'The Lamphouse', wood: 'The Sunken Wood', brass: 'The Brass Necropolis', abyss: 'The Tidal Abyss', hesk: 'Hesk', vesper: 'Vesper', groth: 'Groth', ossuar: 'Ossuar', vharok: 'Vharok', twins: 'Cinder and Rime', ormgrath: 'Ormgrath', ygrith: 'Ygrith', orrhal: 'Orrhal', dawn: 'Victory', fall: 'Defeat' }, home = { hesk: 'wood', vesper: 'wood', groth: 'wood', ossuar: 'brass', vharok: 'brass', twins: 'brass', ormgrath: 'abyss', ygrith: 'abyss', orrhal: 'abyss', dawn: 'abyss' };
+const add = (box, t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => f(b); $(box).append(b); return b; };
+for (const k in T) add('#m', T[k], async (b) => { await audio.start(); G.bosses = null; music.stop(); if (home[k]) music.set(home[k]); music.set(k); music.target = +$('#i').value; document.querySelectorAll('#m .on').forEach((e) => e.classList.remove('on')); b.classList.add('on'); $('#s').textContent = T[k]; });
+$('#i').oninput = (e) => { music.target = +e.target.value; }; $('#x').onclick = () => { music.stop(); document.querySelectorAll('#m .on').forEach((e) => e.classList.remove('on')); };
+for (const k in FX) add('#f', k, async () => { await audio.start(); audio.play(k, { gap: 0 }); });
+</script></html>

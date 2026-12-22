@@ -233,9 +233,9 @@ Look: *stained glass at the bottom of the sea.* Near-black surroundings, two-ban
 
 | Realm | Ground | Accent | Music |
 |---|---|---|---|
-| Sunken Wood | mossy flagstone | teal | D dorian, 104 bpm |
-| Brass Necropolis | brass-inlaid slabs | crimson / gold | E phrygian, 118 bpm |
-| Tidal Abyss | wet basalt | violet / cyan | C minor, 126 bpm |
+| Sunken Wood | mossy flagstone | teal | E minor, 7/8 |
+| Brass Necropolis | brass-inlaid slabs | crimson / gold | D hijaz, 4/4, 117 bpm, anvils |
+| Tidal Abyss | wet basalt | violet / cyan | C minor, 5/4, harp and choir |
 
 ### Boss models and rigs
 
@@ -263,11 +263,24 @@ One material means one kind of thing, and every piece is lit from the upper left
 
 ## 10. Sound design
 
-Everything is synthesised at load into audio buffers, so playback costs almost nothing.
+All sound is made by code in `src/audio`, with no audio files. Workers render it while the title screen shows.
 
-- **SFX**: ~40 sounds in layers (transient + body + tail), +/-6% random pitch, stereo pan by screen position, voice limits per sound.
-- **Music**: step sequencer with plucked strings (Karplus-Strong), bass, frame drums, pad and lead. **Layers follow combat intensity**; bosses add full percussion; Lamphouse is strings only.
-- **Mix**: separate music / effects buses, convolution reverb, limiter, music ducks and filters down on death and in menus.
+- **Theme.** One tune, the Lampwright theme: up a fourth, up a third, one step back. It opens in the Lamphouse, its shape
+  seeds every realm melody, the Tidal bosses play it dark on horns, defeat ends on it, and victory turns it to the major.
+- **Pieces.** 15: hub, three realms, nine bosses, victory, defeat. Bosses share one piece per realm, and each has its own key,
+  pace, lead and extra colour. Melodies, chords and patterns are written out in `scores.js`.
+- **Instruments.** 11 modelled ones (lute, harp, santur, bass, strings, short strings, viol, flute, horn, choir, glass, plus a
+  bell), rendered every 3 to 5 semitones, and 15 kinds of percussion with several takes each.
+- **Layers follow the fight.** Each part has an intensity where it enters. Changes land on the half bar. Bosses under half life
+  bring in the upper drums.
+- **Effects.** 44, each built from contact, body, weight and tail. Common ones have 3 to 6 takes. Musical ones (coins, blessings,
+  menus) are written in D and follow the key of the music, so they never clash.
+- **Place.** A quiet looping bed for each realm: fire, wind and drips, furnace, deep water.
+- **Mix.** Music, effects and air buses; a hall for music and a small room for effects; big sounds push the music back; menus
+  muffle it; glue compressor, then limiter. Sliders are squared so they feel even.
+
+`listen.html` is a listening room for every track and effect. `node tests/score.mjs <song> 12 --wav` mixes a song to a file and
+measures level, balance and each instrument.
 
 ---
 
@@ -289,7 +302,8 @@ Everything is synthesised at load into audio buffers, so playback costs almost n
 | Interface art is baked to 22 small images (438 KB), and the fight HUD uses no CSS filters | HUD repaints stay cheap |
 
 ```
-src/core    state, utils, input, audio, music, save
+src/core    state, utils, input, audio (mixer, music director), save
+src/audio   dsp, instruments, effects, scores, player, worker
 src/render  renderer + post, materials, geometry builder, rig, effects
 src/models  player, enemies, bosses, props
 src/world   realms, themes, field (height, collision, routes), map generator, arena

@@ -9,6 +9,7 @@ A fast action roguelike for the browser. Carry a lantern down through three drow
 - 6 weapons, 18 forms, blessings from 7 fallen stars
 - 33 kinds of foe, 9 bosses, 3 of them each run
 - Generated maps in 9 themes, 4 difficulty levels
+- 15 pieces of music that build with the fight, all made by code ([listening room](https://s3rcc.github.io/lampwright/listen.html))
 - Mouse and keyboard, touch, or gamepad
 
 ![The nine bosses](docs/bosses.jpg)

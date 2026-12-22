@@ -9,7 +9,7 @@ import './ui/skin.css';
 import { G, tickLater } from './core/state.js';
 import { loadSave } from './core/save.js';
 import { input, initInput } from './core/input.js';
-import { audio } from './core/audio.js';
+import { audio, music } from './core/audio.js';
 import { seedRandom, clamp } from './core/utils.js';
 import { R } from './render/renderer.js';
 import { pfx } from './render/pixelfx.js';
@@ -56,7 +56,7 @@ async function boot() {
 
 // ------------------------------------------------------------ diagnostics and test hooks (the QA contract from threejs-game-skills)
 window.__THREE_GAME_DIAGNOSTICS__ = { get renderer() { return R.r.info; }, get state() { const p = G.player, r = G.run; return { frame: frames, mode: G.mode, paused: G.paused, fps: Math.round(R.fps), ms: +R.ms.toFixed(2), tier: R.tier, scale: +R.scale.toFixed(2), calls: G.calls, triangles: R.r.info.render.triangles, geometries: R.r.info.memory.geometries, textures: R.r.info.memory.textures, player: p && { x: +p.x.toFixed(2), z: +p.z.toFixed(2), hp: p.hp, maxHp: p.maxHp, dead: p.dead }, enemies: G.enemies.filter((e) => !e.dead).length, score: G.runStats?.kills || 0, realm: r && ORDER[r.realm], room: r?.room, roomState: r?.state, complete: r?.state === 'won', failed: !!p?.dead }; } };
-if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) window.__THREE_GAME_TEST_HOOKS__ = {
+if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) window.__THREE_GAME_TEST_HOOKS__ = { audio, music,
   G, R, fx, ui, input, sim, spawnFoe, BOONS, DEF, DIFF, OMEN, RANK, STEP, plan, afflict, cure, addXp, seed: seedRandom, setPausedForScreenshot(v) { still = v; }, setReducedMotion(v) { G.settings.reduced = v; }, hold(v) { held = v; },
   /** advance n fixed steps without waiting for the display */
   advance(n = 60, dt = 1 / 60) { for (let i = 0; i < n; i++) { sim(dt); ui.tick(); } R.render(dt); G.calls = R.r.info.render.calls; return window.__THREE_GAME_DIAGNOSTICS__.state; },
