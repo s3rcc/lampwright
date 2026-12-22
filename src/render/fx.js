@@ -194,7 +194,7 @@ export const fx = {
   /** climax beat: 1-3 frame optical impact plus a refracting shockwave */
   climax(x, z, s = 1, ang = 0) { if (G.settings.reduced) return; if (s >= 0.9 && G.real - (this.impactAt ?? -9) > 2.5) { this.impact = 1; this.impactAt = G.real; } this.impactAng = ang; this.swX = x; this.swZ = z; this.swT = 0; this.swD = 0.45; this.swS = Math.min(1, s); },
   kick(ang, a) { this.kx += Math.sin(ang) * a; this.kz += Math.cos(ang) * a; },
-  boom(x, z, r, c, p = 1) { const px = this.px(this.booms.get(c) || 'boom', x, 0.1, z, c, clamp(r / 46, 0.03, 0.08)); this.wave(x, z, r * 1.15, c, 0.35 + r * 0.03, 0.22, 1.3); this.light(x, 1.4, z, c, r * 2.2, 0.35, 3.5 * p); this.burst({ n: 10 + r * 5, x, z, y: 0.5, sp: r * 3.4, up: 6, c, life: 0.6, size: 0.11 }); this.burst({ n: px ? 2 : 5 + r * 2, x, z, y: 0.4, sp: r * 1.4, up: 1.5, c: [c[0] * 0.25, c[1] * 0.25, c[2] * 0.25], life: 0.9, size: r * 0.32, kind: 2, grav: -0.6, a: 0.5 }); this.scorch(x, z, r * 0.85); this.shake(0.14 + r * 0.05 * p); if (r > 3.2) { this.climax(x, z, 0.35 + r * 0.06 * p); this.punch(0.6 + r * 0.12); } },
+  boom(x, z, r, c, p = 1) { const k = this.booms.get(c) || 'boom', px = this.px(k, x, 0.1, z, c, this.fit(k, r)); this.wave(x, z, r * 1.15, c, 0.35 + r * 0.03, 0.22, 1.3); this.light(x, 1.4, z, c, r * 2.2, 0.35, 3.5 * p); this.burst({ n: 10 + r * 5, x, z, y: 0.5, sp: r * 3.4, up: 6, c, life: 0.6, size: 0.11 }); this.burst({ n: px ? 2 : 5 + r * 2, x, z, y: 0.4, sp: r * 1.4, up: 1.5, c: [c[0] * 0.25, c[1] * 0.25, c[2] * 0.25], life: 0.9, size: r * 0.32, kind: 2, grav: -0.6, a: 0.5 }); this.scorch(x, z, r * 0.85); this.shake(0.14 + r * 0.05 * p); if (r > 3.2) { this.climax(x, z, 0.35 + r * 0.06 * p); this.punch(0.6 + r * 0.12); } },
   update(dt, cam) {
     camUp.setFromMatrixColumn(cam.matrixWorld, 1); camRight.setFromMatrixColumn(cam.matrixWorld, 0);
     for (const m of this.slashes) if (m.visible) { m.t += dt; const u = m.material.uniforms; u.uP.value.z = m.t / m.d; if (m.f) { u.uO.value.x = m.f.x + m.ox; u.uO.value.z = m.f.z + m.oz; u.uO.value.y = m.y0 + (m.f.vy ?? 0); } if (m.t >= m.d) m.visible = false; }
@@ -217,5 +217,5 @@ export const fx = {
   clear() { for (const a of [this.decals, this.rings, this.bolts, this.nums]) for (const l of a) l.t = 99; for (const l of this.lights) l.t = 0; for (const m of this.slashes) m.visible = false; },
   glyph: () => null,
   booms: new Map(), // colour -> pixel explosion, filled by combat.js
-  px: () => false, // replaced by render/pixelfx.js
+  fit: () => 0.04, px: () => false, // replaced by render/pixelfx.js
 };

@@ -1,5 +1,6 @@
 import { Geo } from '../render/geo.js';
 import { TAU } from '../core/utils.js';
+import { arm } from './weapons.js';
 
 export const PB = {
   hips: [null, 0, 0.92, 0], torso: ['hips', 0, 0.1, 0], head: ['torso', 0, 0.62, 0.01], hair: ['head', 0, 0.2, -0.16],
@@ -9,15 +10,7 @@ export const PB = {
 };
 const SKIN = 0xf0c0a0, COAT = 0x3a4a9a, COAT2 = 0x1c2050, GOLD = 0xffc65a, LEA = 0x5a3428, SCARF = 0xe0343e, HAIR = 0xe8823a, HOT = 0xffa030;
 
-const WEAPONS = {
-  staff(g, I, c) { g.b(I.wR); g.cyl(0.032, 0.026, 2.1, { c: 0x6a4630, p: [0, 0, 0.35], r: [1.57, 0, 0] }, 6); for (const z of [-0.6, 0.1, 1.15]) g.cyl(0.05, 0.05, 0.09, { c: GOLD, p: [0, 0, z], r: [1.57, 0, 0] }, 8); g.tor(0.2, 0.035, { c: GOLD, p: [0, 0, 1.55], r: [0, 1.57, 0] }, 5, 14); g.oct(0.13, { c, glow: 1.6, p: [0, 0, 1.55], s: [0.8, 0.8, 1.4] }); g.cone(0.06, 0.25, { c: GOLD, p: [0, 0, 1.87], r: [1.57, 0, 0] }, 6); },
-  daggers(g, I, c) { for (const b of [I.wR, I.wL]) { g.b(b); g.cyl(0.03, 0.03, 0.2, { c: LEA, p: [0, 0, 0], r: [1.57, 0, 0] }, 6); g.box(0.2, 0.05, 0.05, { c: GOLD, p: [0, 0, 0.12] }); g.ext([[-0.05, 0], [0.05, 0], [0.09, 0.28], [0.0, 0.68], [-0.03, 0.3]], 0.03, { c: 0xe8f0ff, c2: c, glow: 0.35, p: [0, 0, 0.12], r: [1.57, 0, 0] }); } },
-  cleaver(g, I, c) { g.b(I.wR); g.cyl(0.04, 0.04, 0.95, { c: LEA, p: [0, 0, -0.05], r: [1.57, 0, 0] }, 7); g.sph(0.08, { c: GOLD, p: [0, 0, -0.55] }, 8); g.box(0.12, 0.5, 0.14, { c: GOLD, p: [0, 0, 0.42] }); g.ext([[-0.16, 0], [0.24, 0], [0.42, 0.75], [0.38, 1.25], [0.05, 1.62], [-0.12, 1.2], [-0.14, 0.6]], 0.07, { c: 0x9aa6c8, c2: 0x4a5078, p: [0, 0, 0.46], r: [1.57, 0, 1.57] }, 0.015); g.ext([[0.27, 0.1], [0.34, 0.1], [0.5, 0.75], [0.45, 1.3], [0.36, 1.2], [0.41, 0.75]], 0.05, { c, glow: 1.2, p: [0, 0, 0.46], r: [1.57, 0, 1.57] }); g.cyl(0.09, 0.09, 0.1, { c, glow: 1.6, p: [0, 0.02, 0.85], r: [0, 0, 1.57] }, 8); },
-  bow(g, I, c) { g.b(I.wL); g.tube([[0, -0.95, 0.0], [0, -0.7, 0.24], [0, -0.3, 0.3], [0, 0, 0.18], [0, 0.3, 0.3], [0, 0.7, 0.24], [0, 0.95, 0.0]], 0.04, { c: 0xd89a50 }, 18, 0.03); g.box(0.07, 0.28, 0.08, { c: LEA, p: [0, 0, 0.18] }); for (const s of [-1, 1]) { g.oct(0.06, { c, glow: 1.6, p: [0, s * 0.95, 0] }); g.cone(0.05, 0.2, { c: GOLD, p: [0, s * 0.5, 0.33], r: [1.57, 0, 0] }, 5); } g.cyl(0.008, 0.008, 1.9, { c, glow: 1.8, p: [0, 0, 0] }, 4); },
-  censers(g, I, c) { for (const b of [I.wR, I.wL]) { g.b(b); g.cyl(0.035, 0.035, 0.24, { c: LEA, r: [1.57, 0, 0] }, 6); for (let i = 0; i < 5; i++) g.tor(0.055, 0.016, { c: 0xb0b0c0, p: [0, 0, 0.18 + i * 0.09], r: [0, i % 2 ? 1.57 : 0, 0], s: [1, 1, 1] }, TAU, 7); g.lathe([[0.02, -0.18], [0.16, -0.12], [0.2, 0.02], [0.13, 0.14], [0.03, 0.2]], { c: GOLD, c2: 0x8a5a20, p: [0, 0, 0.78], r: [1.57, 0, 0] }, 8); g.sph(0.15, { c, glow: 2, p: [0, 0, 0.78] }, 8); for (let i = 0; i < 4; i++) g.cone(0.035, 0.16, { c: GOLD, p: [Math.sin(i * 1.57) * 0.22, Math.cos(i * 1.57) * 0.22, 0.78], r: [0, 0, -i * 1.57] }, 4); } },
-  fists(g, I, c) { for (const b of [I.wR, I.wL]) { g.b(b); g.box(0.27, 0.27, 0.3, { c: 0x8a6a4a, c2: 0x4a3028, p: [0, 0.04, 0.03], t: [0.9] }); g.cyl(0.15, 0.17, 0.26, { c: GOLD, c2: 0x8a5a20, p: [0, 0.24, 0] }, 8); for (let i = 0; i < 3; i++) g.box(0.07, 0.09, 0.1, { c: GOLD, p: [-0.09 + i * 0.09, -0.07, 0.17] }); g.box(0.2, 0.05, 0.03, { c, glow: 2, p: [0, 0.08, 0.19] }); g.cyl(0.05, 0.05, 0.1, { c, glow: 2, p: [0, 0.14, -0.14], r: [1.57, 0, 0] }, 6); } },
-};
-export function playerDef(weapon, col) {
+export function playerDef(weapon, form, col) {
   return {
     bones: PB, outline: 0.03, geo: (I) => {
       const g = new Geo();
@@ -41,7 +34,7 @@ export function playerDef(weapon, col) {
       const sf = (b, w1, w2) => { g.b(b); g.ext([[-w1, 0], [w1, 0], [w2, 0.38], [-w2, 0.38]], 0.035, { c: SCARF, c2: 0xa81a2a, r: [-1.7, 0, 0] }); }; sf(I.sc1, 0.08, 0.1); sf(I.sc2, 0.1, 0.12); g.b(I.sc3); g.ext([[-0.12, 0], [0.12, 0], [0.15, 0.4], [0.03, 0.28], [-0.12, 0.44]], 0.03, { c: SCARF, c2: 0xff7a4a, r: [-1.7, 0, 0] });
       // hip lantern
       g.b(I.lamp); g.tor(0.05, 0.012, { c: GOLD, p: [0, -0.04, 0] }, TAU, 8); g.cone(0.095, 0.08, { c: GOLD, p: [0, -0.1, 0] }, 6); g.cyl(0.065, 0.055, 0.14, { c: 0xffc050, glow: 2.4, p: [0, -0.2, 0] }, 6); g.cyl(0.085, 0.085, 0.03, { c: GOLD, p: [0, -0.28, 0] }, 6);
-      WEAPONS[weapon](g, I, col); return g.build();
+      arm(g, I.wR, I.wL, weapon, form, col); return g.build();
     },
   };
 }

@@ -4,6 +4,7 @@ import { rgb } from '../core/utils.js';
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), n3 = new THREE.Matrix3();
 
 /** Builds one merged geometry out of coloured, bone-tagged primitives. */
+const big = (r, o) => r * (Array.isArray(o.s) ? Math.max(...o.s) : o.s ?? 1);
 export class Geo {
   constructor() { this.p = []; this.n = []; this.sn = []; this.c = []; this.a = []; this.i = []; this.bone = 0; this.count = 0; this.mirror = 1; }
   b(bone) { this.bone = bone; return this; }
@@ -43,12 +44,13 @@ export class Geo {
   }
   cyl(r1, r2, h, o = {}, seg = 10) { return this.add(new THREE.CylinderGeometry(r1, r2, h, seg, 1, !!o.open), o); }
   cone(r, h, o = {}, seg = 8) { return this.add(new THREE.ConeGeometry(r, h, seg), o); }
-  sph(r, o = {}, seg = 12) { return this.add(new THREE.SphereGeometry(r, seg, Math.max(6, (seg * 0.7) | 0)), o); }
+  // small parts cover a few pixels, so they get few faces: a bead needs three rings, a wire needs three sides
+  sph(r, o = {}, seg = 12) { const q = big(r, o); return this.add(q < 0.05 ? new THREE.SphereGeometry(r, Math.min(seg, 5), 3) : new THREE.SphereGeometry(r, q < 0.09 ? Math.min(seg, 7) : seg, q < 0.09 ? 4 : Math.max(5, (seg * 0.6) | 0)), o); }
   dome(r, o = {}, ang = 1.57, seg = 14) { return this.add(new THREE.SphereGeometry(r, seg, 7, 0, 6.2832, 0, ang), o); }
-  cap(r, h, o = {}, seg = 8) { return this.add(new THREE.CapsuleGeometry(r, h, 3, seg), o); }
+  cap(r, h, o = {}, seg = 8) { return this.add(new THREE.CapsuleGeometry(r, h, big(r, o) < 0.12 ? 2 : 3, big(r, o) < 0.12 ? Math.min(seg, 7) : seg), o); }
   ico(r, o = {}, d = 0) { return this.add(new THREE.IcosahedronGeometry(r, d), o); }
   oct(r, o = {}) { return this.add(new THREE.OctahedronGeometry(r, 0), o); }
-  tor(r, t, o = {}, arc = 6.2832, seg = 16) { return this.add(new THREE.TorusGeometry(r, t, 6, seg, arc), o); }
+  tor(r, t, o = {}, arc = 6.2832, seg = 16) { const q = big(t, o); return this.add(new THREE.TorusGeometry(r, t, q < 0.03 ? 3 : q < 0.07 ? 4 : 6, seg, arc), o); }
   lathe(pts, o = {}, seg = 12) { return this.add(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0], p[1])), seg), o); }
   tube(pts, r, o = {}, seg = 10, r2 = r) {
     const cv = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), g = new THREE.TubeGeometry(cv, seg, 1, 6, false), p = g.attributes.position, c = new THREE.Vector3();

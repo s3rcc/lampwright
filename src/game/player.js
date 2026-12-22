@@ -23,7 +23,7 @@ export class Player {
   reset() { this.kx = this.kz = 0; this.act = null; this.pose = null; this.combo = 0; this.comboT = 0; this.inv = 0; this.flash = 0; this.dashT = 0; this.dashCd = 0; this.dashN = 0; this.sprint = false; this.animT = 0; this.moveAmt = 0; this.speedNow = 0; this.spin = 0; this.free = 0; this.guard = false; this.castCd = 0; this.lantern = null; this.charge = null; this.dead = false; this.rage = 0; this.stillT = 0; this.barrier = 0; this.dashHot = 0; this.hop = 0; this.y = 0; this.orbitZ = null; this.step = 0; this.locked = 0; this.pull = null; this.slowT = 0; this.rushT = 0; this.zenT = 0; resetAff(this); }
   setWeapon(id, form) {
     this.wid = id; this.w = WEAPONS[id]; this.form = this.w.forms.find((f) => f.id === form) || this.w.forms[0]; this.hold = id; this.col = rgb(this.form.c); this.tmp.clear();
-    this.rig?.free(); this.rig = Rig.get('maren_' + id + '_' + this.form.id, playerDef(id, this.form.c)); this.combo = 0;
+    this.rig?.free(); this.rig = Rig.get('maren_' + id + '_' + this.form.id, playerDef(id, this.form.id, this.form.c)); this.combo = 0;
   }
   recalc() {
     const s = (this.st = S0()), old = this.maxHp || 0, oldL = this.maxLumen || 0; for (const k of ['onHit', 'onCrit', 'onKill', 'onDash', 'onHurt', 'onTick', 'onFreeze', 'onArc', 'onCastTick', 'onOmega']) this[k] = [];

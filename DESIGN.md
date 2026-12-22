@@ -203,7 +203,7 @@ About half of eligible doors carry an **omen**, a harder chamber that pays more:
 
 ## 7d. Growth inside a run
 
-- **Glints** fall out of foes as coins and fly to the hero. Spent at the Ferry Stall.
+- **Glints** fall out of foes as coins and fly to the hero. Spent with Old Wherry, the ferryman.
 - **Blaze:** quick kills in a row raise a multiplier on Glints (steps at 6, 14, 26 and 45).
 - **Wicks (levels):** each gives a choice of 3 Sparks from 18, in 4 rarities.
 - **Paths:** at Wick 3 choose Keeper (defence), Reaver (speed and kills) or Stargazer (Ω and Nova). Lessons at 6, 9 and 15, capstone at 12.
@@ -249,15 +249,80 @@ One material means one kind of thing, and every piece is lit from the upper left
 |---|---|
 | Leather board, iron edge, gilt filigree corners | Every panel |
 | Torn parchment, dark ink | Anything you read or choose |
-| Heraldic shield | A power and the slot it fills |
+| Tarot card, crimson and gilt | Anything you choose between: Kindlings, Sparks, Paths, temperings, trades |
 | Wax seal | Rarity, by colour, with the word beside it |
-| Lancet window in stained glass | The star who is speaking |
 | Forged mounts and rings | Life, Lumen, Wick, Nova, Cast, afflictions, touch buttons |
 | Scroll | "Press E" prompts |
 
 - Headings are gilt blackletter; everything you need to read quickly stays in the plain face.
 - Text on parchment uses an ink-dark version of its colour, at least 4.5:1 against the darkest common tone of the leaf.
 - Order in a fight: life first, then the goal, then feedback, then flavour. The centre of the screen stays clear.
+
+### Kindling cards
+The beast says which power the card changes; the colours say which star gave it. So a card reads before its text does.
+
+| Card | Beast |
+|---|---|
+| Attack | Dragon |
+| Special | Phoenix |
+| Cast | Unicorn |
+| Dash | Jackalope |
+| Lumen | Sea serpent |
+| Always on | Nine-tailed fox, star stag |
+| Legendary | Winged sun lion |
+| Duo | The fox, half in each star's colours |
+
+`tools/arcana-forge.js` draws 8 beasts for 7 stars (56 images, about 1.5 MB; only the three on offer are loaded). `npm run bake:arcana` writes them; `ONLY=a,b` limits a `bake:ui` or `bake:arcana` run to the names given.
+
+### The people
+Six characters stand in the world (`src/models/folk.js` for the bodies, `src/game/folk.js` for who they are, what they say and where they live).
+
+| Who | Where you meet them | What they do |
+|---|---|---|
+| Old Wherry, ferryman | the shop, sitting in his boat | sells |
+| Hobb, smith | Wanderer chamber | tempers, or lets you rest |
+| Selka, astronomer | Wanderer chamber | star bargains |
+| Pip, a moth in a jar | Wanderer chamber | odd bargains |
+| The Other Lampwright | Wanderer chamber | you, if you had stopped |
+| Quill, archivist | the Lamphouse, by the Ledger | keeps the book |
+
+- They turn their head to you, speak one line in a bubble when you come near, and never stop play to do it. Lines move on each time you meet.
+- Whoever you have met below comes to live in the Lamphouse, beside the station that suits them.
+- The shop shows three wares on plinths, each with only its picture and price. Everything else (broth, a bottled Spark, new stock) is asked for by talking to the ferryman, who answers a sale, or an empty purse, in his own words.
+- The camera leans toward the person waiting and comes a little closer once you stand together.
+
+### Finding the way
+- If you can see a thing it needs no label. If you stand beside it, the one prompt names it. If it is off screen, one round badge with an arrow points to it.
+- Exceptions: a ware shows its price (red when you cannot pay) and a Lamphouse station shows its name.
+- When three foes or fewer remain, red skull badges point at the ones you cannot see.
+- One banner at a time; toasts queue behind it. The place name fades after a few seconds and the depth track stays.
+- Names under buttons and purses show for the first two descents only. Ash and Shards appear in a run only when they change.
+- A gift stands on a dais under a beam of light; doors light up in the colour of what they give.
+
+### On a phone
+The game owns the screen (`src/ui/touch.css`, all of it under `.touch`; the logic is `touch()` and `thumbs()` in `src/ui/ui.js`).
+
+- Nothing sits in the middle and nothing has a frame. Life, Lumen and level are three thin lines in the top corner.
+- The stick appears under the thumb, anywhere on the lower left, and follows it. At rest it is not drawn (a faint one shows during the first two descents).
+- Buttons are flat and see-through. Settings has a slider for how strongly they show.
+- Only what can be used is drawn: special and lantern leave between fights, the Nova button exists only when the ring is full.
+- Beside a person, a ware, a gift or a door, the attack button turns into that thing. It waits for half a second without an attack, so a hammering thumb never picks a door by accident.
+- A boss entrance hides the whole interface, and a tap anywhere skips it. Bosses speak in subtitles.
+- Held upright, the camera stands further back than on a desktop.
+
+### Effects
+PixelFX is the look of every hit, blast, death and heal. Follow its own guide, `node_modules/pixelfx/skills/pixelfx/SKILL.md`: use the ready-made effect, stand it on its origin, keep hard pixels, recolour through the tint. Do not swap these for another style. The art is drawn from the side and the camera looks down, so `SEAT` in `src/render/pixelfx.js` puts the middle of each blast on its floor spot, `fx.fit(name, radius)` sizes it to the area it really hits, and the half below the floor line is sorted as if it lay on the floor. Fix a misplaced effect there, not in the art.
+
+### Reading a menu without reading
+Picture first, number second, sentence last. Every icon is forged in colour by `tools/icon-forge.js` (`npm run bake:icons`); every weapon form, foe, boss and character is a photograph of its real model (`npm run bake:portraits`). Run both again after changing a model or an icon.
+
+- The five Lamphouse stations share one frame (`src/ui/menus.js`): a ribbon to walk between them (Q and E, or the bumpers), one line that says what the place is for, pictures to choose from, and one spot that explains whatever you point at.
+- Effects are chips read from the upgrade's own `st()`, so a menu can never disagree with the game. Green helps, red costs, gold is chosen.
+- Foes and bosses you have not met are silhouettes in the Ledger.
+- In a run, the bar at the lower right shows each button; a gift tints it and pins its star there. In the Lamphouse, every station has a name plate that points the way when it is off screen.
+
+### Triangle budget
+Every mesh is drawn about three times (body, ink, shadow), so small things stay cheap: a weapon averages under 400 triangles, and `geo.js` gives small balls, capsules and rings fewer faces on its own.
 
 ---
 
@@ -299,7 +364,7 @@ measures level, balance and each instrument.
 | Pooled entities, no per-frame allocation in hot paths | No GC stutter |
 | Dynamic resolution + 3 quality tiers | Holds frame rate on weak GPUs; the last good resolution is remembered |
 | A chamber's foe models are built behind the closed iris | No hitch when a wave arrives |
-| Interface art is baked to 22 small images (438 KB), and the fight HUD uses no CSS filters | HUD repaints stay cheap |
+| Interface art is baked to 30 small images (715 KB), and the fight HUD uses no CSS filters | HUD repaints stay cheap |
 
 ```
 src/core    state, utils, input, audio (mixer, music director), save
@@ -309,8 +374,8 @@ src/models  player, enemies, bosses, props
 src/world   realms, themes, field (height, collision, routes), map generator, arena
 src/game    player, weapons, blessings, combat, enemies, bosses, run, hub, meta,
             rules (ranks, difficulty, omens), afflict, setpieces, growth
-src/ui      HUD, menus, icons, portraits (style.css = layout, skin.css = materials)
-tools       ui-forge.js draws the interface art; `npm run bake:ui` writes src/assets/ui
+src/ui      HUD, menus, icons, portraits (style.css = layout, skin.css = materials, stations.css = stations and shared parts, cards.css = tarot cards, signposts, speech and the trade panel, touch.css = everything about phones)
+tools       ui-forge.js draws the interface art; `npm run bake:ui` writes src/assets/ui; bake:arcana, bake:icons and bake:portraits write their folders
             (needs the dev server on port 5199)
 ```
 

@@ -27,6 +27,7 @@ export const input = {
         if (!on && was) this.up(a);
         this._pb[b] = on;
       }
+      for (const [b, d] of [[4, -1], [5, 1]]) { const on = gp.buttons[b].pressed; if (on && !(this._bp ||= {})[b]) { this.pad = true; this.onPage?.(d); } (this._bp ||= {})[b] = on; }
       const dp = [12, 13, 14, 15].findIndex((i) => gp.buttons[i].pressed);
       if (dp >= 0 && this._dp !== dp) this.onNav?.(dp);
       this._dp = dp;

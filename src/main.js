@@ -6,6 +6,9 @@ import '@fontsource/alegreya-sans/700.css';
 import '@fontsource/alegreya-sans/800.css';
 import './ui/style.css';
 import './ui/skin.css';
+import './ui/stations.css';
+import './ui/cards.css';
+import './ui/touch.css';
 import { G, tickLater } from './core/state.js';
 import { loadSave } from './core/save.js';
 import { input, initInput } from './core/input.js';
@@ -18,6 +21,7 @@ import { U } from './render/materials.js';
 import { setRigScene } from './render/rig.js';
 import { setArenaRoot } from './world/arena.js';
 import { buildAtlas } from './ui/icons.js';
+import { ICONS } from './ui/parts.js';
 import { ui } from './ui/ui.js';
 import { updateProj, updateHaz, updateZones } from './game/combat.js';
 import { updateFoes, updateRun, updateWorld, tickSwap, tickCutscene, enterHub, transition, startRun, enterRoom, ORDER } from './game/run.js';
@@ -47,7 +51,7 @@ function frame(t) {
 async function boot() {
   loadSave(); if (matchMedia('(prefers-reduced-motion: reduce)').matches && !G.save.runs) G.settings.reduced = true; await step(8, 'Trimming the wick');
   try { R.init(document.querySelector('#c')); } catch (e) { msg.textContent = 'This browser could not start WebGL 2. Try updating it, or turn on hardware acceleration.'; console.error(e); return; }
-  setRigScene(R.scene); setArenaRoot(R.scene); fx.init(R.scene); pfx.init(R.scene); await step(30, 'Naming the stars'); await Promise.all([document.fonts.load('800 60px "Alegreya Sans"'), document.fonts.load('600 60px "Grenze Gotisch"'), document.fonts.load('500 20px "Alegreya Sans"')]).catch(() => {}); buildAtlas(); await step(50, 'Laying the floor');
+  setRigScene(R.scene); setArenaRoot(R.scene); fx.init(R.scene); pfx.init(R.scene); await step(30, 'Naming the stars'); await Promise.all([document.fonts.load('800 60px "Alegreya Sans"'), document.fonts.load('600 60px "Grenze Gotisch"'), document.fonts.load('500 20px "Alegreya Sans"')]).catch(() => {}); buildAtlas(ICONS); await step(50, 'Laying the floor');
   R.onTier = () => { for (const o of G.arena?.outs || []) o.visible = R.t.outline; }; ui.init(); initInput(document.querySelector('#c')); await step(66, 'Waking the Lamphouse'); enterHub(true); await step(84, 'Warming the glass'); sim(0.016); fx.warm(true); R.r.compile(R.scene, R.cam); R.render(0.016); fx.warm(false); R.r.compile(R.scene, R.cam); R.render(0.016); await step(100, 'Lit');
   document.addEventListener('visibilitychange', () => { const c = audio.master?.context; if (c) document.hidden ? c.suspend() : c.resume(); });
   const wake = () => { audio.start(); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); }; addEventListener('pointerdown', wake); addEventListener('keydown', wake);

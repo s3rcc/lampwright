@@ -7,7 +7,7 @@ const fresh = () => ({
   relic: null, vows: {},
   difficulty: 'med', clears: {}, reach: {}, times: {}, foes: {}, deeds: {}, crowns: 0, flawless: 0, bestStreak: 0,
   runs: 0, wins: 0, bestDepth: 0, bestTime: 0, kills: 0, seen: {}, bossKills: {}, met: {},
-  settings: { master: 0.8, music: 0.6, sfx: 0.8, quality: 'auto', shake: 1, reduced: false, pixelfx: true, numbers: true, holdOmega: true, aimAssist: true, fps: false },
+  settings: { master: 0.8, music: 0.6, sfx: 0.8, quality: 'auto', shake: 1, reduced: false, pixelfx: true, numbers: true, holdOmega: true, aimAssist: true, pads: 0.5, fps: false },
 });
 export function loadSave() {
   const d = fresh();
