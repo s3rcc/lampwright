@@ -1,0 +1,11 @@
+Music and sound effects in Lampwright
+
+The music was written for this game and is played by recordings of real instruments:
+- VSCO 2 Community Edition and VCSL (Versilian Community Sample Library), Versilian Studios, CC0 1.0
+- Karoryfer Samples x bigcat instruments cello, CC0 1.0
+- University of Iowa Musical Instrument Samples, free for any use without restrictions
+
+The sound effects are layered from field recordings in the FSD50K dataset (Freesound contributors); only recordings released under
+CC0 1.0 were used. https://zenodo.org/records/4060432
+
+Made with the open source tools music-skill and sfx-skill by owoevan-dev (MIT), FluidSynth and FFmpeg.

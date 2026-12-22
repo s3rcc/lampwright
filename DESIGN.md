@@ -233,9 +233,9 @@ Look: *stained glass at the bottom of the sea.* Near-black surroundings, two-ban
 
 | Realm | Ground | Accent | Music |
 |---|---|---|---|
-| Sunken Wood | mossy flagstone | teal | E minor, 7/8 |
-| Brass Necropolis | brass-inlaid slabs | crimson / gold | D hijaz, 4/4, 117 bpm, anvils |
-| Tidal Abyss | wet basalt | violet / cyan | C minor, 5/4, harp and choir |
+| Sunken Wood | mossy flagstone | teal | A minor jig, 6/8, fiddle and frame drum |
+| Brass Necropolis | brass-inlaid slabs | crimson / gold | D minor march, 4/4, bass clarinet and anvils |
+| Tidal Abyss | wet basalt | violet / cyan | C minor, 5/4, bass flute and wine glasses |
 
 ### Boss models and rigs
 
@@ -328,24 +328,36 @@ Every mesh is drawn about three times (body, ink, shadow), so small things stay 
 
 ## 10. Sound design
 
-All sound is made by code in `src/audio`, with no audio files. Workers render it while the title screen shows.
+Dark folk for the places, a full orchestra for the bosses. Every note is written out by hand in `tools/audio` and played by
+recordings of real instruments; every effect is made from recordings of real things. Nothing comes from an audio generator.
 
-- **Theme.** One tune, the Lampwright theme: up a fourth, up a third, one step back. It opens in the Lamphouse, its shape
-  seeds every realm melody, the Tidal bosses play it dark on horns, defeat ends on it, and victory turns it to the major.
-- **Pieces.** 15: hub, three realms, nine bosses, victory, defeat. Bosses share one piece per realm, and each has its own key,
-  pace, lead and extra colour. Melodies, chords and patterns are written out in `scores.js`.
-- **Instruments.** 11 modelled ones (lute, harp, santur, bass, strings, short strings, viol, flute, horn, choir, glass, plus a
-  bell), rendered every 3 to 5 semitones, and 15 kinds of percussion with several takes each.
-- **Layers follow the fight.** Each part has an intensity where it enters. Changes land on the half bar. Bosses under half life
-  bring in the upper drums.
-- **Effects.** 44, each built from contact, body, weight and tail. Common ones have 3 to 6 takes. Musical ones (coins, blessings,
-  menus) are written in D and follow the key of the music, so they never clash.
-- **Place.** A quiet looping bed for each realm: fire, wind and drips, furnace, deep water.
-- **Mix.** Music, effects and air buses; a hall for music and a small room for effects; big sounds push the music back; menus
-  muffle it; glue compressor, then limiter. Sliders are squared so they feel even.
+- **Theme.** One figure runs through everything, the lamp motif: a fall of a fourth, a leap of a sixth, a step back down. A solo
+  cello has it in the Lamphouse. The wood bends it into a jig, the deep slows it to an oar stroke, defeat loses its last note, and
+  victory turns it to the major.
 
-`listen.html` is a listening room for every track and effect. `node tests/score.mjs <song> 12 --wav` mixes a song to a file and
-measures level, balance and each instrument.
+| Piece | Heard | Players |
+|---|---|---|
+| The Lamp Stays Lit | Lamphouse | solo cello, alto flute, folk harp |
+| Under the Drowned Trees | Sunken Wood | harp, bass recorder; fiddle jig for the fight |
+| Names in the Slag | Brass Necropolis | bass clarinet, thumb piano, zither; low brass, strings and anvils for the fight |
+| What the Water Kept | Tidal Abyss | bass flute, wine glasses, harp; horn and strings for the fight |
+| The Hill Stands Up | Hesk, Vesper, Groth | 7/8, short strings, horns, frame drums |
+| Furnace Hymn | Ossuar, Vharok, Cinder and Rime | trombones, anvils, pipe organ |
+| The Drowned Court | Ormgrath, Ygrith, Orrhal | a waltz with a psaltery and wine glasses, then the brass |
+| Lamps Along the Road | victory | the Lamphouse players, then everyone |
+| One Wick Short | defeat | cello, once |
+
+- **Layers follow the fight.** Places and bosses have two layers in step: one always plays, one joins when the fight starts, or
+  when a boss falls under half life. Tunes rest between phrases, and no piece uses all its players all the time.
+- **Effects.** 44, each a stack of recordings: contact, body, weight, tail. Common ones have 3 to 6 takes. Materials are steel, oak,
+  stone, water and flame. Rewards are a folk harp, chimes and a wine glass; they are played in D and follow the key of the music.
+- **Place.** A quiet looping bed for each realm: hearth, wind and drips, furnace, deep water.
+- **Mix.** Music, effects and air buses, and a small stone room for distant effects. Big sounds push the music back, menus muffle
+  it. Sliders are squared so they feel even.
+- **Loading.** Music is fetched when a place needs it and decoded when it is about to play; only the current piece stays in memory.
+
+`listen.html` is a listening room for every track and effect. [tools/audio](tools/audio/README.md) has the scores and the way to
+render them again.
 
 ---
 
@@ -368,7 +380,7 @@ measures level, balance and each instrument.
 
 ```
 src/core    state, utils, input, audio (mixer, music director), save
-src/audio   dsp, instruments, effects, scores, player, worker
+src/audio   the list of tracks and effect takes (the sound itself is in public/audio)
 src/render  renderer + post, materials, geometry builder, rig, effects
 src/models  player, enemies, bosses, props
 src/world   realms, themes, field (height, collision, routes), map generator, arena

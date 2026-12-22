@@ -9,7 +9,7 @@ A fast action roguelike for the browser. Carry a lantern down through three drow
 - 6 weapons, 18 forms, blessings from 7 fallen stars
 - 33 kinds of foe, 9 bosses, 3 of them each run
 - Generated maps in 9 themes, 4 difficulty levels
-- 15 pieces of music that build with the fight, all made by code ([listening room](https://s3rcc.github.io/lampwright/listen.html))
+- 9 pieces of dark folk and orchestral music that build with the fight ([listening room](https://s3rcc.github.io/lampwright/listen.html))
 - Mouse and keyboard, touch, or gamepad
 
 ![The nine bosses](docs/bosses.jpg)
@@ -31,6 +31,8 @@ The full design is in [DESIGN.md](DESIGN.md).
 
 - [three.js](https://threejs.org), MIT
 - Pixel effects baked from [PixelFX](https://github.com/patch-gg/pixelfx), MIT
+- Instrument recordings: [VSCO 2 Community Edition and VCSL](https://versilian-studios.com) by Versilian Studios, Karoryfer Samples x bigcat cello, all CC0; University of Iowa Musical Instrument Samples, free for any use
+- Sound effects from CC0 recordings in [FSD50K](https://zenodo.org/records/4060432) and Freesound
 - Grenze Gotisch and Alegreya Sans fonts, SIL Open Font License 1.1
 
-Licence texts are in `public/` and ship with the game. Models, interface art, sound and music are made by code in this repository.
+Licence texts are in `public/` and ship with the game. Models and interface art are made by code in this repository. The music is written note by note and the effects are designed layer by layer in [tools/audio](tools/audio/README.md).
