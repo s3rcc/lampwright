@@ -13,11 +13,11 @@ const rite = (p) => { p.tr = 0; const c = p.col, D = (T(p).has('rite') ? 8 : 4),
 export default {
   name: 'Odo', title: 'The Drowned Cantor', weapon: 'Chain Censers', arm: 'censers', role: 'Area', icon: 'bell', cost: 90, size: 1.07, rate: [3, 3, 3, 5],
   line: 'The choir drowned. I kept the time.', blurb: 'More Lumen than anyone. Drifts slowly through the crowd while the whole floor catches fire.',
-  base: { life: 105, lumen: 80, speed: 6.5, regen: 5.2 },
+  base: { life: 105, lumen: 80, speed: 6.5, regen: 5.2, armor: 0.08 },
   trait: { name: 'Incense', icon: 'haze', max: 14, d: 'Every hit thickens the Incense. When it is full the Rite begins: for 4 s everything around you burns for 11 each pulse, and you regain Lumen.', hit: (p) => { if (!p.riteZ && gain(p, 1)) rite(p); } },
   combo: 4, range: 3.6, castCd: 3,
   sk: {
-    attack: ['Four Wide Arcs', 'The fourth swings nearly all the way round.'], special: ['Boomerang Censer', 'Out, and back through everything again.'], cast: ['Hanging Censer', 'A wide bed of coals. Standing in it restores Lumen.'], dash: ['Drift', 'Glide as smoke, leaving embers behind you.'],
+    attack: ['Four Wide Arcs', 'The fourth swings nearly all the way round.'], special: ['Boomerang Censer', 'Out, and back through everything again.'], cast: ['Hanging Censer', 'A wide bed of coals. Standing in it restores Lumen.'], dash: ['Drift', 'A slow glide as smoke, untouchable all the way, leaving embers behind you.'],
     omA: ['Procession', 18, 0.6, 'Three censers circle you for 4 s.'], omS: ['Row of Pillars', 22, 0.7, 'Five pillars of fire.'], omC: ['Vespers', 28, 0.7, 'Three rings of flame roll outward, 48 damage each.'],
   },
   aspects: [aspect('base', 'Votive Pair', 'Cast damage +25%.', (s) => { s.cast += 0.25; }, 0xff7a30, 0), aspect('incense', 'Sweet Smoke', 'Lumen regenerates 40% faster. Ω damage +10%.', (s) => { s.lumRegen += 2.2; s.omega += 0.1; }, 0xffa6c8), aspect('drown', 'Drowned Bells', 'Reach +20%, knockback +40%. Attack speed -8%.', (s) => { s.reach += 0.2; s.kb += 0.4; s.atkSpeed -= 0.08; }, 0x2f9bff)],
@@ -30,6 +30,7 @@ export default {
     { name: 'The Chains', icon: 'attack', nodes: [node('a1', 'Heavier Coals', 'Attack deals +10% damage.', (s) => { s.attack += 0.1; }, 20), node('a2', 'Longer Chain', 'Reach +10%.', (s) => { s.reach += 0.1; }, 40), node('a3', 'Double Peal', 'Boomerang Censer deals +40% damage.', (s) => { s.special += 0.4; }, 75)] },
     { name: 'The Rite', icon: 'haze', nodes: [node('b1', 'Deep Font', '+20 max Lumen.', (s) => { s.maxLumen += 20; }, 20), node('b2', 'Wide Nave', 'The Rite reaches 0.9 paces further.', (s) => { s.f_nave = 0.9; }, 40), node('b3', 'Quick Kindling', 'The Rite needs 10 hits, not 14.', (s) => { s.trMax -= 4; }, 75)] },
     { name: 'The Bells', icon: 'bell', nodes: [node('c1', 'Banked Coals', 'Cast deals +15% damage and reaches 10% further.', (s) => { s.cast += 0.15; s.castR += 0.1; }, 20), node('c2', 'Quick to Dawn', 'Nova charges 15% faster.', (s) => { s.novaGain += 0.15; }, 40), node('c3', 'Learn Requiem', 'A second Nova to choose from.', () => {}, 75)] },
+    { name: 'The Vestments', icon: 'shield', nodes: [node('d1', 'Lead Hem', '+4% Defense.', (s) => { s.armor += 0.04; }, 20), node('d2', 'Evensong', 'Restore 4 life after every chamber.', (s) => { s.roomHeal += 4; }, 40), node('d3', 'Already Drowned', 'Below 40% life, take 25% less damage.', (s) => { s.lowGuard = Math.max(s.lowGuard || 0, 0.25); }, 75)] },
   ],
   *attack(p, n) { face(p); p.lunge(4.5); const s = n % 2 ? 1 : -1, last = n === 3; pose(p, s > 0 ? duo([-1.2, 0.9], [-0.4, -0.5], 0.9) : duo([-0.4, 0.5], [-1.2, -0.9], -0.9), 28); yield* w(p, last ? 0.12 : 0.07); pose(p, s > 0 ? duo([-1.5, -0.8], [-0.4, -0.5], -0.9) : duo([-0.4, 0.5], [-1.5, 0.8], 0.9), 34); swing(p, { dmg: last ? 30 : 16, arc: last ? 4.6 : 3.1, r: last ? 4 : 3.6, r0: 1.4, dir: -s, kb: last ? 10 : 4, heavy: last, pc: last ? 1.2 : 0.75, d: 0.28, tilt: 0.12 * s, p: 0.85 }); audio.play('fire', { v: 0.25, p: 1.4 }); if (T(p).has('trail')) for (let i = -1; i < 2; i++) zone({ x: p.x + Math.sin(p.yaw + i * 0.7) * 2.8, z: p.z + Math.cos(p.yaw + i * 0.7) * 2.8, r: 0.9, dur: 1.8, every: 0.4, own: 0, dmg: 5, c: col(p, 'attack') }); yield* w(p, last ? 0.27 : 0.16); },
   *special(p) { face(p); pose(p, duo([-0.4, 0.5], [0.8, -0.6], -0.8), 34); yield* w(p, 0.09); pose(p, duo([-0.4, 0.5], [-1.6, 0], 0.6), 40); audio.play('throw', { v: 0.7, p: 0.8 }); const c = col(p, 'special'); for (const o of T(p).has('twinb') ? [-0.3, 0.3] : [0]) bolt(p, { off: o, src: 'special', sp: 25, acc: -62, minSp: -99, ret: 0.4, life: 1.5, dmg: 26, r: 0.65, size: 0.6, pierce: 99, kb: 5, pc: 0.9, lit: 1, wall: false, draw: (q) => { fx.beam(p.x, 1.1, p.z, q.x, q.y, q.z, 0.09, C.gold, 0.7); if (rnd() < 0.4) fx.burst({ n: 1, x: q.x, z: q.z, c, sp: 1.5, kind: 0, size: 0.16, grav: -2 }); } }); yield* w(p, 0.22); },
@@ -42,7 +43,7 @@ export default {
     void z;
   },
   /** he does not run. he is simply further along */
-  dash: { t: 0.32, v: 16.5, inv: 0.36, cd: 0.55, n: 1,
+  dash: { style: 'Glide', t: 0.42, v: 14, inv: 0.47, cd: 0.8, n: 1,
     start(p) { p.trailT = 0; fx.burst({ n: 8, x: p.x, z: p.z, y: 0.8, c: [0.3, 0.24, 0.24], kind: 2, size: 0.8, sp: 2, up: 1, life: 0.8, a: 0.45 }); },
     during(p, dt) { const u = T(p).has('under'); p.trailT -= dt; fx.burst({ n: 1, x: p.x, z: p.z, y: rand(0.3, 1.4), rad: 0.3, c: [0.32, 0.26, 0.28], kind: 2, size: 0.7, sp: 0.6, up: 0.5, life: 0.7, a: 0.4 }); if (u) draw(p.x, p.z, 5, 40 * dt); if (p.trailT <= 0) { p.trailT = 0.1; const c = p.slotCol.dash || p.col; zone({ x: p.x, z: p.z, r: 1.15, own: 0, dur: 1.7, every: 0.35, dmg: u ? 14 : 7, src: 'zone', c, draw: (z, k, a) => blaze(z, 1.1, c, a * 0.8) }); } } },
   *dashAttack(p) { p.lunge(4); const c = col(p, 'attack'); pose(p, duo([-1.4, 1.2], [-1.4, -1.2], 0, 0.1), 40); let k = 0; swing(p, { dmg: 30, arc: TAU, r: 3.9, r0: 1.3, kb: -7, heavy: true, pc: 1.1, d: 0.34, p: 0.8 }); audio.play('fire', { v: 0.4, p: 1.2 }); fx.wave(p.x, p.z, 4, c, 0.35); while (k < 0.3) { k += G.dt * p.aspd; p.spin = (k / 0.3) * TAU; yield; } p.spin = 0; },
@@ -62,7 +63,7 @@ export default {
       dr0: { icon: 'tide', name: 'Drowned Man\'s Oath', d: '<b>+25</b> max Lumen. Every <b>5th</b> hit is a surge of water for <b>34</b> damage.', st: (s) => { s.maxLumen += 25; }, hit: (e, d, src) => { const p = G.player; p.drN = (p.drN || 0) + 1; if (p.drN < 5) return; p.drN = 0; status.surge(e, 34, angOf(e.x - p.x, e.z - p.z)); } },
       dr1: { icon: 'vial', name: 'Breathing Water', d: '<b>+3</b> Lumen each second. Ω moves cost <b>12%</b> less.', st: (s) => { s.lumRegen += 3; s.omCost -= 0.12; } },
       dr2: { icon: 'well', name: 'The Pull', d: 'Foes near you are dragged closer, and close foes take <b>+15%</b> damage.', st: (s) => { s.near += 0.15; }, tick: (p, dt) => { if (G.run?.state === 'fight') draw(p.x, p.z, 6.5, 5 * dt); } },
-      dr3: { icon: 'drop', name: 'Cold Blood', d: 'Take <b>8%</b> less damage. Every <b>30</b> Lumen spent on Ω restores <b>3</b> life.', st: (s) => { s.armor += 0.08; }, omega: (p) => { p.drL = (p.drL || 0) + (p.lastCost || 20); while (p.drL >= 30) { p.drL -= 30; heal(3); } } },
+      dr3: { icon: 'drop', name: 'Cold Blood', d: '<b>+8%</b> Defense. Every <b>30</b> Lumen spent on Ω restores <b>3</b> life.', st: (s) => { s.armor += 0.08; }, omega: (p) => { p.drL = (p.drL || 0) + (p.lastCost || 20); while (p.drL >= 30) { p.drL -= 30; heal(3); } } },
       drc: { cap: 1, icon: 'eclipse', name: 'High Tide', d: 'Every Ω move sends out a wave: <b>85</b> damage within 6 paces.', omega: (p) => { later(0.08, () => { audio.play('water', { v: 0.8 }); fx.px('splash', p.x, 0.05, p.z, C.tide, 0.09); fx.wave(p.x, p.z, 6, C.tide, 0.5, 0.3, 1.5); hitCircle(p.x, p.z, 6, 85, 'burst', { c: C.tide }); }); } } } },
   },
 };

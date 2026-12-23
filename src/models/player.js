@@ -1,4 +1,4 @@
-// How the six Lampwrights move. A motion set: hold (the arms at rest), idle, run, dash, cast, nova, dead, and how loud the feet are.
+// How the seven Lampwrights move. A motion set: hold (the arms at rest), idle, run, dash, cast, nova, dead, and how loud the feet are.
 // Attack poses live with the moves themselves (game/heroes/*.js) and are laid on top through p.pose.
 export { heroDef, BODY } from './heroes.js';
 const S = Math.sin, K = Math.cos, A = Math.abs, M = Math.max;
@@ -74,6 +74,17 @@ export const MOTION = {
     cast: (r) => { r.set('torso', 0.5, 0, 0); r.set('armR', -1.7, 0, 0.25); r.set('armL', -1.7, 0, -0.25); r.set('foreR', -0.3); r.set('foreL', -0.3); r.set('legL', -0.8); r.set('shinL', 0.9); r.pos('hips', 0, -0.12, 0); }, nova: (r) => { r.set('torso', -0.35); r.set('armR', -0.7, 0, -1.3); r.set('armL', -0.7, 0, 1.3); r.set('foreR', -1.4); r.set('foreL', -1.4); r.set('head', -0.4); r.set('legL', -0.5, 0, 0.25); r.set('legR', 0.2, 0, -0.25); r.set('shinL', 0.5); },
     dead: (r, t) => { const k = Math.min(1, t * 2.2); r.set('hips', -1.35 * k, 0, 0); r.pos('hips', 0, -0.52 * k, 0); r.set('torso', 0.25); r.set('head', 0.5, 0.3, 0); r.set('armR', -0.4, 0, -1.2); r.set('armL', -0.4, 0, 1.2); r.set('legL', -0.3, 0, 0.2); r.set('shinL', 0.8 * k); r.set('legR', 0.1, 0, -0.2); r.set('shinR', 0.4 * k); },
     step: { t: 0.25, v: 0.55, p: 0.88 },
+  },
+  /** a lifetime on a deck that moves: rolls from the hips, stands on the pole as much as on her feet */
+  nerys: {
+    hold(r, p, t, m) { if (m > 0.1) { r.set('armR', 0.3, 0, -0.3); r.set('foreR', -0.7); r.set('wR', 0.62, -0.12, 0); r.set('armL', -0.45, 0, -0.1); r.set('foreL', -0.7); } else { r.set('armR', -1.25, 0, -0.35); r.set('foreR', -0.55); r.set('wR', 0.26, 0, 0.12); r.set('armL', 0.1, 0, 0.55); r.set('foreL', -1.5, 0, -0.5); } },
+    idle(r, p, t) { const s = S(t * 1.1); stand({ rate: 1.8, breath: 0.018, torso: [0.04, 0.12, 0.05 + s * 0.03], turn: 0.12, hip: [0.05 + s * 0.02, -0.07 - s * 0.02], legL: [0.02, 0.3, 0.02], legR: [-0.22, -0.35, -0.14], knee: [0.03, 0.34], head: [0.02, 0.15, -0.04 - s * 0.02] })(r, p, t); },
+    run: stride({ f: 11.4, a: 0.88, lift: 1.05, bob: 0.085, lean: 0.24, sway: 0.2, twist: 0.14, roll: 0.07, side: 0.03, open: 0.06, arm: 0.12, armL: 3, fore: 0.1, chest: 0.1 }),
+    dash: (r) => { r.set('hips', 0.6, -0.35, 0); r.set('torso', 0.35, 0.3, 0); r.set('head', -0.55, 0, 0); r.set('armR', 0.75, 0, -0.35); r.set('foreR', -0.2); r.set('wR', 2.4, 0, 0); r.set('armL', -1.5, 0, 0.3); r.set('foreL', -0.2); r.set('legL', -1.2); r.set('shinL', 0.7); r.set('legR', 0.85); r.set('shinR', 0.35); },
+    cast: (r) => { r.set('hips', 0.35); r.pos('hips', 0, -0.2, 0); r.set('torso', 0.5, -0.4, 0); r.set('head', -0.5, 0.3, 0); r.set('armL', -1.5, 0, 0.1); r.set('foreL', 0); r.set('armR', 0.3, 0, -0.7); r.set('legL', -1.3); r.set('shinL', 1.3); r.set('legR', 0.3); r.set('shinR', 0.9); }, nova: (r) => { r.set('armR', -2.9, 0, -0.25); r.set('foreR', -0.1); r.set('wR', 0.2); r.set('armL', -2.7, 0, 0.5); r.set('torso', -0.3); r.set('head', -0.35); r.set('legL', -0.3, 0, 0.15); r.set('legR', 0.25, 0, -0.15); },
+    /** down on one knee, still holding the pole up */
+    dead: (r, t) => { const k = Math.min(1, t * 1.3); r.pos('hips', 0, -0.44 * k, 0); r.set('hips', 0.12 * k, 0, 0.06 * k); r.set('torso', 0.42 * k); r.set('head', 0.6 * k); r.set('legL', -1.55 * k, 0, 0.1); r.set('shinL', 1.6 * k); r.set('legR', -0.2 * k); r.set('shinR', 1.95 * k); r.set('armR', -1.7, 0, -0.2); r.set('foreR', -0.5); r.set('wR', 0.1); r.set('armL', -0.3, 0, 0.2); r.set('foreL', -0.4); },
+    step: { t: 0.28, v: 0.6, p: 0.8 },
   },
 };
 

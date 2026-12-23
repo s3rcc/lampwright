@@ -1,4 +1,4 @@
-// The six Lampwrights. One hero, one weapon: each has its own numbers, trait, moves, Novas, Aspects, Techniques, Callings and Mastery.
+// The seven Lampwrights. One hero, one weapon: each has its own numbers, trait, moves, Novas, Aspects, Techniques, Callings and Mastery.
 // heroes/<id>.js holds everything about one of them; this file knows which are awake, what they have learned, and how to read an old save.
 import { G } from '../core/state.js';
 import maren from './heroes/maren.js';
@@ -7,8 +7,9 @@ import bram from './heroes/bram.js';
 import ilse from './heroes/ilse.js';
 import odo from './heroes/odo.js';
 import tove from './heroes/tove.js';
+import nerys from './heroes/nerys.js';
 
-export const HEROES = { maren, sorrel, bram, ilse, odo, tove };
+export const HEROES = { maren, sorrel, bram, ilse, odo, tove, nerys };
 /** every calling and every step of one, by id */
 export const CALLINGS = {}, STEP = {}, NOVAS = {};
 for (const id in HEROES) {
@@ -29,7 +30,7 @@ export const novasOf = (id, s = G.save) => { const l = Object.keys(HEROES[id].no
 export const novaOf = (id, s = G.save) => { const l = novasOf(id, s), n = mine(id, s).nova; return HEROES[id].novas[l.includes(n) ? n : l[0]]; };
 /** nodes of a branch are learned in order. 'have' | 'next' | 'far' */
 export const nodeState = (id, n, s = G.save) => { const L = mine(id, s).learned, i = +n.id[1]; return L.includes(n.id) ? 'have' : i === 1 || L.includes(n.id[0] + (i - 1)) ? 'next' : 'far'; };
-export const NODES = 9;
+export const NODES = 12;
 
 // ------------------------------------------------------------ old saves: six weapons in one pair of hands become six pairs of hands
 const FROM = { staff: 'maren', daggers: 'sorrel', cleaver: 'bram', bow: 'ilse', censers: 'odo', fists: 'tove' };

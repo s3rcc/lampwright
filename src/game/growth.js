@@ -24,7 +24,7 @@ export const SPARK = {
   quick: { name: 'Quick Fuse', icon: 'bolt', v: 0.05, path: 'reaver', d: (v) => `<b>+${pc(v)}</b> attack speed.`, st: (s, v) => { s.atkSpeed += v; } },
   fleet: { name: 'Light Feet', icon: 'speed', v: 0.04, d: (v) => `Move <b>${pc(v)}</b> faster.`, st: (s, v) => { s.speed += v; } },
   stout: { name: 'Thick Wax', icon: 'heart', v: 8, path: 'keeper', d: (v) => `<b>+${Math.round(v)}</b> max life.`, st: (s, v) => { s.maxHp += Math.round(v); } },
-  skin: { name: 'Tin Coat', icon: 'shield', v: 0.03, path: 'keeper', d: (v) => `Take <b>${pc(v)}</b> less damage.`, st: (s, v) => { s.armor += v; } },
+  skin: { name: 'Tin Coat', icon: 'shield', v: 0.03, path: 'keeper', d: (v) => `<b>+${pc(v)}</b> Defense.`, st: (s, v) => { s.armor += v; } },
   slip: { name: 'Slippery', icon: 'cloak', v: 0.03, d: (v) => `<b>${pc(v)}</b> chance to dodge.`, st: (s, v) => { s.dodge += v; } },
   calm: { name: 'Clear Head', icon: 'calm', v: 0.14, path: 'keeper', d: (v) => `Afflictions end <b>${pc(v)}</b> sooner.`, st: (s, v) => { s.tough = (s.tough || 0) + v; } },
   deep: { name: 'Deep Reservoir', icon: 'vial', v: 8, path: 'star', d: (v) => `<b>+${Math.round(v)}</b> max Lumen and +${n1(v / 16)} each second.`, st: (s, v) => { s.maxLumen += Math.round(v); s.lumRegen += v / 16; } },
@@ -35,7 +35,7 @@ export const SPARK = {
   mend: { name: 'Fresh Oil', icon: 'spring', v: 12, d: (v) => `Restore <b>${Math.round(v)}</b> life now, and 1 after each chamber.`, st: (s) => { s.roomHeal += 1; }, now: (v) => heal(v) },
 };
 /** which Sparks suit which Calling */
-const KIND = { keeper: 'keeper', wall: 'keeper', engine: 'keeper', cantor: 'star', drowned: 'star', star: 'star', fletcher: 'star', reaver: 'reaver', reaper: 'reaver', shadow: 'reaver', stalker: 'reaver', magpie: 'reaver' };
+const KIND = { keeper: 'keeper', wall: 'keeper', engine: 'keeper', cantor: 'star', drowned: 'star', star: 'star', fletcher: 'star', reaver: 'reaver', reaper: 'reaver', shadow: 'reaver', stalker: 'reaver', magpie: 'reaver', whaler: 'reaver', tidewife: 'star' };
 export const suits = (id, path) => !!SPARK[id].path && SPARK[id].path === KIND[path];
 export const sparkVal = (k) => SPARK[k.id].v * SM[k.rar];
 export const sparkText = (k) => SPARK[k.id].d(sparkVal(k));

@@ -19,6 +19,7 @@ import { addFolk, react, lineOf, meet } from './folk.js';
 import { track } from './quests.js';
 import { newRun, setArena, place, transition, warmFoes, pedestal, drop, spring, give, rollBoonStar, canRaise, addAsh, addShard, openDoors } from './run.js';
 import { enterHub } from './hub.js';
+import { ENTER, checkpoint, forget } from './checkpoint.js';
 import { rgb, irand, pick, chance, shuffle, rand } from '../core/utils.js';
 
 /** how far up. Endless opens once somebody has stood on the roof */
@@ -41,14 +42,14 @@ const way = (a, t) => { G.run.doors = a.doors.map((d) => ({ d, t, open: false })
 
 // ------------------------------------------------------------ landings
 function gatehall() {
-  const r = G.run, a = base('rest', 'gallery', 'gatehall'); music.set('brass'); music.target = 0.3; G.ui.realmCard('The Ninefold Spire', LENGTH[r.rush.id].name + '. ' + pick(['The door shuts by itself', 'Warm stone. Something breathing', 'Take what the last one dropped'])); const S = a.spots, own = G.player.boons.length, l = [{ kind: 'boon', star: r.first || rollBoonStar([]) }, { kind: 'temper' }, { kind: 'boon', star: rollBoonStar([]) }]; void own;
+  checkpoint('gatehall'); const r = G.run, a = base('rest', 'gallery', 'gatehall'); music.set('brass'); music.target = 0.3; G.ui.realmCard('The Ninefold Spire', LENGTH[r.rush.id].name + '. ' + pick(['The door shuts by itself', 'Warm stone. Something breathing', 'Take what the last one dropped'])); const S = a.spots, own = G.player.boons.length, l = [{ kind: 'boon', star: r.first || rollBoonStar([]) }, { kind: 'temper' }, { kind: 'boon', star: rollBoonStar([]) }]; void own;
   S.gifts.forEach(([x, z], i) => pedestal(x, z, l[i])); cresset(S.who, 'Take all three. You will want them. The first floor is awake.'); toFloor(a);
 }
 /** the way up is barred by nothing but the smell */
 function toFloor(a) { const r = G.run, id = deal(r), known = G.save.met[id]; way(a, { icon: 'skull', c: 0xff3a50, type: 'boss', reward: null, label: `Floor ${r.floor + 1}: ${known ? bossInfo(id).name : 'something large'}`, sub: known ? bossInfo(id).title || 'It is waiting' : 'You have not met this one', go: enterFloor }); }
 function cresset([x, z, yaw], hail) { const n = addFolk('cresset', x, z, yaw, { see: 7, hail }); G.interactables.push({ x: x + Math.sin(yaw), z: z + Math.cos(yaw), r: 2.2, label: n.c.name, sub: 'Talk', own: 1, n, act: () => { meet('cresset'); react(n, 'bye'); } }); }
 function landing(want) {
-  const r = G.run, T = HALLS[r.rush.n === 3 ? Math.min(2, r.floor) : Math.floor((r.floor % 9) / 3)], kind = typeof want === 'string' ? want : pick(['loft', 'stair', 'eye'].filter((k) => k !== r.kinds[r.kinds.length - 1])); r.kinds.push(kind); const a = base('rest', T, kind); music.set('brass'); music.target = 0.25; const S = a.spots; G.ui.roomTag(ROOMS[kind]);
+  checkpoint('landing', typeof want === 'string' ? want : null); const r = G.run, T = HALLS[r.rush.n === 3 ? Math.min(2, r.floor) : Math.floor((r.floor % 9) / 3)], kind = typeof want === 'string' ? want : pick(['loft', 'stair', 'eye'].filter((k) => k !== r.kinds[r.kinds.length - 1])); r.kinds.push(kind); const a = base('rest', T, kind); music.set('brass'); music.target = 0.25; const S = a.spots; G.ui.roomTag(ROOMS[kind]);
   // one gift of three: take one and the others go out
   const l = [{ kind: 'boon', star: rollBoonStar([]), bonus: 0.2 }, pick([{ kind: 'temper' }, ...(canRaise() ? [{ kind: 'dust' }] : []), { kind: 'heart' }]), { kind: 'boon', star: null }]; if (r.tempers >= 3 && l[1].kind === 'temper') l[1] = { kind: 'heart' }; do l[2].star = pick(Object.keys(STARS)); while (l[2].star === l[0].star); const its = []; S.gifts.forEach(([x, z], i) => its.push(pedestal(x, z, l[i], () => { for (const o of its) if (G.interactables.includes(o)) { fx.burst({ n: 14, x: o.x, z: o.z, y: 1.4, c: o.c, sp: 3, up: 4, life: 0.8 }); drop(o); } })));
   for (const it of its) it.sub = `Take one of the three. ${it.sub}`; a.prop('spring', S.well[0], S.well[1], 0, 1, 1.6); spring(...S.well); if (r.floor % 2 || r.gold > 260) stall(S.who); else cresset(S.who, pick(['Two more breaths. Then go.', 'You are bleeding on my stairs. Good. They were dusty.', 'I have carried this fire to the fifth floor. My knees would not go further.', 'They can hear you resting.'])); toFloor(a);
@@ -62,7 +63,7 @@ function stall([x, z, yaw]) {
 
 // ------------------------------------------------------------ floors
 function enterFloor() {
-  const r = G.run; r.bossId = deal(r); r.floor++; const th = HALLS[act(r)], a = base('boss', th, 'boss'); a.doorsVisible(false); r.doors = []; r.fightT0 = G.runStats.time; music.set('brass'); music.target = 0.2; G.ui.floorTag(r.floor, r.rush.n, THEMES.spire[th].name); warmFoes([...parts(r.bossId), ...(CALLS[r.bossId] || [])]);
+  checkpoint('floor'); const r = G.run; r.bossId = deal(r); r.floor++; const th = HALLS[act(r)], a = base('boss', th, 'boss'); a.doorsVisible(false); r.doors = []; r.fightT0 = G.runStats.time; music.set('brass'); music.target = 0.2; G.ui.floorTag(r.floor, r.rush.n, THEMES.spire[th].name); warmFoes([...parts(r.bossId), ...(CALLS[r.bossId] || [])]);
 }
 /** called by run.js once the death itself has played out */
 export function floorDown(b) {
@@ -74,6 +75,7 @@ function roof() {
   const r = G.run; r.state = 'won'; G.cutscene = 0; G.player.inv = 99; music.set('dawn'); music.target = 0.8; R.satT = 1.12; audio.play('nova'); fx.wave(0, 0, 20, HEAT, 1.5, 0.2, 2); for (let i = 0; i < 12; i++) later(i * 0.16, () => { fx.light(0, 5, 0, HEAT, 20, 1.2, 5); fx.burst({ n: 30, x: rand(-6, 6), z: rand(-6, 6), y: 0.2, c: chance(0.5) ? HEAT : C.gold, sp: 3, up: 9, grav: -1, life: 2 }); }); later(2.2, () => over(true));
 }
 export function over(won) {
-  const r = G.run, s = G.save, st = G.runStats; Object.assign(st, { won, time: won ? st.end : st.time, climb: r.rush.id, floor: r.floor, of: r.rush.n, diff: r.diff, down: won ? r.floor : Math.max(0, r.floor - 1), order: r.order.slice(0, r.floor), record: s.rush.best[r.rush.id] || 0 }); check(); store(); G.ui.climbEnd(st, () => { R.satT = 1; transition(() => enterHub('spire')); });
+  forget(); const r = G.run, s = G.save, st = G.runStats; Object.assign(st, { won, time: won ? st.end : st.time, climb: r.rush.id, floor: r.floor, of: r.rush.n, diff: r.diff, down: won ? r.floor : Math.max(0, r.floor - 1), order: r.order.slice(0, r.floor), record: s.rush.best[r.rush.id] || 0 }); check(); store(); G.ui.climbEnd(st, () => { R.satT = 1; transition(() => enterHub('spire')); });
 }
+Object.assign(ENTER, { gatehall, landing, floor: enterFloor });
 G.climbTest = (k) => transition(() => (ROOMS[k] ? landing(k) : enterFloor()));

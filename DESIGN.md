@@ -11,7 +11,7 @@ the world, characters, names, art and music are original.
 The Sun did not set. It was *drowned*. Orrhal, the Tide King, dragged it into the Underdeep,
 and every star that dived after it went dark.
 
-You are one of **six Lampwrights**, Maren first among them. Your lantern can still hold a spark, and the fallen
+You are one of **seven Lampwrights**, Maren first among them. Your lantern can still hold a spark, and the fallen
 stars will lend you theirs. Go down through three drowned realms, reach the King, and relight the Sun.
 When you die, your lantern gutters and you wake in the **Lamphouse**, a little warmer than before.
 
@@ -64,7 +64,8 @@ Heartwick (+max life), Lumen Vial (+max Lumen), Glints (gold), Ash / Starshard (
 
 - **Life** 80 to 140 by hero. No natural regeneration. **Second Wick** revives once per charge.
 - **Lumen** 50 to 80 by hero. Ω moves spend it; it refills slowly, faster once out of combat.
-- **Dash**: 0.20 s with invulnerability, cancels any action. Sprint while held.
+- **Dash**: cancels any action and cannot be hit while it lasts. Style, distance and cooldown belong to the hero (see 5). Sprint while held.
+- **Defense**: a share taken off every blow, 0 to 14% by hero, raised by Mastery, Sparks, Kindlings and Callings, 60% at most. Shown on the hero page and the pause page.
 - **Ω moves**: hold to channel. Movement slows, a ring fills, release at full to unleash.
 - **Nova**: charges from damage dealt. Each hero has two of their own.
 - **Armour** (gold bar) prevents stagger until broken. Bosses never stagger, they have phases.
@@ -78,7 +79,7 @@ knockback. Crits and kills scale each.
 
 ---
 
-## 5. The six Lampwrights (one hero, one weapon)
+## 5. The seven Lampwrights (one hero, one weapon)
 
 A hero and a weapon are one thing. Nobody can carry another's weapon; choosing how to fight means choosing who goes down.
 
@@ -90,15 +91,28 @@ A hero and a weapon are one thing. Nobody can carry another's weapon; choosing h
 | **Ilse**, the Winter Archer | Sunstring | 85 / 60 / 7.1 | *Focus*: far hits add damage, being hurt breaks it | Three Arrows | Cone Volley | Hunting Post | Vault |
 | **Odo**, the Drowned Cantor | Chain Censers | 105 / 80 / 6.5 | *Incense*: hits fill it, full begins the Rite | Four Wide Arcs | Boomerang Censer | Hanging Censer | Drift |
 | **Tove**, the Stoker | Furnace Fists | 115 / 50 / 7.2 | *Heat*: hits build speed, then an overheat that burns | Relentless | Uppercut | Pressure Boiler | Boiler Kick |
+| **Nerys**, the Ferrykeeper | Tidepike | 110 / 55 / 6.9 | *Tide*: hits with the point, more than 2 paces away, fill it; full, the next Attack breaks as a wave | Stab, Stab, Sweep | Harpoon | Ferry Lamp | Slack Line |
+
+**Defense and dashes.** Each dash is a different answer to danger; distances differ by no more than two to one.
+
+| Hero | Defense | Dash style | Paces | Charges | Cooldown |
+|---|---|---|---|---|---|
+| Maren | 6% | Step: short and even | 5.1 | 1 | 0.45 s |
+| Sorrel | 0%, 6% dodge | Blink: gone and there | 4.1 | 2 | 0.6 s |
+| Bram | 14% | Charge: slow to start, shoves foes | 6.8 | 1 | 0.85 s |
+| Ilse | 2% | Leap: over everything | 7.3 | 1 | 0.7 s |
+| Odo | 8% | Glide: long and slow | 5.9 | 1 | 0.8 s |
+| Tove | 10% | Kick: tiny, back at once | 3.7 | 1 | 0.28 s |
+| Nerys | 10% | There and back: the second dash hauls her to where the first began | 5.1 | 2 | 0.65 s |
 
 Every hero also owns three Ω moves, a dash attack and two Novas. Maren and Sorrel are awake from the start; the others cost Ash.
 
-**What belongs to a hero, and lives in one file** (`src/game/heroes/<id>.js`): base stats, trait, moves, 2 Novas, 3 Aspects, 8 Techniques, 9 Mastery nodes, 2 Callings. `src/game/kit.js` holds the helpers they share, `src/game/heroes.js` the registry and the upgrade of old saves.
+**What belongs to a hero, and lives in one file** (`src/game/heroes/<id>.js`): base stats, trait, moves, 2 Novas, 3 Aspects, 8 Techniques, 12 Mastery nodes, 2 Callings. `src/game/kit.js` holds the helpers they share, `src/game/heroes.js` the registry and the upgrade of old saves.
 
 | Layer | Lasts | What it does |
 |---|---|---|
 | **Aspect** (3) | for good, Starshards | another make of the same weapon: a few stats and one rule |
-| **Mastery** (3 branches of 3) | for good, Ash | improves the hero; the third node of one branch wakes the second Nova |
+| **Mastery** (4 branches of 3, one of them Defense) | for good, Ash | improves the hero; the third node of one branch wakes the second Nova |
 | **Technique** (8) | one run | changes how a move works, not only its number |
 | **Calling** (2) | one run | who this hero becomes, see 7d |
 
@@ -268,6 +282,16 @@ Black iron, old bone and fire from below. Every floor is a boss, and the order i
 - Falling or giving up sets you down at the Spire's door.
 - Code: `src/game/rush.js` (rules), `src/world/spire.js` (rooms), `src/ui/home.js` and `spire.css` (menus).
 
+## 8c. Saving
+- **What is kept**: everything permanent, and one run under way. It lives in this browser; the player can save it to a file and load it on another machine (Settings).
+- **Checkpoints** (`src/game/checkpoint.js`): written as each chamber, landing or floor is entered. A checkpoint holds the run, the hero's build, the set-up (aspect, Nova, relic, cards, Vows, difficulty) and the random seed, so coming back builds the same place with the same foes, doors and gifts, from its beginning.
+- **Ways back**: Continue on the title, or either gate on the isle. Starting another run gives the old one up. Death, victory and Abandon clear it at once.
+- **No farming**: Ash and Starshards found since the checkpoint are taken back before the chamber is played again.
+- **Safety** (`src/core/save.js`): a spare copy is made each time a good save is opened and is used if the main one is damaged. Loaded files are checked field by field. The game says so once if the browser will not store anything.
+- **A server later**: storage is a "keeper" with `read`, `write` and `remove`. `useKeeper(server)` before `loadSave` is the only change the game needs; `read` may be asynchronous, and every write carries `rev` and `at` for deciding between two copies. Accounts and the server itself are not built.
+
+---
+
 ## 9. Models and art direction
 
 Look: *stained glass at the bottom of the sea.* Near-black surroundings, two-band cel light, ink outlines, one saturated accent per realm, HDR glow reserved for things that matter.
@@ -433,13 +457,13 @@ render them again.
 | Interface art is baked to 30 small images (715 KB), and the fight HUD uses no CSS filters | HUD repaints stay cheap |
 
 ```
-src/core    state, utils, input, audio (mixer, music director), save
+src/core    state, utils, input, audio (mixer, music director), save (and where it is kept)
 src/audio   the list of tracks and effect takes (the sound itself is in public/audio)
 src/render  renderer + post, materials, geometry builder, rig, effects
 src/models  player, enemies, bosses, props
 src/world   realms, themes, field (height, collision, routes), map generator, arena
 src/game    player, kit, heroes/ (one file each), blessings, combat, enemies, bosses, run, hub, meta,
-            rules (ranks, difficulty, omens), afflict, setpieces, growth
+            rules (ranks, difficulty, omens), afflict, setpieces, growth, checkpoint
 src/ui      HUD, menus, icons, portraits (style.css = layout, skin.css = materials, heroes.css = the hero pages, stations.css = stations and shared parts, cards.css = tarot cards, signposts, speech and the trade panel, touch.css = everything about phones)
 tools       ui-forge.js draws the interface art; `npm run bake:ui` writes src/assets/ui; bake:arcana, bake:icons and bake:portraits write their folders
             (needs the dev server on port 5199)

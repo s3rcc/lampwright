@@ -66,7 +66,7 @@ add('frost', 'fr_l', 'Meltwater', 'lumen', 2.6, (v) => `Restore <b>${F(v)}</b> m
 add('frost', 'fr_1', 'Brittle', null, 0.18, (v) => `Deal <b>+${P(v)}</b> damage to Chilled foes.`, { on: st((s, v) => { s.vsChill += v; }) });
 add('frost', 'fr_2', 'Shatterpoint', null, 60, (v) => `Freezing a foe deals <b>${I(v)}</b> more damage.`, { on: st((s, v) => { s.shatter += v; }) });
 add('frost', 'fr_3', 'Deep Winter', null, 0.7, (v) => `Freeze lasts <b>${F(v)}</b> s longer and needs 1 less stack.`, { on: st((s, v) => { s.freezeDur += v; s.freezeEarly += 1; }) });
-add('frost', 'fr_4', 'Ice Skin', null, 0.09, (v) => `Take <b>${P(v)}</b> less damage.`, { on: st((s, v) => { s.armor += v; }) });
+add('frost', 'fr_4', 'Ice Skin', null, 0.09, (v) => `<b>+${P(v)}</b> Defense.`, { on: st((s, v) => { s.armor += v; }) });
 add('frost', 'fr_5', 'Absolute Zero', null, 110, (v) => `Freezing a foe bursts for <b>${I(v)}</b> area damage and Chills all it hits.`, { on: (v) => ({ freeze: (e) => { fx.wave(e.x, e.z, 4, C.frost, 0.5, 0.25, 1.5); audio.play('shatter', { x: e.x, z: e.z }); eachIn(e.x, e.z, 4, (q) => { if (q !== e) { damageEnemy(q, v, 'burst', { c: C.frost }); status.chill(q, 2); } }); } }) }, leg);
 // ------------------------------------------------------------ MORWEN, Hex
 add('moth', 'mo_a', 'Dusk Edge', 'attack', 38, (v) => `Your Attack inflicts Hex, which bursts after 1 s for <b>${I(v)}</b> damage.`, { on: (v) => ({ hit: (e, d, src) => { if (src === 'attack') status.hex(e, v); } }) });

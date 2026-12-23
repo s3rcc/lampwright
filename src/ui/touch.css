@@ -33,3 +33,5 @@ body.cine :is(.acts, .vitals, .tr, .tl) { opacity: 0 !important; }
 .touch .marks .far { width: 34px; height: 34px; opacity: .85; box-shadow: 0 0 0 1.5px #c08a3e; } .touch .marks .far > .ic:first-child { width: 23px; height: 23px; } .touch .marks .far i { width: 9px; height: 12px; margin: -6px 0 0 -5px; } .touch .marks .foe { width: 28px; height: 28px; box-shadow: 0 0 0 1.5px #e0503e; } .touch .marks .foe > .ic:first-child { width: 19px; height: 19px; } .touch .marks .wn { width: 16px; height: 16px; } .touch .marks .name { font-size: 16px; } .touch .marks .ware { font-size: 17px; }
 .touch .voice { max-width: 200px; border-width: 9px; border-image-width: 18px; } .touch .voice b { font-size: 15px; } .touch .voice span { font-size: 14.5px; }
 @media (max-width: 560px) { .touch .bark { width: 84vw; top: calc(84px + var(--st)); } .touch.cine .bark { bottom: 22px; } .pad { width: 50%; height: 50%; } .touch .prompt { bottom: calc(206px + var(--sb)); } .touch .boss, .touch .boss.duo { top: calc(50px + var(--st)); width: 70vw; } .touch .card { top: 20%; } .touch .card small { max-width: 86vw; } }
+/* a dash that is not back yet */
+.acts button.wait { opacity: .45; }

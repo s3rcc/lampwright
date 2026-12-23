@@ -1,5 +1,5 @@
-// Six Lampwrights: how each is built and how each moves. A body is one mesh on up to 24 bones; a motion is a set of poses.
-// Tell them apart from the outline alone: a scarf, a hood, a headstone, antlers, a bell, a boiler.
+// Seven Lampwrights: how each is built and how each moves. A body is one mesh on up to 24 bones; a motion is a set of poses.
+// Tell them apart from the outline alone: a scarf, a hood, a headstone, antlers, a bell, a boiler, a sou'wester.
 import { Geo } from '../render/geo.js';
 import { TAU } from '../core/utils.js';
 import { arm } from './weapons.js';
@@ -125,8 +125,26 @@ export const BODY = {
     limbs(g, I, { a: 1.02, l: 0.9, r: 1.2, q: 1.22, sleeve: SHIRT, cuff: FLESH, cuff2: FLESH, hand: 0x4a3028, thigh: 0x3a4a5a, boot: 0x4a3024, boot2: 0x241612, ring: 0, foot: 0x2e1e18 }); for (const F of [I.shinL, I.shinR]) { g.b(F); g.box(0.15, 0.2, 0.05, { c: COPPER, c2: COPPER2, p: [0, -0.16, 0.09], t: [0.8, 1] }); }
     tail(g, I, [0.001, 0.001, 0.001, 0.001], TEAL, TEAL, 0.02, 0.02); lantern(g, I, 0xffb050, COPPER, 0.9);
   } },
+  // ------------------------------------------------------------ long yellow oilskin, a sou'wester with the brim down, a coil of rope over the shoulder, a silver plait to the waist
+  nerys: { bones: bones({ w: 1.04, h: 1.04, l: 1.02, a: 1.04, t: 1.0, lamp: [0.3, 0, 0.02] }), geo(g, I) {
+    const OIL = 0xf6c42c, OIL2 = 0xa8641a, KNIT = 0x24506a, KNIT2 = 0x122a3c, HAIR = 0xe4ecf4, HAIR2 = 0x8a9ab8, FLESH = 0x9c6446, ROPE = 0xe4d2a4, ROPE2 = 0x9a7a4a, SEA = 0x1f8a94, COAT = 0x1d6a80, COAT2 = 0x0e2c44;
+    g.b(I.hips); g.cyl(0.18, 0.22, 0.2, { c: KNIT2, p: [0, 0.01, 0] }, 11); g.cyl(0.225, 0.225, 0.07, { c: ROPE, c2: ROPE2, p: [0, 0.08, 0] }, 11); g.oct(0.06, { c: GOLD, p: [0, 0.08, 0.22] });
+    for (const s of [-1, 1]) g.box(0.13, 0.56, 0.32, { c: COAT, c2: COAT2, p: [s * 0.22, -0.23, -0.01], r: [0, 0, s * 0.2], t: [0.55, 0.7] }); g.cyl(0.055, 0.055, 0.1, { c: 0xe0553a, p: [-0.31, -0.02, 0.12], r: [0.3, 0, 0.3] }, 7); g.cyl(0.056, 0.056, 0.035, { c: 0xf4ead4, p: [-0.31, -0.02, 0.12], r: [0.3, 0, 0.3] }, 7);
+    g.b(I.skF); for (const s of [-1, 1]) g.box(0.15, 0.56, 0.04, { c: COAT, c2: COAT2, p: [s * 0.15, -0.25, 0.07], r: [-0.14, 0, s * 0.16], t: [0.75, 1] });
+    g.b(I.skB); g.ext([[-0.21, 0], [0.21, 0], [0.34, -0.7], [0.05, -0.74], [0, -0.5], [-0.05, -0.74], [-0.34, -0.7]], 0.05, { c: COAT, c2: COAT2, p: [0, 0.03, -0.1], r: [0.2, 0, 0] }); g.ext([[-0.3, -0.62], [0.3, -0.62], [0.33, -0.69], [-0.33, -0.69]], 0.06, { c: OIL, p: [0, 0.03, -0.1], r: [0.2, 0, 0] });
+    g.b(I.torso); g.lathe([[0.18, 0], [0.17, 0.14], [0.22, 0.34], [0.22, 0.46], [0.11, 0.58], [0.07, 0.62]], { c: OIL, c2: OIL2, s: [1, 1, 0.78] }, 12); g.box(0.13, 0.46, 0.03, { c: KNIT, c2: KNIT2, p: [0, 0.27, 0.165], r: [-0.06, 0, 0], t: [1.5, 1] }); for (const y of [0.16, 0.27, 0.38]) g.box(0.13, 0.03, 0.035, { c: 0xe8f0f0, p: [0, y, 0.17], r: [-0.06, 0, 0] }); g.cyl(0.105, 0.13, 0.13, { c: KNIT, c2: KNIT2, p: [0, 0.58, 0.01] }, 9);
+    for (const s of [-1, 1]) { g.box(0.09, 0.2, 0.05, { c: OIL, c2: OIL2, p: [s * 0.1, 0.5, 0.13], r: [-0.5, 0, s * 0.5] }); g.dome(0.125, { c: OIL, c2: OIL2, p: [s * 0.25, 0.46, 0], s: [1, 0.85, 1] }, 1.57, 9); }
+    // the coil: three turns of good line, worn like a sash
+    for (const [o, t] of [[0, 0.034], [0.055, 0.03], [-0.05, 0.03]]) g.tor(0.3, t, { c: o ? ROPE2 : ROPE, c2: ROPE2, p: [-0.02 + o, 0.27, 0.01], r: [0, 1.57 + o, 0.62], s: [0.82, 1, 1] }, TAU, 15);
+    g.b(I.head); g.sph(0.17, { c: FLESH, p: [0, 0.13, 0.01], s: [0.94, 1.08, 0.97] }, 13); g.cone(0.024, 0.05, { c: FLESH, p: [0, 0.115, 0.183], r: [1.57, 0, 0] }, 4); eyes(g, 0xb8f4ff, { y: 0.15, brow: 0xc8d4e0 }); g.box(0.08, 0.016, 0.02, { c: 0x6a3428, p: [0.008, 0.045, 0.158], r: [0, 0, 0.1] });
+    g.sph(0.18, { c: HAIR, c2: HAIR2, p: [0, 0.14, -0.035], s: [1.02, 1, 0.95] }, 11); for (const s of [-1, 1]) g.cone(0.05, 0.26, { c: HAIR, c2: HAIR2, p: [s * 0.155, 0.08, 0.07], r: [Math.PI, 0, s * 0.1] }, 5);
+    g.dome(0.208, { c: OIL, c2: 0xd88a1e, p: [0, 0.2, -0.02], s: [1, 0.95, 1.05] }, 1.57, 12); g.lathe([[0.2, 0.03], [0.3, -0.03], [0.35, -0.075], [0.335, -0.09], [0.2, 0]], { c: OIL, c2: OIL2, p: [0, 0.21, -0.07], r: [-0.2, 0, 0], s: [0.9, 1, 1.14] }, 13); g.tor(0.206, 0.018, { c: SEA, p: [0, 0.225, -0.025], r: [1.57, 0, 0] }, TAU, 12); g.oct(0.045, { c: GOLD, p: [0, 0.27, 0.185], s: [1, 1.2, 0.5] });
+    g.b(I.hair); g.tube([[0, -0.02, 0.0], [0, -0.14, -0.1], [0.03, -0.38, -0.13], [0.02, -0.66, -0.08]], 0.075, { c: HAIR, c2: HAIR2 }, 8, 0.045); for (const y of [-0.24, -0.42, -0.6]) g.sph(0.07, { c: HAIR, c2: HAIR2, p: [0.025, y, -0.125], s: [1, 0.8, 1] }, 7); g.tor(0.05, 0.02, { c: SEA, p: [0.02, -0.68, -0.08], r: [1.4, 0, 0] }, TAU, 7); g.cone(0.05, 0.14, { c: HAIR, c2: HAIR2, p: [0.02, -0.77, -0.07], r: [Math.PI, 0, 0] }, 5);
+    limbs(g, I, { a: 1.04, l: 1.02, r: 1.12, q: 1.08, sleeve: COAT, cuff: COAT, cuff2: COAT2, hand: FLESH, thigh: KNIT2, boot: 0x2c5a56, boot2: 0x16302e, ring: 0, foot: 0x16302e }); for (const F of [I.foreL, I.foreR]) { g.b(F); g.cyl(0.09, 0.095, 0.05, { c: OIL, p: [0, -0.23, 0] }, 8); } for (const F of [I.shinL, I.shinR]) { g.b(F); g.cyl(0.118, 0.108, 0.07, { c: 0x4a9a8c, p: [0, -0.02, 0] }, 9); }
+    tail(g, I, [0.001, 0.001, 0.001, 0.001], SEA, SEA, 0.02, 0.02); lantern(g, I, 0xffc050, 0x4a9a8c, 1.05);
+  } },
 };
 export function heroDef(id, aspect, bare) {
   const B = BODY[id]; return { bones: B.bones, outline: 0.03, geo: (I) => { const g = new Geo(); B.geo(g, I); if (!bare) arm(g, I.wR, I.wL, ARM[id], aspect.id, aspect.c); return g.build(); } };
 }
-const ARM = { maren: 'staff', sorrel: 'daggers', bram: 'cleaver', ilse: 'bow', odo: 'censers', tove: 'fists' };
+const ARM = { maren: 'staff', sorrel: 'daggers', bram: 'cleaver', ilse: 'bow', odo: 'censers', tove: 'fists', nerys: 'pike' };

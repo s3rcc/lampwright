@@ -11,12 +11,12 @@ const stag = (x, z, a, c, k = 1) => { const s = Math.sin(a), o = Math.cos(a); fx
 export default {
   name: 'Ilse', title: 'The Winter Archer', weapon: 'Sunstring', arm: 'bow', role: 'Ranged', icon: 'reach', cost: 60, size: 1.03, rate: [3, 4, 5, 2],
   line: 'Breathe out. Then let the light go.', blurb: 'Little life and a very long reach. Stay far away, stay untouched, and every arrow bites deeper.',
-  base: { life: 85, lumen: 60, speed: 7.1, regen: 4, st: (s) => { s.crit += 0.03; } },
+  base: { life: 85, lumen: 60, speed: 7.1, regen: 4, armor: 0.02, st: (s) => { s.crit += 0.03; } },
   trait: { name: 'Focus', icon: 'eye', max: 6, pips: 1, d: 'Attacks that hit a foe more than 5 paces away add Focus: +5% damage each, up to 6. Being hurt breaks it. It fades after 3 s without a hit.',
     hit: (p, e, d, src) => { if (src === 'attack') { if (gap(e, p.x, p.z) > 4.5) gain(p, 1); else p.trT = 0; } }, hurt: (p) => { p.tr = T(p).has('steady') ? Math.floor(p.tr / 2) : 0; }, tick: (p, dt) => { p.trT += dt; if (p.trT > 3 + (p.st.f_calm || 0)) p.tr = Math.max(0, p.tr - dt * 2); p.trAdd = Math.floor(p.tr) * 0.05; p.critB = p.st.f_heart && p.tr >= p.trMax ? 1 : 0; } },
   combo: 3, range: 13, castCd: 3.2,
   sk: {
-    attack: ['Three Arrows', 'Two quick, one heavy.'], special: ['Cone Volley', 'Seven arrows at close range. Pushes you back.'], cast: ['Hunting Post', 'Set a post that shoots by itself and slows whoever comes near it.'], dash: ['Vault', 'A long leap. Attack in the air to loose three piercing arrows.'],
+    attack: ['Three Arrows', 'Two quick, one heavy.'], special: ['Cone Volley', 'Seven arrows at close range. Pushes you back.'], cast: ['Hunting Post', 'Set a post that shoots by itself and slows whoever comes near it.'], dash: ['Vault', 'The longest leap of anyone. Attack in the air to loose three piercing arrows.'],
     omA: ['Full Draw', 14, 0.65, 'One shot that pierces everything.'], omS: ['Rain of Arrows', 24, 0.75, 'Arrows fall where you aim.'], omC: ['Hunter\'s Moon', 25, 0.6, 'The post shoots three foes at once and Marks them: +20% damage taken.'],
   },
   aspects: [aspect('base', 'Dawnbender', 'Damage to distant foes +15%.', (s) => { s.far += 0.15; }, 0xffd060, 0), aspect('hunter', 'Hart Hunter', 'Full Draw always crits. Attack -10%.', (s) => { s.f_omcrit = 1; s.attack -= 0.1; }, 0x7ce04a), aspect('hail', 'Hailstring', 'Cone Volley fires 4 more arrows and chills.', (s) => { s.f_hail = 4; }, 0x7fe8ff)],
@@ -29,6 +29,7 @@ export default {
     { name: 'The Bow', icon: 'attack', nodes: [node('a1', 'New String', 'Attack deals +10% damage.', (s) => { s.attack += 0.1; }, 20), node('a2', 'Broadheads', 'Critical chance +5%.', (s) => { s.crit += 0.05; }, 40), node('a3', 'Deep Lungs', 'Full Draw and Rain of Arrows deal +25% damage.', (s) => { s.omega += 0.25; }, 75)] },
     { name: 'The Hunt', icon: 'eye', nodes: [node('b1', 'Long Legs', 'Move 6% faster.', (s) => { s.speed += 0.06; }, 20), node('b2', 'Slow Heart', 'Focus lasts 2 s longer before it fades.', (s) => { s.f_calm = 2; }, 40), node('b3', 'Lit Already', 'Begin every chamber with a full Focus.', (s) => { s.f_start = 1; }, 75)] },
     { name: 'The Post', icon: 'mark', nodes: [node('c1', 'Tight Lashings', 'Hunting Post lasts 1.5 s longer.', (s) => { s.castDur += 1.5; }, 20), node('c2', 'Quick to Dawn', 'Nova charges 15% faster.', (s) => { s.novaGain += 0.15; }, 40), node('c3', 'Learn White Hart', 'A second Nova to choose from.', () => {}, 75)] },
+    { name: 'The Furs', icon: 'shield', nodes: [node('d1', 'Wolf Collar', '+4% Defense.', (s) => { s.armor += 0.04; }, 20), node('d2', 'Hard Winters', '+12 max life.', (s) => { s.maxHp += 12; }, 40), node('d3', 'Snowblind', '7% chance to dodge.', (s) => { s.dodge += 0.07; }, 75)] },
   ],
   draw: (r) => { r.set('torso', 0.05, -1.1, 0); r.set('head', 0, 1.0, 0); r.set('armL', -1.55, 0, 1.15); r.set('foreL', 0); r.set('wL', 1.55, 0, 0); r.set('armR', -1.5, 0, 0.9); r.set('foreR', -2.0); r.set('legL', -0.4, 0.3); r.set('legR', 0.45, -0.3); }, loose: (r) => { r.set('torso', 0.05, -1.15, 0); r.set('head', 0, 1.0, 0); r.set('armL', -1.55, 0, 1.15); r.set('wL', 1.55, 0, 0); r.set('armR', -1.2, 0, -0.9); r.set('foreR', -0.6); r.set('legL', -0.4, 0.3); r.set('legR', 0.45, -0.3); },
   *attack(p, n) { face(p); pose(p, this.draw, 36); yield* w(p, 0.11); face(p); pose(p, this.loose, 44); audio.play('arrow', { v: 0.6 }); p.lunge(-1.5); const L = n === 2, off = T(p).has('double') ? [-0.05, 0.05] : [0]; for (const o of off) bolt(p, { off: o, sp: 34, dmg: (L ? 32 : 21) * (off.length > 1 ? 0.75 : 1), r: 0.3, size: L ? 0.6 : 0.46, style: 'streak', life: 0.65, pierce: T(p).has('pierceA') ? 2 : 0, home: p.critB ? 5 : 0, boom: L && T(p).has('blastA') ? 1.8 : 0, kb: L ? 8 : 4, pc: L ? 1.2 : 0.8, soft: false }); yield* w(p, L ? 0.27 : 0.15); },
@@ -42,7 +43,7 @@ export default {
     lamp(p, { ...t, r: R, dmg: 5, every: 0.55, dur: 4.6, c, draw: (z, k, a, c, R) => look(z, k, a, R), tick: (z) => fire(z, om ? 3 : 1) });
     if (T(p).has('post')) { const q = { x: p.x * 2 - t.x, z: p.z * 2 - t.z }; G.arena.collide(q, 0.6); zone({ ...q, r: 1.8, own: 0, dur: 4.6, every: 0.7, draw: (z, k, a) => look(z, k, a * 0.8, 1.8), tick: (z) => fire(z, 1) }); }
   },
-  dash: { t: 0.23, v: 25, inv: 0.3, cd: 0.5, n: 1, window: 0.16,
+  dash: { style: 'Leap', t: 0.25, v: 29, inv: 0.3, cd: 0.7, n: 1, window: 0.16,
     start(p) { p.hop = 0.28; p.twirl = 0.26; },
     end(p) { fx.burst({ n: 5, x: p.x, z: p.z, y: 0.1, c: [0.24, 0.24, 0.26], kind: 2, size: 0.35, sp: 3, up: 1, life: 0.4, a: 0.35 }); } },
   *dashAttack(p) { const n = T(p).has('spring') ? 5 : 3; p.hop = Math.max(p.hop, 0.2); pose(p, (r) => { this.loose(r); r.set('legL', -1.2, 0.3); r.set('shinL', 1.5); r.set('legR', 0.7, -0.3); }, 60); yield* w(p, 0.02); face(p); audio.play('arrow', { v: 0.9, p: 1.1 }); for (let i = 0; i < n; i++) bolt(p, { off: (i - (n - 1) / 2) * 0.14, y: 1.3, sp: 38, dmg: 19, r: 0.32, size: 0.5, style: 'streak', life: 0.5, pierce: 2, kb: 5, pc: 0.6, soft: false }); yield* w(p, 0.2); },

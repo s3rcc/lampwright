@@ -13,7 +13,7 @@ const unseen = (p) => { p.tr = 0; p.sure = 1.5 + (T(p).has('shade') ? 1.2 : 0); 
 export default {
   name: 'Sorrel', title: 'The Candle Thief', weapon: 'Twin Snuffers', arm: 'daggers', role: 'Fast', icon: 'thief', cost: 0, size: 0.94, rate: [2, 5, 1, 2],
   line: 'I never stole a light that was being used.', blurb: 'Little life, two dashes, and knives in the back. Never stand where they are looking.',
-  base: { life: 80, lumen: 50, speed: 7.6, regen: 4, st: (s) => { s.crit += 0.04; s.dodge += 0.05; } },
+  base: { life: 80, lumen: 50, speed: 7.6, regen: 4, armor: 0, st: (s) => { s.crit += 0.04; s.dodge += 0.06; } },
   trait: { name: 'Shade', icon: 'cloak', max: 8, pips: 1, d: 'Critical hits and hits from behind gather Shade. At 8 you go unseen: every hit is critical for 1.5 s.', hit: (p, e, d, src, o, back, crit) => { if (p.sure <= 0 && (back || crit) && gain(p, 1)) unseen(p); }, kill: (p) => { if (p.sure > 0 && T(p).has('shade')) p.sure += 0.4; } },
   combo: 5, range: 2.2, castCd: 2.6,
   sk: {
@@ -30,6 +30,7 @@ export default {
     { name: 'The Knives', icon: 'claw', nodes: [node('a1', 'Whetstone', 'Attack deals +10% damage.', (s) => { s.attack += 0.1; }, 20), node('a2', 'Full Sleeves', 'Fan of Knives throws 2 more.', (s) => { s.f_knives = (s.f_knives || 0) + 2; }, 40), node('a3', 'Bleeding Edge', 'Critical hits deal +35% more.', (s) => { s.critDmg += 0.35; }, 75)] },
     { name: 'The Thief', icon: 'cloak', nodes: [node('b1', 'Soft Boots', 'Move 6% faster.', (s) => { s.speed += 0.06; }, 20), node('b2', 'Practised', 'Unseen needs 6 Shade, not 8.', (s) => { s.trMax -= 2; }, 40), node('b3', 'Third Slip', '+1 Dash.', (s) => { s.dashes += 1; }, 75)] },
     { name: 'The Smoke', icon: 'haze', nodes: [node('c1', 'Greasy Wick', 'Smoke Lantern lasts 1.5 s longer.', (s) => { s.castDur += 1.5; }, 20), node('c2', 'Quick to Dawn', 'Nova charges 15% faster.', (s) => { s.novaGain += 0.15; }, 40), node('c3', 'Learn Stopped Clock', 'A second Nova to choose from.', () => {}, 75)] },
+    { name: 'The Shadow', icon: 'cloak', nodes: [node('d1', 'Quilted Vest', '+4% Defense.', (s) => { s.armor += 0.04; }, 20), node('d2', 'Hard to Hold', '5% more chance to dodge.', (s) => { s.dodge += 0.05; }, 40), node('d3', 'Lucky Candle', 'Block 1 hit in every chamber.', (s) => { s.roomBarrier += 1; }, 75)] },
   ],
   *attack(p, n) { face(p); p.lunge(n === 4 ? 8 : 4.5); const s = n % 2 ? 1 : -1; if (n < 4) { pose(p, duo([-0.7, 0.5], [-0.7, -0.5], -0.6 * s), 40); yield* w(p, 0.035); pose(p, s > 0 ? duo([-1.6, 0], [0.3, -0.4], -0.7) : duo([0.3, 0.4], [-1.6, 0], 0.7), 44); swing(p, { dmg: 14, arc: 1.9, r: 2.25, dir: s, kb: 2, pc: 0.6, snd: 'swing2', p: 1.1 + n * 0.05, tilt: 0.25 * s, d: 0.17, stag: 0.14 }); yield* w(p, 0.115); } else { pose(p, duo([-2.4, 0.4], [-2.4, -0.4], 0, -0.2), 36); yield* w(p, 0.08); pose(p, duo([-1.1, -0.3], [-1.1, 0.3], 0, 0.5), 44); const F = T(p).has('finisher'); swing(p, { dmg: F ? 52 : 28, arc: F ? TAU : 2.4, r: F ? 3 : 2.6, kb: 8, heavy: true, pc: 1.2, dir: 1 }); swing(p, { dmg: 0.01, arc: 2.4, r: 2.4, kb: 0, dir: -1, v: 0, a: 0.8, pc: 0 }); yield* w(p, 0.24); } },
   knife(p, off, dmg, o = {}) { bolt(p, { off, src: 'special', sp: 27, dmg: dmg * (T(p).has('pierce') ? 1.25 : 1), r: 0.25, size: 0.42, style: 'blade', life: 0.6, pierce: T(p).has('pierce') ? 2 : 0, home: T(p).has('homing') ? 7 : 0, kb: 2, pc: 0.45, ...o }); },
@@ -42,7 +43,7 @@ export default {
     if (om) for (let i = 0; i < 10; i++) later(0.12 + i * 0.05, () => { const e = nearest(z.x, z.z, 11, i % 3 ? new Set([this.last]) : undefined) || nearest(z.x, z.z, 11), q = e ? angOf(e.x - z.x, e.z - z.z) + rand(-0.6, 0.6) : rand(TAU); this.last = e; audio.play('throw', { x: z.x, z: z.z, v: 0.35, p: 1.3 }); shoot({ x: z.x + Math.sin(q) * 0.6, z: z.z + Math.cos(q) * 0.6, ang: q, src: 'cast', sp: 21, dmg: 24, r: 0.35, size: 0.45, style: 'blade', life: 0.9, home: 9, kb: 2, pc: 0.5, om: 1, c }); });
   },
   /** a blink: too fast to see, and there is another one ready */
-  dash: { t: 0.1, v: 47, inv: 0.24, cd: 0.5, n: 2, blink: 1,
+  dash: { style: 'Blink', t: 0.09, v: 46, inv: 0.22, cd: 0.6, n: 2, blink: 1,
     start(p) { fx.burst({ n: 9, x: p.x, z: p.z, y: 0.9, c: C.dark, kind: 2, size: 0.55, sp: 2.4, up: 1, life: 0.6, a: 0.55 }); if (T(p).has('smokebomb')) { fx.wave(p.x, p.z, 2.4, C.moth, 0.3); hitCircle(p.x, p.z, 2.4, 26, 'dash', { kb: 4, pc: 0.6 }); for (const e of G.enemies) if (alive(e) && gap(e, p.x, p.z) < 2.4) status.dazzle(e, 2.5); } p.slipX = p.x; p.slipZ = p.z; },
     end(p) { p.ghost(p.slipX, p.slipZ); fx.burst({ n: 6, x: p.x, z: p.z, y: 0.9, c: C.dark, kind: 2, size: 0.45, sp: 2, up: 1, life: 0.45, a: 0.45 }); } },
   *dashAttack(p) {

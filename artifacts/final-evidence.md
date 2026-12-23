@@ -141,3 +141,14 @@ Development server, headless Edge, Intel UHD Graphics, 1920x1080, automatic reso
 - `heropages`, `growthui`: hero, Mastery, Nova and choice screens looked at on desktop and on emulated phones.
 - Frame rate at 1080p (Intel UHD, medium): 59 to 60 fps in ten of twelve halls, 56 and 55 in Ormgrath's and Orrhal's.
 - Not tested: balance with human players, a physical phone, a gamepad.
+
+## Speech, Defense, dashes, Nerys and saving (23 December 2026)
+- `bark.mjs`: boss speech measured in four halls on three screen sizes. It sits right under the life bar and clear of the hero.
+- `kits.mjs`: all 7 heroes with every Aspect, Technique, Calling step, Mastery node and Nova, 0 errors.
+- `power.mjs`: Nerys felled Vesper in 48 to 71 s after tuning; the other six took 33 to 74 s (two seeds each).
+- `bosses.mjs`: Nerys beat eight of the nine bosses in god mode, 56 to 164 s, 0 errors (Vesper through `power.mjs`). `soak.mjs`: a full 24-chamber run in god mode with each of the seven, all reached Dawn, 0 errors.
+- `resume.mjs`: a run in chamber 13, the Spire's gatehall, a floor and a landing were left by reloading the page and came back identical (hero, build, foes, doors, seed). Ash won since the checkpoint was not counted twice. Death cleared the run. A damaged save fell back on the spare copy; a bad file was refused.
+- `oldsave.mjs`: a save from before the heroes still opens.
+- Frame rate at 720p (Intel UHD): 56 to 60 fps in the twelve fights measured.
+- `keys.mjs`: passed when run alone; one run straight after the heavy tests stopped short of the Spire's door.
+- Not tested: balance with human players, a physical phone, a gamepad, saving in other browsers than Edge.

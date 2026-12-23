@@ -1,4 +1,4 @@
-// Maren's arsenal: six weapons, three forms each, every form with its own silhouette.
+// The arsenal: seven weapons, three forms each, every form with its own silhouette.
 // A weapon hangs from the wrist and points along +z, blades lie flat in x, fists point down the arm (-y).
 // Budget: 450 triangles for everything Maren holds. It is a hundred pixels long on screen and drawn three times (body, ink, shadow),
 // so shape goes into the outline: rings have three sides, beads are octahedra, and faces nobody can see are left out.
@@ -158,6 +158,25 @@ const fists = {
   },
 };
 
-const ALL = { staff, daggers, cleaver, bow, censers, fists }, PAIR = { daggers: 1, censers: 1, fists: 1 };
+// ------------------------------------------------------------ TIDEPIKE (a boathook with opinions: a point to push with, a hook to pull with)
+const pole = (g, c, c2) => { shaft(g, c, c2, -1.05, 1.5, 0.038); wrap(g, 0.042, 0.95, 1.3, 3, 0xe8dcc0); g.tube([[0, 0.05, 1.05], [0.05, -0.1, 0.8], [-0.02, -0.12, 0.5], [0.02, 0.05, 0.3]], 0.016, { c: 0xd8c49a }, 5); };
+const pike = {
+  // the hook she has pushed off with for thirty years, sharpened once for each passenger who did not pay
+  base(g, c) {
+    pole(g, 0xb08a58, 0x5a3c22); g.lathe([[0.04, -0.12], [0.085, -0.02], [0.06, 0.1]], { c: BRASS, c2: BRONZE, p: [0, 0, 1.52], r: FWD }, 7); blade(g, [[0, -0.06, 0.06, 0.04], [0.14, -0.13, 0.13, 0.045], [0.5, -0.05, 0.05, 0.03], [0.72, -0.005, 0.005, 0.006]], { c: 0xe6f0f8, c2: 0x5a7a92, p: [0, 0, 1.58] });
+    g.tube([[0.02, 0, 1.5], [0.2, 0, 1.62], [0.32, 0, 1.5], [0.27, 0, 1.3], [0.17, 0, 1.24]], 0.04, { c: STEEL, c2: STEEL2 }, 6, 0.012); g.oct(0.062, { c, glow: 1.9, p: [0, 0, 1.6], s: [1, 1.5, 1.2] }); g.tor(0.07, 0.02, { c: GOLD, p: [-0.09, 0, 1.42], r: [H, 0, 0] }, 8);
+  },
+  // iron meant for something much larger than you
+  whaler(g, c) {
+    pole(g, 0x4a3a3a, 0x201818); band(g, 0.07, 1.42, 0.2, 0x8a3a2a); blade(g, [[0, -0.05, 0.05, 0.05], [0.36, -0.07, 0.07, 0.05], [0.4, -0.24, 0.24, 0.05], [0.62, -0.12, 0.12, 0.04], [0.9, -0.005, 0.005, 0.006]], { c: 0xc8c4cc, c2: 0x4a3e48, p: [0, 0, 1.45] }); for (const s of [-1, 1]) g.cone(0.05, 0.26, { c: IRON, c2: DARK, p: [s * 0.2, 0, 1.76], r: [-H, 0, s * 0.35] }, 4);
+    g.box(0.03, 0.42, 0.1, { c, glow: 1.7, p: [0, 0, 1.72], r: [H, 0, 0] }); each(3, (a) => g.cone(0.03, 0.16, { c: BONE, p: [S(a) * 0.09, K(a) * 0.09, 1.4], r: [0, 0, -a] }, 3)); g.tor(0.1, 0.026, { c: IRON, p: [0, 0, -1.1] }, 8);
+  },
+  // silver, and never quite dry
+  moon(g, c) {
+    pole(g, 0xd4dcec, 0x5a6890); plate(g, crescent(0.3, 1, 0.12, 9), 0.06, { c: 0xf4f8ff, c2: 0x7a90c8, p: [0.06, 0, 1.66], r: [H, 0, 0] }); blade(g, [[0, -0.05, 0.05, 0.035], [0.12, -0.075, 0.075, 0.04], [0.6, -0.005, 0.005, 0.006]], { c: 0xe8f4ff, c2: 0x6a88b8, p: [0, 0, 1.6] }); g.sph(0.085, { c, glow: 1.8, p: [0, 0, 1.55] }, 8); each(3, (a) => g.oct(0.036, { c, glow: 1.6, p: [S(a) * 0.12, K(a) * 0.12, 1.3], s: [0.8, 0.8, 1.8] }), 0.5); g.oct(0.06, { c: 0xffffff, glow: 1.4, p: [0, 0, -1.2], s: [1, 1, 1.8] });
+  },
+};
+
+const ALL = { staff, daggers, cleaver, bow, censers, fists, pike }, PAIR = { daggers: 1, censers: 1, fists: 1 };
 /** add one weapon to a geometry; R and L are the wrist bones */
 export function arm(geo, R, L, weapon, form, c) { const g = lite(geo), f = ALL[weapon][form] || ALL[weapon].base; if (PAIR[weapon]) for (const [b, s] of [[R, 1], [L, -1]]) { g.b(b); f(g, c, s); } else { g.b(weapon === 'bow' ? L : R); f(g, c, 1); } }

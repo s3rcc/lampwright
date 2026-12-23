@@ -18,7 +18,7 @@ import { errandPage } from './home.js';
 import { img, pic, purse, key, chip, chips, studs, price, bold, time } from './parts.js';
 
 export const HUB = {
-  armoury: ['Heroes', 'armoury', 'Who goes down tonight?', 'Six Lampwrights, one weapon each. No two fight alike.'],
+  armoury: ['Heroes', 'armoury', 'Who goes down tonight?', 'Seven Lampwrights, one weapon each. No two fight alike.'],
   cards: ['Orrery', 'orrery', 'The Orrery', 'Lasting powers. Each one fills sockets.'],
   vows: ['Vow Altar', 'vow', 'The Vow Altar', 'Carry one relic. Swear vows for a harder night and more Ash.'],
   novas: ['Mastery', 'brazier', 'The Brazier', 'What your Lampwright learns here is never forgotten.'],

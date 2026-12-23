@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 const N = 9, HOLD = { oattack: ['attack', 1.5], ospecial: ['special', 1.5], ocast: ['cast', 0.85] };
 export default async (p) => {
   const out = {}; await p.eval(`const g=__THREE_GAME_TEST_HOOKS__; while(g.ui.busy)g.ui.close(true); g.G.mode='hub'; g.hold(true); document.querySelector('#ui').style.display='none'; g.start(); for(let i=0;i<60;i++)g.sim(1/60);`);
-  for (const id of (process.env.HEROES || 'maren,sorrel,bram,ilse,odo,tove').split(',')) {
+  for (const id of (process.env.HEROES || 'maren,sorrel,bram,ilse,odo,tove,nerys').split(',')) {
     const acts = (process.env.ACTS || 'idle,run,dash,attack,special,cast,oattack,ospecial,ocast,nova,dead').split(',');
     const r = await p.eval(`const g=__THREE_GAME_TEST_HOOKS__,G=g.G,I=g.input,acts=${JSON.stringify(acts)},HOLD=${JSON.stringify(HOLD)},N=${N},W=210,H=190,c=document.createElement('canvas'); c.width=N*W; c.height=acts.length*H; const x=c.getContext('2d'); x.font='15px sans-serif'; const res={};
       g.seed(2); g.room(0,2,'combat'); G.run.state='x'; const pl=G.player; pl.setHero('${id}'); I.touch=true; const x0=pl.x,z0=pl.z;

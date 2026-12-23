@@ -29,6 +29,7 @@ import { playIntro, tickIntro } from './bosses/intro.js';
 import { v3 } from './foekit.js';
 import { sign, emblem } from '../ui/icons.js';
 import { enterHub } from './hub.js';
+import { ENTER, checkpoint, found, forget, revive, settle } from './checkpoint.js';
 import { floorDown, over } from './rush.js';
 import { thanked } from './quests.js';
 import { addFolk, clearFolk, tickFolk, react, speak, lineOf, meet } from './folk.js';
@@ -52,13 +53,13 @@ export function place(p, x, z) { p.x = x; p.z = z; p.gy = p.vy = fx.H(x, z); p.f
 export function transition(f) { if (G.swap?.f) return; G.swap = { t: 0, f }; R.fadeT = 1; R.fadeRate = 3.4; audio.play('door', { v: 0.7 }); }
 export function tickSwap(dt) { const s = G.swap; if (!s) return; s.t += dt; if (s.f && s.t > 0.36) { const f = s.f; s.f = null; f(); R.fade = 1; } else if (!s.f && s.t > 0.42) { R.fadeT = 0; R.fadeRate = 2.2; G.swap = null; } }
 export const addGold = (v) => { v = Math.round(v * (1 + G.player.st.gold)); G.run.gold += v; G.runStats.gold += v; const p = G.player; fx.number(p.x, 2.4, p.z, 0, C.gold, 0.9, '+' + v); audio.play('coin', { v: 0.6 }); };
-export const addAsh = (v) => { v = Math.round(v * (1 + heat(G.save.vows) * 0.1) * diff().ash); G.save.ash += v; G.runStats.ash += v; store(); };
-export const addShard = (v) => { G.save.shards += v; G.runStats.shards += v; store(); };
+export const addAsh = (v) => { v = Math.round(v * (1 + heat(G.save.vows) * 0.1) * diff().ash); G.save.ash += v; G.runStats.ash += v; found('ash', v); store(); };
+export const addShard = (v) => { G.save.shards += v; G.runStats.shards += v; found('shards', v); store(); };
 
 // ------------------------------------------------------------ run lifecycle
 /** a fresh hero with nothing but their own weapon and what the house has taught them */
 export function newRun(level) {
-  if (DIFF[level]) G.save.difficulty = level; const s = G.save, v = s.vows; s.runs++; store(); G.mode = 'run'; G.hubFight = false; const old = G.player; old?.rig.free(); const p = (G.player = new Player(s.hero)); mine(s.hero).runs++; p.wicks = p.baseWicks = s.equipped.includes('wick') ? 1 : 0;
+  if (DIFF[level]) G.save.difficulty = level; const s = G.save, v = s.vows; s.runs++; forget(); store(); G.mode = 'run'; G.hubFight = false; const old = G.player; old?.rig.free(); const p = (G.player = new Player(s.hero)); mine(s.hero).runs++; p.wicks = p.baseWicks = s.equipped.includes('wick') ? 1 : 0;
   G.runStats = { dmg: 0, kills: 0, taken: 0, gold: 0, ash: 0, shards: 0, time: 0, rooms: 0, lvl: 1, streak: 0, multi: 0, flawless: 0 };
   G.run = { diff: DIFF[s.difficulty] ? s.difficulty : 'med', lvl: 1, xp: 0, owed: [], streak: 0, streakT: 0, realm: 0, room: 0, gold: s.equipped.reduce((a, c) => a + (CARDS[c].gold || 0), 0) + (thanked('wherry') ? 60 : 0), hpScale: 1, foeDmg: 1, haste: (v.haste || 0) * 0.12, dmgScale: 0, healScale: 1 - (v.thirst || 0) * 0.25, roomHurt: false, rerolls: p.st.rerolls, vowBoss: !!v.boss, tempers: 0, used: [], themes: ORDER.map((k) => { const l = shuffle(Object.keys(THEMES[k])); if (l[1] === s.lastHall?.[k]) [l[1], l[2]] = [l[2], l[1]]; return l; }), first: s.relic && RELICS[s.relic]?.star };
   if (p.st.fullStart) p.lumen = p.maxLumen; return G.run;
@@ -67,7 +68,7 @@ export function startRun(level) {
   newRun(level); transition(() => enterRoom({ type: 'combat', reward: { kind: 'boon', star: G.run.first || pick(Object.keys(STARS)) } }));
 }
 export function enterRoom(d) {
-  const r = G.run, s = G.save, v = s.vows, p = G.player; if (d.type === 'realm') { r.realm++; r.room = 1; G.track('realm', { id: ORDER[r.realm] }); } else r.room++; const realm = ORDER[r.realm], L = REALMS[realm], n = r.room, next = n === ROOMS ? 1 : n === 3 ? 2 : n === 6 || n === 7 ? 1 : 2 + (chance(0.55) ? 1 : 0);
+  checkpoint('room', d); const r = G.run, s = G.save, v = s.vows, p = G.player; if (d.type === 'realm') { r.realm++; r.room = 1; G.track('realm', { id: ORDER[r.realm] }); } else r.room++; const realm = ORDER[r.realm], L = REALMS[realm], n = r.room, next = n === ROOMS ? 1 : n === 3 ? 2 : n === 6 || n === 7 ? 1 : 2 + (chance(0.55) ? 1 : 0);
   r.type = n === ROOMS ? 'boss' : d.type === 'realm' ? 'combat' : d.type; r.reward = d.reward; r.depth = r.realm * ROOMS + n; r.roomHurt = false; r.wm = 0; r.fightT = 0; r.omen = d.omen || null; r.omenD = OMEN[d.omen] || null; const D = diff(), om = r.omenD; r.haste = (v.haste || 0) * 0.12 + D.haste + (om?.haste || 0); if (om?.bonus && d.reward) d.reward.bonus = (d.reward.bonus || 0) + om.bonus; r.cleared = false; r.hpScale = [1, 1.75, 2.75][r.realm] * (1 + n * 0.055) * (1 + (v.life || 0) * 0.15) * D.hp; r.foeDmg = [1, 1.35, 1.7][r.realm] * (1 + (v.pain || 0) * 0.2) * D.dmg * (om?.dmg || 1); s.bestDepth = Math.max(s.bestDepth, r.depth);
   const boss = r.type === 'boss', quiet = r.type === 'shop' || r.type === 'event'; const theme = r.themes[r.realm][n > 4 ? 1 : 0], a = setArena({ realm, theme, kind: boss ? 'boss' : quiet ? 'quiet' : r.type === 'mini' ? 'mini' : 'combat', seed: irand(1, 1e9), doors: next, level: r.depth, not: r.pat, pattern: d.pattern }); r.pat = a.pattern;
   const e = entrance(a); place(p, e.x, e.z); cure(); p.arrive(); mine(p.hid).best = Math.max(mine(p.hid).best, r.depth); music.set(L.song); music.target = quiet ? 0.15 : 0.35; audio.duckTo(1); G.maxAtk = Math.max(2, 3 + r.realm + D.atk); r.wave = 0; r.waves = quiet ? 0 : 1; r.t = 0; r.pend = 0; r.state = 'enter'; r.next = null; G.runStats.rooms++;
@@ -188,10 +189,15 @@ function bossDown() {
   G.track('boss', { id, realm: r.rush ? null : ORDER[r.realm], heat: heat(G.save.vows) }); if (!r.rush) { addShard(2 + r.realm); addAsh(30 + r.realm * 20); } later(1.1, () => { G.ui.bossCard('Vanquished', LAST[id]); G.bosses = null; });
   cure(); grade(); if (r.rush) floorDown(b); else if (last) later(3.4, () => victory()); else later(2.6, () => spend(() => { heal(G.player.maxHp * 0.45); music.set(ORDER[r.realm]); music.target = 0.2; pedestal(0, 0, { kind: 'boon', star: rollBoonStar([]), bonus: 0.6 }, () => openDoors()); }));
 }
-function finish(won) { const s = G.save, st = G.runStats, r = G.run; st.won = won; st.realm = REALMS[ORDER[r.realm]].name; st.room = r.room; st.diff = r.diff; (s.clears ||= {}); (s.reach ||= {}); s.reach[r.diff] = Math.max(s.reach[r.diff] || 0, r.depth); if (won) { mine(G.player.hid).wins++; G.track('win'); s.wins++; s.clears[r.diff] = (s.clears[r.diff] || 0) + 1; (s.times ||= {}); if (!s.times[r.diff] || st.time < s.times[r.diff]) s.times[r.diff] = st.time; if (!s.bestTime || st.time < s.bestTime) { s.bestTime = st.time; st.best = true; } } check(); store(); return st; }
+function finish(won) { forget(); const s = G.save, st = G.runStats, r = G.run; st.won = won; st.realm = REALMS[ORDER[r.realm]].name; st.room = r.room; st.diff = r.diff; (s.clears ||= {}); (s.reach ||= {}); s.reach[r.diff] = Math.max(s.reach[r.diff] || 0, r.depth); if (won) { mine(G.player.hid).wins++; G.track('win'); s.wins++; s.clears[r.diff] = (s.clears[r.diff] || 0) + 1; (s.times ||= {}); if (!s.times[r.diff] || st.time < s.times[r.diff]) s.times[r.diff] = st.time; if (!s.bestTime || st.time < s.bestTime) { s.bestTime = st.time; st.best = true; } } check(); store(); return st; }
 function victory() { const r = G.run; r.state = 'won'; G.cutscene = 0; G.player.inv = 99; fx.wave(0, 0, 20, C.gold, 1.5, 0.2, 2); audio.play('nova'); music.set('dawn'); music.target = 0.8; R.satT = 1.15; const v = later; for (let i = 0; i < 12; i++) v(i * 0.16, () => { fx.light(0, 5, 0, C.gold, 20, 1.2, 5); fx.burst({ n: 30, x: rand(-6, 6), z: rand(-6, 6), y: 0.2, c: C.gold, sp: 3, up: 9, grav: -1, life: 2 }); }); v(2.2, () => G.ui.summary(finish(true), () => { R.satT = 1; transition(() => enterHub()); })); }
-G.onDeath = () => { if (G.run?.rush) { R.satT = 0.15; later(0.7, () => over(false)); return; } const st = finish(false); R.satT = 0.15; later(0.7, () => G.ui.summary(st, () => { R.satT = 1; transition(() => enterHub()); })); };
-export function quitRun() { const up = G.run?.rush; R.satT = 1; transition(() => enterHub(up ? 'spire' : 0)); }
+G.onDeath = () => { forget(); store(); if (G.run?.rush) { R.satT = 0.15; later(0.7, () => over(false)); return; } const st = finish(false); R.satT = 0.15; later(0.7, () => G.ui.summary(st, () => { R.satT = 1; transition(() => enterHub()); })); };
+ENTER.room = enterRoom;
+/** back into a run that was left */
+export function resumeRun() { if (G.swap?.f) return false; const go = revive(); if (go) transition(go); return !!go; }
+/** out to the title; the run waits at the start of this chamber */
+export function leaveRun() { settle(); R.satT = 1; transition(() => enterHub(true)); }
+export function quitRun() { const up = G.run?.rush; forget(); store(); R.satT = 1; transition(() => enterHub(up ? 'spire' : 0)); }
 
 // ------------------------------------------------------------ the Lamphouse
 FOES.dummy = { bones: { body: [null, 0, 0, 0] }, outline: 0.035, geo: () => PROPS.dummy() };

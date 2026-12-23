@@ -6,24 +6,26 @@ import { HEROES, mine, awake, aspectOf, ownsAspect, novasOf, novaOf, nodeState, 
 import { css } from '../core/utils.js';
 import { img, pic, key, chip, chips, studs, price, bold } from './parts.js';
 
-const RN = [['might', 'Power'], ['speed', 'Speed'], ['reach', 'Reach'], ['area', 'Area']], no = () => audio.play('uiNo', { v: 0.4 });
+const RN = [['might', 'Power'], ['speed', 'Speed'], ['reach', 'Reach'], ['area', 'Area']], pct = (v) => Math.round((v || 0) * 100) + '%', no = () => audio.play('uiNo', { v: 0.4 });
 /** step into somebody else's boots, right there on the isle */
 export function become(id) { const s = G.save, p = G.player; s.hero = id; p.setHero(id); p.stop(); p.recalc(); p.hp = p.maxHp; p.lumen = p.maxLumen; store(); G.onHero?.(id); }
 /** the row that says who you are: portrait, weapon, Nova */
 export const whoami = (s = G.save) => { const h = HEROES[s.hero], a = aspectOf(s.hero); return { h, a, bust: pic('h_' + h.id), arm: pic(`${h.arm}_${a.id}`), nova: novaOf(h.id) }; };
 
+/** how far, how soon again, how long untouchable: the three numbers that make a dash */
+const dashChips = (D) => `<span class="chs">${chip('reach', (D.t * D.v).toFixed(1), 'paces')}${chip('clock', D.cd.toFixed(2) + ' s', 'to come back')}${chip('cloak', D.inv.toFixed(2) + ' s', 'untouchable')}</span>`;
 export function heroPage(draw) {
   const s = G.save; let cur = s.hero, sel = 'trait';
   const T = { attack: 'omA', special: 'omS', cast: 'omC' };
   const detail = (k) => { const h = HEROES[cur];
     if (k === 'trait') return `${img(h.trait.icon, '', 'xl')}<div><small>Trait</small><h3>${h.trait.name}</h3><p>${bold(h.trait.d)}</p></div>`;
     if (k[0] === '@') { const a = h.aspects.find((q) => q.id === k.slice(1)); return `${pic(`${h.arm}_${a.id}`, 'xl')}<div><small>Aspect</small><h3>${a.name}</h3><p>${bold(a.d)}</p></div>`; }
-    const o = T[k] && h.sk[T[k]]; return `<span class="gl">${key(k)}</span><div><h3>${h.sk[k][0]}</h3><p>${bold(h.sk[k][1])}</p>${o ? `<p class="om"><b>Hold for ${o[0]}</b><i>${img('lumen')}${o[1]}</i> ${bold(o[3])}</p>` : ''}</div>`; };
+    const o = T[k] && h.sk[T[k]]; return `<span class="gl">${key(k)}</span><div><h3>${h.sk[k][0]}</h3><p>${bold(h.sk[k][1])}</p>${k === 'dash' ? dashChips(h.dash) : ''}${o ? `<p class="om"><b>Hold for ${o[0]}</b><i>${img('lumen')}${o[1]}</i> ${bold(o[3])}</p>` : ''}</div>`; };
   const view = () => {
-    const h = HEROES[cur], has = awake(cur), a = aspectOf(cur), B = h.base, on = s.hero === cur, tile = (k, n) => `<button class="mv ${sel === k ? 'on' : ''}" data-a="see" data-v="${k}" data-d="${k}">${k === 'trait' ? img(h.trait.icon) : key(k)}<span><small>${n}</small><b>${k === 'trait' ? h.trait.name : h.sk[k][0]}</b>${T[k] ? `<em>${h.sk[T[k]][0]}</em>` : ''}</span></button>`;
+    const h = HEROES[cur], has = awake(cur), a = aspectOf(cur), B = h.base, on = s.hero === cur, tile = (k, n) => `<button class="mv ${sel === k ? 'on' : ''}" data-a="see" data-v="${k}" data-d="${k}">${k === 'trait' ? img(h.trait.icon) : key(k)}<span><small>${n}</small><b>${k === 'trait' ? h.trait.name : h.sk[k][0]}</b>${T[k] ? `<em>${h.sk[T[k]][0]}</em>` : k === 'dash' ? `<em>${h.dash.style}${h.dash.n > 1 ? ` ×${h.dash.n}` : ''}</em>` : ''}</span></button>`;
     return `<div class="pg who6"><nav class="cast6">${Object.values(HEROES).map((q, i) => `<button data-a="w" data-v="${q.id}" data-key="${i + 1}" class="${q.id === cur ? 'on' : ''} ${awake(q.id) ? '' : 'lk'}" aria-label="${q.name}">${pic('h_' + q.id)}<b>${q.name}</b>${q.id === s.hero ? `<em class="flag">${img('check')}</em>` : awake(q.id) ? '' : `<em class="flag">${img('lock')}</em>`}</button>`).join('')}</nav>
       <div class="stand" style="--c:${css(a.c)}">${pic('f_' + cur, has ? '' : 'un')}<div class="nm"><h3>${h.name}</h3><small>${h.title}</small></div></div>
-      <div class="sheet"><div class="hd"><b>${h.weapon}</b><span>${h.role}</span><div class="nums"><span>${img('heart')}<b>${B.life}</b>Life</span><span>${img('lumen')}<b>${B.lumen}</b>Lumen</span><span>${img('speed')}<b>${B.speed.toFixed(1)}</b>Speed</span></div></div><p>${h.blurb}</p><div class="rates">${RN.map(([ic, n], i) => `<span>${img(ic)}<b>${n}</b>${studs(h.rate[i])}</span>`).join('')}</div>
+      <div class="sheet"><div class="hd"><b>${h.weapon}</b><span>${h.role}</span><div class="nums"><span>${img('heart')}<b>${B.life}</b>Life</span><span>${img('shield')}<b>${pct(B.armor)}</b>Defense</span><span>${img('lumen')}<b>${B.lumen}</b>Lumen</span><span>${img('speed')}<b>${B.speed.toFixed(1)}</b>Speed</span></div></div><p>${h.blurb}</p><div class="rates">${RN.map(([ic, n], i) => `<span>${img(ic)}<b>${n}</b>${studs(h.rate[i])}</span>`).join('')}</div>
         <div class="mvs">${tile('trait', 'Trait')}${tile('attack', 'Attack')}${tile('special', 'Special')}${tile('cast', 'Cast')}${tile('dash', 'Dash')}</div><div class="go"><div class="detail">${detail(sel)}</div>${has ? `<button class="btn big" data-a="play" ${on ? 'disabled' : 'autofocus'}>${on ? `You are ${h.name}` : `Play as ${h.name}`}</button>` : ''}</div></div>
       ${has ? `<div class="forms">${h.aspects.map((f) => { const o = ownsAspect(cur, f.id), eq = f.id === a.id; return `<button class="fcard ${eq ? 'on' : ''} ${o ? '' : 'lk'}" data-a="f" data-v="${f.id}" data-d="@${f.id}" ${!o && s.shards < f.cost ? 'aria-disabled="true"' : ''} style="--c:${css(f.c)}">${pic(`${h.arm}_${f.id}`)}<span class="tx"><b>${f.name}</b><span class="chs">${chips(f)}</span></span><em>${eq ? `${img('check')}In hand` : o ? 'Take up' : `Unlock ${price('shard', f.cost, s.shards)}`}</em></button>`; }).join('')}</div>`
         : `<div class="forms sale"><div><b>“${h.line}”</b><span>Asleep under the stairs. Light a lamp for them and they join you for good.</span></div><button class="btn big" data-a="buy" ${s.ash < h.cost ? 'disabled' : ''}>Wake ${h.name} ${price('ash', h.cost, s.ash)}</button></div>`}</div>`;

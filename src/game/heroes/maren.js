@@ -10,7 +10,7 @@ import { T, w, col, face, swing, bolt, pose, both, lamp, gain, spend, tm, aspect
 export default {
   name: 'Maren', title: 'The Last Lampwright', weapon: 'Wickstaff', arm: 'staff', role: 'Balanced', icon: 'wick', cost: 0, size: 1, rate: [3, 3, 4, 3],
   line: 'Seven went down. I am the one who came to look for them.', blurb: 'Sweeps up close, bolts at range, and always has a flame to spare. A good first lamp.',
-  base: { life: 100, lumen: 60, speed: 6.9, regen: 4 },
+  base: { life: 100, lumen: 60, speed: 6.9, regen: 4, armor: 0.06 },
   trait: { name: 'Pilot Light', icon: 'ember', max: 3, pips: 1, d: 'Special, Cast and every Ω move light a flame, up to 3. Your third Attack looses them all as seeking bolts, 22 damage each.', used: (p, k) => { if (k === 'special' || k === 'cast') gain(p, 1); }, omega: (p) => gain(p, 1) },
   combo: 3, range: 2.9, castCd: 2.4,
   sk: {
@@ -27,6 +27,7 @@ export default {
     { name: 'The Staff', icon: 'attack', nodes: [node('a1', 'Worn Grip', 'Attack deals +10% damage.', (s) => { s.attack += 0.1; }, 20), node('a2', 'Bright Lens', 'Ω moves deal +12% damage.', (s) => { s.omega += 0.12; }, 40), node('a3', 'Full Circle', 'Your third hit sweeps all the way round.', (s) => { s.f_ring = 1; }, 75)] },
     { name: 'The Flame', icon: 'ember', nodes: [node('b1', 'Good Oil', '+10 max life and +10 max Lumen.', (s) => { s.maxHp += 10; s.maxLumen += 10; }, 20), node('b2', 'Hungry Flames', 'Pilot Light bolts deal +60% damage.', (s) => { s.f_flame = 0.6; }, 40), node('b3', 'Lit Already', 'Begin every chamber with a full Pilot Light.', (s) => { s.f_start = 1; }, 75)] },
     { name: 'The Lamp', icon: 'nova', nodes: [node('c1', 'Clean Glass', 'Cast deals +15% damage and reaches 10% further.', (s) => { s.cast += 0.15; s.castR += 0.1; }, 20), node('c2', 'Quick to Dawn', 'Nova charges 15% faster.', (s) => { s.novaGain += 0.15; }, 40), node('c3', 'Learn Sunlance', 'A second Nova to choose from.', () => {}, 75)] },
+    { name: 'The Coat', icon: 'shield', nodes: [node('d1', 'Waxed Wool', '+4% Defense.', (s) => { s.armor += 0.04; }, 20), node('d2', 'Stout Boots', '+15 max life.', (s) => { s.maxHp += 15; }, 40), node('d3', 'Not Tonight', 'Below 40% life, take 20% less damage.', (s) => { s.lowGuard = Math.max(s.lowGuard || 0, 0.2); }, 75)] },
   ],
   *attack(p, n) {
     const d = [26, 26, 38][n]; face(p); p.lunge(n === 2 ? 4.5 : 6);
@@ -44,7 +45,7 @@ export default {
     if (T(p).has('twinlamp')) zone({ x: p.x, z: p.z, r: 2, own: 0, dur: 3.2, every: 0.5, dmg: 7, src: 'cast', c, draw: (q, k, a) => look(q, k, a * 0.8, c, 2) });
     if (om) hazard({ own: 0, hide: true, x: t.x, z: t.z, r: R, delay: 0.5, draw: (h, k) => { fx.circ(h.x, h.z, R, c, 0.8, k); fx.glow(h.x, 1.5, h.z, 1 + k * 2, c, k); }, fn: (h) => { fx.boom(h.x, h.z, R, c, 1.2); fx.bolt(h.x, 0, h.z, h.x, 9, h.z, c, 0.5, 1.5, 3); audio.play('boom', { x: h.x, z: h.z, v: 0.9 }); hitCircle(h.x, h.z, R, 95, 'cast', { om: 1, heavy: true, kb: 6, pc: 2, stag: 0.6 }); z.t = Math.max(z.t, z.dur - 2.5); } });
   },
-  dash: { t: 0.19, v: 27, inv: 0.27, cd: 0.42, n: 1,
+  dash: { style: 'Step', t: 0.19, v: 27, inv: 0.27, cd: 0.45, n: 1,
     start(p) { if (T(p).has('echo')) { const c = p.slotCol.dash || C.gold; hazard({ own: 0, hide: true, x: p.x, z: p.z, r: 2.2, delay: 0.45, dmg: 34, src: 'dash', c, draw: (h, k) => { fx.orb(h.x, 1, h.z, 0.4 + k * 0.5, c, 1.2); fx.circ(h.x, h.z, 2.2, c, 0.5, k); }, o: { heavy: true, kb: 7 } }); } p.fed = false; },
     during(p) { if (!p.fed && G.enemies.some((e) => alive(e) && !e.ghost && gap(e, p.x, p.z) < 0.7)) { p.fed = true; p.gainLumen(6); fx.wave(p.x, p.z, 1.6, C.gold, 0.25); } } },
   *dashAttack(p) { p.lunge(8); pose(p, both(0.15, -1.55, 1.55, 0.5), 50); const c = col(p, 'attack'), a = p.yaw, L = 4 * (1 + p.st.reach); audio.play('swing2', { v: 0.7, p: 1.1 }); fx.bolt(p.x, 1.1, p.z, p.x + Math.sin(a) * L, 1.1, p.z + Math.cos(a) * L, c, 0.2, 0.9, 3); fx.wave(p.x + Math.sin(a) * L * 0.8, p.z + Math.cos(a) * L * 0.8, 1.3, c, 0.2); hitLine(p.x, p.z, a, L, 0.8, 28, 'attack', { pc: 1, kb: 8 }); yield* w(p, 0.18); },
@@ -55,10 +56,10 @@ export default {
   callings: {
     keeper: { name: 'The Keeper', icon: 'cast', scene: 'wick', c: 0xffc65a, line: 'Hold the light. Let them break on it.', steps: {
       k0: { icon: 'shield', name: 'Keeper\'s Oath', d: 'Block <b>1</b> hit in each chamber. <b>+20</b> max life. When something hurts you, a ring of light strikes back for <b>45</b>.', st: (s) => { s.roomBarrier += 1; s.maxHp += 20; }, hurt: () => { const p = G.player; fx.wave(p.x, p.z, 4.2, C.gold, 0.35); later(0.02, () => hitCircle(p.x, p.z, 4, 45, 'thorns', { c: C.gold, kb: 12 })); } },
-      k1: { icon: 'hearth', name: 'Banked Fire', d: 'Below 40% life, take <b>35%</b> less damage.', st: (s) => { s.lowGuard = 0.35; } },
+      k1: { icon: 'hearth', name: 'Banked Fire', d: 'Below 40% life, take <b>35%</b> less damage.', st: (s) => { s.lowGuard = Math.max(s.lowGuard || 0, 0.35); } },
       k2: { icon: 'cast', name: 'Long Burning', d: 'Standing inside your Cast restores <b>2</b> life with each pulse.', castTick: (z) => { const p = G.player; if (hypot(p.x - z.x, p.z - z.z) < z.r) heal(2); } },
       k3: { icon: 'bell', name: 'Returned Blow', d: 'When your barrier breaks, foes nearby take <b>120</b> damage and are stunned for 1.6 s.', st: (s) => { s.barrierBlast = 120; } },
-      k4: { icon: 'toughness', name: 'Stone Lamp', d: 'Take <b>12%</b> less damage. Every <b>10</b> kills restore 5 life.', st: (s) => { s.armor += 0.12; s.killHeal += 0.5; } },
+      k4: { icon: 'toughness', name: 'Stone Lamp', d: '<b>+12%</b> Defense. Every <b>10</b> kills restore 5 life.', st: (s) => { s.armor += 0.12; s.killHeal += 0.5; } },
       kc: { cap: 1, icon: 'wick', name: 'Undying Flame', d: 'Gain a <b>Second Wick</b> now. <b>+30</b> max life. Your barrier returns every 20 seconds.', gain: (p) => { p.wicks++; }, st: (s) => { s.maxHp += 30; }, tick: (p, dt) => { if (p.barrier > 0) p.barT = 0; else if (G.run?.state === 'fight' && (p.barT = (p.barT || 0) + dt) > 20) { p.barT = 0; p.barrier = 1; audio.play('ready', { v: 0.5 }); } } },
     } },
     star: { name: 'The Stargazer', icon: 'nova', scene: 'night', c: 0x8ab4ff, line: 'Seven stars fell. You remember how it is done.', steps: {

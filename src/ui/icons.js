@@ -61,6 +61,7 @@ const I = {
   cleaver: (x) => { x.save(); x.rotate(0.6); fill(x, [[-10, -48], [24, -38], [26, 6], [-10, 10]]); fill(x, [[-10, 10], [2, 9], [2, 48], [-9, 48]]); x.restore(); },
   bow: (x) => { x.lineWidth += 7; x.beginPath(); x.arc(-16, 0, 40, -1.15, 1.15); x.stroke(); x.save(); x.lineWidth -= 9; x.strokeStyle = x.fillStyle; x.lineWidth = 7; x.beginPath(); x.arc(-16, 0, 40, -1.15, 1.15); x.stroke(); x.lineWidth = 2.5; x.beginPath(); x.moveTo(0, -37); x.lineTo(-14, 0); x.lineTo(0, 37); x.stroke(); x.restore(); x.lineWidth = 4; fill(x, [[-26, -3], [30, -3], [30, -11], [46, 0], [30, 11], [30, 3], [-26, 3]]); },
   censers: (x) => { for (const [a, b] of [[-20, 16], [22, -4]]) { x.beginPath(); x.moveTo(a, b - 14); x.lineTo(a * 0.3, -44); x.stroke(); circ(x, a, b, 17); lite(x, 0.7); circ(x, a, b, 6); x.fillStyle = x.__c; } },
+  pike: (x) => { x.save(); x.rotate(0.6); fill(x, [[-4, -16], [4, -16], [4, 50], [-4, 50]]); fill(x, [[0, -52], [10, -26], [4, -14], [-4, -14], [-10, -26]]); x.restore(); },
   fists: (x) => { fill(x, [[-30, -8], [-26, -28], [-12, -30], [-10, -34], [4, -34], [6, -30], [18, -28], [20, -22], [32, -18], [30, 10], [18, 24], [18, 42], [-18, 42], [-20, 20]]); x.beginPath(); for (const a of [-11, 5, 19]) { x.moveTo(a, -28); x.lineTo(a, -4); } x.stroke(); },
 };
 I.boon = I.passive; I.boss = I.skull; I.mini = I.skull; I.combat = I.attack;

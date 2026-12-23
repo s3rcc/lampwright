@@ -6,12 +6,13 @@ A fast action roguelike for the browser. Carry a lantern down through three drow
 
 ![A fight with Ossuar, the Gravewright](docs/fight.jpg)
 
-- 6 heroes, each bound to one weapon, with their own moves, trait, animations, stats and upgrades
+- 7 heroes, each bound to one weapon, with their own moves, dash, trait, animations, stats and upgrades
 - 18 aspects, 48 techniques, 12 callings, 12 novas, and blessings from 7 fallen stars
 - 33 kinds of foe, 9 bosses, 3 of them each run
 - Generated maps in 9 themes, 4 difficulty levels
 - A home island to explore on several levels, with 9 people and 23 errands
 - The Ninefold Spire: a boss rush in random order, over 3 floors, 9 floors, or with no end
+- Progress is saved in your browser, runs included: leave in the middle and continue later, or take your save along as a file
 - 9 pieces: dark folk for the road, orchestra and metal for the fights ([listening room](https://s3rcc.github.io/lampwright/listen.html))
 - Mouse and keyboard, touch, or gamepad
 

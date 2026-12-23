@@ -42,7 +42,8 @@ export const HOME_UI = {
   errands() { this.station('errands'); },
 
   // ------------------------------------------------------------ the Spire
-  climb(go) {
+  climb(go, sure) {
+    if (!sure && this.still(() => this.climb(go, 1))) return;
     const s = G.save, rs = s.rush || { best: {}, clears: {}, times: {} }; let len = rs.last && openLength(rs.last) ? rs.last : 'short', lvl = DIFF[s.difficulty] ? s.difficulty : 'med';
     const view = () => { const W = whoami(), rel = s.relic && RELICS[s.relic], h = heat(s.vows), best = rs.best[len] || 0;
       return `<div class="gatep"><div class="tower">${towerSVG(len === 'short' ? 3 : 9, Math.min(best, 9))}<span>${best ? `Highest: floor ${best}` : 'Nobody has gone in yet'}</span></div><div class="in"><header><h2>The Ninefold Spire</h2><p>Nine floors. Nine tyrants. No stairs down.</p></header>
