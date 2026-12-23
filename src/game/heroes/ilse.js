@@ -101,8 +101,8 @@ export default {
       tr('heroes.ilse.aspects.hunter.name'),
       tr('heroes.ilse.aspects.hunter.d'),
       (s) => {
-        s.f_omcrit = 1;
-        s.attack -= 0.1;
+        s.crit += 0.05;
+        s.speed -= 0.03;
       },
       0x7ce04a,
     ),
@@ -111,7 +111,8 @@ export default {
       tr('heroes.ilse.aspects.hail.name'),
       tr('heroes.ilse.aspects.hail.d'),
       (s) => {
-        s.f_hail = 4;
+        s.atkSpeed += 0.06;
+        s.lumRegen += 0.8;
       },
       0x7fe8ff,
     ),
@@ -320,7 +321,7 @@ export default {
     pose(p, this.loose, 44);
     audio.play('arrow', { v: 0.8, p: 0.85 });
     p.lunge(-5);
-    const n = 7 + (p.st.f_hail || 0) + (p.st.f_more || 0);
+    const n = 7 + (p.st.f_more || 0);
     for (let i = 0; i < n; i++) {
       bolt(p, {
         off: (i - (n - 1) / 2) * 0.115,
@@ -333,7 +334,6 @@ export default {
         life: 0.38,
         kb: 5,
         pc: 0.4,
-        onHit: p.st.f_hail ? (e) => p.chillHit(e, 1) : null,
       });
     }
     yield* w(p, 0.28);
@@ -359,7 +359,7 @@ export default {
       kb: 12,
       om: 1,
       pc: 2,
-      crit: p.st.f_omcrit ? 1 : 0.1,
+      crit: 0.1,
       soft: false,
       lit: 1,
       snd: 'hitH',

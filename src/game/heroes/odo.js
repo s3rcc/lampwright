@@ -25,7 +25,7 @@ import {
 } from '../kit.js';
 import { tr } from '../../lang/index.js';
 
-const blaze = (z, r, c, a) => {
+export const blaze = (z, r, c, a) => {
   fx.pool(z.x, z.z, r * 1.2, c, 0.45 * a);
   for (let i = 0; i < 2; i++) {
     const q = rand(TAU);

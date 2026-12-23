@@ -332,10 +332,6 @@ export const PROPS = {
     );
     g.tor(0.3, 0.06, { c: 0xffc868, glow: 0.7, p: [0, 3.65, 0.36] });
   }),
-  chest: M('chest', (g) => {
-    g.cyl(0.6, 0.8, 0.5, { c: 0x6a6278, c2: 0x2a2638, p: [0, 0.2, 0] }, 8);
-    g.cyl(0.66, 0.6, 0.1, { c: 0xffc868, glow: 0.4, p: [0, 0.47, 0] }, 8);
-  }),
   spring: M('spring', (g) => {
     g.cyl(1.5, 1.7, 0.6, { c: 0x7a7a90, c2: 0x33324a, p: [0, 0.25, 0] }, 12);
     g.cyl(1.25, 1.25, 0.1, { c: 0x3ac8a0, glow: 0.35, p: [0, 0.56, 0] }, 14);
@@ -353,11 +349,7 @@ export const PROPS = {
     );
     g.sph(0.2, { c: 0xbaffea, glow: 2, p: [0, 2.05, 0] }, 8);
   }),
-  /** a low step under a gift, and a pillar under something for sale */
-  dais: M('dais', (g) => {
-    g.cyl(1.05, 1.2, 0.2, { c: 0x7c7690, c2: 0x2c2840, p: [0, 0.1, 0] }, 8);
-    g.cyl(0.8, 0.86, 0.12, { c: 0x8a5a24, c2: 0x5a3818, p: [0, 0.25, 0] }, 8);
-  }),
+  /** what something for sale stands on */
   plinth: M('plinth', (g) => {
     g.box(1.02, 0.2, 1.02, { c: 0x6a6278, c2: 0x2c2840, p: [0, 0.1, 0] });
     g.box(0.7, 0.62, 0.7, { c: 0x8a8298, c2: 0x3f3a50, p: [0, 0.5, 0], t: [0.86] });

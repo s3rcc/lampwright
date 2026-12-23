@@ -71,8 +71,8 @@ export default {
       tr('heroes.maren.aspects.coil.name'),
       tr('heroes.maren.aspects.coil.d'),
       (s) => {
-        s.special -= 0.15;
-        s.f_coil = 1;
+        s.atkSpeed += 0.08;
+        s.special -= 0.1;
       },
       0xffe14a,
     ),
@@ -232,7 +232,6 @@ export default {
       yield* w(p, 0.07);
       pose(p, both(1.1 * s, -1.45, 1.4), 34);
       swing(p, { dmg: d, arc: 2.5, r: 2.9, dir: s, kb: 5 });
-      if (p.st.f_coil) this.zap(p, 0.7);
       yield* w(p, 0.17);
     } else {
       pose(p, both(-0.4, -0.9, 0.7, -0.1));

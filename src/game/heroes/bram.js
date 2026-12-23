@@ -27,7 +27,7 @@ import {
 import { tr } from '../../lang/index.js';
 
 /** call in every grudge at once: how much harder this blow lands */
-const settle = (p) => {
+export const settle = (p) => {
   const n = spend(p);
   if (n > 1) {
     heal(n * (0.8 + (p.st.f_mend || 0)), true);
@@ -40,7 +40,7 @@ const settle = (p) => {
   return 1 + n * (0.06 + (p.st.f_spite || 0));
 };
 
-const SLAB = [0.24, 0.22, 0.3];
+export const SLAB = [0.24, 0.22, 0.3];
 
 export default {
   name: tr('heroes.bram.name'),

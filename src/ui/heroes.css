@@ -1220,3 +1220,21 @@
     align-self: stretch;
   }
 }
+/* what an Aspect does, in one line */
+.detail .kit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 4px;
+}
+.detail .kit span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #6b2c14;
+  font-weight: 700;
+}
+.detail .kit .ic {
+  width: 18px;
+  height: 18px;
+}

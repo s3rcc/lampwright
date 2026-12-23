@@ -15,7 +15,7 @@ import { css, pick, clamp } from '../core/utils.js';
 import { icon } from './icons.js';
 import { DIFF } from '../game/rules.js';
 import { AFF } from '../game/afflict.js';
-import { CALLINGS, STEP, HEROES } from '../game/heroes.js';
+import { CALLINGS, STEP, HEROES, inWords } from '../game/heroes.js';
 import { suits, SPARK, sparkText, TIER, tier, blazeT, goldMul, need } from '../game/growth.js';
 import { tr, num, short, someone, lang, LANGS, speakLanguage } from '../lang/index.js';
 import { patch } from './patch.js';
@@ -516,9 +516,9 @@ export const ui = (G.ui = {
       items: l.map((t) => ({
         scene: 'forge',
         icon: t.icon,
-        no: h.techs.indexOf(t),
+        no: h.techs.findIndex((q) => q.id === t.id),
         name: t.name,
-        d: bold(t.d),
+        d: bold(inWords(G.player.moves, t.d)),
         c: '#ff9a5a',
         rank: h.weapon,
         act: () => cb(t),
@@ -782,7 +782,7 @@ export const ui = (G.ui = {
               c: css(CALLINGS[STEP[k].path].c),
               rank: S.includes(k) ? '' : tr('ui.steps.aLessonFrom', { name: CALLINGS[STEP[k].path].name }),
               r: STEP[k].cap ? 4 : 2,
-              d: STEP[k].d,
+              d: inWords(G.player.moves, STEP[k].d),
             })),
           )}
         </div>
@@ -1057,14 +1057,14 @@ export const ui = (G.ui = {
         })
         .join('') +
       [...p.tmp]
-        .map((id) => p.hero.techs.find((t) => t.id === id))
+        .map((id) => p.moves.techs.find((t) => t.id === id))
         .filter(Boolean)
         .map(
           (t) =>
             markup`
               <li style="--c:#ff9a5a">
                 ${img(t.icon, '#ff9a5a')}
-                <span>${tr('ui.pause.technique', { name: t.name })}<span class="d">${t.d}</span></span>
+                <span>${tr('ui.pause.technique', { name: t.name })}<span class="d">${inWords(p.moves, t.d)}</span></span>
               </li>
             `,
         )
@@ -1078,7 +1078,7 @@ export const ui = (G.ui = {
           markup`
             <li style="--c:${css(P.c)}">
               ${img(STEP[k].icon)}
-              <span><b>${STEP[k].name}</b> <em>${P.name}</em><span class="d">${STEP[k].d}</span></span>
+              <span><b>${STEP[k].name}</b> <em>${P.name}</em><span class="d">${inWords(p.moves, STEP[k].d)}</span></span>
             </li>
           `,
       )

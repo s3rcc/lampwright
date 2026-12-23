@@ -604,7 +604,8 @@ export function tickStatus(e, dt) {
 G.proj = [];
 const ppool = [];
 
-/** o: x,z,ang,sp,r,dmg,life,own(0 player,1 foe),src,c,style,size,pierce,home,boom,kb,om,grow,acc,turn,onEnd,onHit */
+/** o: x,z,ang,sp,r,dmg,life,own(0 player,1 foe),src,c,style,size,pierce,home,boom,kb,om,grow,acc,turn,onEnd,onHit
+ *  comes home: ret (when it turns; acc must have stopped it by then) and back (how hard it is pulled) */
 export function shoot(o) {
   const q = ppool.pop() || { seen: new Set() };
   q.seen.clear();
@@ -635,6 +636,7 @@ export function shoot(o) {
   q.from = o.from;
   q.crit = o.crit;
   q.ret = o.ret;
+  q.back = o.back ?? 60;
   q.trail = 0;
   q.minSp = o.minSp ?? 2;
   q.wall = o.wall !== false;
@@ -680,7 +682,7 @@ export function updateProj(dt) {
         q.sp = 6;
         q.seen.clear();
       }
-      q.sp += 60 * d;
+      q.sp += q.back * d;
       if (hypot(p.x - q.x, p.z - q.z) < 0.9) end = true;
     }
     q.ang += q.turn * d;

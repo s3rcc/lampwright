@@ -1868,38 +1868,60 @@ P.leather = () => {
     return [84 * k, 45 * k, 38 * k, 1];
   });
 };
-/** menu pointer and aiming mark */
-P.cursor = () => {
-  const p = new Piece(16, 16);
-  const s = 0.5;
-  return p.part(
-    'gold',
-    (x) => {
-      x.scale(s, s);
-      poly(x, [
-        [3, 3],
-        [25, 13],
-        [16, 16.5],
-        [27, 26],
-        [25.5, 28],
-        [14.5, 19.5],
-        [11.5, 28],
-      ]);
-    },
-    { bevel: 1.6, ink: 0.8, shade: 0 },
-  );
+/** menu pointer and aiming mark. Flat on purpose: a bright face, a dark edge and a pale line round that, so that one
+ *  of the three always stands out from what is behind it */
+const bold = (n, shape) => {
+  const p = new Piece(n, n);
+  const { x } = p;
+  x.scale(S, S);
+  x.lineJoin = x.lineCap = 'round';
+  for (const [w, c] of [
+    [4.2, 'rgba(255,240,205,.85)'],
+    [3, '#160709'],
+  ]) {
+    x.strokeStyle = c;
+    x.lineWidth = w;
+    shape(x, () => x.stroke());
+  }
+  shape(x, (i) => {
+    x.fillStyle = i ? '#ffffff' : '#ffc83e';
+    x.fill();
+  });
+  return p;
 };
-P.aim = () => {
-  const p = new Piece(16, 16);
-  return p.part(
-    'gold',
-    (x) => {
-      for (let i = 0; i < 4; i++) at(x, 8, 8, (i * Math.PI) / 2, (q) => leaf(q, 0, -3.4, 0, -7.2, 0.34));
-      dot(x, 8, 8, 0.9);
-    },
-    { bevel: 1, ink: 0.7, shade: 0, gain: 0.1 },
-  );
-};
+P.cursor = () =>
+  bold(22, (x, draw) => {
+    x.beginPath();
+    for (const [a, b] of [
+      [2.6, 2.6],
+      [18.4, 9.4],
+      [12, 11.8],
+      [18, 17.6],
+      [16.2, 19.2],
+      [10.4, 13.4],
+      [8.2, 19],
+    ]) {
+      x.lineTo(a, b);
+    }
+    x.closePath();
+    draw(0);
+  });
+P.aim = () =>
+  bold(24, (x, draw) => {
+    for (let i = 0; i < 4; i++) {
+      at(x, 12, 12, (i * Math.PI) / 2, (q) => {
+        q.beginPath();
+        q.moveTo(0, -4.4);
+        q.lineTo(2, -9.4);
+        q.lineTo(-2, -9.4);
+        q.closePath();
+        draw(0);
+      });
+    }
+    x.beginPath();
+    x.arc(12, 12, 1.1, 0, TAU);
+    draw(1);
+  });
 P.stud = () => {
   const p = new Piece(28, 28);
   return p.part('gold', (x) => at(x, 14, 14, Math.PI / 4, (q) => ring(q, -8, -8, 16, 16, 3)), {

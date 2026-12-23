@@ -51,11 +51,11 @@
         },
         "bulwark": {
           "name": "Bulwark Edge",
-          "d": "+25 max life, +10% Defense. Move speed -5%."
+          "d": "The blade is a door. Block with it, then open it in their face. Max life +25. Defense +10%. Move speed -5%."
         },
         "red": {
           "name": "Red Harvest",
-          "d": "Kills restore 2 life. Damage +10%, max life -20."
+          "d": "Drag them in and cut them down together. Kills restore 2 life. Damage +10%. Max life -20."
         }
       },
       "techs": {
@@ -252,6 +252,57 @@
       },
       "dash": {
         "style": "Charge"
+      },
+      "strike": "The blade comes straight down, and the floor breaks.",
+      "forms": {
+        "bulwark": {
+          "attack": {
+            "0": "Bash, Chop, Bash, Gate",
+            "1": "Drawing back for a bash blocks blows. The last hit sends a wall forward and spends your Grudge."
+          },
+          "special": {
+            "0": "Hold the Door",
+            "1": "Brace and block, then shove it all back. Each blow you blocked makes it hit much harder."
+          },
+          "omA": {
+            "0": "Walking Wall",
+            "3": "March behind the blade, blocking, and slam at the end."
+          },
+          "omS": {
+            "0": "Four Walls",
+            "3": "Stone rises all around you. Stand inside and take 25% less damage."
+          },
+          "strike": "A shield bash that stuns.",
+          "techs": {
+            "quake": "The last hit sends out 3 shockwaves as well.",
+            "spin": "Walking Wall lasts 60% longer and pulls foes in.",
+            "cross": "Four Walls raises a second, wider ring."
+          }
+        },
+        "red": {
+          "attack": {
+            "0": "Pull, Pull, Reap",
+            "1": "Two long hooks drag foes to you. The full turn cuts them all, gives back life and spends your Grudge."
+          },
+          "special": {
+            "0": "Chain Sickle",
+            "1": "Throw the blade on its chain. It drags foes with it on the way back."
+          },
+          "omA": {
+            "0": "Bring It In",
+            "3": "Five steps forward, five wide cuts."
+          },
+          "omS": {
+            "0": "Furrow",
+            "3": "A blade of red light ploughs ahead. Each foe it cuts gives back 3 life."
+          },
+          "strike": "A full turn that pulls foes close.",
+          "techs": {
+            "quake": "The full turn sends out 3 shockwaves.",
+            "spin": "Bring It In takes 8 steps, and pulls foes in.",
+            "cross": "Furrow ploughs 3 lines."
+          }
+        }
       }
     },
     "ilse": {
@@ -280,7 +331,7 @@
         },
         "dash": {
           "0": "Vault",
-          "1": "The longest leap of anyone. Attack in the air to loose three piercing arrows."
+          "1": "The longest leap of anyone."
         },
         "omA": {
           "0": "Full Draw",
@@ -301,11 +352,11 @@
         },
         "hunter": {
           "name": "Hart Hunter",
-          "d": "Full Draw always crits. Attack -10%."
+          "d": "Patient. Set snares, hold them still, and make each arrow count. Crit chance +5%. Move speed -3%."
         },
         "hail": {
           "name": "Hailstring",
-          "d": "Cone Volley fires 4 more arrows and chills."
+          "d": "Fast and light, on the move, until everything is frozen. Attack speed +6%. Lumen regenerates faster."
         }
       },
       "techs": {
@@ -498,6 +549,57 @@
       },
       "dash": {
         "style": "Leap"
+      },
+      "strike": "Three piercing arrows, loosed in the air.",
+      "forms": {
+        "hunter": {
+          "attack": {
+            "0": "Two Heavy Arrows",
+            "1": "Slow to draw, and they go through a foe. The second Marks: +20% damage taken."
+          },
+          "special": {
+            "0": "Snare",
+            "1": "Hide a trap. Whatever steps on it is held and hurt. Up to three at once."
+          },
+          "omA": {
+            "0": "Heartseeker",
+            "3": "An arrow that hunts from foe to foe and always crits."
+          },
+          "omS": {
+            "0": "Brambles",
+            "3": "Thorns hold every foe in a wide patch."
+          },
+          "strike": "One heavy shot, point-blank, that throws a foe back.",
+          "techs": {
+            "blastA": "The second arrow explodes.",
+            "storm": "Brambles last twice as long.",
+            "spring": "+1 Dash, and the shot from the air looses 3 arrows."
+          }
+        },
+        "hail": {
+          "attack": {
+            "0": "Four Flicks and a Handful",
+            "1": "Four light arrows while you walk, then three icicles that chill."
+          },
+          "special": {
+            "0": "Rising Ice",
+            "1": "Rows of ice break out of the floor, each wider than the last. Chills."
+          },
+          "omA": {
+            "0": "Icefall",
+            "3": "An arrow that bursts into twelve icicles where it lands."
+          },
+          "omS": {
+            "0": "Hailstorm",
+            "3": "A cloud that drifts after your foes and chills them."
+          },
+          "strike": "Ice bursts where you leapt from, and three icicles follow.",
+          "techs": {
+            "blastA": "The middle icicle explodes.",
+            "storm": "Hailstorm lasts twice as long.",
+            "double": "Light shots fire 2 arrows, and the icicles hit harder."
+          }
+        }
       }
     },
     "maren": {
@@ -548,11 +650,11 @@
         },
         "moon": {
           "name": "Moonlit Taper",
-          "d": "Ω moves cost 30% less and deal +20% damage. Attacks -10%."
+          "d": "Slow and wide. Reap twice, pull the dark in, and let the moon fall on it. Ω moves cost 30% less and deal +20% damage. Attacks -10%."
         },
         "coil": {
           "name": "Storm Coil",
-          "d": "Every attack fires a bolt, not just the last. Special -15%."
+          "d": "Quick jabs, and lightning that finds its own way. Attack speed +8%. Special -10%."
         }
       },
       "techs": {
@@ -603,7 +705,7 @@
             },
             "a3": {
               "name": "Full Circle",
-              "d": "Your third hit sweeps all the way round."
+              "d": "The last hit of your combo reaches all the way round."
             }
           }
         },
@@ -761,6 +863,59 @@
       },
       "dash": {
         "style": "Step"
+      },
+      "strike": "A long thrust that goes through foes.",
+      "forms": {
+        "moon": {
+          "attack": {
+            "0": "Wax and Wane",
+            "1": "Two wide, slow reaps. The second drags foes in and lets a crescent of light go."
+          },
+          "special": {
+            "0": "Moonfall",
+            "1": "Point at the ground. A moment later the moon comes down on it."
+          },
+          "omA": {
+            "0": "Sickle Moon",
+            "3": "A spinning crescent flies out and comes back, cutting both ways."
+          },
+          "omS": {
+            "0": "Moonbeam",
+            "3": "A pillar of light that follows your aim."
+          },
+          "strike": "A rising crescent all around you.",
+          "techs": {
+            "split": "The crescent splits into 3.",
+            "wideorb": "Moonfall and Moonbeam are 45% wider, and Moonfall burns the ground.",
+            "twinbeam": "Sickle Moon throws 3 crescents.",
+            "orbs3": "Moonfall brings 2 small moons down beside it."
+          }
+        },
+        "coil": {
+          "attack": {
+            "0": "Jab, Jab, Jab, Ground",
+            "1": "Three quick stabs that each throw a spark. The fourth puts the whole charge into the floor."
+          },
+          "special": {
+            "0": "Ball Lightning",
+            "1": "A slow ball that strikes whatever it passes."
+          },
+          "omA": {
+            "0": "Chain Lightning",
+            "3": "Three strokes that leap from foe to foe."
+          },
+          "omS": {
+            "0": "Storm Mast",
+            "3": "Plant a mast. For 3 s, lightning strikes foes around it."
+          },
+          "strike": "Lightning runs the whole length of your dash.",
+          "techs": {
+            "split": "Sparks split into 3, and the fourth hit leaps to 6 foes.",
+            "wideorb": "Ball Lightning bursts wider and burns the ground. Storm Mast reaches further.",
+            "twinbeam": "Chain Lightning strikes 5 times.",
+            "orbs3": "Ball Lightning throws 2 small ones as well."
+          }
+        }
       }
     },
     "nerys": {
@@ -812,11 +967,11 @@
         },
         "whaler": {
           "name": "Whaler's Iron",
-          "d": "Harpoon and the wave deal +35% damage. Move speed -4%."
+          "d": "Two hard hits, and everything on the end of a rope. Special and the wave deal +35% damage. Move speed -4%."
         },
         "moon": {
           "name": "Moon Gaff",
-          "d": "Tide is full at 6, and the wave chills."
+          "d": "Always turning, and cold. Tide is full at 6, and the wave chills."
         }
       },
       "techs": {
@@ -1010,6 +1165,57 @@
       },
       "dash": {
         "style": "There and back"
+      },
+      "strike": "The longest thrust there is.",
+      "forms": {
+        "whaler": {
+          "attack": {
+            "0": "In, and Out",
+            "1": "A deep thrust, then tear it back. Foes come with it."
+          },
+          "special": {
+            "0": "Barbed Iron",
+            "1": "Pierces up to four foes and stays in. Then you pull: it tears free and hauls them."
+          },
+          "omA": {
+            "0": "Breach",
+            "3": "Leap, and come down like a whale."
+          },
+          "omS": {
+            "0": "Broadside",
+            "3": "Five irons at once, each on its rope. Then haul."
+          },
+          "strike": "The pike comes down over your head.",
+          "techs": {
+            "foam": "The second hit sends out a low wave for 34 damage.",
+            "through": "Breach deals +40% and ends in a breaking wave.",
+            "barbs": "Barbed Iron throws two smaller ones beside it."
+          }
+        },
+        "moon": {
+          "attack": {
+            "0": "Three Turns, a Ring, a Point",
+            "1": "The pike never stops: three sweeps, one full circle, one long thrust."
+          },
+          "special": {
+            "0": "Full Circle",
+            "1": "Swing the hook once around on its rope. It chills, and drags foes in."
+          },
+          "omA": {
+            "0": "Three Waves",
+            "3": "Each wider and harder than the last. They chill."
+          },
+          "omS": {
+            "0": "Moonpool",
+            "3": "A whirlpool drags foes in, then freezes and bursts."
+          },
+          "strike": "A wide crescent that chills.",
+          "techs": {
+            "foam": "The last hit sends out a low wave for 34 damage.",
+            "through": "Three Waves deal +40%, and a fourth, larger one follows.",
+            "barbs": "Full Circle swings two smaller hooks inside the first."
+          }
+        }
       }
     },
     "rite": {
@@ -1063,11 +1269,11 @@
         },
         "incense": {
           "name": "Sweet Smoke",
-          "d": "Lumen regenerates 40% faster. Ω damage +10%."
+          "d": "Fill the room, and let them walk through it. Lumen regenerates 40% faster. Ω damage +10%."
         },
         "drown": {
           "name": "Drowned Bells",
-          "d": "Reach +20%, knockback +40%. Attack speed -8%."
+          "d": "Slow, deep and very heavy. Reach +20%. Knockback +40%. Attack speed -8%."
         }
       },
       "techs": {
@@ -1257,6 +1463,58 @@
       },
       "dash": {
         "style": "Glide"
+      },
+      "strike": "Both censers all the way round, pulling foes in.",
+      "forms": {
+        "incense": {
+          "attack": {
+            "0": "Left, Right, Down",
+            "1": "Each swing leaves smoke that goes on burning foes."
+          },
+          "special": {
+            "0": "Slow Breath",
+            "1": "A cloud that grows as it drifts away."
+          },
+          "omA": {
+            "0": "Seven Wisps",
+            "3": "Wisps fly out and find foes. Each hit restores 2 Lumen."
+          },
+          "omS": {
+            "0": "Cloud",
+            "3": "A great cloud around you. Foes in it are Dazzled, and you take 25% less damage."
+          },
+          "strike": "Breathe out: a wide cone that Dazzles.",
+          "techs": {
+            "trail": "Attacks leave burning ground too.",
+            "twinb": "Slow Breath sends two clouds.",
+            "orbit": "Seven Wisps becomes eleven.",
+            "pillar": "Cloud is 40% larger."
+          }
+        },
+        "drown": {
+          "attack": {
+            "0": "Ding, Dong",
+            "1": "Two very heavy strokes. The second shakes the floor all around."
+          },
+          "special": {
+            "0": "Sunken Bell",
+            "1": "Throw a bell. It drags foes in, then tolls."
+          },
+          "omA": {
+            "0": "Five Strokes",
+            "3": "Toll the hour. Each stroke reaches further than the last."
+          },
+          "omS": {
+            "0": "The Great Bell",
+            "3": "A huge bell falls where you point, and stuns."
+          },
+          "strike": "An upward stroke that throws foes far away.",
+          "techs": {
+            "orbit": "Five Strokes becomes eight.",
+            "pillar": "The Great Bell is 40% larger.",
+            "twinb": "Sunken Bell throws two."
+          }
+        }
       }
     },
     "unseen": {
@@ -1310,11 +1568,11 @@
         },
         "viper": {
           "name": "Viper Pair",
-          "d": "+12% critical chance. -10 max life."
+          "d": "Long, thin stabs from further away, and poison in every bite. Crit chance +12%. Max life -10."
         },
         "mist": {
           "name": "Mist Cutters",
-          "d": "+10% dodge, +10% move speed. Fan of Knives throws 2 more."
+          "d": "Never stand where you were. Cut on the move and let the blades come home. Dodge +10%. Move speed +10%."
         }
       },
       "techs": {
@@ -1502,6 +1760,59 @@
       },
       "dash": {
         "style": "Blink"
+      },
+      "strike": "Two crossing cuts that often crit.",
+      "forms": {
+        "viper": {
+          "attack": {
+            "0": "Strike, Strike, Bite",
+            "1": "Two long stabs, then both fangs at once. The bite poisons."
+          },
+          "special": {
+            "0": "Swimming Fangs",
+            "1": "Two heavy knives that weave as they fly, and poison."
+          },
+          "omA": {
+            "0": "Four Bites",
+            "3": "Appear behind one foe after another, stabbing each."
+          },
+          "omS": {
+            "0": "Nest",
+            "3": "Break a jar: a pool of venom, and nine snakes that go hunting."
+          },
+          "strike": "One very long stab that poisons, and often crits.",
+          "techs": {
+            "finisher": "The bite deals nearly double damage in a circle.",
+            "blinkx": "Four Bites becomes eight.",
+            "pierce": "Fangs and snakes pierce 2 foes. Fangs deal +25%.",
+            "homing": "Fangs home in on foes."
+          }
+        },
+        "mist": {
+          "attack": {
+            "0": "Cut, Cut, Turn, Throw",
+            "1": "Two cuts, a full spin, and then both blades fly out and back. You can walk all the while."
+          },
+          "special": {
+            "0": "Whirling Cutters",
+            "1": "Three blades fly out and return as you slip backwards."
+          },
+          "omA": {
+            "0": "Walk in Fog",
+            "3": "For 1 s nothing can touch you, and all you pass is cut."
+          },
+          "omS": {
+            "0": "Closing Ring",
+            "3": "Blades appear around a place, and close on it twice."
+          },
+          "strike": "A spinning cut, and you are gone backwards.",
+          "techs": {
+            "finisher": "The throw deals double damage, with a burst of 28 around you.",
+            "blinkx": "Walk in Fog lasts almost twice as long.",
+            "pierce": "Knives and cutters deal +25%.",
+            "homing": "The Closing Ring homes in on foes."
+          }
+        }
       }
     },
     "over": {
@@ -1555,11 +1866,11 @@
         },
         "titan": {
           "name": "Titan Knuckle",
-          "d": "Uppercut deals +50% and stuns. Attack speed -10%."
+          "d": "Fewer blows, and the floor feels all of them. Special +25%. Attack speed -10%."
         },
         "spark": {
           "name": "Sparkplugs",
-          "d": "Each hit restores Lumen."
+          "d": "Faster than anyone can count, and it spreads. Each hit restores Lumen."
         }
       },
       "techs": {
@@ -1610,7 +1921,7 @@
             },
             "a3": {
               "name": "Haymaker",
-              "d": "The fifth blow hits twice as hard."
+              "d": "The last blow of your combo hits twice as hard."
             }
           }
         },
@@ -1759,6 +2070,58 @@
       },
       "dash": {
         "style": "Kick"
+      },
+      "strike": "A straight punch that sends a foe across the room.",
+      "forms": {
+        "titan": {
+          "attack": {
+            "0": "Hook, Hook, Floor",
+            "1": "Two huge hooks, then both fists into the ground. The slam stuns."
+          },
+          "special": {
+            "0": "Landslide",
+            "1": "Leap to where you point and land on it. Stuns."
+          },
+          "omA": {
+            "0": "Anvil Chorus",
+            "3": "Five hammer blows, walking forward."
+          },
+          "omS": {
+            "0": "Siege Fist",
+            "3": "One great fist ploughs through everything, then bursts."
+          },
+          "strike": "An elbow that stuns and throws them far.",
+          "techs": {
+            "double": "Landslide lands twice.",
+            "more": "Anvil Chorus strikes nine times.",
+            "rocketb": "Siege Fist fires two, with a wider burst."
+          }
+        },
+        "spark": {
+          "attack": {
+            "0": "Six and a Kick",
+            "1": "Six blows in a blink, with sparks that leap to others. The kick hits all around."
+          },
+          "special": {
+            "0": "Short Circuit",
+            "1": "Flash straight through a foe."
+          },
+          "omA": {
+            "0": "Dynamo",
+            "3": "For 3 s, lightning leaps from you to foes nearby. Keep punching."
+          },
+          "omS": {
+            "0": "Live Wire",
+            "3": "Both fists fly out with a wire between them, and come back."
+          },
+          "strike": "A jolt all around you.",
+          "techs": {
+            "wavep": "Every second blow sends out a short shockwave.",
+            "double": "Short Circuit flashes twice.",
+            "more": "Dynamo lasts twice as long.",
+            "rocketb": "Live Wire is much wider and hits harder."
+          }
+        }
       }
     }
   }

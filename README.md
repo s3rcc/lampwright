@@ -7,7 +7,8 @@ A fast action roguelike for the browser. Carry a lantern down through three drow
 ![A fight with Ossuar, the Gravewright](docs/fight.jpg)
 
 - 7 heroes, each bound to one weapon, with their own moves, dash, trait, animations, stats and upgrades
-- 18 aspects, 48 techniques, 12 callings, 12 novas, and blessings from 7 fallen stars
+- 21 aspects: every weapon comes in 3 makes, each with its own combo, special, Ω moves and dash strike
+- 56 techniques, 14 callings, 14 novas, and blessings from 7 fallen stars
 - 33 kinds of foe, 9 bosses, 3 of them each run
 - Generated maps in 9 themes, 4 difficulty levels
 - A home island to explore on several levels, with 9 people and 23 errands

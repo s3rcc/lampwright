@@ -3,6 +3,7 @@
 // ... -> the top
 // A climb is a run with r.rush set, so weapons, gifts, Paths, Vows and difficulty all work exactly as they do
 // on the Descent.
+import { loseChest } from './chests.js';
 import { G, later } from '../core/state.js';
 import { store } from '../core/save.js';
 import { audio, music } from '../core/audio.js';
@@ -26,7 +27,7 @@ import {
   place,
   transition,
   warmFoes,
-  pedestal,
+  gift,
   drop,
   spring,
   give,
@@ -138,7 +139,7 @@ function gatehall() {
     { kind: 'boon', star: rollBoonStar([]) },
   ];
   void own;
-  S.gifts.forEach(([x, z], i) => pedestal(x, z, l[i]));
+  S.gifts.forEach(([x, z], i) => gift(x, z, l[i]));
   cresset(S.who, tr('rush.gatehall.takeAllThreeYou'));
   toFloor(a);
 }
@@ -204,14 +205,14 @@ function landing(want) {
   const its = [];
   S.gifts.forEach(([x, z], i) =>
     its.push(
-      pedestal(
+      gift(
         x,
         z,
         l[i],
         () => {
           for (const o of its) {
             if (G.interactables.includes(o)) {
-              fx.burst({ n: 14, x: o.x, z: o.z, y: 1.4, c: o.c, sp: 3, up: 4, life: 0.8 });
+              loseChest(o.box);
               drop(o);
             }
           }
@@ -380,7 +381,7 @@ export function floorDown(b) {
       heal(G.player.maxHp * 0.35);
       music.set('brass');
       music.target = 0.2;
-      pedestal(0, 0, q, () => {
+      gift(0, 0, q, () => {
         openDoors();
       });
     }),

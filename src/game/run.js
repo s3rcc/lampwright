@@ -33,6 +33,7 @@ import { enterHub } from './hub.js';
 import { ENTER, checkpoint, found, forget, revive, settle } from './checkpoint.js';
 import { floorDown, over } from './rush.js';
 import { thanked } from './quests.js';
+import { addChest, openChest, clearChests, tickChests, OPENING } from './chests.js';
 import { addFolk, clearFolk, tickFolk, react, speak, lineOf, meet } from './folk.js';
 import { rgb, rand, irand, pick, chance, shuffle, weighted, hypot, angOf, TAU } from '../core/utils.js';
 import { tr } from '../lang/index.js';
@@ -63,6 +64,7 @@ export function setArena(opt) {
   clearCombat();
   clearFoes();
   clearFolk();
+  clearChests();
   clearSet();
   fx.clear();
   pfx.clear();
@@ -180,7 +182,7 @@ export function newRun(level) {
     lvl: 1,
     xp: 0,
     owed: [], // levels whose choice is still to be made
-    due: null, // the gift this place owes, until it stands on its dais
+    due: null, // the gift this place owes, until its chest has landed
     taking: null, // the gift being chosen from right now
     carry: [], // gifts left behind when the others went on; they are opened after the next fight
     streak: 0,
@@ -473,7 +475,7 @@ export function clearRoom() {
   later(r.owed.length || r.carry.length ? 1 : 0.65, () =>
     spend(() => {
       const c = safeSpot();
-      pedestal(c.x, c.z, q, () => {
+      gift(c.x, c.z, q, () => {
         openDoors();
       });
     }),
@@ -500,53 +502,46 @@ const safeSpot = () => {
 };
 
 // ------------------------------------------------------------ rewards
-export function pedestal(x, z, rw, then, o = {}) {
-  if (G.run.due === rw) G.run.due = null;
+/** a gift, in its chest */
+export function gift(x, z, rw, then, o = {}) {
+  const r = G.run;
+  if (r.due === rw) r.due = null;
   const c = colOf(rw);
   const ic = markOf(rw);
-  G.arena.prop('dais', x, z);
+  const box = addChest(x, z, c, ic, (rw.bonus || 0) >= 0.5);
   audio.play('boon', { v: 0.45 });
   if (rw.kind === 'boon') G.ui.near(starOf(rw).id);
-  fx.wave(x, z, 3, c, 0.6);
-  fx.light(x, 1.5, z, c, 8, 0.5, 4);
   const it = {
     x,
     z,
-    r: 2.2,
+    r: 2.4,
     label: nameOf(rw),
     sub: rw.kind === 'boon' ? starOf(rw).title : REWARD[rw.kind].d,
     c,
-    born: G.time,
+    box,
     mark: ic,
     own: 1,
     gift: rw,
     set: o.set, // gifts of one set: only one of them may be taken
   };
   it.draw = () => {
-    const k = Math.min(1, (G.time - it.born) * 2.5);
-    const y = 1.65 + Math.sin(G.time * 2.2) * 0.12;
-    const near = G.interact === it;
-    fx.rune(x, z, 2.1 * k, c, near ? 1.1 : 0.8, 1, 0.7);
-    fx.pool(x, z, 3.6, c, 0.5);
-    fx.beam(x, 0.3, z, x, 6 * k, z, 0.8, c, 0.1);
-    fx.glow(x, y, z, 1.4 * k, c, 0.4);
-    emblem(x, y, z, (near ? 1.0 : 0.86) * k, ic, c);
-    fx.lamp(x, 1.8, z, c, 7, 1.5);
-    if (chance(0.25)) fx.mote(x + rand(-0.8, 0.8), 0.2, z + rand(-0.8, 0.8), c, 0.06, 1.2, 1.6);
+    box.near = G.interact === it;
   };
   it.act = () => {
     drop(it);
-    fx.burst({ n: 22, x, z, y: 1.3, c, sp: 6, up: 5, life: 0.7 });
-    fx.wave(x, z, 2.6, c, 0.35);
-    fx.shake(0.15);
-    give(
-      rw,
-      () => {
-        G.player.recalc();
-        then?.();
-      },
-      o,
-    );
+    openChest(box);
+    r.taking = rw; // it is theirs from now on, whatever happens while the lid swings
+    later(OPENING, () => {
+      if (G.run !== r || r.taking !== rw) return;
+      give(
+        rw,
+        () => {
+          G.player.recalc();
+          then?.();
+        },
+        o,
+      );
+    });
   };
   G.interactables.push(it);
   return it;
@@ -614,7 +609,7 @@ export function give(rw, done, o = {}) {
       break;
     }
     case 'temper': {
-      const l = p.hero.techs.filter((t) => !p.tmp.has(t.id));
+      const l = p.moves.techs.filter((t) => !p.tmp.has(t.id));
       if (!l.length) {
         addGold(100);
         then();
@@ -1362,7 +1357,7 @@ export function bossDown() {
         heal(G.player.maxHp * 0.45);
         music.set(ORDER[r.realm]);
         music.target = 0.2;
-        pedestal(0, 0, q, () => openDoors());
+        gift(0, 0, q, () => openDoors());
       }),
     );
   }
@@ -1516,6 +1511,7 @@ export function updateWorld(dt) {
   G.interact = b;
   for (const it of G.interactables) it.draw?.(dt);
   tickFolk(dt);
+  tickChests(dt);
   if (G.mode !== 'run') {
     G.tickHub?.(dt);
   } else {

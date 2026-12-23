@@ -22,7 +22,7 @@
   --rule: url(../assets/ui/rule.webp);
   --leather: url(../assets/ui/leather.webp);
   --goldtext: linear-gradient(#fff6d2 12%, #ffdf92 42%, #dda044 68%, #ffe3a0 92%);
-  --point: url(../assets/ui/cursor.png) 3 3, auto;
+  --point: url(../assets/ui/cursor.png) 5 5, auto;
 }
 [style*='--c:'] {
   --cd: color-mix(in oklab, var(--c) 34%, #2b0f05);
@@ -34,7 +34,7 @@
 }
 canvas#c {
   cursor:
-    url(../assets/ui/aim.png) 16 16,
+    url(../assets/ui/aim.png) 24 24,
     crosshair;
 }
 .modal,

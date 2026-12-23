@@ -10,16 +10,65 @@ import ilse from './heroes/ilse.js';
 import odo from './heroes/odo.js';
 import tove from './heroes/tove.js';
 import nerys from './heroes/nerys.js';
+import marenForms from './heroes/forms/maren.js';
+import sorrelForms from './heroes/forms/sorrel.js';
+import bramForms from './heroes/forms/bram.js';
+import ilseForms from './heroes/forms/ilse.js';
+import odoForms from './heroes/forms/odo.js';
+import toveForms from './heroes/forms/tove.js';
+import nerysForms from './heroes/forms/nerys.js';
+import { tr, has } from '../lang/index.js';
 
 export const HEROES = { maren, sorrel, bram, ilse, odo, tove, nerys };
+/** how each Aspect fights: heroes/forms/<id>.js. The first Aspect fights as the hero file says */
+const FORMS = {
+  maren: marenForms,
+  sorrel: sorrelForms,
+  bram: bramForms,
+  ilse: ilseForms,
+  odo: odoForms,
+  tove: toveForms,
+  nerys: nerysForms,
+};
 /** every calling and every step of one, by id */
 export const CALLINGS = {};
 export const STEP = {};
 export const NOVAS = {};
 
+/** the hero's own moves with an Aspect's laid over them, and the names that go with those */
+const dressed = (h, a) => {
+  const f = FORMS[h.id][a.id];
+  if (!f) return h;
+  const omega = (k) => {
+    const [, cost, time] = h.sk[k];
+    return [tr(`heroes.${h.id}.forms.${a.id}.${k}.0`), cost, time, tr(`heroes.${h.id}.forms.${a.id}.${k}.3`)];
+  };
+  return Object.assign(Object.create(h), f, {
+    sk: {
+      ...h.sk,
+      attack: [tr(`heroes.${h.id}.forms.${a.id}.attack.0`), tr(`heroes.${h.id}.forms.${a.id}.attack.1`)],
+      special: [tr(`heroes.${h.id}.forms.${a.id}.special.0`), tr(`heroes.${h.id}.forms.${a.id}.special.1`)],
+      omA: omega('omA'),
+      omS: omega('omS'),
+    },
+    strike: tr(`heroes.${h.id}.forms.${a.id}.strike`),
+    techs: h.techs.map((t) =>
+      has(`heroes.${h.id}.forms.${a.id}.techs.${t.id}`)
+        ? { ...t, d: tr(`heroes.${h.id}.forms.${a.id}.techs.${t.id}`) }
+        : t,
+    ),
+  });
+};
+
+/** a sentence about the hero's own moves, told with the names they have in this Aspect */
+export const inWords = (m, text) =>
+  ['attack', 'special', 'omA', 'omS'].reduce((t, k) => t.replaceAll(HEROES[m.id].sk[k][0], m.sk[k][0]), text);
+
 for (const id in HEROES) {
   const h = HEROES[id];
   h.id = id;
+  h.strike = tr(`heroes.${id}.strike`); // what an Attack straight out of a dash does
+  for (const a of h.aspects) a.moves = dressed(h, a);
   for (const k in h.novas) {
     h.novas[k].id = k;
     NOVAS[k] = h.novas[k];
@@ -56,6 +105,9 @@ export const aspectOf = (id, s = G.save) => {
 };
 
 export const ownsAspect = (id, a, s = G.save) => a === 'base' || mine(id, s).aspects.includes(a);
+
+/** what this hero's buttons do with the Aspect they hold */
+export const movesOf = (id, s = G.save) => aspectOf(id, s).moves;
 
 /** the second Nova is the end of the third Mastery branch */
 export const novasOf = (id, s = G.save) => {

@@ -106,7 +106,6 @@ export default {
       (s) => {
         s.dodge += 0.1;
         s.speed += 0.1;
-        s.f_knives = 2;
       },
       0x7fe8ff,
     ),
@@ -500,12 +499,15 @@ export default {
     },
   },
 
+  /** the strike out of a Slip, for whoever has learned Turned Around */
+  slipped(p) {
+    if (!T(p).has('turned')) return;
+    p.shroud = 0.5;
+    if (p.sure <= 0 && gain(p, 3)) unseen(p);
+  },
+
   *dashAttack(p) {
-    const t = T(p).has('turned');
-    if (t) {
-      p.shroud = 0.5;
-      if (p.sure <= 0 && gain(p, 3)) unseen(p);
-    }
+    this.slipped(p);
     p.lunge(9);
     pose(p, low(duo([-1.6, 0.9], [-1.6, -0.9], 0, 0.55)), 55);
     yield* w(p, 0.03);

@@ -595,6 +595,7 @@
       "special": "Special",
       "cast": "Cast",
       "dash": "Dash",
+      "outOfDash": "{key} <b>out of a dash:</b> {d}",
       "youAre": "You are {name}",
       "playAs": "Play as {name}",
       "inHand": "In hand",
@@ -725,18 +726,6 @@
       },
       "f_cold": {
         "1": "The wave chills"
-      },
-      "f_hail": {
-        "1": "Chill arrows"
-      },
-      "f_coil": {
-        "1": "Bolt every hit"
-      },
-      "f_omcrit": {
-        "1": "Ω always crits"
-      },
-      "f_stun": {
-        "1": "Stuns"
       },
       "critDmg": {
         "1": "Crit damage"

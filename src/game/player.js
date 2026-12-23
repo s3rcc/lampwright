@@ -98,6 +98,9 @@ export const S0 = () => ({
 
 const v3 = new THREE.Vector3();
 
+/** the ring at your feet is the same for every hero, and nothing else on the floor has this colour */
+const MARK = [1, 0.58, 0.12];
+
 export class Player {
   constructor(hero) {
     this.r = 0.45;
@@ -160,6 +163,8 @@ export class Player {
     this.sure = this.shroud = this.ward = this.unfall = this.swift = this.hot = this.melt = 0;
     this.trAdd = this.addB = this.critB = this.haste = 0;
     this.lift = 0;
+    this.leap = 0; // a jump that is part of a move
+    this.veil = 0; // how far a move has made them fade
     this.twirl = 0;
     this.riteZ = this.wreckZ = this.line = this.hauled = null;
     resetAff(this);
@@ -169,6 +174,7 @@ export class Player {
     const h = (this.hero = HEROES[id] || HEROES.maren);
     this.hid = h.id;
     this.aspect = aspectOf(h.id);
+    this.moves = this.aspect.moves;
     this.novaDef = novaOf(h.id);
     this.col = rgb(this.aspect.c);
     this.tmp.clear();
@@ -350,6 +356,7 @@ export class Player {
     this.guard = false;
     this.free = 0;
     this.charge = null;
+    this.leap = this.veil = 0;
   }
 
   *omega(kind, cost, time, fire) {
@@ -421,7 +428,7 @@ export class Player {
   }
 
   *attackSeq() {
-    const w = this.hero;
+    const w = this.moves;
     const n = this.combo % w.combo;
     this.combo = n + 1;
     this.comboT = 0.75;
@@ -449,7 +456,7 @@ export class Player {
   }
 
   *specialSeq() {
-    const w = this.hero;
+    const w = this.moves;
     this.assist(9);
     yield* w.special(this);
     this.used('special');
@@ -718,7 +725,7 @@ export class Player {
                 me.assist(4);
                 me.yaw = me.aim;
                 me.poseRate = 44;
-                yield* me.hero.dashAttack(me);
+                yield* me.moves.dashAttack(me);
                 if (input.held.attack) input.pressed.attack = 0.1;
               })(),
               'attack',
@@ -886,13 +893,13 @@ export class Player {
     posePlayer(r, this, dt);
     r.scale = this.hero.size;
     this.y = this.hop > 0 ? Math.sin((this.hop / 0.28) * Math.PI) * 0.9 : 0;
-    this.y += this.lift + (this.float || 0);
+    this.y += this.lift + this.leap + (this.float || 0);
     r.x = this.x;
     r.y = this.y;
     r.base = this.vy || 0;
     r.z = this.z;
     r.yaw = this.yaw + this.spin + (this.twirl > 0 ? (this.twirl / 0.26) * TAU : 0);
-    r.u.uDiss.value = this.hero.dash.blink && this.dashT > 0 ? 0.85 : 0;
+    r.u.uDiss.value = this.hero.dash.blink && this.dashT > 0 ? 0.85 : this.veil;
     r.u.uGlow.value = 1 + (this.sure > 0 || this.hot > 0 ? 0.9 + Math.sin(G.time * 18) * 0.3 : 0);
     r.u.uFlash.value = Math.max(this.flash, this.inv > 0.4 && !this.dead && Math.sin(G.real * 40) > 0.3 ? 0.35 : 0);
     r.u.uFlashCol.value.setRGB(...(this.flash > 0.1 ? C.enemy : C.white));
@@ -914,19 +921,6 @@ export class Player {
     if (this.rage > 0) fx.rune(this.x, this.z, 1.3, C.frost, 0.6, 1, 2);
     if (this.sure > 0) fx.rune(this.x, this.z, 1.2, this.col, 0.8, 1, 5);
     if (this.unfall > 0) fx.ring(this.x, this.z, 1.3, C.enemy2, 0.9, 0.2);
-    if (!input.pad && !G.cutscene && G.mode !== 'title') {
-      fx.streak(
-        this.x + Math.sin(this.aim) * 1.45,
-        0.08,
-        this.z + Math.cos(this.aim) * 1.45,
-        Math.sin(this.aim) * 0.32,
-        0,
-        Math.cos(this.aim) * 0.32,
-        0.13,
-        this.col,
-        0.55,
-        8,
-      );
-    }
+    if (!G.cutscene && !this.dead && G.mode !== 'title') fx.mark(this.x, this.z, 1.5, this.aim, MARK, 0.95);
   }
 }

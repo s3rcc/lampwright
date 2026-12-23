@@ -112,10 +112,27 @@ Every hero also owns three Ω moves, a dash attack and two Novas. Maren and Sorr
 
 | Layer | Lasts | What it does |
 |---|---|---|
-| **Aspect** (3) | for good, Starshards | another make of the same weapon: a few stats and one rule |
+| **Aspect** (3) | for good, Starshards | another make of the same weapon: its own combo, special, both Ω moves and dash strike, and a few stats |
 | **Mastery** (4 branches of 3, one of them Defense) | for good, Ash | improves the hero; the third node of one branch wakes the second Nova |
 | **Technique** (8) | one run | changes how a move works, not only its number |
 | **Calling** (2) | one run | who this hero becomes, see 7d |
+
+**Aspects are movesets.** The first aspect of each hero is the weapon as designed above and plays the moves in the hero's own file. The other two live in `src/game/heroes/forms/<id>.js` and replace `attack`, `special`, `omAttack`, `omSpecial` and `dashAttack`. Trait, lantern, dash and Novas stay with the hero. Rules for a new one:
+- Say in one sentence how it is fought with. If the sentence also fits another aspect of the same hero, it is not done.
+- It must be told apart by its outline alone: another combo length and rhythm, another shape on the floor, another distance to the foe.
+- Use the hero's trait and technique flags, so every Technique, Calling and Mastery still does something. Texts that name a move go through `inWords`, which puts in the name this aspect uses.
+- Hitstop belongs to the blow that ends the combo and to the Ω moves, not to every hit.
+- Damage over time stays near the first aspect. `tests/forms.mjs` measures it, `tests/formsheet.mjs` takes a picture of every move.
+
+| Hero | Second aspect | Third aspect |
+|---|---|---|
+| Maren | **Moonlit Taper**: Slow and wide. *Wax and Wane* | **Storm Coil**: Quick jabs, and lightning that finds its own way. *Jab, Jab, Jab, Ground* |
+| Sorrel | **Viper Pair**: Long, thin stabs from further away, and poison in every bite. *Strike, Strike, Bite* | **Mist Cutters**: Never stand where you were. *Cut, Cut, Turn, Throw* |
+| Bram | **Bulwark Edge**: The blade is a door. *Bash, Chop, Bash, Gate* | **Red Harvest**: Drag them in and cut them down together. *Pull, Pull, Reap* |
+| Ilse | **Hart Hunter**: Patient. *Two Heavy Arrows* | **Hailstring**: Fast and light, on the move, until everything is frozen. *Four Flicks and a Handful* |
+| Odo | **Sweet Smoke**: Fill the room, and let them walk through it. *Left, Right, Down* | **Drowned Bells**: Slow, deep and very heavy. *Ding, Dong* |
+| Tove | **Titan Knuckle**: Fewer blows, and the floor feels all of them. *Hook, Hook, Floor* | **Sparkplugs**: Faster than anyone can count, and it spreads. *Six and a Kick* |
+| Nerys | **Whaler's Iron**: Two hard hits, and everything on the end of a rope. *In, and Out* | **Moon Gaff**: Always turning, and cold. *Three Turns, a Ring, a Point* |
 
 **Movement is part of the kit.** `MOTION` in `src/models/player.js` gives every hero a stance, idle, walk, dash, cast, Nova and death of their own.
 
@@ -452,7 +469,8 @@ Nine characters stand in the world (`src/models/folk.js` and `folk2.js` for the 
 - When three foes or fewer remain, red skull badges point at the ones you cannot see.
 - One banner at a time; toasts queue behind it. The place name fades after a few seconds and the depth track stays.
 - Names under buttons and purses show for the first two descents only. Ash and Shards appear in a run only when they change.
-- A gift stands on a dais under a beam of light; doors light up in the colour of what they give.
+- A gift comes in a chest (`src/game/chests.js`): it drops in when the chamber falls quiet, waits with its lock shining and the sign of the gift above it, and is thrown open. A better gift has a bigger chest. It stays open where it stood. Doors light up in the colour of what they give.
+- The hero stands in a solid golden ring with a dark edge on both sides and an arrow toward the aim (`fx.mark`), so it reads on bright floors and dark ones. Friends have the same ring in their own colour, without the arrow. Both mouse cursors follow the same rule: gold, dark edge, light edge.
 
 ### On a phone
 The game owns the screen (`src/ui/touch.css`, all of it under `.touch`; the logic is `touch()` and `thumbs()` in `src/ui/ui.js`).

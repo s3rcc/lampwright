@@ -12,6 +12,7 @@ import {
   face,
   swing,
   bolt,
+  front,
   pose,
   both,
   low,
@@ -37,13 +38,13 @@ const rope = (x, z, X, Z, c, a = 1) => {
   fx.beam(x, 1.1, z, X, 1, Z, 0.035, C.white, 0.9 * a);
 };
 
-const splash = (x, z, c, k = 1) => {
+export const splash = (x, z, c, k = 1) => {
   fx.wave(x, z, 1.8 * k, c, 0.3, 0.25);
   fx.burst({ n: Math.round(9 * k), x, z, y: 0.3, rad: 0.5 * k, c, sp: 3.5 * k, up: 6, grav: 15, life: 0.6 });
 };
 
 /** one long stab. o: len, dmg, off, src, heavy, kb */
-function thrust(p, o) {
+export function thrust(p, o) {
   const a = p.yaw + (o.off || 0);
   const c = col(p, 'attack');
   const L = o.len * (1 + p.st.reach);
@@ -65,42 +66,12 @@ function thrust(p, o) {
 }
 
 /** a wall of water that walks away from her. o: a, half (width), L (length), v (speed), dmg, src, seen(e) */
-function roll(x, z, o) {
+export function roll(x, z, o) {
   const s = S(o.a);
   const k = K(o.a);
-  const done = new Set();
   audio.play('water', { x, z, v: 0.7, p: o.p || 0.9 });
-  zone({
-    x,
-    z,
-    r: 0.1,
-    own: 0,
-    dur: o.L / o.v,
-    every: 99,
-    tick: () => {},
-
-    move: (q, dt) => {
-      q.x += s * o.v * dt;
-      q.z += k * o.v * dt;
-      for (const e of G.enemies) {
-        if (alive(e) && !e.ghost && !done.has(e)) {
-          const l = clamp((e.x - q.x) * k - (e.z - q.z) * s, -o.half, o.half);
-          if (gap(e, q.x + k * l, q.z - s * l) < 0.9) {
-            done.add(e);
-            damageEnemy(e, o.dmg, o.src || 'special', {
-              heavy: true,
-              kb: o.kb ?? 13,
-              pc: 1,
-              ox: e.x - s,
-              oz: e.z - k,
-              om: o.om,
-              snd: 'hitH',
-            });
-            o.seen?.(e);
-          }
-        }
-      }
-    },
+  front(x, z, {
+    ...o,
 
     draw: (q, t) => {
       const a = Math.min(1, t * 6) * Math.min(1, (1 - t) * 4);
@@ -147,7 +118,7 @@ function roll(x, z, o) {
 }
 
 /** a full Tide goes out all at once */
-function breaks(p) {
+export function breaks(p) {
   spend(p);
   const b = p.st.f_sea ? 1 : 0;
   const c = p.slotCol.attack || C.tide;
@@ -243,6 +214,20 @@ function reel(p, e, c) {
       if (alive(e)) damageEnemy(e, 40, 'special', { pc: 0.4, kb: 0 });
     });
   }
+}
+
+/** iron has bitten: fill the Tide, finish the nearly finished, and pull */
+export function hooked(p, e, c) {
+  gain(p, 2);
+  if (p.st.f_fell && e.hp > 0 && e.hp < e.maxHp * 0.3) {
+    splash(e.x, e.z, C.enemy2, 1.6);
+    later(0.12, () => {
+      if (alive(e)) {
+        damageEnemy(e, light(e) ? e.hp + (e.armor || 0) + 5 : 220, 'burst', { c: C.enemy2 });
+      }
+    });
+  }
+  reel(p, e, c);
 }
 
 export default {
@@ -571,20 +556,7 @@ export default {
       soft: false,
       snd: 'hitH',
       draw: (q) => rope(p.x, p.z, q.x, q.z, c),
-      onHit: o.big
-        ? (e) => {
-            gain(p, 2);
-            if (p.st.f_fell && e.hp > 0 && e.hp < e.maxHp * 0.3) {
-              splash(e.x, e.z, C.enemy2, 1.6);
-              later(0.12, () => {
-                if (alive(e)) {
-                  damageEnemy(e, light(e) ? e.hp + (e.armor || 0) + 5 : 220, 'burst', { c: C.enemy2 });
-                }
-              });
-            }
-            reel(p, e, c);
-          }
-        : null,
+      onHit: o.big ? (e) => hooked(p, e, c) : null,
     });
   },
 

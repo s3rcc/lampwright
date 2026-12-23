@@ -7,7 +7,7 @@ import { C, hitArc, hitCircle, hazard, eachIn, heal, alive, damageEnemy, status,
 import { T, w, col, face, bolt, pose, duo, low, lamp, gain, stun, say, tm, aspect, node } from '../kit.js';
 import { tr } from '../../lang/index.js';
 
-const steam = (x, z, n = 6, k = 1) =>
+export const steam = (x, z, n = 6, k = 1) =>
   fx.burst({
     n,
     x,
@@ -130,9 +130,8 @@ export default {
       tr('heroes.tove.aspects.titan.name'),
       tr('heroes.tove.aspects.titan.d'),
       (s) => {
-        s.special += 0.5;
+        s.special += 0.25;
         s.atkSpeed -= 0.1;
-        s.f_stun = 1;
       },
       0xff4a4a,
     ),
@@ -372,11 +371,6 @@ export default {
       fx.wave(x, z, 2.2, c, 0.25);
       audio.play('heavy', { v: 0.8, p: 1.3 });
       hitCircle(x, z, 1.9, 44, 'special', { heavy: true, kb: 11, pc: 1.2, stag: 0.5 });
-      if (p.st.f_stun) {
-        eachIn(x, z, 1.9, (e) => {
-          if (!e.boss) e.stun = Math.max(e.stun, 0.9);
-        });
-      }
       yield* w(p, 0.2);
     }
     yield* w(p, 0.08);

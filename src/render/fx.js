@@ -73,7 +73,8 @@ export const PREMUL = {
   blendDst: THREE.OneMinusSrcAlphaFactor,
 };
 
-// Ground kinds: 0 circle telegraph, 1 ring, 2 cone, 3 line, 4 glow, 5 rune circle, 6 scorch, 7 arc-ring(gap)
+// Ground kinds: 0 circle telegraph, 1 ring, 2 cone, 3 line, 4 glow, 5 rune circle, 6 scorch, 7 arc-ring(gap),
+// 8 the mark under a hero
 const RE = { uH: { value: null }, uHB: { value: new THREE.Vector4() }, uTop: { value: 0 } };
 
 /** RELIEF: the decal is cast onto the stepped floor by walking the view ray down the height map */
@@ -208,6 +209,15 @@ const groundMk = (relief) =>
             float n = texture2D(uNoise, v*.35+vP.w).r;
             a = ss(1., .3, r+n*.7-.2)*p;
             add = q;
+          } else if (k>7.5) {
+            // solid, with a dark edge on both sides: it has to read on bright floors as well as on dark ones
+            float t = max(.75-v.y, (abs(v.x)-(1.-v.y)*.85)*.76);
+            float d = abs(r-.6);
+            float on = max(ss(.042+aa, .042, d), ss(aa, 0., t)*p);
+            float rim = max(ss(.095+aa, .095, d), ss(.05+aa, .05, t)*p);
+            col *= on;
+            a = max(max(on, rim*.8), .1*step(r, .6));
+            add = 0.;
           } else {
             float d = abs(r-(1.-p));
             float an = atan(v.x, v.y);
@@ -689,6 +699,11 @@ export const fx = {
       0,
       0,
     );
+  },
+
+  /** where a hero stands and, with arrow, which way they aim */
+  mark(x, z, r, ang, c, a = 1, arrow = 1) {
+    this.ground.push(x, 0.03, z, ang, r, r, 0, 0, c[0], c[1], c[2], a, 8, arrow, 0, 0);
   },
 
   pool(x, z, r, c, a = 1) {

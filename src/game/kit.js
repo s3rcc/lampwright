@@ -1,10 +1,10 @@
 // The words every hero's moves are written in. Moves are coroutines on the player: strike a pose, wait, hit
 // something, wait.
-import { G } from '../core/state.js';
+import { G, later } from '../core/state.js';
 import { fx } from '../render/fx.js';
 import { audio } from '../core/audio.js';
-import { angOf, hypot } from '../core/utils.js';
-import { C, hitArc, hitCircle, shoot, zone, nearest, alive } from './combat.js';
+import { angOf, clamp, hypot } from '../core/utils.js';
+import { C, hitArc, hitCircle, hitLine, shoot, zone, nearest, alive, gap, damageEnemy } from './combat.js';
 
 /** techniques learned in this run */
 export const T = (p) => p.tmp;
@@ -68,6 +68,103 @@ export const bolt = (p, o) =>
     c: col(p, o.src || 'attack'),
     ...o,
   });
+
+/** one straight stab. o: len, wide, dmg, off, src, back (how far behind it starts), w (thickness on screen) */
+export function stab(p, o) {
+  const a = p.yaw + (o.off || 0);
+  const s = Math.sin(a);
+  const k = Math.cos(a);
+  const c = col(p, o.src || 'attack');
+  const b = o.back || 0;
+  const L = o.len * (1 + p.st.reach);
+  const x = p.x - s * b;
+  const z = p.z - k * b;
+  const X = p.x + s * L;
+  const Z = p.z + k * L;
+  audio.play(o.snd || 'swing2', { v: o.v ?? 0.5, p: o.p || 1.2 });
+  fx.bolt(x + s * 0.6, 1.1, z + k * 0.6, X, 1.05, Z, c, 0.18, o.w || 0.5, 3);
+  fx.bolt(p.x + s * L * 0.5, 1.1, p.z + k * L * 0.5, X, 1.05, Z, C.white, 0.12, (o.w || 0.5) * 0.45, 3);
+  fx.wave(X, Z, 0.8, c, 0.18, 0.3);
+  return hitLine(x, z, a, L + b, o.wide || 0.6, o.dmg, o.src || 'attack', {
+    pc: o.pc ?? 0.8,
+    kb: o.kb ?? 4,
+    heavy: o.heavy,
+    om: o.om,
+    crit: o.crit,
+    stag: o.stag,
+  });
+}
+
+/** lightning that hops from foe to foe, each of them once. o: src, om, pc, range, c. Returns how many it found */
+export function chain(p, x, z, n, dmg, o = {}) {
+  const seen = new Set();
+  const c = o.c || col(p, o.src || 'attack');
+  while (seen.size < n) {
+    const e = nearest(x, z, o.range || 5.5, seen);
+    if (!e) break;
+    seen.add(e);
+    fx.bolt(x, 1.2, z, e.x, 1.1, e.z, c, 0.2, 0.5);
+    fx.px('zap', e.x, 1.1, e.z, c, 0.03);
+    fx.light(e.x, 1.5, e.z, c, 4, 0.15, 2);
+    x = e.x;
+    z = e.z;
+    damageEnemy(e, dmg, o.src || 'attack', { om: o.om, pc: o.pc ?? 0.35, kb: o.kb ?? 2, soft: true, stag: 0.12 });
+  }
+  if (seen.size) audio.play('zap', { x, z, v: 0.35, gap: 0.05 });
+  return seen.size;
+}
+
+/** a wound that goes on hurting. A second one starts it again, they do not add up */
+export function wound(e, dmg, n, c) {
+  const k = (e.wound = (e.wound || 0) + 1);
+  for (let i = 1; i <= n; i++) {
+    later(i * 0.4, () => {
+      if (!alive(e) || e.wound !== k) return;
+      fx.burst({ n: 3, x: e.x, z: e.z, y: 1, c, sp: 1.5, up: 2.5, grav: 6, life: 0.4 });
+      damageEnemy(e, dmg, 'dot', { c });
+    });
+  }
+}
+
+/** a line that walks away from (x, z) and hits everything it crosses once.
+ *  o: a, half (width), L (length), v (speed), dmg, src, kb, om, seen(e), draw(z, k), end(z) */
+export function front(x, z, o) {
+  const s = Math.sin(o.a);
+  const k = Math.cos(o.a);
+  const done = new Set();
+  return zone({
+    x,
+    z,
+    r: 0.1,
+    own: 0,
+    dur: o.L / o.v,
+    every: 99,
+    tick: () => {},
+    end: o.end,
+    draw: o.draw,
+
+    move: (q, dt) => {
+      q.x += s * o.v * dt;
+      q.z += k * o.v * dt;
+      for (const e of G.enemies) {
+        if (!alive(e) || e.ghost || done.has(e)) continue;
+        const l = clamp((e.x - q.x) * k - (e.z - q.z) * s, -o.half, o.half);
+        if (gap(e, q.x + k * l, q.z - s * l) >= 0.9) continue;
+        done.add(e);
+        damageEnemy(e, o.dmg, o.src || 'special', {
+          heavy: true,
+          kb: o.kb ?? 13,
+          pc: 1,
+          ox: e.x - s,
+          oz: e.z - k,
+          om: o.om,
+          snd: 'hitH',
+        });
+        o.seen?.(e);
+      }
+    },
+  });
+}
 
 export const pose = (p, f, rate = 26) => {
   p.pose = f;
