@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { U, NL, SAFE } from './materials.js';
+import { TONE } from './tone.js';
 import { noise1, hypot } from '../core/utils.js';
 import { rnd, rand, TAU, clamp } from '../core/utils.js';
 import { G } from '../core/state.js';
@@ -122,6 +123,7 @@ const groundMk = (relief) =>
     `,
     fragmentShader:
       SAFE +
+      TONE +
       /* glsl */ `
         varying vec2 v;
         varying vec4 vC, vP;
@@ -139,6 +141,22 @@ const groundMk = (relief) =>
           return texture2D(uH, (p-uHB.xy)*uHB.zw).r*4.;
         }
         #endif
+        // a ring on the floor: a white front on the outside, its light trailing inward and breaking up
+        float band(vec2 q, float R, float th, float k, inout vec3 c) {
+          vec2 i = floor(q/PX);
+          q = (i+.5)*PX;
+          float r = length(q), w = weave(i);
+          float W = max(th*1.9, PX*2.5);
+          float n = noise(q*1.6+floor(uTime*14.)*.3);
+          float d = (R-PX*2.-(n-.5)*min(.3, th)-r)/W;
+          if (d>1.||r>R) return 0.;
+          float f = d<0. ? 0. : exp(-d*d*50.)*1.1+pow(1.-d, 1.8)*(.12+.8*noise(vec2(atan(q.x, q.y)*floor(R*5.+4.), r*.5-uTime*2.)));
+          f *= .35+.65*min(1., k);
+          float on = step(.08+w*.3, f);
+          float g = max(0., 1.-abs(d-.15)*1.1);
+          c = mix(hue(c)*g*.3, heat(clamp(.32+f*.72, 0., 1.), c, shade(hue(c))), on);
+          return max(on, step(.02, g));
+        }
         void main() {
         #ifdef RELIEF
           vec3 d3 = (cameraPosition-vW)/(cameraPosition.y-vW.y);
@@ -173,14 +191,11 @@ const groundMk = (relief) =>
             float front = ss(.06, 0., abs(r-p))*.5;
             a = edge*.95+fill+front;
           } else if (k<1.5) {
-            float th = p;
-            float d = abs(r-(1.-th));
-            a = ss(th, 0., d);
-            a *= a;
-            a *= .7+.6*texture2D(uNoise, vec2(atan(v.x, v.y)*.8, r-uTime*.6)).r;
-            if (q>0.) {
-              a *= 1.;
-            }
+            if (q>.5) {
+              // a warning, not an effect: plain, like the other warnings
+              a = ss(p, 0., abs(r-(1.-p)));
+              a *= a;
+            } else a = band(v*vS, vS.x, p*vS.x, vC.a, col);
           } else if (k<2.5) {
             float an = abs(atan(v.x, v.y));
             if (r>1.||an>q) discard;
@@ -191,8 +206,8 @@ const groundMk = (relief) =>
             float ex = ss(1.-.12/vS.x*.5-.02, 1., abs(v.x));
             a = .14+step(f, p)*.3+ex*.75+ss(.03, 0., abs(f-p))*.4;
           } else if (k<4.5) {
-            a = max(0., 1.-r);
-            a *= a;
+            vec2 i = floor(v*vS/PX);
+            a = fall(length((i+.5)*PX/vS), 9., weave(i));
             add = 1.;
           } else if (k<5.5) {
             if (r>1.) discard;
@@ -219,9 +234,8 @@ const groundMk = (relief) =>
             a = max(max(on, rim*.8), .1*step(r, .6));
             add = 0.;
           } else {
-            float d = abs(r-(1.-p));
             float an = atan(v.x, v.y);
-            a = ss(p, 0., d);
+            a = band(v*vS, vS.x, p*vS.x, vC.a, col);
             float gd = abs(mod(an-vP.w+3.14159, 6.28318)-3.14159);
             a *= ss(q-.06, q+.06, gd);
           }
@@ -247,8 +261,10 @@ const airMat = new THREE.ShaderMaterial({
     varying vec2 v;
     varying vec4 vC, vP;
     varying float vY;
+    varying vec2 vS;
     void main() {
       v = position.xy;
+      vS = vec2(iA.w, length(iB.xyz));
       vC = iC;
       vP = iD;
       vec3 c = iA.xyz, ax = iB.xyz;
@@ -263,38 +279,41 @@ const airMat = new THREE.ShaderMaterial({
   `,
   fragmentShader:
     SAFE +
+    TONE +
     /* glsl */ `
-      varying vec2 v;
+      varying vec2 v, vS;
       varying vec4 vC, vP;
       varying float vY;
       uniform float uTime;
       uniform sampler2D uNoise, uAtlas;
       void main() {
         float k = vP.x;
-        float r = length(v);
         vec3 c = vC.rgb;
         float a = 0., add = 1.;
+        // all but bars and pictures sit on the grid; small things get smaller pixels
+        vec2 px = min(vec2(PX), vS*.3), i = floor(v*vS/px), g = (i+.5)*px/vS;
+        float r = length(g), w = weave(i), f = 0., solid = 1.;
+        vec3 D = shade(hue(c));
         if (k<.5) {
-          a = max(0., 1.-r);
-          a *= a;
+          a = fall(r, 9., w);
         } else if (k<1.5) {
-          float core = ss(.42, .32, r);
-          float g = max(0., 1.-r);
-          a = g*g*.9+core;
-          c = mix(c, vec3(1.)+c*.6, ss(.36, .12, r));
-          add = mix(1., .2, core);
+          // a ball of light: white inside, its rim licking outward
+          float n = noise(g*5.+vec2(0., -uTime*5.)+vC.r*9.);
+          f = 1.25-r*(1.75-n*.7);
+          a = fall(r, 7., w)*.5;
         } else if (k<2.5) {
-          float w = abs(v.x)/(1.-ss(-1., 1., v.y)*0.+.001);
-          float t = v.y*.5+.5;
-          float wd = mix(.05, 1., pw(t, 1.5))*ss(1., .75, t);
-          a = ss(wd, wd*.2, w)*t;
-          c = mix(c, vec3(1.)+c, ss(wd*.5, 0., w)*t);
-          add = .8;
+          // something quick: a hot head, threads of light tearing off behind it
+          float t = g.y*.5+.5;
+          float wd = pw(t, 1.3)*ss(1.02, .8, t);
+          float n = noise(vec2(g.x*4.+3., g.y*vS.y*1.3+uTime*22.));
+          f = t*1.25-abs(g.x)/max(wd, .04)*.62+(n-.55)*(1.25-t);
+          f *= step(.02, wd);
+          a = fall(length(vec2(g.x, (g.y-.55)*1.4)), 6., w)*.3;
         } else if (k<3.5) {
-          float n = texture2D(uNoise, vec2(v.x*.2+.5, v.y*vP.y-uTime*2.5)).r;
-          float w = abs(v.x);
-          a = ss(1., .1, w)*(.45+n*.7);
-          c = mix(c, vec3(1.4), ss(.45, .1, w));
+          float n = noise(vec2(g.x*5.+9., (g.y*vP.y*8.-uTime*3.)*3.)), m = noise(vec2(g.x*2., (g.y*vP.y*8.-uTime*4.)*6.));
+          float e = abs(g.x);
+          f = exp(-e*e*14.)*1.1+exp(-e*2.6)*(.05+n*.9)+(m-.5)*.3-e*.3;
+          a = fall(e, 7., w)*.4;
         } else if (k<4.5) {
           add = 0.;
           float f = step(v.x*.5+.5, vP.y);
@@ -308,25 +327,38 @@ const airMat = new THREE.ShaderMaterial({
           add = 0.;
           c = t.rgb*vC.rgb;
         } else if (k<6.5) {
-          a = ss(vP.y, 0., abs(r-(1.-vP.y)));
+          float d = abs(r-(1.-vP.y))/vP.y;
+          f = 1.1-d*1.1+(noise(g*9.+uTime*4.)-.5)*.5;
+          a = max(0., 1.-d)*.25;
         } else if (k<7.5) {
-          float n = texture2D(uNoise, vec2(v.y*vP.y+vP.z, floor(uTime*24.)*.137+vP.z)).r-.5;
-          float n2 = texture2D(uNoise, vec2(v.y*vP.y*4.+vP.z, floor(uTime*24.)*.31)).g-.5;
-          float e = 1.-v.y*v.y;
-          float d = abs(v.x-(n*2.4+n2*.8)*e);
-          a = ss(.45, 0., d)*.6+ss(.12, .02, d)*1.4;
-          c = mix(c, vec3(1.5), ss(.14, .0, d));
+          // lightning: a white thread in a sheath of its own light, struck anew 24 times a second
+          float b = floor(uTime*24.);
+          float y = g.y*vP.y*20.;
+          float n = noise(vec2(y*.45+vP.z*40., b*7.7))-.5, n2 = noise(vec2(y*1.7, b*3.1+vP.z*9.))-.5;
+          float e = 1.-g.y*g.y;
+          float d = abs(g.x-(n*1.15+n2*.5)*e)*vS.x/px.x;
+          f = 1.3-d*.42;
+          a = (max(0., 1.-d*.13)*.5+max(0., 1.-abs(g.x))*.12);
         } else if (k<8.5) {
-          float w = (1.-abs(v.y))*(v.y>0.?1.:.6);
-          a = ss(w, w-.25, abs(v.x));
-          c = mix(c, vec3(1.6), ss(.35, 0., abs(v.x)));
-          add = .4;
+          float wd = (1.-abs(g.y))*(g.y>0.?1.:.6);
+          float n = noise(vec2(g.x*4., g.y*vS.y*3.));
+          f = step(abs(g.x), wd)*(.55+.5*ss(.5, 0., abs(g.x-.1))+(n-.5)*.3+g.y*.2);
+          a = fall(r, 6., w)*.3;
         } else {
-          float s = max(0., 1.-abs(v.x)*8.-abs(v.y))+max(0., 1.-abs(v.y)*8.-abs(v.x));
-          a = s+pow(max(0., 1.-r), 3.);
+          float s = max(0., 1.-abs(g.x)*7.-abs(g.y))+max(0., 1.-abs(g.y)*7.-abs(g.x));
+          f = s*1.3+exp(-r*r*22.);
+          a = fall(r, 7., w)*.5;
         }
-        if (k<3.5||k>5.5) a *= vC.a;
-        if (k<4.||(k>5.5&&k<10.)) a *= ss(-.05, .35, vY);
+        if (k<3.5||k>5.5) {
+          vec3 l = pow(hue(c), vec3(1.15))*min(1.6, max(c.r, max(c.g, c.b)));
+          float on = k<.5 ? 0. : step(.1+w*.3, f*min(1., .45+vC.a*.6));
+          c = mix(l*a, heat(clamp(.28+f*.72, 0., 1.), vC.rgb, D), on)*min(vC.a, 1.25);
+          c *= ss(-.05, .35, vY);
+          a = on*min(vC.a, 1.)*ss(-.05, .35, vY);
+          if (a+c.r+c.g+c.b<.006) discard;
+          gl_FragColor = vec4(min(c, vec3(3.)), a*.9);
+          return;
+        }
         if (a<.004) discard;
         gl_FragColor = vec4(min(c, vec3(5.))*a, clamp(a*(1.-add), 0., 1.));
       }
@@ -346,7 +378,8 @@ const partMat = new THREE.ShaderMaterial({
       uniform float uT;
       varying vec4 vC;
       varying vec2 v;
-      varying float vA, vK, vY;
+      varying float vA, vK, vY, vF;
+      varying vec3 vZ;
       void main() {
         float age = uT-a0.w;
         float life = a1.w;
@@ -368,35 +401,65 @@ const partMat = new THREE.ShaderMaterial({
         v = position.xy;
         vec4 c = viewMatrix*vec4(p, 1.);
         vec2 off = v*s;
+        vF = f;
+        vZ = vec3(s, s, a0.w*7.+a1.x);
         if (vK>.5&&vK<1.5) {
           vec2 d = (viewMatrix*vec4(vel, 0.)).xy;
           float l = length(d);
           d = l>.01?d/l:vec2(0., 1.);
           float st = 1.+min(l*.22, 5.);
           off = (vec2(-d.y, d.x)*v.x*.6+d*v.y*st)*s;
+          vZ.xy = vec2(.6, st)*s;
         }
         c.xy += off;
         vY = p.y+off.y*.6;
         vC = a2;
-        vC.a *= vK>1.5?(1.-f)*ss(0., .12, f):ss(1., .6, f);
+        vC.a *= vK>1.5?ss(1., .55, f)*ss(0., .08, f):ss(1., .7, f);
         gl_Position = projectionMatrix*c;
       }
     `,
   fragmentShader:
     SAFE +
+    TONE +
     /* glsl */ `
       varying vec4 vC;
       varying vec2 v;
-      varying float vA, vK, vY;
+      varying float vA, vK, vY, vF;
+      varying vec3 vZ;
       void main() {
-        float r = length(v);
-        float a = vK>1.5?ss(1., .0, r)*.8:ss(1., .35, r);
-        a *= vC.a;
-        if (vK>1.5) a *= ss(-.1, .7, vY);
-        /* soft against the flat floor: exact, and needs no depth pass */ if (a<.004) discard;
-        vec3 c = vC.rgb;
-        if (vK<1.5&&vA>.9) c = mix(c, vec3(1.3), ss(.5, .0, r)*.6);
-        gl_FragColor = vec4(c*a, a*(1.-vA));
+        vec2 px = min(vec2(PX*.8), vZ.xy*.4), i = floor(v*vZ.xy/px), g = (i+.5)*px/vZ.xy;
+        float r = length(g), w = weave(i), m = max(vC.r, max(vC.g, vC.b));
+        vec3 c;
+        float a;
+        if (vK>1.5) {
+          // smoke: lumps lit from above, eaten away as they thin out
+          vec2 s = g*1.5+vZ.z;
+          float n = fbm(s), hi = fbm(s+vec2(-.2, .3));
+          float b = 1.12-r*1.1+(n-.5)*1.5-vF*.75;
+          a = clamp(b*2.4, 0., .8)*min(1., vC.a*1.1);
+          if (b<w*.12) discard;
+          a *= ss(-.1, .7, vY);
+          /* soft against the flat floor: exact, and needs no depth pass */
+          c = vC.rgb*(.72+(n-hi)*3.+g.y*.35+(1.-vF)*.25);
+          if (a<.01) discard;
+          gl_FragColor = vec4(max(c, 0.)*a, a*(1.-vA*.6));
+          return;
+        }
+        // a spark: a hot pixel with a tail that cools, and a little light round it
+        float f = vK>.5 ? (g.y*.5+.5)*1.15-abs(g.x)*.75 : 1.2-(abs(g.x)+abs(g.y))*.95;
+        f -= vF*.35;
+        float on = step(.2+w*.2, f);
+        float gl = max(0., 1.-r);
+        if (vA<.5) {
+          // not light but matter: leaves, splinters, drops of blood
+          if (on<.5) discard;
+          gl_FragColor = vec4(vC.rgb*(.6+f*.6)*vC.a, vC.a);
+          return;
+        }
+        c = mix(hue(vC.rgb)*gl*gl*.35, heat(clamp(.35+f*.7, 0., 1.), vC.rgb, shade(hue(vC.rgb))), on)*min(1., .35+m)*vC.a;
+        a = on*vC.a;
+        if (a+gl<.01) discard;
+        gl_FragColor = vec4(c, a*(1.-vA*.4));
       }
     `,
 });
@@ -479,7 +542,6 @@ const slashMat = () =>
     ...PREMUL,
     side: THREE.DoubleSide,
     uniforms: {
-      uNoise: U.uNoise,
       uP: { value: new THREE.Vector4() },
       uQ: { value: new THREE.Vector4() },
       uC: { value: new THREE.Color() },
@@ -497,35 +559,44 @@ const slashMat = () =>
         gl_Position = projectionMatrix*viewMatrix*vec4(uO.xyz+q, 1.);
       }
     `,
-    // brush-stroke crescent: thick behind the blade, torn into streaks as it ages, one hot cutting edge
+    // a swing: white heat at the head and along the edge, threads of light behind it that cool, thin out and leave sparks
     fragmentShader:
       SAFE +
+      TONE +
       /* glsl */ `
-        uniform vec4 uP, uO;
+        uniform vec4 uP, uQ, uO;
         uniform vec3 uC;
-        uniform sampler2D uNoise;
         varying vec2 v;
         void main() {
-          float t = uP.z;
-          float head = min(t*2.4, 1.);
-          float u = uO.w>0.?v.x:1.-v.x;
-          float d = head-u;
-          if (d<0.) discard;
-          float w = v.y;
-          float th = pw(max(sin(3.1416*clamp(u*.94+.04, 0., 1.)), 0.), .55)*(1.-ss(.45, 1., t)*.75);
-          float inner = 1.-.86*th;
-          float body = ss(inner, inner+.34, w)*ss(1., .965, w);
-          if (body<.003) discard;
-          float s1 = texture2D(uNoise, vec2(u*.16-t*.12, w*1.7)).r, s2 = texture2D(uNoise, vec2(u*.42+t*.2, w*3.6+.37)).g;
-          float brush = s1*.62+s2*.5;
-          float age = ss(.0, .8, d)*.42+ss(.3, 1., t)*.62;
-          float ink = ss(age-.06, age+.16, brush);
-          float edge = ss(.86, .97, w)*(1.-ss(.25, .9, t));
-          float lead = ss(.16, .0, d)*(1.-ss(.35, .6, t));
-          float a = body*(ink*(.5+.5*brush)+edge*.7)*uP.w;
-          vec3 c = mix(uC*(.55+brush*.75), vec3(1.7, 1.6, 1.5), clamp(edge*.85+lead*ink*.6, 0., 1.));
-          if (a<.004) discard;
-          gl_FragColor = vec4(c*a, clamp(a*.5, 0., 1.));
+          float t = uP.z, size = uP.y-uP.x;
+          float an = (v.x-.5)*uQ.y, ra = mix(uP.x, uP.y, v.y);
+          vec2 i = floor(vec2(sin(an), cos(an))*ra/PX), q = (i+.5)*PX;
+          ra = length(q);
+          an = atan(q.x, q.y);
+          // over half a turn the angle comes round again: keep to the side this pixel is on
+          an += 6.28318*floor(((v.x-.5)*uQ.y-an)/6.28318+.5);
+          float x = an/uQ.y+.5, y = (ra-uP.x)/size;
+          float head = min(t*2.6, 1.12);
+          float d = head-(uO.w>0.?x:1.-x);
+          float w = weave(i);
+          float th = pw(max(sin(3.1416*clamp((head-d)*.92+.05, 0., 1.)), 0.), .6);
+          float edge = .9-.05*(noise(vec2(an*5., 3.))-.5);
+          float s = (edge-y)/max(.02, th*.8*(1.-t*.55));
+          float lead = exp(-max(d, 0.)*max(d, 0.)*60.)*(1.-ss(.4, .75, t));
+          float far = d<0. ? 0. : max(0., 1.-abs(s-.15)*.75)*exp(-d*1.6);
+          float glow = floor(far*5.+w*.4)/5.*.36*(1.-t);
+          float f = 0.;
+          if (d>=0. && s>=0. && s<1. && x>0. && x<1.) {
+            float thr = noise(vec2(ra*7.5, an*1.6+uP.x)), fine = fbm(vec2(ra*4., an*ra*2.2-t*5.));
+            float age = d*.5+ss(.42, 1., t)*1.05;
+            // the edge is the hottest thread, not a line of its own: it breaks up as it cools
+            f = exp(-s*s*34.)*(.35+thr*.75)*(1.-ss(.35, .9, t))+pw(1.-s, .9)*(.36+thr*.8)+lead*(.75-s*.3)+(fine-.5)*.7-age*(.55+s*.55);
+          } else if (d>=0. && t>.12 && hash(i+floor(t*9.))>.988 && abs(s)<1.2) f = 1.-t;
+          float on = step(.1+w*.28, f);
+          if (on+glow<.01) discard;
+          vec3 l = hue(uC);
+          vec3 c = mix(l*glow, heat(clamp(.3+f*.7, 0., 1.), uC, shade(l)), on);
+          gl_FragColor = vec4(c*uP.w, on*min(1., uP.w));
         }
       `,
   });
@@ -582,6 +653,10 @@ const shardMat = new THREE.ShaderMaterial({
       }
     `,
 });
+
+/** the colour of warnings on the floor, set by the game */
+let warning = null;
+export const warnWith = (c) => (warning = c);
 
 const camUp = new THREE.Vector3();
 const camRight = new THREE.Vector3();
@@ -656,9 +731,12 @@ export const fx = {
     RE.uHB.value.set(a.x0, a.z0, 1 / (a.x1 - a.x0), 1 / (a.z1 - a.z0));
     H = this.H = a.top ? (x, z) => a.hAt(x, z) : () => 0;
     U.uTopY.value = a.top;
+    this.floor = (x, z) => a.sdf(x, z) < 0.3;
   },
 
   H: () => 0,
+  /** is there ground here */
+  floor: () => true,
   /** both decal programs, so neither compiles in the middle of a run */
   warm(on) {
     this.ground.mesh.material = on ? groundRelief : groundFlat;
@@ -671,7 +749,7 @@ export const fx = {
     this.ground.push(x, 0, z, 0, r, r, 0, 0, c[0], c[1], c[2], a, 0, p, 0, 0);
   },
   ring(x, z, r, c, a = 1, th = 0.12) {
-    this.ground.push(x, 0.01, z, 0, r, r, 0, 0, c[0], c[1], c[2], a, 1, th, 0, 0);
+    this.ground.push(x, 0.01, z, 0, r, r, 0, 0, c[0], c[1], c[2], a, 1, th, c === warning ? 1 : 0, 0);
   },
   gapRing(x, z, r, c, a, th, gapHalf, gapAng) {
     this.ground.push(x, 0.01, z, 0, r, r, 0, 0, c[0], c[1], c[2], a, 7, th, gapHalf, gapAng);
@@ -861,7 +939,7 @@ export const fx = {
     m.oz = m.f ? o.z - m.f.z : 0;
     u.uP.value.set(o.r0 ?? 0.6, o.r1 ?? 3, 0, o.a ?? 1);
     u.uQ.value.set(o.ang, o.arc ?? 2.4, o.roll ?? 0, o.tilt ?? 0);
-    u.uC.value.setRGB(o.c[0] * 1.6, o.c[1] * 1.6, o.c[2] * 1.6);
+    u.uC.value.setRGB(o.c[0], o.c[1], o.c[2]);
     m.y0 = o.y ?? 1;
     u.uO.value.set(o.x, m.y0 + (o.follow?.vy ?? H(o.x, o.z)), o.z, o.dir ?? 1);
   },
@@ -1203,4 +1281,11 @@ export const fx = {
   // both replaced by render/art.js
   art: () => {},
   show: () => {},
+  row: () => {},
+  // replaced by render/flow.js
+  band: () => {},
+  ray: () => {},
+  gout: () => {},
+  ripple: () => {},
+  flare: () => {},
 };

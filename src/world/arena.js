@@ -807,6 +807,35 @@ export class Arena extends Field {
       far.push([x, y - 2.5, z, r() * TAU, 1.5 + r() * 2.5]);
       if (y > -7 && !this.bare) add(one(set.tall), x, y - 0.2, z, r() * TAU, 1 + r() * 0.8, 0.7);
     }
+    // a skyline of big things. The camera looks from +x+z, so each stands further off than all the floor in its line of
+    // view: it can never come between the player and the fight
+    const sky = [];
+    if (set.skyline && !this.bare) {
+      const R2 = Math.SQRT1_2;
+      const far0 = (Math.hypot(x1 - x0, z1 - z0) / 2 + 4) | 0;
+      const back = (v) => {
+        for (let u = -far0; u < 0; u += 0.5) {
+          if (this.sdf(this.cx + (u + v) * R2, this.cz + (u - v) * R2) < 0.3) return u;
+        }
+        return 0;
+      };
+      for (const k of [-2, -1, 0, 1, 2]) {
+        const size = 0.72 + r() * 0.24;
+        const v = k * 10.5 + (r() - 0.5) * 3;
+        const deep = 7.5 + (k & 1 ? 5 : 0) + r() * 2.5;
+        if (hall && !k) continue; // the hall has its own giant there
+        let u = 0;
+        for (let w = -9; w <= 9; w += 1.5) u = Math.min(u, back(v + w));
+        u -= deep;
+        sky.push([
+          this.cx + (u + v) * R2,
+          -7.5 - r() * 2,
+          this.cz + (u - v) * R2,
+          Math.PI / 4 + r() * 0.5 - 0.25,
+          size,
+        ]);
+      }
+    }
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const up = new THREE.Vector3(0, 1, 0);
@@ -843,6 +872,7 @@ export class Arena extends Field {
       if (sw) this.disposables.push(mats.main, mats.out, mats.shadow);
       this.im[n] = batch(PROPS[n](), inst[n], mats, true, R.t.outline);
     }
+    if (sky.length) this.sky = batch(PROPS[set.skyline](), sky, this.pm, false, R.t.outline);
     // hand-placed scenery. `on` and `off` name things the player has done, so the house changes with them
     const sv = this.opt.has || {};
     const list = this.place

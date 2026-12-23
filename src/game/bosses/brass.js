@@ -45,14 +45,19 @@ import {
   quake,
   crash,
   rock,
+  pyre,
+  gild,
+  ice,
   mid,
   add,
 } from './kit.js';
+import { FLOW, DUST, burst, deep, fall, ground } from './ink.js';
 import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
 const K = Math.cos;
 const OR = rgb(0xff8a2a);
+const RKD = [0.1, 0.06, 0.06];
 // ================================================================ OSSUAR: stands in a pit at the rim, fights
 // with his hands
 export const PITS = [-2.356, -1.3, -3.4];
@@ -220,24 +225,16 @@ const OSSUAR = [
         go(e, i ? 'hit' : 'hit2', 20);
         let hit = false;
         e.lean = 1.2;
+        fx.art('swell', e.x, 0.1, e.z, OR, 11.5, y0, deep(OR), s > 0);
+        let zt = 0;
         yield* wait(e, 0.42, (k) => {
           const a = a0 - s * 2.3 * k;
           reachFor(e, i, e.x + S(a) * 9.5, 0.4, e.z + K(a) * 9.5);
-          fx.cone(e.x, e.z, 11.5, a, 0.16, OR, 0.9, 1);
-          for (let q = 4; q < 11; q += 2) {
-            fx.burst({
-              n: 1,
-              x: e.x + S(a) * q,
-              z: e.z + K(a) * q,
-              y: 0.2,
-              sp: 4,
-              up: 3,
-              c: BN,
-              kind: 2,
-              size: 0.8,
-              life: 0.5,
-              a: 0.5,
-            });
+          // stones thrown up where the hand ploughs through
+          if ((zt += e.dt) > 0.035) {
+            zt = 0;
+            const q = rand(5, 11);
+            fx.art('rubble', e.x + S(a) * q, 0, e.z + K(a) * q, DUST, 1.5, 0, RKD, chance(0.5));
           }
           if (!hit) {
             hit = eachHero(
@@ -320,8 +317,8 @@ const OSSUAR = [
             from: e,
 
             fn: (h) => {
-              fx.shards(h.x, h.z, 3, { r: 0.35, h: 2.4, w: 0.42, c: RKG, d: 1.1, lean: 0.12, fill: 1 });
-              fx.burst({ n: 4, x: h.x, z: h.z, y: 0.2, c: OR, sp: 3, up: 5 });
+              fx.art('tomb', h.x, 0, h.z, OR, 2.1, 0, deep(OR), chance(0.5));
+              fx.burst({ n: 3, x: h.x, z: h.z, y: 0.2, c: OR, sp: 3, up: 5 });
               if (j % 3 === 0) audio.play('hitH', { x: h.x, z: h.z, v: 0.45, p: 0.6 });
             },
           });
@@ -355,8 +352,11 @@ const OSSUAR = [
             y: 7,
             arc: 7,
             c: OR,
+            art: 'boulder',
+            tint: DUST,
+            size: 1,
             m: 1.1,
-            fn: (h) => fx.shards(h.x, h.z, 6, { r: 1, h: 1, w: 0.4, c: RKG, d: 0.7, lean: 0.7 }),
+            fn: (h) => fx.art('rubble', h.x, 0, h.z, DUST, 1.7, 0, RKD),
           });
         }
         yield* wait(e, 0.35);
@@ -405,19 +405,10 @@ const OSSUAR = [
           delay: 0.72,
 
           f: (x, z) => {
-            for (let q = 0; q < 5; q++) {
-              const a = (q / 5) * TAU;
-              fx.shards(x + S(a) * 0.9, z + K(a) * 0.9, 1, {
-                r: 0.1,
-                h: 2.6,
-                w: 0.34,
-                c: BN,
-                d: 0.9,
-                lean: -0.5,
-                fill: 1,
-              });
-            }
-            fx.boom(x, z, 1.8, OR, 0.4);
+            fx.art('hand', x, 0, z, OR, 3, 0, deep(OR), chance(0.5));
+            fx.art('quake', x, 0, z, OR, 1.9, rand(TAU), deep(OR));
+            fx.light(x, 1.4, z, OR, 5, 0.4, 3);
+            fx.shake(0.12);
             audio.play('slam', { x, z, v: 0.5, p: 1.2 });
           },
 
@@ -453,7 +444,8 @@ const OSSUAR = [
                   delay: 1,
 
                   f: (X, Z) => {
-                    fx.shards(X, Z, 2, { r: 0.4, h: 2.2, w: 0.5, c: RKG, d: 0.9, lean: 0.1, fill: 1 });
+                    fx.art('tomb', X, 0, Z, OR, 2.5, 0, deep(OR), chance(0.5));
+                    if (chance(0.4)) fx.light(X, 1.2, Z, OR, 4, 0.3, 2);
                     if ((i + j) % 4 === 0) audio.play('slam', { x: X, z: Z, v: 0.35 });
                   },
                 });
@@ -477,7 +469,6 @@ const OSSUAR = [
   },
 ];
 
-const RKG = [0.42, 0.34, 0.3];
 boss('ossuar', {
   name: tr('bosses.ossuar.name'),
   title: 'the Gravewright',
@@ -750,34 +741,21 @@ const vhaPose = poser(
 const MOUTH = ['jaw', 0, 0.15, 0.8];
 
 const flame = (e, x, z, r = 1.5, d = 3) =>
-  zone({ x, z, r, dur: d, every: 0.35, own: 1, dmg: dmgOf(e, 0.5), from: e, c: FI });
+  zone({ x, z, r, dur: d, every: 0.35, own: 1, dmg: dmgOf(e, 0.5), from: e, c: FI, draw: ground(FI, r) });
 
 function* takeoff(e) {
   go(e, 'crouch', 9);
   yield* wait(e, 0.4);
   go(e, 'air', 16);
   snd(e, 'dash', 1, 0.4);
-  fx.wave(e.x, e.z, 7, C.grey, 0.5, 0.2);
   fx.shake(0.5);
-  for (let i = 0; i < 24; i++) {
-    const a = rand(TAU);
-    fx.burst({
-      n: 1,
-      x: e.x + S(a) * 2,
-      z: e.z + K(a) * 2,
-      y: 0.2,
-      ang: a,
-      spread: 0.2,
-      sp: 11,
-      up: 1,
-      drag: 2,
-      c: [0.24, 0.2, 0.2],
-      kind: 2,
-      size: 1,
-      life: 0.7,
-      a: 0.5,
-    });
+  fx.ripple(FLOW.shock, e.x, e.z, 1.5, 8, 0.5, DUST, RKD, 0.6);
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * TAU + rand(0.4);
+    const d = rand(2, 3.6);
+    fx.art('puff', e.x + S(a) * d, 0.1, e.z + K(a) * d, DUST, rand(1.3, 2), 0, RKD, i % 2, rand(0.5, 0.8));
   }
+  fx.art('rubble', e.x, 0, e.z, DUST, 2.4, 0, RKD);
   e.free = true;
   yield* wait(e, 0.75, (k) => {
     e.hop = 13 * k * k;
@@ -868,12 +846,15 @@ const VHAROK = [
         e.noWalk = true;
         const y = e.yaw;
         let hit = false;
+        let zt = 0;
+        fx.art('spin', e.x, 0.7, e.z, FI, 7.4, y + Math.PI, deep(FI), false, 0.5);
         yield* wait(e, 0.38, (k) => {
           e.yaw = y - k * TAU;
           const a = e.yaw + Math.PI;
-          fx.cone(e.x, e.z, 7.4, a, 0.3, FI, 0.8, 1);
-          for (let q = 3; q < 8; q += 2) {
-            fx.burst({ n: 1, x: e.x + S(a) * q, z: e.z + K(a) * q, y: 0.3, c: FI, sp: 3, up: 3, life: 0.4 });
+          if ((zt += e.dt) > 0.05) {
+            zt = 0;
+            const q = rand(4, 7);
+            fx.art('rubble', e.x + S(a) * q, 0, e.z + K(a) * q, DUST, 1.3, 0, RKD, chance(0.5));
           }
           if (!hit) {
             hit = eachHero(() => dist(e) < 7.5 && Math.abs(angDiff(a, aimAt(e))) < 0.5 && hurtPlayer(dmgOf(e, 1.1), e));
@@ -955,24 +936,7 @@ const VHAROK = [
           const m = at(e, ...MOUTH);
           const fxx = e.x + S(a) * 4;
           const fzz = e.z + K(a) * 4;
-          for (let j = 0; j < 3; j++) {
-            fx.burst({
-              n: 1,
-              x: m[0],
-              y: m[1],
-              z: m[2],
-              ang: a,
-              spread: 0.3,
-              sp: 38,
-              up: -13,
-              grav: 0,
-              drag: 0,
-              life: 0.34,
-              c: FI,
-              kind: j ? 0 : 2,
-              size: 1.1,
-            });
-          }
+          fx.ray(FLOW.fire, m[0], m[1], m[2], fxx, 0.4, fzz, 0.95, FI, deep(FI));
           fx.lamp(fxx, 2, fzz, FI, 10, 2.6);
           fx.shake(0.2);
           if (!hit) {
@@ -986,7 +950,8 @@ const VHAROK = [
             zt = 0;
             if (G.arena.sdf(fxx, fzz) < 0) {
               flame(e, fxx, fzz, 1.9, 2.8);
-              fx.boom(fxx, fzz, 1.9, FI, 0.5);
+              fx.art('blaze', fxx, 0, fzz, FI, 1.7, 0, deep(FI), chance(0.5));
+              fx.art('quake', fxx, 0, fzz, FI, 1.9, rand(TAU), deep(FI));
             }
           }
           yield;
@@ -1027,7 +992,13 @@ const VHAROK = [
             P().kz += K(a) * 14;
           }
         });
-        fx.wave(e.x, e.z, 12, C.grey, 0.5, 0.1);
+        fx.art('shove', e.x, 0.6, e.z, [0.8, 0.78, 0.86], 12, e.yaw, [0.2, 0.17, 0.24]);
+        fx.gout(FLOW.cloud, e.x, 0.4, e.z, 9, e.yaw, 0.7, DUST, RKD);
+        for (let j = 0; j < 8; j++) {
+          const b = e.yaw + rand(-0.7, 0.7);
+          const q = rand(3, 11);
+          fx.art('puff', e.x + S(b) * q, 0.1, e.z + K(b) * q, DUST, 1.5, 0, RKD, j % 2, 0.6, null, 0, q * 0.02);
+        }
         for (let j = 0; j < 7; j++) {
           shot(e, {
             ang: e.yaw + (j - 3) * 0.24 + (i & 1) * 0.12,
@@ -1072,13 +1043,10 @@ const VHAROK = [
           dmg: dmgOf(e, 1.1),
           from: e,
 
-          draw: (h, k) => {
-            const y = (1 - k) * 15;
-            fx.streak(h.x + y * 0.4, y + 0.8, h.z + y * 0.4, 0.9, 2.4, 0.9, 1, FI, 1.7);
-          },
+          draw: fall('meteor', FI, 1.5),
 
           fn: (h) => {
-            fx.boom(h.x, h.z, 2.1, FI, 0.8);
+            burst(h.x, h.z, 2.1, FI);
             audio.play('boom', { x: h.x, z: h.z, v: 0.5 });
             if (chance(0.5)) flame(e, h.x, h.z, 1.4, 2.4);
           },
@@ -1121,25 +1089,7 @@ const VHAROK = [
             fn: () => {
               audio.play('boom', { v: 0.5, p: 0.8 });
               fx.shake(0.3);
-              for (let j = 1; j < 7; j++) {
-                for (let k = 0; k < 2; k++) {
-                  const b = a + rand(-0.3, 0.3);
-                  const d = j * 2.5;
-                  fx.burst({
-                    n: 3,
-                    x: e.x + S(b) * d,
-                    z: e.z + K(b) * d,
-                    y: 0.2,
-                    c: FI,
-                    sp: 2,
-                    up: 10,
-                    grav: 4,
-                    life: 0.7,
-                    kind: 0,
-                    size: 0.4,
-                  });
-                }
-              }
+              for (const b of [-0.2, 0, 0.2]) pyre(e.x + S(a + b) * 2, e.z + K(a + b) * 2, 1.3, a + b, 14.5, 2.7);
               fx.light(e.x + S(a) * 9, 2, e.z + K(a) * 9, FI, 12, 0.4, 4);
             },
           });
@@ -1332,7 +1282,7 @@ const twinInit = (e) => {
 };
 
 const trail = (e, c, r = 1, dur = 3) =>
-  zone({ x: e.x, z: e.z, r, dur, every: 0.35, own: 1, dmg: dmgOf(e, 0.55), from: e, c });
+  zone({ x: e.x, z: e.z, r, dur, every: 0.35, own: 1, dmg: dmgOf(e, 0.55), from: e, c, draw: ground(c, r) });
 
 const clock = {
   n: 'clock',
@@ -1388,10 +1338,7 @@ const hours = {
             snd: 'bell',
             step: 2.6,
 
-            f: (x, z) => {
-              fx.burst({ n: 3, x, z, y: 0.3, c, sp: 3, up: 6, life: 0.5 });
-              fx.shards(x, z, 1, { r: 0.4, h: 1.6, w: 0.24, c, d: 0.5, lean: 0.2, fill: 1 });
-            },
+            f: c === IC ? ice : pyre,
           });
         }
       }
@@ -1483,13 +1430,10 @@ const CINDER = [
           dmg: dmgOf(e, 1.1),
           from: e,
 
-          draw: (h, k) => {
-            const y = (1 - k) * 15;
-            fx.streak(h.x + y * 0.3, y + 0.8, h.z - y * 0.2, -0.8, -2.6, 0.5, 0.8, FI, 1.6);
-          },
+          draw: fall('meteor', FI, 1.4),
 
           fn: (h) => {
-            fx.boom(h.x, h.z, 2, FI, 0.8);
+            burst(h.x, h.z, 2, FI);
             audio.play('boom', { x: h.x, z: h.z, v: 0.5 });
             zone({
               x: h.x,
@@ -1501,6 +1445,7 @@ const CINDER = [
               dmg: dmgOf(e, 0.5),
               from: e,
               c: both(e) ? FI : IC,
+              draw: ground(both(e) ? FI : IC, 1.3),
             });
           },
         });
@@ -1531,7 +1476,8 @@ const CINDER = [
         a = angTo(a, aimAt(e), 2.1 * e.dt);
         move(e, steer(e, a), 7.2);
         fx.circ(e.x, e.z, 3.2, RED, 0.6, 1);
-        fx.ring(e.x, e.z, 3.3, FI, 1.2, 0.15);
+        fx.show('spin', e.x, 0.9, e.z, FI, 3.4, e.spinA, 0.16 + ((k * 0.7) % 0.12), 1, deep(FI));
+        fx.band(FLOW.fire, e.x, e.z, 3.1, 0.3, FI, deep(FI));
         if (z > 0.2) {
           z = 0;
           trail(e, FI, 0.9, 1.6);
@@ -1587,7 +1533,6 @@ const RIME = [
       snd(e, 'ice', 0.8, 0.7);
       go(e, 'slam', 34);
       const p = P();
-      const ice = (x, z) => fx.shards(x, z, 2, { r: 0.4, h: 1.9, w: 0.26, c: C.frost, d: 0.6, lean: 0.2 });
       for (let w = 0; w < (both(e) ? 2 : 3); w++) {
         const a = rand(TAU);
         const s = a + Math.PI / 2;

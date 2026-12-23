@@ -1,6 +1,10 @@
 // Sweeps the chamber generator without a browser: node tests/mapgen.mjs [seeds] [--draw pattern]
-import { generate, PAT } from '../src/world/mapgen.js';
-import { THEMES } from '../src/world/themes.js';
+import { createServer } from 'vite';
+
+// the texts are gathered by Vite, so the game's files are read through it
+const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' });
+const { generate, PAT } = await vite.ssrLoadModule('/src/world/mapgen.js');
+const { THEMES } = await vite.ssrLoadModule('/src/world/themes.js');
 const N = +(process.argv[2] || 60);
 const draw = process.argv.includes('--draw') ? process.argv[process.argv.indexOf('--draw') + 1] : null;
 
@@ -129,3 +133,4 @@ console.log({
   avgMs: +((performance.now() - t0) / n).toFixed(1),
   duplicates: same,
 });
+await vite.close();

@@ -48,6 +48,7 @@ import {
   add,
   count,
 } from './kit.js';
+import { FLOW, deep, burst } from './ink.js';
 import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
@@ -270,6 +271,7 @@ const VESPER = [
         m: 1.2,
         rec: 0.7,
         snd: 'bell',
+        noSlash: 1,
 
         fn: (s) => {
           crash(e, s.x, s.z, 4, { c: T });
@@ -387,14 +389,12 @@ const VESPER = [
             quiet: true,
             f: () => {},
 
-            draw: (h, k) => {
-              fx.glow(x, 2.4, z, 1.3 * k, T, 1);
-              fx.streak(x, 1.4, z, 0, 1.4, 0, 0.5, T, 0.8 * k);
-            },
+            // a voice gathers in the window, then it is one note long
+            draw: (h, k) => fx.show('ball', x, 2.3, z, T, 0.35 + 0.65 * k, 0, h.t, 1, deep(T)),
 
             fn: () => {
-              fx.beam(x, 2.2, z, x + S(b) * 27, 0.5, z + K(b) * 27, 0.9, T, 1.5);
-              fx.bolt(x, 2.2, z, x + S(b) * 27, 0.5, z + K(b) * 27, T, 0.28, 1.3, 3);
+              fx.flare(FLOW.light, x, 2.2, z, x + S(b) * 27, 0.5, z + K(b) * 27, 0.85, T, deep(T), 0.42);
+              fx.art('star', x, 2.3, z, T, 1.4, 0, deep(T));
               audio.play('beam', { x, z, v: 0.5, p: 1.2 });
             },
           });
@@ -581,24 +581,10 @@ const groPose = poser(
   },
 );
 
+const LICK = rgb(0xff4a7a);
+const RAW = [0.3, 0.01, 0.06];
 const spore = (x, z, r, c = PK) => {
-  fx.px('dark', x, 0.1, z, c, fx.fit('dark', r));
-  fx.boom(x, z, r, c, 0.6);
-  fx.burst({
-    n: 14,
-    x,
-    z,
-    y: 0.6,
-    rad: r * 0.5,
-    c,
-    sp: 4,
-    up: 4,
-    grav: -0.5,
-    life: 1,
-    kind: 2,
-    size: 0.7,
-    a: 0.6,
-  });
+  burst(x, z, r, c);
   audio.play('boom', { x, z, v: 0.45, p: 1.2 });
 };
 
@@ -653,6 +639,7 @@ const GROTH = [
           m: 1.1,
           rec: 0,
           snd: 'water',
+          noSlash: 1,
 
           fn: (s) => {
             const L = 15;
@@ -687,6 +674,7 @@ const GROTH = [
         t: 0.9,
         d: 1.8,
         c: PK,
+        flow: FLOW.cloud,
         from: ['jaw', 0, 0.2, 1],
         zone: 4,
         zr: 1.4,
@@ -749,8 +737,7 @@ const GROTH = [
                 from: e,
 
                 draw: (o, k) => {
-                  const y = 0.3 + k * 0.7;
-                  fx.glow(o.x, y, o.z, 0.5 + k * 1.2, PK, 0.9 + S(k * 40) * 0.3);
+                  fx.show('pod', o.x, 0, o.z, PK, 1.15, 0, k, 1, deep(PK));
                   fx.pool(o.x, o.z, 2, PK, k);
                 },
 
@@ -804,25 +791,16 @@ const GROTH = [
           }
         });
         fx.cone(e.x, e.z, 6.2, e.yaw, 1.05, RED, 0.95, k);
-        for (let i = 0; i < 2; i++) {
+        // the air goes in: gusts closing on the mouth
+        for (let i = 0; i < 3; i++) {
+          const f = (k * 3.2 + i / 3) % 1;
+          const R = 13 - 10 * f;
+          fx.show('shove', e.x + S(e.yaw), 0.5 + f, e.z + K(e.yaw), PK, R, e.yaw, 0.12 + 0.1 * f, 1, deep(PK));
+        }
+        if (chance(0.3)) {
           const w = e.yaw + rand(-0.9, 0.9);
-          const q = rand(6, 14);
-          fx.burst({
-            n: 1,
-            x: e.x + S(w) * q,
-            z: e.z + K(w) * q,
-            y: rand(0.3, 2),
-            ang: w + Math.PI,
-            spread: 0.05,
-            sp: 15,
-            up: 0,
-            grav: 0,
-            drag: 0,
-            life: q / 16,
-            c: PK,
-            kind: 0,
-            size: 0.13,
-          });
+          const q = rand(6, 13);
+          fx.art('puff', e.x + S(w) * q, 0.4, e.z + K(w) * q, PK, 0.7, 0, deep(PK), chance(0.5), 0.5);
         }
       });
       yield* strike(e, {
@@ -883,8 +861,10 @@ boss('groth', {
       const k = S(clamp(e.tg / 0.34, 0, 1) * 3.14);
       const m = at(e, 'jaw', 0, 0.1, 0.9);
       const L = e.tgL * k;
-      fx.beam(m[0], m[1], m[2], e.x + S(e.yaw) * L, 0.6, e.z + K(e.yaw) * L, 0.62, rgb(0xff3a70), 1.1);
-      fx.glow(e.x + S(e.yaw) * L, 0.7, e.z + K(e.yaw) * L, 1, rgb(0xff6a90), 1);
+      const x = e.x + S(e.yaw) * L;
+      const z = e.z + K(e.yaw) * L;
+      fx.ray(FLOW.flesh, m[0], m[1], m[2], x, 0.7, z, 0.62, LICK, RAW);
+      fx.show('ball', x, 0.8, z, LICK, 0.95, 0, 0, 1, RAW);
     }
     if (chance(0.15)) fx.mote(e.x + rand(-2, 2), 3.5, e.z + rand(-2, 2), PK, 0.09, 2, 0.8);
   },
@@ -1123,7 +1103,7 @@ const HESK = [
           draw: (e) => {
             fx.lamp(e.x, 1.5, e.z, T, 6, 1.4);
             if (e.phase > 1 && chance(0.3)) {
-              lob(e, e.x + rand(-2, 2), e.z + rand(-2, 2), { t: 0.7, r: 1.3, c: T, m: 0.7 });
+              lob(e, e.x + rand(-2, 2), e.z + rand(-2, 2), { t: 0.7, r: 1.3, c: T, m: 0.7, art: 'serpent', size: 1 });
             }
           },
         });
@@ -1213,7 +1193,6 @@ const HESK = [
 
             fn: (h) => {
               root(h.x, h.z, 1);
-              fx.burst({ n: 5, x: h.x, z: h.z, y: 0.2, c: T, sp: 4, up: 5 });
               if (j % 3 === 0) audio.play('hitH', { x: h.x, z: h.z, v: 0.4, p: 0.7 });
             },
           });
@@ -1225,8 +1204,8 @@ const HESK = [
           delay: 0.7,
 
           f: (x, z) => {
-            fx.shards(x, z, 9, { r: 1, h: 2.6, w: 0.28, c: [0.28, 0.2, 0.13], d: 0.9, lean: 0.2, fill: 1 });
-            fx.boom(x, z, 1.7, T, 0.4);
+            fx.art('brier', x, 0, z, T, 1.9, rand(TAU), deep(T));
+            root(x, z, 1.7);
             audio.play('slam', { x, z, v: 0.5 });
           },
         });
@@ -1252,7 +1231,14 @@ const HESK = [
           m: 1.1,
           rec: 0.12,
           snd: 'heavy',
-          fn: (s) => fx.bolt(s.x, 1.6, s.z, s.x + S(s.ang) * 16, 0.6, s.z + K(s.ang) * 16, T, 0.3, 1.4, 3),
+          noSlash: 1,
+
+          fn: (s) => {
+            const x = s.x + S(s.ang) * 16;
+            const z = s.z + K(s.ang) * 16;
+            fx.flare(FLOW.light, s.x, 1.6, s.z, x, 0.6, z, 0.6, T, deep(T), 0.34);
+            fx.art('lance', s.x, 1.2, s.z, T, 16, s.ang, deep(T));
+          },
         });
       }
       yield* wait(e, 0.6);
@@ -1268,7 +1254,7 @@ const HESK = [
       go(e, 'up', 8);
       snd(e, 'roar', 0.7, 0.7);
       yield* wait(e, 0.8);
-      noose(e, { r: 8, d: 10, c: rgb(0xc8ff6a) });
+      noose(e, { r: 8, d: 10, c: rgb(0x9cc850) });
       for (let i = 0; i < 3; i++) {
         yield* rush(e, {
           t: 0.55,

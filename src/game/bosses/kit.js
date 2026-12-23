@@ -23,6 +23,7 @@ import {
   shockring,
   spawnFoe,
 } from '../foekit.js';
+import { FLOW, DUST, stuff, deep, smash, burst, ground, soul } from './ink.js';
 
 export const T = rgb(0x4dffcf);
 export const FI = rgb(0xff6a24);
@@ -111,25 +112,7 @@ export function* roar(e, c, line) {
   yield* wait(e, 0.85, (k) => {
     fx.rune(e.x, e.z, 3.5, c, k, 1, 3);
     fx.lamp(e.x, 2, e.z, c, 9, k * 2);
-    if (chance(0.7)) {
-      const a = rand(TAU);
-      fx.burst({
-        n: 1,
-        x: e.x + Math.sin(a) * 5,
-        z: e.z + Math.cos(a) * 5,
-        y: 1.5,
-        ang: a + Math.PI,
-        spread: 0,
-        sp: 11,
-        up: 0,
-        grav: 0,
-        drag: 0,
-        life: 0.4,
-        c,
-        kind: 0,
-        size: 0.16,
-      });
-    }
+    fx.show('closing', e.x, 0.6, e.z, c, 6, k, (k * 3 * 0.34) % 0.34, 1, deep(c));
   });
   e.vein = 1;
   go(e, 'roar', 26);
@@ -137,7 +120,9 @@ export function* roar(e, c, line) {
   fx.climax(e.x, e.z, 1);
   fx.shake(1);
   fx.punch(2.5);
-  fx.wave(e.x, e.z, 14, c, 0.9, 0.14, 1.6);
+  fx.ripple(stuff(c).flow, e.x, e.z, 1, 15, 0.8, c, deep(c), 0.9);
+  fx.ripple(FLOW.light, e.x, e.z, 0.5, 11, 0.7, c, deep(c), 0.3);
+  smash(e.x, e.z, 4.5, c);
   fx.light(e.x, 3, e.z, c, 16, 0.7, 5);
   eachHero(() => {
     const p = P();
@@ -195,19 +180,7 @@ export function* leap(e, o = {}) {
   let tz = o.z ?? p.z;
   snd(e, 'dash', 0.8, 0.55);
   go(e, o.air || 'air', 16);
-  fx.burst({
-    n: 14,
-    x: e.x,
-    z: e.z,
-    y: 0.2,
-    sp: 6,
-    up: 2,
-    c: [0.24, 0.21, 0.24],
-    kind: 2,
-    size: 0.7,
-    life: 0.6,
-    a: 0.5,
-  });
+  fx.art('rubble', e.x, 0, e.z, DUST, e.r * 1.1, 0, [0.1, 0.06, 0.06]);
   e.free = true;
   yield* wait(e, o.t || 0.95, (k) => {
     if (o.x === undefined && k < 0.6) {
@@ -235,55 +208,27 @@ export function* leap(e, o = {}) {
 export const crash = (e, x, z, r, o = {}) => {
   audio.play('slam', { x, z, v: 1, p: o.p || 0.8 });
   fx.shake(0.75);
-  fx.boom(x, z, r, o.c || rgb(e.def.soul), 0.9);
-  fx.shards(x, z, 16, { r: r * 0.7, h: 1.6, w: 0.32, c: o.rock || RK, d: 0.9, lean: 0.8 });
-  fx.burst({
-    n: 18,
-    x,
-    z,
-    y: 0.2,
-    rad: r * 0.6,
-    sp: 7,
-    up: 3,
-    c: [0.24, 0.21, 0.24],
-    kind: 2,
-    size: 0.9,
-    life: 0.8,
-    a: 0.5,
-  });
-  fx.scorch(x, z, r * 0.95);
+  smash(x, z, r, o.c || soul(e), o.stone);
+  if (r > 3.2) {
+    fx.climax(x, z, 0.35 + r * 0.05);
+    fx.punch(0.6 + r * 0.12);
+  }
 };
 
-/** sustained cone from a mouth. o:{len,half,t,d,c,sweep,m,from:[bone,x,y,z],zone,aff} */
+/** sustained cone from a mouth. tint: when it is darker than its light. o:{len,half,t,d,c,tint,sweep,m,from:[bone,x,y,z],zone,aff} */
 export function* breath(e, o) {
   const dir = o.dir || (chance(0.5) ? 1 : -1);
   const sw = o.sweep || 0;
+  const D = deep(o.c);
+  const F = o.flow ?? FLOW.fire;
   go(e, o.wind || 'inhale', 9);
   snd(e, 'charge', 0.8, 0.7);
   yield* wait(e, o.t || 0.9, (k) => {
     if (k < 0.75) turn(e, 5);
     fx.cone(e.x, e.z, o.len, e.yaw, Math.min(3.1, o.half + sw / 2), RED, 0.9, k);
     const m = at(e, ...o.from);
-    if (chance(0.8)) {
-      const a = rand(TAU);
-      fx.burst({
-        n: 1,
-        x: m[0] + Math.sin(a) * 2,
-        z: m[2] + Math.cos(a) * 2,
-        y: m[1],
-        ang: a + Math.PI,
-        spread: 0,
-        sp: 6,
-        up: 0,
-        grav: 0,
-        drag: 0,
-        life: 0.32,
-        c: o.c,
-        kind: 0,
-        size: 0.16,
-      });
-    }
-    fx.glow(m[0], m[1], m[2], 1 + k * 1.5, o.c, k);
+    fx.show('ball', m[0], m[1], m[2], o.c, 0.35 + k * 0.6, 0, k * 1.5, 1, D);
+    fx.lamp(m[0], m[1], m[2], o.c, 6, k * 2);
   });
   go(e, o.hit || 'breath', 18);
   snd(e, 'beam', 1, 0.6);
@@ -298,33 +243,23 @@ export function* breath(e, o) {
     e.yaw = y0 + dir * sw * (f - 0.5) * Math.min(1, k * 5);
     const s = { shape: 'cone', x: e.x, z: e.z, r: o.len, ang: e.yaw, half: o.half };
     fx.cone(e.x, e.z, o.len, e.yaw, o.half, RED, 0.35, 1);
+    // from the mouth down to the floor, and over it
+    const m = at(e, ...o.from);
+    const near = o.len * 0.3;
+    const grow = Math.min(1, k * 5) * Math.min(1, (o.d - k) * 6);
+    fx.gout(F, e.x, (fx.H(e.x, e.z) || 0) + 0.5, e.z, o.len, e.yaw, o.half, o.tint || o.c, D, grow);
+    const X = e.x + Math.sin(e.yaw) * near;
+    const Z = e.z + Math.cos(e.yaw) * near;
+    if (m[1] > 1.2) fx.ray(F, m[0], m[1], m[2], X, 0.6, Z, 0.75, o.c, D, Math.min(1, grow + 0.1));
     n += e.dt;
-    if (n > 0.03) {
+    if (n > 0.09) {
       n = 0;
-      const m = at(e, ...o.from);
-      const L = o.len;
-      for (let i = 0; i < 4; i++) {
-        const a = e.yaw + rand(-o.half, o.half) * 0.85;
-        const sp = rand(0.7, 1.15) * L * 1.7;
-        fx.burst({
-          n: 1,
-          x: m[0],
-          z: m[2],
-          y: m[1] * rand(0.7, 1),
-          ang: a,
-          spread: 0.05,
-          sp,
-          up: -m[1] * 1.6,
-          grav: 0,
-          drag: 0.4,
-          life: rand(0.45, 0.62),
-          c: o.c,
-          kind: i ? 0 : 2,
-          size: rand(0.5, 1.1),
-          a: 0.9,
-        });
-      }
-      fx.glow(m[0], m[1], m[2], 1.8, o.c, 1.2);
+      const a = e.yaw + rand(-1, 1) * o.half * 0.85;
+      const d = o.len * rand(0.45, 1);
+      const fire = F === FLOW.fire;
+      const x = e.x + Math.sin(a) * d;
+      const z = e.z + Math.cos(a) * d;
+      fx.art(fire ? 'blaze' : 'puff', x, 0, z, o.c, fire ? 0.9 : 1.2, 0, D, chance(0.5), 0.5);
     }
     const q = o.len * 0.5;
     fx.lamp(e.x + Math.sin(e.yaw) * q, 1.5, e.z + Math.cos(e.yaw) * q, o.c, 9, 2.4);
@@ -338,7 +273,18 @@ export function* breath(e, o) {
       const x = e.x + Math.sin(a) * d;
       const z = e.z + Math.cos(a) * d;
       if (G.arena.sdf(x, z) < 0) {
-        zone({ x, z, r: o.zr || 1.2, dur: o.zone, every: 0.35, own: 1, dmg: dmgOf(e, 0.5), from: e, c: o.c });
+        zone({
+          x,
+          z,
+          r: o.zr || 1.2,
+          dur: o.zone,
+          every: 0.35,
+          own: 1,
+          dmg: dmgOf(e, 0.5),
+          from: e,
+          c: o.c,
+          draw: ground(o.c, o.zr || 1.2),
+        });
       }
     }
     yield;
@@ -349,6 +295,9 @@ export function* breath(e, o) {
 /** rotating beams from the caster, with a full telegraph before they burn. o.from: bone the light leaves from */
 export function* spinBeams(e, o) {
   let a = o.a ?? aimAt(e) + Math.PI / o.n;
+  const D = deep(o.c);
+  const F = o.flow ?? FLOW.light;
+  const hot = F === FLOW.surf ? 'gush' : stuff(o.c).up === 'icespike' ? 'icespike' : 'blaze';
   const L = (i) => (o.lens?.[i] || 1) * o.L;
   const hit = () =>
     eachHero(() => {
@@ -385,12 +334,23 @@ export function* spinBeams(e, o) {
       const c = Math.cos(b);
       const l = L(i);
       fx.line(e.x, e.z, b, l, o.w, RED, 0.45, 1);
-      fx.beam(m[0], m[1], m[2], e.x + s * l, 0.7, e.z + c * l, o.w * 1.25, o.c, 1.2);
-      fx.beam(m[0], m[1], m[2], e.x + s * l, 0.7, e.z + c * l, o.w * 0.4, C.white, 1.3);
+      fx.ray(
+        F,
+        m[0],
+        m[1],
+        m[2],
+        e.x + s * l,
+        0.6,
+        e.z + c * l,
+        o.w,
+        o.c,
+        D,
+        Math.min(1, k * 6 + 0.2, (o.d - k) * 6 + 0.2),
+      );
       if (i < 2) fx.lamp(e.x + s * 5, 1, e.z + c * 5, o.c, 7, 1.4);
-      if (chance(0.4)) {
-        const d = rand(l);
-        fx.burst({ n: 1, x: e.x + s * d, z: e.z + c * d, y: 0.4, c: o.c, sp: 2, up: 4, life: 0.4 });
+      if (chance(0.16)) {
+        const end = chance(0.6) ? l : rand(l);
+        fx.art(hot, e.x + s * end, 0, e.z + c * end, o.c, o.w * 1.3, 0, D, chance(0.5), 0.45);
       }
     }
     hit();
@@ -400,7 +360,7 @@ export function* spinBeams(e, o) {
   yield* wait(e, o.rec ?? 0.6);
 }
 
-/** one danger lane across the floor; f(i, x, z) draws what comes up at each step */
+/** one danger lane across the floor. o.f: which picture comes up along it (a ROW below), or false for none */
 export const lane = (e, x, z, ang, len, w, o = {}) =>
   hazard({
     shape: 'line',
@@ -416,10 +376,7 @@ export const lane = (e, x, z, ang, len, w, o = {}) =>
     draw: o.draw,
 
     fn: (h) => {
-      const n = Math.round(len / (o.step || 2));
-      for (let i = 0; i < n; i++) {
-        (o.f || rock)(h.x + Math.sin(ang) * (i + 0.5) * (len / n), h.z + Math.cos(ang) * (i + 0.5) * (len / n), w);
-      }
+      if (o.f !== false) (o.f || rock)(h.x, h.z, w, ang, len, o.step);
       if (!o.quiet) {
         audio.play(o.snd || 'slam', { v: 0.6, x: h.x, z: h.z });
         fx.shake(0.25);
@@ -428,16 +385,21 @@ export const lane = (e, x, z, ang, len, w, o = {}) =>
     },
   });
 
-export const rock = (x, z, w) => fx.shards(x, z, 3, { r: w * 0.7, h: 1.8, w: 0.3, c: RK, d: 0.7, lean: 0.35, fill: 1 });
-
-export const spray = (x, z, w) => {
-  fx.shards(x, z, 2, { r: w * 0.6, h: 1.9, w: 0.36, c: C.tide, d: 0.5, lean: 0.5 });
-  fx.burst({ n: 3, x, z, y: 0.2, c: AQ, sp: 3, up: 7, life: 0.6 });
-};
-
-export const root = (x, z, w) => {
-  fx.shards(x, z, 5, { r: w * 0.5, h: 2.3, w: 0.24, c: [0.28, 0.2, 0.13], d: 0.8, lean: 0.25, fill: 1 });
-};
+const BARK = [0.46, 0.29, 0.15];
+const SOIL = [0.09, 0.05, 0.02];
+/** what breaks out of the floor: (x, z, width) in one spot, or (x, z, width, angle, length) in a row */
+const comesUp =
+  (name, c, d, size, step) =>
+  (x, z, w = 1, ang, len, gap) => {
+    if (ang === undefined) return fx.art(name, x, 0, z, c, size * (0.55 + w * 0.45), 0, d, chance(0.5));
+    fx.row(name, x, z, ang, len, Math.round(len / (gap || step)), c, size * (0.55 + w * 0.45), d, 0.012, w * 0.6);
+  };
+export const rock = comesUp('spike', DUST, [0.1, 0.06, 0.07], 1.15, 2);
+export const spray = comesUp('gush', AQ, deep(AQ), 0.95, 2.4);
+export const root = comesUp('thorns', BARK, SOIL, 1.2, 1.7);
+export const ice = comesUp('icespike', IC, deep(IC), 1.15, 2.2);
+export const pyre = comesUp('blaze', FI, deep(FI), 1.05, 2.2);
+export const gild = comesUp('blaze', GO, deep(GO), 1.05, 2.4);
 
 /** circle strike that something falls onto, or bursts out of */
 export const spot = (e, x, z, r, o = {}) =>
@@ -517,18 +479,12 @@ export function* quake(e, o = {}) {
       fn: () => {
         fx.shake(0.4);
         audio.play('slam', { x: X, z: Z, v: 0.7, p: 0.8 + i * 0.1 });
-        fx.wave(X, Z, r + 1.5, o.c || RED, 0.35, 0.3);
-        const m = Math.round(r * 1.8) + 5;
+        const c = o.c || soul(e);
+        fx.ripple(stuff(c).flow, X, Z, r - 1.2, r + 1.5, 0.4, c, deep(c), 1);
+        const m = Math.round(r * 1.15) + 4;
         for (let j = 0; j < m; j++) {
-          const a = (j / m) * TAU;
-          fx.shards(X + Math.sin(a) * r, Z + Math.cos(a) * r, 2, {
-            r: 0.6,
-            h: 1.4,
-            w: 0.3,
-            c: o.rock || RK,
-            d: 0.6,
-            lean: 0.4,
-          });
+          const a = ((j + rand(0.5)) / m) * TAU;
+          rock(X + Math.sin(a) * r, Z + Math.cos(a) * r, 1);
         }
       },
     });
@@ -554,18 +510,16 @@ export const noose = (e, o = {}) => {
 
     draw: (z, k, a) => {
       const R = r(z.t);
-      const c = o.c || RED;
-      fx.ring(z.x, z.z, R + 0.25, c, 1.3 * a, 0.5 / R);
-      for (let i = 0; i < 3; i++) {
-        fx.ring(z.x, z.z, R + 1.6 + i * 1.7, RED, 0.45 * a, 1.5 / (R + 1.6 + i * 1.7));
-      }
-      if (z.t - (z.sp || 0) > 0.05) {
+      const c = o.c || [0.62, 0.36, 0.2];
+      const D = [0.1, 0.03, 0.02];
+      // the hedge itself, two rows behind it, and the floor it has taken
+      for (let i = 0; i < 3; i++) fx.band(FLOW.thorn, z.x, z.z, R + 0.35 + i * 1.5, 0.6, c, D, a * 2);
+      fx.ring(z.x, z.z, R + 3.4, RED, 0.4 * a, 3.2 / (R + 3.4));
+      if (z.t - (z.sp || 0) > 0.07) {
         z.sp = z.t;
-        for (let i = 0; i < 2; i++) {
-          const w = rand(TAU);
-          const d = R + rand(0.3, 3.5);
-          (o.f || root)(z.x + Math.sin(w) * d, z.z + Math.cos(w) * d, 1);
-        }
+        const w = rand(TAU);
+        const d = R + rand(0.6, 3.5);
+        (o.f || root)(z.x + Math.sin(w) * d, z.z + Math.cos(w) * d, 1.1);
       }
     },
   });

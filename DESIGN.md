@@ -486,7 +486,18 @@ The game owns the screen (`src/ui/touch.css`, all of it under `.touch`; the logi
 ### Effects
 PixelFX is the look of every hit, blast, death and heal. Follow its own guide, `node_modules/pixelfx/skills/pixelfx/SKILL.md`: use the ready-made effect, stand it on its origin, keep hard pixels, recolour through the tint. Do not swap these for another style. The art is drawn from the side and the camera looks down, so `SEAT` in `src/render/pixelfx.js` puts the middle of each blast on its floor spot, `fx.fit(name, radius)` sizes it to the area it really hits, and the half below the floor line is sorted as if it lay on the floor. Fix a misplaced effect there, not in the art.
 
-The moves of the Aspects have pixel art of their own, drawn in `tools/art` with PixelFX's painter and baked by `npm run bake:art` into one greyscale atlas (`src/assets/art.png`, about 250 kB). `src/render/art.js` sets it into the world in one draw call: `fx.art` plays a picture once, `fx.show` draws it this frame. How it stands belongs to the drawing: `lay` is flat (slashes at blade height, pools on the floor), `along` runs from hand to point (stabs, arrows, ropes), `stand` faces the camera from its floor spot, `wall` stands across the aim. Rules: dark outline, one light colour and one shadow colour (`DEEP` in `forms/ink.js`; a gift changes the light, the shadow stays), at most two white frames, size equal to the area that hits. Look at new art first as a sheet (`SHEET=out.png ONLY=name node tools/bake-art.mjs`), then in the game (`LIST=hero.aspect node tests/cdp.mjs tests/formsheet.mjs`).
+Weapon moves and boss attacks have pixel art of their own, drawn in `tools/art` with PixelFX's painter and baked by `npm run bake:art` into one sheet (`src/assets/art.png`, about 1.3 MB). Each channel is a layer: red is brightness (upper half takes the effect's colour, lower half is smoke, stone or bone), green is how solid it is, blue is the light around it. `src/render/art.js` sets it into the world in one draw call: `fx.art` plays a picture once, `fx.show` draws it this frame, `fx.row` plays several along a line. How it stands belongs to the drawing: `lay` is flat (slashes at blade height, pools on the floor), `along` runs from hand to point (stabs, arrows, ropes), `stand` faces the camera from its floor spot, `wall` stands across the aim.
+
+Rings, beams and breaths that change size are worked out per pixel in `src/render/flow.js` (`fx.band`, `fx.ray`, `fx.gout`; `fx.ripple` and `fx.flare` play by themselves). Everything, base weapons included, shares the pixel size, colour ramp, dither and glow steps of `src/render/tone.js`: change the look there.
+
+Rules for an effect:
+- **Layers**: a small white-hot core, the full colour, a deeper neighbour of it (never black), a stepped glow, light on the floor, sparks, then thin smoke.
+- **No outlines and no flat fills.** An edge comes from noise and light, and breaks up into single pixels.
+- White is for the core only. Many hits at once must not add up to a white blob: give a new hit effect a limit in `CAP` (`src/render/pixelfx.js`).
+- Its size is the area that hits. Red warnings stay plain, so that they never look like an effect.
+- Earth, wood and bone take their own colour (`DUST`, `WOOD` in `bosses/ink.js`) and give no light.
+
+Look at new art first as a sheet (`SHEET=out.png ONLY=name node tools/bake-art.mjs`), then in the game (`tests/formsheet.mjs` with `LIST=hero.aspect`, `tests/bosssheet.mjs` with `TH=hall`). `tests/framecost.mjs` times the same fight frame by frame.
 
 ### Reading a menu without reading
 Picture first, number second, sentence last. Every icon is forged in colour by `tools/icon-forge.js` (`npm run bake:icons`); every hero, aspect, foe, boss and character is a photograph of its real model (`npm run bake:portraits`). Run both again after changing a model or an icon.
@@ -495,6 +506,9 @@ Picture first, number second, sentence last. Every icon is forged in colour by `
 - Effects are chips read from the upgrade's own `st()`, so a menu can never disagree with the game. Green helps, red costs, gold is chosen.
 - Foes and bosses you have not met are silhouettes in the Ledger.
 - In a run, the bar at the lower right shows each button; a gift tints it and pins its star there. In the Lamphouse, every station has a name plate that points the way when it is off screen.
+
+### Big things behind a map
+A theme may name a `skyline` (`src/world/themes.js`): five large models behind the arena. The camera always looks from +x+z, so `arena.js` sets each one further back than all the floor in its line of view; nothing tall may stand anywhere else. `tests/skyline.mjs` traces the lines of sight. Model names are shared by every file (`addProp`), so a new one needs a name of its own.
 
 ### Triangle budget
 Every mesh is drawn about three times (body, ink, shadow), so small things stay cheap: a weapon averages under 400 triangles, and `geo.js` gives small balls, capsules and rings fewer faces on its own.
@@ -528,10 +542,14 @@ recordings of real instruments; every effect is made from recordings of real thi
   lead guitar and a second kit join.
 - **A fight has no holes.** Something strikes in every half bar of a battle layer, and those layers are squeezed so that the quiet
   bars stay close to the loud ones. Places keep their silences.
-- **Effects.** 48, each a stack: contact, body, weight, tail. Contact and body are recordings. In a fight, a driven middle (300 to
+- **Effects.** 54, each a stack: contact, body, weight, tail. Contact and body are recordings. In a fight, a driven middle (300 to
   800 Hz) carries the blow on small speakers and a low drop falling to 30-60 Hz carries it on large ones. The kill that ends a wave,
   an elite or something heavy has a sound of its own. Common ones have 3 to 6 takes. Materials are steel, oak,
   stone, water and flame. Rewards are a folk harp, chimes and a wine glass; they are played in D and follow the key of the music.
+- **Choosing.** A window with cards is quiet: what still rings from the fight fades, the deck comes to the table, and each card is
+  heard as it turns. The sound is called by the card's own animation (`animationstart` in `ui.js`), so a slow frame moves both and a
+  closed window is silent. Real cards on oak, two harp strings for the pick, a glass for a rare one, a soft drum and an open chord
+  for a calling. No combat sound belongs here. `tests/cardsound.mjs` measures loudness and timing.
 - **Place.** A quiet looping bed for each realm: hearth, wind and drips, furnace, deep water.
 - **Mix.** Music, effects and air buses, and a small stone room for distant effects. Big sounds push the music back; a heavy blow does so for a fifth of a second, which is what makes it land. Menus muffle
   it. Sliders are squared so they feel even.

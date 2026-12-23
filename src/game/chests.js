@@ -43,7 +43,7 @@ export function openChest(q) {
   rig.set('lid', -1.95);
   rig.squash(0.72, 0.4);
   audio.play('block', { x, z, v: 0.5, p: 0.7 });
-  audio.play('boon', { x, z, v: 0.6 });
+  audio.play('boon', { x, z, v: 0.4 });
   fx.shake(0.15);
   fx.wave(x, z, 2.8, c, 0.35);
   fx.light(x, 1.6, z, c, 9, 0.6, 5);

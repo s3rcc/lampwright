@@ -270,7 +270,7 @@ try {
         const ok = await p.eval(`
           const go = async (f) => { const i=G.interactables.find(f); if(!i) return 0; i.act(); return i.label||1; };
           const l=[];
-          for (let k=0;k<6;k++) {
+          for (let k=0;k<16;k++) {
             if (u.busy) { u.guard=0; (document.querySelector('.modal:last-child [data-a=pick], .modal:last-child .card button, .modal:last-child button'))?.click(); await new Promise(r=>setTimeout(r,500)); l.push('ui'); continue; }
             const d=G.run.doors.findIndex(q=>q.open);
             if (d>=0) { net.vote(d); l.push('vote'+d); break; }

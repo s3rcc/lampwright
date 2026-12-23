@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { G } from '../core/state.js';
-import { fx } from '../render/fx.js';
+import { fx, warnWith } from '../render/fx.js';
 import { R } from '../render/renderer.js';
 import { audio } from '../core/audio.js';
 import { Rig } from '../render/rig.js';
@@ -20,11 +20,13 @@ import {
 import { party } from './party.js';
 import { rgb, rand, chance, clamp, damp, hypot, angOf, angTo, angDiff, pick, TAU } from '../core/utils.js';
 import { tr } from '../lang/index.js';
+import { stuff, soul, flying, gash, smash, vanish, level } from './bosses/ink.js';
 
 /** Enemy registry, filled by foes.js and bosses.js. */
 export const DEF = {};
 export const v3 = new THREE.Vector3();
 export const RED = C.enemy;
+warnWith(RED);
 export const P = () => G.player;
 export const dist = (e) => hypot(G.player.x - e.x, G.player.z - e.z);
 
@@ -155,6 +157,7 @@ export function* strike(e, o) {
     th: o.th,
   };
   const T = o.t;
+  const great = e.boss || e.mini;
   let k = 0;
   let g = false;
   go(e, o.wind || 'wind', 11);
@@ -179,7 +182,16 @@ export function* strike(e, o) {
   place(s, e, o);
   eachHero(() => playerInside(s) && hurtPlayer(dmgOf(e, o.m), e));
   snd(e, o.snd || 'swing2', 0.6);
-  if (s.shape === 'cone' && !o.noSlash) {
+  if (great && o.noSlash) {
+    // it draws its own
+  } else if (great && s.shape === 'cone') {
+    gash(e, s.x, s.z, s.ang, s.r, o.dir || 1, o.hue, o.art);
+  } else if (great && s.shape === 'circle') {
+    smash(s.x, s.z, s.r, o.hue || soul(e));
+  } else if (great && s.shape === 'line') {
+    const c = o.hue || soul(e);
+    fx.art(o.art || 'lance', s.x, 1, s.z, c, s.len, s.ang, stuff(c).deep);
+  } else if (s.shape === 'cone' && !o.noSlash) {
     fx.slash({
       x: s.x,
       z: s.z,
@@ -258,6 +270,14 @@ export function* rush(e, o) {
 export function shot(e, o) {
   const h = o.off ?? e.r + 0.3;
   snd(e, o.snd || 'fire', 0.45, o.p || 1);
+  if (e.boss || e.mini) {
+    o = {
+      style: 'art',
+      draw: flying(o.c || soul(e), o.size || 0.4, o.art),
+      ...o,
+      ...(o.style === 'blade' && { style: 'art' }),
+    };
+  }
   return shoot({
     own: 1,
     from: e,
@@ -278,6 +298,7 @@ export function shot(e, o) {
 export function shockring(x, z, o) {
   const c = o.c || RED;
   const th = o.th || 0.45;
+  const pix = (o.from?.boss || o.from?.mini) && level() ? stuff(c) : null;
   return zone({
     x,
     z,
@@ -306,6 +327,12 @@ export function shockring(x, z, o) {
     draw: (q) => {
       const a = Math.min(1, ((o.r1 || 9) - q.r) / 1.5 + 0.2);
       const t = Math.min(0.5, (th * 2) / q.r);
+      if (pix) {
+        fx.band(o.flow ?? pix.flow, x, z, q.r, th, c, pix.deep, a * 2, o.gap?.half, o.gap?.ang);
+        if (o.gap || !chance(0.3)) return;
+        const w = rand(TAU);
+        return void fx.art('puff', x + Math.sin(w) * q.r, 0, z + Math.cos(w) * q.r, c, 0.4, 0, pix.deep, false, 0.5);
+      }
       if (o.gap) {
         fx.gapRing(x, z, q.r + th, c, 1.5 * a, t, o.gap.half, o.gap.ang);
       } else {
@@ -331,7 +358,9 @@ export function shockring(x, z, o) {
 
 export function* blink(e, x, z, t = 0.22) {
   snd(e, 'dash', 0.5, 1.4);
-  fx.burst({ n: 14, x: e.x, z: e.z, y: 1, c: rgb(e.def.soul), sp: 4, kind: 0, size: 0.16 });
+  const great = e.boss || e.mini;
+  if (great) vanish(e);
+  else fx.burst({ n: 14, x: e.x, z: e.z, y: 1, c: rgb(e.def.soul), sp: 4, kind: 0, size: 0.16 });
   e.ghost = true;
   let k = 0;
   while (k < t) {
@@ -343,7 +372,8 @@ export function* blink(e, x, z, t = 0.22) {
   e.z = z;
   e.gy = e.vy = fx.H(x, z);
   if (!e.free) G.arena.collide(e, Math.min(e.r, 1.4));
-  fx.wave(e.x, e.z, 1.8, rgb(e.def.soul), 0.25);
+  if (great) vanish(e);
+  else fx.wave(e.x, e.z, 1.8, rgb(e.def.soul), 0.25);
   k = 0;
   while (k < t) {
     k += e.dt;

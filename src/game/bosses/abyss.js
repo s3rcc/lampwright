@@ -48,6 +48,7 @@ import {
   add,
   count,
 } from './kit.js';
+import { FLOW, WOOD, burst, deep, fall, ground, needle, plunge } from './ink.js';
 import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
@@ -81,29 +82,16 @@ const whirl = (e, x, z, dur = 6.5) =>
 
     draw: (q, k, a) => {
       fx.circ(q.x, q.z, 2.2, RED, 0.8 * a, 1);
-      for (let i = 0; i < 4; i++) {
-        const f = (q.t * 0.55 + i / 4) % 1;
-        fx.ring(q.x, q.z, 9 * (1 - f) + 1, C.tide, a * f * 1.1, 0.1);
-      }
-      fx.rune(q.x, q.z, 8, C.tide, 0.45 * a, 0.5, -2.6);
-      if (chance(0.7)) {
+      // the whole water turns, faster in the middle, and foam is pulled in
+      fx.show('whirl', q.x, 0, q.z, AQ, 8.6 * Math.min(1, a * 0.7 + 0.3), 0, q.t, 0.85 * a, deep(AQ));
+      // the red eye is what kills
+      fx.show('whirl', q.x, 0.02, q.z, RED, 2.5, 1, q.t * 1.7, a, deep(RED), true);
+      const f = (q.t * 0.55) % 1;
+      fx.band(FLOW.surf, q.x, q.z, 9 * (1 - f) + 1.4, 0.35, AQ, deep(AQ), a * Math.min(1, f * 4, (1 - f) * 4));
+      if (chance(0.06)) {
         const w = rand(TAU);
-        const r = rand(3, 9);
-        fx.burst({
-          n: 1,
-          x: q.x + S(w) * r,
-          z: q.z + K(w) * r,
-          y: 0.2,
-          ang: w + Math.PI * 0.72,
-          spread: 0.1,
-          c: AQ,
-          sp: 6,
-          up: 0.5,
-          grav: 0,
-          life: 0.7,
-          kind: 0,
-          size: 0.13,
-        });
+        const r = rand(2.6, 7);
+        fx.art('gush', q.x + S(w) * r, 0, q.z + K(w) * r, AQ, 0.9, 0, deep(AQ), chance(0.5));
       }
     },
   });
@@ -301,7 +289,7 @@ export function* surface(e, a, d = 8.5) {
       if (i === 3) crash(e, e.x, e.z, 3.4, { c: PK });
       if (!i) {
         const q = rimP(a, 16.5, 0);
-        fx.burst({ n: 40, x: q[0], z: q[2], y: 0, sp: 8, up: 14, c: AQ, life: 1, size: 0.3 });
+        plunge(q[0], q[2], 3.4, AQ);
         snd(e, 'water', 1, 0.6);
       }
     },
@@ -375,10 +363,14 @@ const ORM = [
           z = q[1] + ((z - q[1]) * 14) / l;
         }
         let hit = false;
+        let zt = 0;
         yield* swim(e, [[x, 0, z]], 32, {
-          f: () => {
+          f: (d) => {
             if (!hit) hit = eachHero(() => dist(e) < 2.5 && hurtPlayer(dmgOf(e, 1.3), e));
-            spray(e.x, e.z, 1.4);
+            if ((zt += d) > 1.3) {
+              zt = 0;
+              spray(e.x, e.z, 1.6);
+            }
           },
         });
         snd(e, 'slam', 0.7);
@@ -419,27 +411,15 @@ const ORM = [
           fx.circ(tx, tz, 3.4, RED, 0.95, k);
           fx.line(tx, tz, b, 34, 1.35, RED, 0.8, k);
           fx.shake(0.1);
-          if (chance(0.8)) {
-            fx.burst({
-              n: 2,
-              x: E[0],
-              z: E[2],
-              y: -0.5,
-              rad: 1.5,
-              sp: 3,
-              up: 9,
-              c: AQ,
-              life: 0.8,
-              size: 0.22,
-            });
-          }
+          if (chance(0.16))
+            fx.art('gush', E[0] + rand(-1.5, 1.5), -0.5, E[2] + rand(-1.5, 1.5), AQ, 1.6 + k, 0, deep(AQ), chance(0.5));
         });
         const b = angOf(tx - E[0], tz - E[2]);
         go(e, 'swim', 20);
         e.rearT = 0.2;
         snd(e, 'water', 1, 0.5);
         snd(e, 'roar', 0.7, 1.1);
-        fx.burst({ n: 46, x: E[0], z: E[2], y: 0, sp: 9, up: 15, c: AQ, life: 1, size: 0.3 });
+        plunge(E[0], E[2], 3.6, AQ);
         const land = [tx, 0, tz];
         yield* swim(e, [[E[0], 2, E[2]], ...arcTo([E[0], 2, E[2]], land, 6)], 30);
         e.hot = 1;
@@ -556,10 +536,10 @@ const ORM = [
             const p = P();
             spot(e, p.x + rand(-2, 2), p.z + rand(-2, 2), 1.7, {
               delay: 0.9,
-              draw: (h, k) => fx.orb(h.x, (1 - k) * 12 + 0.6, h.z, 0.6, PK, 1.3),
+              draw: fall('pearl', PK, 0.75, 12),
 
               f: (x, Z, r) => {
-                fx.boom(x, Z, r, PK, 0.6);
+                burst(x, Z, r, PK);
                 audio.play('boom', { x, z: Z, v: 0.4, p: 1.4 });
               },
             });
@@ -589,13 +569,10 @@ const ORM = [
           delay: 0.9,
           m: 0.9,
 
-          draw: (h, k) => {
-            const y = (1 - k) * 14;
-            fx.streak(h.x, y + 0.6, h.z, 0, 1.6, 0, 0.5, PK, 1.4);
-          },
+          draw: needle(PK, 1.1),
 
           f: (x, z) => {
-            fx.shards(x, z, 5, { r: 0.4, h: 2.1, w: 0.26, c: [0.9, 0.4, 0.62], d: 1.2, lean: 0.35, fill: 1 });
+            fx.art('spines', x, 0, z, PK, 1.9, 0, deep(PK), chance(0.5));
             if (i % 3 === 0) audio.play('ice', { x, z, v: 0.45, p: 0.8 });
           },
         });
@@ -812,8 +789,8 @@ function slam(e, i, b, ang, L, o = {}) {
         const x = b[0] + S(ang) * d;
         const z = b[1] + K(ang) * d;
         if (G.arena.sdf(x, z) < 0) {
-          rock(x, z, 1.4);
-          fx.burst({ n: 5, x, z, y: 0.2, rad: 1, sp: 5, up: 4, c: AQ, life: 0.6 });
+          if (j % 2) rock(x, z, 1.5);
+          else spray(x, z, 1.6);
         }
       }
       later(o.hold || 0.5, () => {
@@ -894,7 +871,8 @@ function* dive(e, to) {
   yield* wait(e, 0.9, (k) => {
     e.hop = -k * k * 14;
     e.ghost = k > 0.5;
-    if (chance(0.7)) fx.burst({ n: 3, x: e.x, z: e.z, y: 0, rad: 3, sp: 4, up: 8, c: AQ, life: 0.8 });
+    if (chance(0.2))
+      fx.art('gush', e.x + rand(-3, 3), 0, e.z + rand(-3, 3), AQ, rand(1.6, 2.8), 0, deep(AQ), chance(0.5));
   });
   const l = [-2.356, -1.25, -3.45].filter((a) => Math.abs(angDiff(a, e.pit)) > 0.2);
   e.pit = to ?? l[(Math.random() * l.length) | 0];
@@ -905,10 +883,12 @@ function* dive(e, to) {
   yield* wait(e, 0.8, (k) => {
     fx.circ(e.x, e.z, 5.6, RED, 0.95, k);
     fx.shake(0.12);
-    if (chance(0.8)) fx.burst({ n: 3, x: e.x, z: e.z, y: 0, rad: 3, sp: 3, up: 9, c: AQ, life: 0.7 });
+    if (chance(0.2))
+      fx.art('gush', e.x + rand(-3, 3), 0, e.z + rand(-3, 3), AQ, rand(1.2, 2.2), 0, deep(AQ), chance(0.5));
   });
   eachHero(() => dist(e) < 5.9 && hurtPlayer(dmgOf(e, 1.2), e));
   crash(e, e.x + S(e.yaw), e.z + K(e.yaw), 5, { c: AQ });
+  plunge(e.x, e.z, 4.4, AQ);
   e.ghost = false;
   go(e, 'roar', 20);
   yield* wait(e, 0.5, (k) => {
@@ -1002,6 +982,7 @@ const YGR = [
         go(e, 'hit', 12);
         snd(e, 'heavy', 1, 0.4);
         let hit = false;
+        let zt = 0;
         A.k = 22;
         yield* wait(e, 1.35, (k) => {
           const c = a0 - s * 2.6 * k;
@@ -1013,7 +994,24 @@ const YGR = [
             [b[0] + S(d + s * 0.06) * L, 0.5, b[1] + K(d + s * 0.06) * L],
           ];
           fx.line(b[0], b[1], c, L, 1.0, RED, 0.7, 1);
-          for (let q = 5; q < L; q += 5) spray(b[0] + S(c) * q, b[1] + K(c) * q, 0.8);
+          // the arm pushes a wall of water ahead of it
+          fx.ray(
+            FLOW.surf,
+            b[0] + S(c) * 3,
+            0.35,
+            b[1] + K(c) * 3,
+            b[0] + S(c) * L,
+            0.35,
+            b[1] + K(c) * L,
+            0.75,
+            AQ,
+            deep(AQ),
+          );
+          if ((zt += e.dt) > 0.05) {
+            zt = 0;
+            const q = rand(5, L);
+            spray(b[0] + S(c) * q, b[1] + K(c) * q, 1);
+          }
           if (!hit) {
             hit = eachHero(
               () => inLine({ x: P().x, z: P().z, r: 0.25 }, b[0], b[1], c, L, 1.0) && hurtPlayer(dmgOf(e, 1.1), e),
@@ -1038,6 +1036,8 @@ const YGR = [
         t: 1,
         d: 1.6,
         c: VI,
+        flow: FLOW.cloud,
+        tint: [0.3, 0.14, 0.52],
         from: ['bkU', 0, -0.3, 0.8],
         aff: 'gloom',
         m: 0.7,
@@ -1073,7 +1073,7 @@ const YGR = [
         yield* wait(e, 0.5, () => {
           turn(e, 2);
           const c = A.c?.[3];
-          if (c) fx.orb(c[0], c[1], c[2], 0.8, GO, 1.3);
+          if (c) fx.show('cask', c[0], c[1], c[2], WOOD, 0.95, 0, 0, 1, deep(GO));
         });
         A.k = 22;
         A.g = null;
@@ -1087,10 +1087,13 @@ const YGR = [
             y: 9,
             arc: 6,
             c: GO,
+            art: 'cask',
+            tint: WOOD,
+            size: 0.95,
             m: 1.05,
 
             fn: (h) => {
-              fx.shards(h.x, h.z, 5, { r: 1, h: 0.9, w: 0.3, c: [0.34, 0.24, 0.17], d: 0.7, lean: 0.8 });
+              fx.art('rubble', h.x, 0, h.z, WOOD, 1.7, 0, [0.09, 0.04, 0.02]);
               if (e.phase > 1 && G.arena.sdf(h.x, h.z) < 0) {
                 zone({
                   x: h.x,
@@ -1102,6 +1105,7 @@ const YGR = [
                   dmg: dmgOf(e, 0.5),
                   from: e,
                   c: GO,
+                  draw: ground(GO, 1.4),
                 });
               }
             },
@@ -1134,11 +1138,12 @@ const YGR = [
             delay: 0.9,
             step: 4,
             quiet: true,
-            f: (x, z) => fx.burst({ n: 4, x, z, y: 0.4, c: GO, sp: 4, up: 4, life: 0.4 }),
+            f: false,
 
             fn: (h) => {
-              fx.beam(h.x, 1, h.z, h.x + S(a) * 30, 1, h.z + K(a) * 30, 0.9, GO, 1.5);
-              fx.bolt(h.x, 1, h.z, h.x + S(a) * 30, 1, h.z + K(a) * 30, GO, 0.25, 1.4, 3);
+              fx.flare(FLOW.fire, h.x, 1, h.z, h.x + S(a) * 30, 1, h.z + K(a) * 30, 0.8, GO, deep(GO), 0.42);
+              fx.art('blow', h.x, 1, h.z, GO, 2.6, a, deep(GO));
+              fx.light(h.x + S(a) * 4, 1.5, h.z + K(a) * 4, GO, 8, 0.25, 4);
               audio.play('boom', { x: h.x, z: h.z, v: 0.5, p: 0.8 });
               fx.shake(0.2);
             },
@@ -1442,7 +1447,8 @@ const ORR = [
             hurtPlayer(dmgOf(e), e),
         );
         for (const o of ws) {
-          for (let j = 1; j < 9; j++) spray(e.x + S(e.yaw + o) * j * 2, e.z + K(e.yaw + o) * j * 2, 0.7);
+          fx.art('lance', e.x + S(e.yaw + o) * 2, 1.2, e.z + K(e.yaw + o) * 2, AQ, 15, e.yaw + o, deep(AQ), false, 0.3);
+          spray(e.x + S(e.yaw + o) * 2, e.z + K(e.yaw + o) * 2, 0.8, e.yaw + o, 16);
         }
         yield* wait(e, 0.18);
       }
@@ -1473,6 +1479,7 @@ const ORR = [
         wind: 'up',
         hit: 'slam',
         off: 4.2,
+        noSlash: 1,
         r: 4.6,
         t: 0.78,
         m: 1.3,
@@ -1545,10 +1552,11 @@ const ORR = [
       yield* wait(e, 0.75, (k) => fx.circ(e.x, e.z, 6.4, RED, 0.95, k));
       go(e, 'spin', 20);
       snd(e, 'heavy', 1, 0.6);
+      fx.art('spin', e.x, 0.9, e.z, AQ, 6.4, e.yaw, deep(AQ), false, 0.5);
       let h = false;
       yield* wait(e, 0.4, (k) => {
         e.spinA = k * TAU;
-        fx.ring(e.x, e.z, 6.3 * k + 1, AQ, 1.4, 0.3);
+        fx.band(FLOW.surf, e.x, e.z, 5.6 * k + 1, 0.55, AQ, deep(AQ));
         if (!h) h = eachHero(() => dist(e) < 6.6 && hurtPlayer(dmgOf(e, 1.1), e));
       });
       e.spinA = 0;
@@ -1616,12 +1624,14 @@ const ORR = [
           fx.circ(s[0], s[1], 3, GO, 1.2, 1);
           fx.ring(s[0], s[1], 3.1, GO, 1.6, 0.2);
           fx.lamp(s[0], 2, s[1], GO, 9, 2.2);
-          fx.beam(s[0], 0, s[1], s[0], 14, s[1], 2.4, GO, 0.35 + k * 0.5);
+          fx.show('pillar', s[0], 0, s[1], GO, 2.7, 0, k * 1.5, 0.45 + k * 0.45, deep(GO));
           fx.ring(q[0], q[1], 16 * k, RED, 0.9, 0.12);
         });
         fx.shake(0.8);
         snd(e, 'boom', 1, 0.5);
-        fx.wave(q[0], q[1], 17, VI, 0.5, 0.4, 1.6);
+        fx.ripple(FLOW.light, q[0], q[1], 2, 17, 0.6, VI, deep(VI), 0.8);
+        fx.ripple(FLOW.shock, q[0], q[1], 1, 15, 0.75, VI, deep(VI), 0.9);
+        fx.art('volt', q[0], 0, q[1], VI, 7, rand(TAU), deep(VI));
         eachHero(() => hypot(P().x - s[0], P().z - s[1]) > 3.2 && hurtPlayer(dmgOf(e, 1.5), e));
         yield* wait(e, 0.35);
       }

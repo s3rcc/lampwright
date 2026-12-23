@@ -1,5 +1,6 @@
 import { pfx } from '../render/pixelfx.js';
 import { art } from '../render/art.js';
+import { flow } from '../render/flow.js';
 import { G, later, every } from '../core/state.js';
 import { store } from '../core/save.js';
 import { input } from '../core/input.js';
@@ -70,6 +71,7 @@ export function setArena(opt) {
   fx.clear();
   pfx.clear();
   art.clear();
+  flow.clear();
   every.length = 0;
   G.interactables.length = 0;
   G.interact = null;
@@ -595,7 +597,6 @@ export function give(rw, done, o = {}) {
         break;
       }
       flare(l);
-      audio.play('boon');
       G.ui.boons(
         s,
         l,
@@ -617,13 +618,12 @@ export function give(rw, done, o = {}) {
         then();
         break;
       }
-      audio.play('temper');
       G.ui.temper(p.hero, shuffle(l.slice()).slice(0, 3), (t) => {
         p.tmp.add(t.id);
         r.tempers++;
         G.track('temper');
         p.recalc();
-        audio.play('block', { v: 0.7 });
+        audio.play('temper', { v: 0.45 });
         then();
       });
       break;
@@ -638,7 +638,6 @@ export function give(rw, done, o = {}) {
       G.ui.dust(shuffle(l.slice()).slice(0, 3), (b) => {
         b.lvl++;
         p.recalc();
-        audio.play('boon', { v: 0.7, p: 1.2 });
         then();
       });
       break;

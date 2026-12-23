@@ -33,6 +33,7 @@ import {
   v3,
 } from './foekit.js';
 import { tr } from '../lang/index.js';
+import { stuff, burst, UP } from './bosses/ink.js';
 
 export const D = (id, o) => {
   DEF[id] = Object.assign({ mass: 1, r: 0.5, h: 1.7, cost: 1, soul: 0xffa050 }, o);
@@ -45,6 +46,8 @@ export function lob(e, x, z, o) {
   const y0 = o.y || 1.2;
   const T = o.t || 0.9;
   const c = o.c || RED;
+  const great = e.boss || e.mini;
+  const look = great ? stuff(c) : null;
   snd(e, 'throw', 0.45);
   hazard({
     x,
@@ -60,6 +63,12 @@ export function lob(e, x, z, o) {
       const X = lerp(x0, x, k);
       const Z = lerp(z0, z, k);
       const Y = y0 * q + 4 * (o.arc || 3) * k * q * 0.5;
+      if (great) {
+        const name = o.art || look.shot[0];
+        const way = UP.has(name) ? 0 : Math.atan2(x - x0, z - z0);
+        fx.show(name, X, Y, Z, o.tint || c, o.size || 0.55, way, h.t, 1, o.deep || look.deep);
+        return void fx.pool(X, Z, 1.1, c, 0.3);
+      }
       fx.orb(X, Y, Z, 0.42, c, 1.2);
       fx.pool(X, Z, 1, c, 0.3);
       if (chance(0.5)) {
@@ -68,7 +77,8 @@ export function lob(e, x, z, o) {
     },
 
     fn: (h) => {
-      fx.boom(h.x, h.z, h.r, c, 0.5);
+      if (great) burst(h.x, h.z, h.r, c);
+      else fx.boom(h.x, h.z, h.r, c, 0.5);
       audio.play('boom', { x: h.x, z: h.z, v: 0.4, p: 1.3 });
       o.fn?.(h);
     },

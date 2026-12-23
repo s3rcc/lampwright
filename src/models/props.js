@@ -1132,3 +1132,9 @@ export const cliffRock = M('cliffRock', (g) => {
 });
 
 export { rand };
+
+/** adds a model from another file. Two with one name would put one in the other's place, on every map that uses it */
+export const addProp = (id, make) => {
+  if (PROPS[id]) console.error(`two models are called ${id}`);
+  PROPS[id] = make;
+};

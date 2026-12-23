@@ -354,7 +354,6 @@ function takeSpark(k) {
   p.recalc();
   SPARK[k.id].now?.(sparkVal(k));
   fx.wave(p.x, p.z, 2.6 + k.rar, C.gold, 0.4);
-  audio.play('pickup', { p: 1 + k.rar * 0.12 });
 }
 
 export const buySpark = () => G.ui.sparks(0, () => rollSparks(3), takeSpark);
@@ -367,7 +366,6 @@ function learn(id) {
   const c = rgb(CALLINGS[q.path].c);
   fx.boom(p.x, p.z, 2, c, 0.5);
   fx.wave(p.x, p.z, 6, c, 0.7, 0.2, 1.4);
-  audio.play('nova', { v: 0.6 });
   G.ui.novaFlash(q.name);
 }
 

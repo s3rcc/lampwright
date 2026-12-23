@@ -224,6 +224,7 @@ export const THEMES = {
       tall: ['spire', 'crystal', 'spire'],
       low: ['spire', 'weed', 'shell'],
       small: ['shell', 'weed'],
+      skyline: 'bastion',
       wall: ['crystalwall'],
       col: ['crystal'],
       jar: 'clam',

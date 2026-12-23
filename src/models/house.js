@@ -3,20 +3,20 @@
 // Wall pieces are 2.4 long on x and face +z. Everything here is merged into a few big meshes, so a piece
 // costs triangles, not draws.
 import { Geo } from '../render/geo.js';
-import { PROPS } from './props.js';
+import { PROPS, addProp } from './props.js';
 import { TAU, rng } from '../core/utils.js';
 
 const memo = new Map();
 
-const M = (id, f) => {
-  PROPS[id] = () => {
+const M = (id, f, seed = id.length * 53 + id.charCodeAt(1)) => {
+  addProp(id, () => {
     if (!memo.has(id)) {
       const g = new Geo();
-      f(g, rng(id.length * 53 + id.charCodeAt(1)));
+      f(g, rng(seed));
       memo.set(id, g.build());
     }
     return memo.get(id);
-  };
+  });
 };
 
 const S = Math.sin;
@@ -834,153 +834,213 @@ const lite = (g, x, y, z, w, h, ry = 0) =>
       r: [0, ry, 0],
     });
 
-M('spire', (g, r) => {
-  // the crag it grows out of
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * TAU;
-    g.ico(
-      1,
-      {
-        c: 0x2c2030,
-        c2: 0x0c0610,
-        p: [S(a) * 4.6, -4.2, K(a) * 4.6],
-        s: [2.8, 5 + (i % 3) * 1.3, 2.8],
-        r: [0, i, 0.06],
-      },
-      1,
+M(
+  'ninefold',
+  (g, r) => {
+    // the crag it grows out of
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * TAU;
+      g.ico(
+        1,
+        {
+          c: 0x2c2030,
+          c2: 0x0c0610,
+          p: [S(a) * 4.6, -4.2, K(a) * 4.6],
+          s: [2.8, 5 + (i % 3) * 1.3, 2.8],
+          r: [0, i, 0.06],
+        },
+        1,
+      );
+    }
+    // three drums, each narrower than the last, on a flared skirt
+    g.lathe(
+      [
+        [6.6, -1.2],
+        [6.3, 0],
+        [5.1, 1.1],
+        [4.5, 3],
+        [4.2, 8.2],
+        [4.7, 9.1],
+        [5.4, 9.8],
+        [5.4, 10.3],
+        [3.6, 10.4],
+      ],
+      { c: BA, c2: BA2 },
+      18,
+    )
+      .lathe(
+        [
+          [3.7, 0],
+          [3.4, 5],
+          [3.8, 5.8],
+          [4.3, 6.4],
+          [4.3, 6.8],
+          [2.8, 6.9],
+        ],
+        { c: 0x4a3650, c2: 0x1c1424, p: [0, 10.2, 0] },
+        16,
+      )
+      .lathe(
+        [
+          [2.7, 0],
+          [2.4, 3.6],
+          [2.8, 4.3],
+          [3.1, 4.8],
+          [3.1, 5.1],
+          [0.1, 5.2],
+        ],
+        { c: 0x54405a, c2: 0x221a2c, p: [0, 16.9, 0] },
+        14,
+      );
+    for (const [y, q, t] of [
+      [1.15, 5.12, 0.16],
+      [3.0, 4.52, 0.12],
+      [10.3, 5.45, 0.2],
+      [13, 3.62, 0.1],
+      [17, 4.35, 0.17],
+      [22, 3.15, 0.15],
+    ]) {
+      g.tor(q, t, { c: BT, c2: BA, p: [0, y, 0], r: [1.57, 0, 0] }, TAU, 30);
+    }
+    // buttresses, battlements, brackets
+    ring(8, (a, i) => {
+      const x = S(a + 0.39);
+      const z = K(a + 0.39);
+      g.box(0.9, 7.6, 1.5, {
+        c: BA,
+        c2: BA2,
+        p: [x * 4.75, 3.6, z * 4.75],
+        r: [0, a + 0.39, 0],
+        t: [0.7, 0.45],
+      }).cone(0.5, 1.7, { c: BT, c2: BA, p: [x * 4.5, 8.2, z * 4.5] }, 4);
+    });
+    ring(18, (a) => g.box(0.8, 0.85, 0.45, { c: BT, c2: BA, p: [S(a) * 5.25, 10.7, K(a) * 5.25], r: [0, a, 0] }));
+    ring(14, (a) => g.box(0.75, 0.75, 0.4, { c: BT, c2: BA, p: [S(a) * 4.15, 17.35, K(a) * 4.15], r: [0, a, 0] }));
+    ring(10, (a) => g.box(0.7, 0.9, 0.36, { c: BT, c2: BA, p: [S(a) * 2.95, 22.4, K(a) * 2.95], r: [0, a, 0] }));
+    // crowns of horn on every balcony
+    ring(6, (a) => horn(g, S(a + 0.52) * 4.9, 9.5, K(a + 0.52) * 4.9, S(a + 0.52) * 3.0, K(a + 0.52) * 3.0, 4.6, 0.46));
+    ring(5, (a) => horn(g, S(a + 0.3) * 3.9, 16.2, K(a + 0.3) * 3.9, S(a + 0.3) * 2.3, K(a + 0.3) * 2.3, 3.9, 0.36));
+    ring(5, (a) => horn(g, S(a) * 2.9, 21.4, K(a) * 2.9, S(a) * 1.5, K(a) * 1.5, 4.6, 0.32));
+    // nine lit floors: narrow windows, front and flanks
+    for (const a of [-0.95, -0.42, 0.42, 0.95]) {
+      for (const y of [4.3, 6.4]) lite(g, S(a) * 4.42, y, K(a) * 4.42, 0.24, 1.3, a);
+      lite(g, S(a) * 3.62, 11.4, K(a) * 3.62, 0.22, 1.5, a);
+      lite(g, S(a) * 3.5, 13.7, K(a) * 3.5, 0.2, 1.1, a);
+      lite(g, S(a) * 2.62, 18.2, K(a) * 2.62, 0.19, 1.5, a);
+    }
+    lite(g, 0, 6.1, 4.36, 0.34, 1.9);
+    lite(g, 0, 11.5, 3.62, 0.3, 2.5);
+    lite(g, 0, 18, 2.66, 0.26, 2.1);
+    // the furnace at the top
+    g.cyl(2.2, 2.2, 0.3, { c: HOT2, c2: HOT, glow: 2.2, p: [0, 22.15, 0] }, 14).cone(
+      1.3,
+      3.4,
+      { c: HOT2, c2: HOT, glow: 2.4, p: [0, 23.8, 0] },
+      9,
     );
-  }
-  // three drums, each narrower than the last, on a flared skirt
+    // the gatehouse: a deep pointed door under three lights, with fire bowls and a broken moon of horns over it
+    g.box(5.0, 5.0, 2.6, { c: BA, c2: BA2, p: [0, 2.3, 5.0], t: [0.86, 0.7] })
+      .ext(
+        [
+          [-2.5, 0],
+          [2.5, 0],
+          [0, 2.4],
+        ],
+        1.9,
+        { c: BT, c2: BA, p: [0, 4.75, 4.95] },
+      )
+      .ext(lancet(1.5, 4.1), 0.4, { c: BT, c2: IR2, p: [0, 0, 6.2] })
+      .ext(lancet(1.2, 3.7), 0.5, { c: 0x2a1414, c2: 0x5a1c10, glow: 0.12, p: [0, 0, 6.24] });
+    for (const x of [-0.78, -0.26, 0.26, 0.78]) {
+      g.box(0.36, 2.9, 0.1, { c: 0x5a3026, c2: 0x22100f, p: [x, 1.45, 6.5] });
+    }
+    for (const y of [0.7, 1.9]) g.box(2.1, 0.2, 0.1, { c: IR, p: [0, y, 6.56] });
+    for (const q of S2) {
+      g.tor(0.17, 0.045, { c: GO, p: [q * 0.3, 1.3, 6.64] }, TAU, 10)
+        .box(1.0, 5.6, 1.3, { c: BA, c2: BA2, p: [q * 2.6, 2.7, 5.7], t: [0.7] })
+        .cone(0.55, 1.7, { c: BT, c2: BA, p: [q * 2.6, 6.3, 5.7] }, 4);
+      horn(g, q * 1.5, 5.0, 6.0, q * 2.1, 0.5, 3.4, 0.34);
+      g.tube(
+        [
+          [q * 1.0, 6.4, 5.8],
+          [q * 1.35, 7.4, 5.9],
+          [q * 0.5, 8.3, 5.8],
+        ],
+        0.2,
+        { c: BO, c2: BO2 },
+        8,
+        0.03,
+      );
+    }
+    for (const x of [-0.95, 0, 0.95]) lite(g, x, 4.35 + (x ? 0 : 0.4), 6.02, 0.2, 1.0);
+    for (let i = 0; i < 5; i++) {
+      g.cyl(
+        3.1 - i * 0.24,
+        3.2 - i * 0.24,
+        0.17,
+        { c: 0x5a3a40, c2: 0x2a1820, p: [0, -0.02 + i * 0.13, 6.5 - i * 0.24] },
+        18,
+      );
+    }
+  },
+  377,
+);
+/** a lesser spire for the skyline behind a map: few faces, and only its front is dressed. Its foot is lost in the fog */
+M('bastion', (g) => {
   g.lathe(
     [
-      [6.6, -1.2],
-      [6.3, 0],
-      [5.1, 1.1],
-      [4.5, 3],
-      [4.2, 8.2],
-      [4.7, 9.1],
-      [5.4, 9.8],
-      [5.4, 10.3],
-      [3.6, 10.4],
+      [4.6, -6],
+      [3.3, 0],
+      [3, 6.2],
+      [4.1, 7.6],
+      [4.1, 8.1],
+      [2.5, 8.2],
+      [2.2, 12.2],
+      [3.1, 13.4],
+      [3.1, 13.9],
+      [0.1, 14],
     ],
-    { c: BA, c2: BA2 },
-    18,
-  )
-    .lathe(
-      [
-        [3.7, 0],
-        [3.4, 5],
-        [3.8, 5.8],
-        [4.3, 6.4],
-        [4.3, 6.8],
-        [2.8, 6.9],
-      ],
-      { c: 0x4a3650, c2: 0x1c1424, p: [0, 10.2, 0] },
-      16,
-    )
-    .lathe(
-      [
-        [2.7, 0],
-        [2.4, 3.6],
-        [2.8, 4.3],
-        [3.1, 4.8],
-        [3.1, 5.1],
-        [0.1, 5.2],
-      ],
-      { c: 0x54405a, c2: 0x221a2c, p: [0, 16.9, 0] },
-      14,
-    );
-  for (const [y, q, t] of [
-    [1.15, 5.12, 0.16],
-    [3.0, 4.52, 0.12],
-    [10.3, 5.45, 0.2],
-    [13, 3.62, 0.1],
-    [17, 4.35, 0.17],
-    [22, 3.15, 0.15],
-  ]) {
-    g.tor(q, t, { c: BT, c2: BA, p: [0, y, 0], r: [1.57, 0, 0] }, TAU, 30);
-  }
-  // buttresses, battlements, brackets
-  ring(8, (a, i) => {
-    const x = S(a + 0.39);
-    const z = K(a + 0.39);
-    g.box(0.9, 7.6, 1.5, {
-      c: BA,
-      c2: BA2,
-      p: [x * 4.75, 3.6, z * 4.75],
-      r: [0, a + 0.39, 0],
-      t: [0.7, 0.45],
-    }).cone(0.5, 1.7, { c: BT, c2: BA, p: [x * 4.5, 8.2, z * 4.5] }, 4);
-  });
-  ring(18, (a) => g.box(0.8, 0.85, 0.45, { c: BT, c2: BA, p: [S(a) * 5.25, 10.7, K(a) * 5.25], r: [0, a, 0] }));
-  ring(14, (a) => g.box(0.75, 0.75, 0.4, { c: BT, c2: BA, p: [S(a) * 4.15, 17.35, K(a) * 4.15], r: [0, a, 0] }));
-  ring(10, (a) => g.box(0.7, 0.9, 0.36, { c: BT, c2: BA, p: [S(a) * 2.95, 22.4, K(a) * 2.95], r: [0, a, 0] }));
-  // crowns of horn on every balcony
-  ring(6, (a) => horn(g, S(a + 0.52) * 4.9, 9.5, K(a + 0.52) * 4.9, S(a + 0.52) * 3.0, K(a + 0.52) * 3.0, 4.6, 0.46));
-  ring(5, (a) => horn(g, S(a + 0.3) * 3.9, 16.2, K(a + 0.3) * 3.9, S(a + 0.3) * 2.3, K(a + 0.3) * 2.3, 3.9, 0.36));
-  ring(5, (a) => horn(g, S(a) * 2.9, 21.4, K(a) * 2.9, S(a) * 1.5, K(a) * 1.5, 4.6, 0.32));
-  // nine lit floors: narrow windows, front and flanks
-  for (const a of [-0.95, -0.42, 0.42, 0.95]) {
-    for (const y of [4.3, 6.4]) lite(g, S(a) * 4.42, y, K(a) * 4.42, 0.24, 1.3, a);
-    lite(g, S(a) * 3.62, 11.4, K(a) * 3.62, 0.22, 1.5, a);
-    lite(g, S(a) * 3.5, 13.7, K(a) * 3.5, 0.2, 1.1, a);
-    lite(g, S(a) * 2.62, 18.2, K(a) * 2.62, 0.19, 1.5, a);
-  }
-  lite(g, 0, 6.1, 4.36, 0.34, 1.9);
-  lite(g, 0, 11.5, 3.62, 0.3, 2.5);
-  lite(g, 0, 18, 2.66, 0.26, 2.1);
-  // the furnace at the top
-  g.cyl(2.2, 2.2, 0.3, { c: HOT2, c2: HOT, glow: 2.2, p: [0, 22.15, 0] }, 14).cone(
-    1.3,
-    3.4,
-    { c: HOT2, c2: HOT, glow: 2.4, p: [0, 23.8, 0] },
-    9,
+    { c: 0x5c4a9a, c2: 0x120c28 },
+    12,
   );
-  // the gatehouse: a deep pointed door under three lights, with fire bowls and a broken moon of horns over it
-  g.box(5.0, 5.0, 2.6, { c: BA, c2: BA2, p: [0, 2.3, 5.0], t: [0.86, 0.7] })
-    .ext(
-      [
-        [-2.5, 0],
-        [2.5, 0],
-        [0, 2.4],
-      ],
-      1.9,
-      { c: BT, c2: BA, p: [0, 4.75, 4.95] },
-    )
-    .ext(lancet(1.5, 4.1), 0.4, { c: BT, c2: IR2, p: [0, 0, 6.2] })
-    .ext(lancet(1.2, 3.7), 0.5, { c: 0x2a1414, c2: 0x5a1c10, glow: 0.12, p: [0, 0, 6.24] });
-  for (const x of [-0.78, -0.26, 0.26, 0.78]) {
-    g.box(0.36, 2.9, 0.1, { c: 0x5a3026, c2: 0x22100f, p: [x, 1.45, 6.5] });
+  for (const [n, q, y, b] of [
+    [11, 3.85, 8.5, 0.85],
+    [9, 2.85, 14.25, 0.7],
+  ]) {
+    ring(n, (a) => g.box(b, 0.9, 0.5, { c: 0x7458b0, c2: 0x3a2c6a, p: [S(a) * q, y, K(a) * q], r: [0, a, 0] }));
   }
-  for (const y of [0.7, 1.9]) g.box(2.1, 0.2, 0.1, { c: IR, p: [0, y, 6.56] });
-  for (const q of S2) {
-    g.tor(0.17, 0.045, { c: GO, p: [q * 0.3, 1.3, 6.64] }, TAU, 10)
-      .box(1.0, 5.6, 1.3, { c: BA, c2: BA2, p: [q * 2.6, 2.7, 5.7], t: [0.7] })
-      .cone(0.55, 1.7, { c: BT, c2: BA, p: [q * 2.6, 6.3, 5.7] }, 4);
-    horn(g, q * 1.5, 5.0, 6.0, q * 2.1, 0.5, 3.4, 0.34);
-    g.tube(
-      [
-        [q * 1.0, 6.4, 5.8],
-        [q * 1.35, 7.4, 5.9],
-        [q * 0.5, 8.3, 5.8],
-      ],
-      0.2,
-      { c: BO, c2: BO2 },
-      8,
-      0.03,
-    );
+  for (const [n, q, y, h, w] of [
+    [5, 3.5, 7.2, 4.2, 0.46],
+    [4, 2.6, 13, 4.4, 0.38],
+  ]) {
+    ring(n, (a) => {
+      const x = S(a + 0.6);
+      const z = K(a + 0.6);
+      g.tube(
+        [
+          [x * q, y, z * q],
+          [x * (q + 1.9), y + h * 0.16, z * (q + 1.9)],
+          [x * (q + 2.6), y + h * 0.55, z * (q + 2.6)],
+          [x * (q + 1.5), y + h, z * (q + 1.5)],
+        ],
+        w,
+        { c: BO, c2: BO2 },
+        6,
+        0.03,
+      );
+    });
   }
-  for (const x of [-0.95, 0, 0.95]) lite(g, x, 4.35 + (x ? 0 : 0.4), 6.02, 0.2, 1.0);
-  for (let i = 0; i < 5; i++) {
-    g.cyl(
-      3.1 - i * 0.24,
-      3.2 - i * 0.24,
-      0.17,
-      { c: 0x5a3a40, c2: 0x2a1820, p: [0, -0.02 + i * 0.13, 6.5 - i * 0.24] },
-      18,
-    );
+  for (const [a, q, y, h] of [
+    [-0.5, 3.06, 4.4, 1.7],
+    [0.5, 3.06, 4.4, 1.7],
+    [0, 3.2, 1.6, 1.5],
+    [-0.42, 2.32, 10.6, 1.5],
+    [0.42, 2.32, 10.6, 1.5],
+  ]) {
+    g.box(0.42, h, 0.2, { c: HOT2, c2: HOT, glow: 1.1, p: [S(a) * q, y, K(a) * q], r: [0, a, 0] });
   }
 });
+
 /** a curl of ivory taller than a house, standing alone */
 M('thorn', (g) => {
   for (const [x, y, z, r] of [

@@ -5,11 +5,13 @@ import lib from '../audio/library.json';
 // Everything heard is a recording: see tools/audio. Files are fetched when a place needs them and decoded
 // when they are about to play.
 let ctx = null;
-let sheet = null;
-let skew = 0;
+const sheets = {}; // file -> its sound and how far the decoder shifted it
+const home = {};
+for (const f in lib.sheets) for (const k of lib.sheets[f]) home[k] = f;
 const raw = new Map();
 const last = {};
 const live = {};
+const ringing = new Set();
 let voices = 0;
 
 const fetched = (f) => {
@@ -33,7 +35,24 @@ const fetched = (f) => {
 const ahead = (l) => l.forEach((f) => fetched(f).catch(() => {}));
 const decode = async (f) => ctx.decodeAudioData((await fetched(f)).slice(0));
 // harp, glass and bells, played in D: they follow the key of the music
-const KEYED = new Set(['bell', 'battle', 'rage', 'pickup', 'ready', 'boon', 'heal', 'clear', 'uiOk', 'uiNo']);
+const KEYED = new Set([
+  'bell',
+  'battle',
+  'rage',
+  'pickup',
+  'ready',
+  'boon',
+  'heal',
+  'clear',
+  'uiOk',
+  'uiNo',
+  'deal',
+  'take',
+  'rare',
+  'oath',
+]);
+// long tails that make way when a window with a choice opens
+const TAIL = new Set(['coin', 'boon', 'nova', 'ready', 'clear', 'heal', 'pickup', 'temper', 'bell', 'death', 'kill']);
 
 // these push the music back: [to, seconds]. Blows do it for an instant, which is what makes them land over a loud band
 const HEAVY = {
@@ -92,7 +111,7 @@ export const audio = {
   place: null,
   names: Object.keys(lib.fx),
   get loaded() {
-    return !!sheet;
+    return !!sheets.fx;
   },
 
   async start() {
@@ -144,18 +163,20 @@ export const audio = {
     this.ready = true;
     if (this.place) this.air(this.place);
     music.boot();
-    try {
-      const b = await decode('fx');
-      const x = b.getChannelData(0);
-      const n = Math.round(b.sampleRate * lib.click * 2);
-      let k = 0;
-      for (let i = 0; i < n; i++) if (Math.abs(x[i]) > Math.abs(x[k])) k = i;
-      skew = Math.abs(x[k]) > 0.2 ? k / b.sampleRate - lib.click : 0;
-      sheet = b;
-      raw.delete('fx');
-    } catch {
-      /* the game plays on without effects */
-    }
+    const unfold = async (f) => {
+      try {
+        const b = await decode(f);
+        const x = b.getChannelData(0);
+        const n = Math.round(b.sampleRate * lib.click * 2);
+        let k = 0;
+        for (let i = 0; i < n; i++) if (Math.abs(x[i]) > Math.abs(x[k])) k = i;
+        sheets[f] = { b, skew: Math.abs(x[k]) > 0.2 ? k / b.sampleRate - lib.click : 0 };
+        raw.delete(f);
+      } catch {
+        /* the game plays on without effects */
+      }
+    };
+    await Promise.all(['fx', ...Object.keys(lib.sheets)].map(unfold));
   },
 
   volumes() {
@@ -172,6 +193,7 @@ export const audio = {
   /** play(name, {v, p, pan, x, z, rv}) */
   play(name, o = {}) {
     const l = lib.fx[name];
+    const sheet = sheets[home[name] || 'fx'];
     if (!this.ready || !sheet || !l) return;
     const t = ctx.currentTime;
     if (t - (last[name] || -1) < (o.gap ?? 0.035) || (live[name] || 0) > 4 || voices > 36) return;
@@ -183,7 +205,7 @@ export const audio = {
     let i = (Math.random() * l.length) | 0;
     if (l.length > 1 && i === l.i) i = (i + 1) % l.length;
     l.i = i;
-    s.buffer = sheet;
+    s.buffer = sheet.b;
     const tuned = KEYED.has(name);
     s.playbackRate.value = tuned ? Math.pow(2, (snap(o.p || 1) + music.key) / 12) : (o.p || 1) * rand(0.95, 1.05);
     let v = (o.v ?? 1) * (tuned ? 1 : rand(0.86, 1.1));
@@ -211,14 +233,28 @@ export const audio = {
     }
     const h = HEAVY[name];
     if (h && v > 0.45) this.dip(1 - (1 - h[0]) * Math.min(1, v), h[1]);
+    const me = TAIL.has(name) && { g, s };
+    if (me) ringing.add(me);
     s.onended = () => {
       live[name]--;
       voices--;
+      ringing.delete(me);
       g.disconnect();
       if (out !== g) out.disconnect();
       r?.disconnect();
     };
-    s.start(0, l[i][0] + skew, l[i][1]);
+    s.start(0, l[i][0] + sheet.skew, l[i][1]);
+  },
+
+  /** what still rings from the world dies away, so that a window opens into quiet */
+  settle(sec = 0.3) {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    for (const { g, s } of ringing) {
+      g.gain.setTargetAtTime(0, t, sec / 3);
+      s.stop(t + sec * 1.6);
+    }
+    ringing.clear();
   },
 
   /** push the music back for a moment so a big sound has room */
@@ -383,7 +419,8 @@ export const music = {
     };
     ahead((WITH[id] || []).flatMap((k) => lib.songs[k].files));
     const keep = new Set(['fall', id, ...(WITH[id] || [])].flatMap((k) => SONG(k).files));
-    for (const f of raw.keys()) if (!f.startsWith('bed') && f !== 'fx' && !keep.has(f)) raw.delete(f);
+    for (const f of raw.keys())
+      if (!f.startsWith('bed') && f !== 'fx' && !(f in lib.sheets) && !keep.has(f)) raw.delete(f);
   },
 
   stop() {
@@ -431,4 +468,4 @@ export const music = {
   },
 };
 
-ahead(['fx', 'hub', 'bed_hub', 'fall']);
+ahead(['fx', 'cards', 'hub', 'bed_hub', 'fall']);

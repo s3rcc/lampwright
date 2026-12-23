@@ -33,6 +33,7 @@ import '../models/bosses/abyss.js';
 import './bosses/wood.js';
 import './bosses/brass.js';
 import './bosses/abyss.js';
+import { gash, smash, deep } from './bosses/ink.js';
 import { tr } from '../lang/index.js';
 
 // ================================================================ MINIBOSSES
@@ -72,7 +73,7 @@ mini('rootmother', {
           e.rig.squash(0.72, 0.3);
           snd(e, 'slam', 0.9);
           fx.shake(0.6);
-          fx.boom(e.x, e.z, 3, C.thorn, 0.7);
+          smash(e.x, e.z, 3, C.thorn);
           eachHero(() => dist(e) < 3.3 && hurtPlayer(dmgOf(e, 1.2), e));
           shockring(e.x, e.z, { r0: 2, r1: 11, v: 8.5, dmg: dmgOf(e), from: e });
           yield* wait(e, 0.5);

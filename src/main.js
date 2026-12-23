@@ -20,6 +20,7 @@ import { seedRandom, clamp } from './core/utils.js';
 import { R } from './render/renderer.js';
 import { pfx } from './render/pixelfx.js';
 import { art } from './render/art.js';
+import { flow } from './render/flow.js';
 import { fx } from './render/fx.js';
 import { U } from './render/materials.js';
 import { setRigScene } from './render/rig.js';
@@ -47,7 +48,7 @@ import { gainBoon, BOONS } from './game/boons.js';
 import { afflict, cure } from './game/afflict.js';
 import { DIFF, OMEN, plan, RANK } from './game/rules.js';
 import { DEF } from './game/foekit.js';
-import { addXp } from './game/growth.js';
+import { addXp, rollSparks } from './game/growth.js';
 import { startClimb } from './game/rush.js';
 import { waiting } from './game/checkpoint.js';
 import { goTo } from './game/hub.js';
@@ -122,6 +123,7 @@ function sim(raw) {
   fx.update(stop || still ? 0 : dt > 0 ? Math.max(dt, raw * 0.3) : 0, R.cam);
   pfx.update(stop || still ? 0 : dt, R.cam);
   art.update(stop || still ? 0 : dt, R.cam);
+  flow.update(stop || still ? 0 : dt);
   fx.flush(dt);
 }
 
@@ -157,6 +159,7 @@ async function boot() {
   fx.init(R.scene);
   pfx.init(R.scene);
   art.init(R.scene);
+  flow.init(R.scene);
   await step(30, tr('main.boot.namingTheStars'));
   await Promise.all([
     document.fonts.load('800 60px "Alegreya Sans"'),
@@ -175,6 +178,11 @@ async function boot() {
   await step(66, tr('main.boot.wakingTheLamphouse'));
   enterHub(true);
   await step(84, tr('main.boot.warmingTheGlass'));
+  // a slow line does not hold up the door
+  await Promise.race([art.loaded, new Promise((r) => setTimeout(r, 4000))]);
+  const gold = [1, 0.7, 0.3];
+  flow.warm(G.player.x, G.player.z, gold);
+  fx.show('quake', G.player.x, 0.05, G.player.z, gold, 1, 0, 0, 1, gold);
   sim(0.016);
   fx.warm(true);
   R.r.compile(R.scene, R.cam);
@@ -270,6 +278,7 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
     afflict,
     cure,
     addXp,
+    rollSparks,
     seed: seedRandom,
     setPausedForScreenshot(v) {
       still = v;

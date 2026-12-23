@@ -8,9 +8,38 @@ import { art } from '../render/art.js';
 import { Tint, nameColour } from './codec.js';
 
 // drawn anew every frame: only the newest set matters
-const NOW = ['circ', 'ring', 'gapRing', 'cone', 'line', 'rune', 'glow', 'orb', 'streak', 'beam', 'show'];
+const NOW = [
+  'circ',
+  'ring',
+  'gapRing',
+  'cone',
+  'line',
+  'rune',
+  'glow',
+  'orb',
+  'streak',
+  'beam',
+  'show',
+  'band',
+  'ray',
+  'gout',
+];
 // happen once and then play out by themselves
-const ONCE = ['wave', 'boom', 'light', 'bolt', 'scorch', 'px', 'burst', 'slash', 'shards', 'art'];
+const ONCE = [
+  'wave',
+  'boom',
+  'light',
+  'bolt',
+  'scorch',
+  'px',
+  'burst',
+  'slash',
+  'shards',
+  'art',
+  'row',
+  'ripple',
+  'flare',
+];
 const BURST = [
   'n',
   'x',
@@ -132,8 +161,26 @@ export function rewind() {
 const num = (v) => v === undefined || typeof v === 'number';
 const colour = (v) => Array.isArray(v) && v.length === 3 && v.every((q) => typeof q === 'number');
 const WHITE = [1, 1, 1];
-const NC = { circ: 3, ring: 3, gapRing: 3, cone: 5, line: 5, rune: 3, glow: 4, orb: 4, streak: 7, beam: 7, show: 4 }; // where the colour is
-const NE = { wave: 3, boom: 3, light: 3, bolt: 6, scorch: 3 };
+// where the colour is
+const NC = {
+  circ: 3,
+  ring: 3,
+  gapRing: 3,
+  cone: 5,
+  line: 5,
+  rune: 3,
+  glow: 4,
+  orb: 4,
+  streak: 7,
+  beam: 7,
+  show: 4,
+  band: 5,
+  ray: 8,
+  gout: 7,
+};
+// drawn in a style or as a picture, which must be the same one to move along
+const KIND = new Set(['show', 'band', 'ray', 'gout']);
+const NE = { wave: 3, boom: 3, light: 3, bolt: 6, scorch: 3, ripple: 6, flare: 8 };
 
 /** shapes of the last message, moved along between messages when the set is the same */
 export function draw(s, k) {
@@ -143,7 +190,7 @@ export function draw(s, k) {
     const a = list[i];
     const n = NOW[a[0]];
     if (!n || !colour(a[NC[n] + 1])) continue;
-    const b = same && prev[i][0] === a[0] && (n !== 'show' || prev[i][1] === a[1]) ? prev[i] : null;
+    const b = same && prev[i][0] === a[0] && (!KIND.has(n) || prev[i][1] === a[1]) ? prev[i] : null;
     const v = [];
     for (let j = 1; j < a.length; j++) {
       const q = a[j];
@@ -196,7 +243,11 @@ export function replay(l, who) {
       if (typeof a[1] === 'string' && colour(a[5])) fx.px(a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
     } else if (n === 'art') {
       if (art.names.includes(a[1]) && colour(a[5]) && num(a[2]) && num(a[4])) {
-        fx.art(...a.slice(1, 13).map((v, j) => (!j || num(v) || colour(v) ? v : undefined)));
+        fx.art(...a.slice(1, 14).map((v, j) => (!j || num(v) || colour(v) ? v : undefined)));
+      }
+    } else if (n === 'row') {
+      if (art.names.includes(a[1]) && colour(a[7]) && [2, 3, 4, 5, 6, 8].every((j) => typeof a[j] === 'number')) {
+        fx.row(...a.slice(1, 12).map((v, j) => (!j || num(v) || colour(v) ? v : undefined)));
       }
     } else if (colour(a[NE[n] + 1])) {
       fx[n](...a.slice(1, 12).map((v) => (num(v) || colour(v) ? v : undefined)));

@@ -1,18 +1,21 @@
-// The pixel art of the weapon Aspects: drawn in tools/art with PixelFX's painter, baked to one greyscale atlas and
-// set into the world in one instanced call. A slash lies at the height of the blade, a pool on the floor, a stab
+// The pixel art of weapons and bosses: drawn in tools/art with PixelFX's painter, baked to one atlas and set into the
+// world in one instanced call. The atlas keeps PixelFX's layers: brightness, coverage and light; the colour comes from
+// here. Around every picture goes a wide halo in steps, and under what stands, a pool of its light on the floor. A slash lies at the height of the blade, a pool on the floor, a stab
 // runs from hand to point; only what stands on its own faces the camera.
 //   fx.art(name, x, y, z, c, size, ang, deep, flip, d, follow, pitch)   plays once
+//   fx.row(name, x, z, ang, len, n, c, size, deep, dt, w)      n of them along a line, one after the other
 //   fx.show(name, x, y, z, c, size, ang, t, a, deep, flip, size2)      is drawn this frame, at moment t
 // ang: the way it looks, or for 'along' the direction. size: radius, length or half width in the world.
 // deep: colour of the shadows; without it, a darker neighbour of c. size2: length of a rope, or a pitch upward.
 import * as THREE from 'three';
 import { fx, PREMUL } from './fx.js';
 import { U } from './materials.js';
+import { TONE } from './tone.js';
 import { ART, AW, AH } from './art-data.js';
 import url from '../assets/art.png';
 
-const MAX = 320;
-const LIVE = 110;
+const MAX = 1500;
+const LIVE = 340;
 const FL = 20;
 const NAMES = Object.keys(ART);
 const LAY = 0;
@@ -30,33 +33,39 @@ const mat = new THREE.ShaderMaterial({
     varying vec3 vD;
     void main() {
       vec2 q = vec2(position.x*.5+.5, .5-position.y*.5);
-      vU = iC.xy+q*iC.zw;
+      // a halo has no picture: its number of pixels stands where the width would be
+      vU = iC.z<0. ? q+10. : iC.xy+q*iC.zw;
       vC = vec4(iD.xyz, iD.w);
-      vD = iE.xyz;
+      vD = iC.z<0. ? vec3(10., -iC.z, 0.) : iE.xyz;
       // where the picture's corner is, plus how far right and how far down
       vec4 c = viewMatrix*vec4(iA.xyz+vec3(iA.w, iB.x, iB.y)*q.x+vec3(iB.z, iB.w, iE.w)*q.y, 1.);
       c.z += .35;
       gl_Position = projectionMatrix*c;
     }
   `,
-  // eight greys: ink, shadow, deep, dark, body, light, pale, white
-  fragmentShader: /* glsl */ `
+  // red: how bright. Upper half: made of the effect's colour, from its deep shade over the full one to white heat;
+  // lower half: stone, bone and smoke, which only borrow a little of it. green: coverage. blue: light
+  fragmentShader:
+    TONE +
+    /* glsl */ `
     uniform sampler2D uMap;
     varying vec2 vU;
     varying vec4 vC;
     varying vec3 vD;
     void main() {
-      float t = texture2D(uMap, vU).r;
-      if (t<.03) discard;
-      vec3 c = t<.12 ? vD*.06
-        : t<.24 ? vD*.3
-        : t<.39 ? vD
-        : t<.55 ? mix(vD, vC.rgb, .45)
-        : t<.70 ? vC.rgb
-        : t<.85 ? mix(vC.rgb, vec3(1.), .25)*1.08
-        : t<.95 ? mix(vC.rgb, vec3(1.), .55)*1.1
-        : mix(vC.rgb, vec3(1.), .85)*1.15;
-      gl_FragColor = vec4(c*vC.a, vC.a);
+      vec3 lit = shine(vC.rgb);
+      if (vU.x>4.) {
+        // a halo, in steps, on the same grid of pixels
+        vec2 i = floor((vU-vD.x)*vD.y);
+        float k = fall(length((i+.5)/vD.y*2.-1.), 8., weave(i));
+        if (k<=0.) discard;
+        gl_FragColor = vec4(lit*k*vC.a, 0.);
+        return;
+      }
+      vec3 t = texture2D(uMap, vU).rgb;
+      if (t.g+t.b<.03) discard;
+      vec3 c = t.r<.5 ? body(t.r*2.125, vC.rgb) : heat(t.r*2.-1., vC.rgb, vD);
+      gl_FragColor = vec4((c*t.g+lit*t.b*.6)*vC.a, t.g*vC.a);
     }
   `,
 });
@@ -93,6 +102,23 @@ const quad = (o, u, v, uv, c, a, deep) => {
   arr[q + 19] = v[2];
 };
 
+const NONE = [0, 0, 0];
+/** light round a point: o the middle, u and v from the middle to its edges, wide: in pixels of the picture */
+const halo = (o, u, v, wide, c, a) => {
+  if (a < 0.015) return;
+  quad(
+    [o[0] - u[0] - v[0], o[1] - u[1] - v[1], o[2] - u[2] - v[2]],
+    [u[0] * 2, u[1] * 2, u[2] * 2],
+    [v[0] * 2, v[1] * 2, v[2] * 2],
+    [0, 0, -wide * AW, 0],
+    c,
+    a,
+    NONE,
+  );
+};
+const HALO = 0.15;
+const POOL = 0.16;
+
 /** the shadow side of a colour: darker, fuller, and a step round the wheel, warm toward red and cold toward blue */
 const known = new Map();
 export function deepOf(c) {
@@ -119,6 +145,22 @@ const back = new THREE.Vector3();
 const near = [0, 0, 1]; // along the floor toward the camera
 let lean = 1.25; // how much longer a thing on the floor must be to look unsquashed
 
+/** the halo of something in the air, and what of it reaches the floor, gy high */
+function eye(x, y, z, far, wide, c, a, gy) {
+  halo(
+    [x, y, z],
+    [right.x * far, right.y * far, right.z * far],
+    [-up.x * far, -up.y * far, -up.z * far],
+    wide * 2,
+    c,
+    a * HALO,
+  );
+  const h = y - gy;
+  if (h > 5 || fx.density < 0.6) return;
+  const r = far * (0.75 + h * 0.1);
+  halo([x, gy + 0.06, z], [r, 0, 0], [0, 0, r], wide * 2, c, a * POOL * (1 - h / 5));
+}
+
 /** one frame of one effect. e: where it stands (x, y above the floor, z) */
 function put(k, i, x, y, z, c, size, ang, a, deep, flip, size2, gy) {
   const f = k.f[Math.min(k.f.length - 1, Math.max(0, i))];
@@ -132,9 +174,21 @@ function put(k, i, x, y, z, c, size, ang, a, deep, flip, size2, gy) {
   const m = flip ? -1 : 1;
   const S = Math.sin(ang);
   const K = Math.cos(ang);
+  // where its light sits
+  const [lx, ly] = [f[6], f[7]];
+  const far = f[8] * s;
+  const glow = f[9] * a;
   if (k.p === LAY) {
     const U = [S * s, 0, K * s];
     const V = [-K * s * m, 0, S * s * m];
+    halo(
+      [x + U[0] * lx + V[0] * ly, Y - 0.02, z + U[2] * lx + V[2] * ly],
+      [far, 0, 0],
+      [0, 0, far],
+      f[8] * 2,
+      c,
+      glow * HALO,
+    );
     quad(
       [x - U[0] * ox - V[0] * oy, Y, z - U[2] * ox - V[2] * oy],
       [U[0] * w, 0, U[2] * w],
@@ -153,6 +207,8 @@ function put(k, i, x, y, z, c, size, ang, a, deep, flip, size2, gy) {
     const l = Math.hypot(...V) / s || 1;
     const q = (V[0] * up.x + V[1] * up.y + V[2] * up.z > 0 ? -1 : 1) * m;
     V = V.map((b) => (b / l) * q);
+    if (!k.crop)
+      eye(x + U[0] * lx + V[0] * ly, Y + U[1] * lx + V[1] * ly, z + U[2] * lx + V[2] * ly, far, f[8], c, glow, gy);
     quad(
       [0, 1, 2].map((j) => [x, Y, z][j] - U[j] * ox - V[j] * oy),
       U.map((b) => b * w),
@@ -165,6 +221,16 @@ function put(k, i, x, y, z, c, size, ang, a, deep, flip, size2, gy) {
   } else if (k.p === STAND) {
     const r = s * m;
     const l = [x - right.x * ox * r, Y, z - right.z * ox * r];
+    eye(
+      x + right.x * lx * r - up.x * ly * s,
+      Y - up.y * ly * s,
+      z + right.z * lx * r - up.z * ly * s,
+      far,
+      f[8],
+      c,
+      glow,
+      gy,
+    );
     const U = [right.x * w * r, right.y * w * r, right.z * w * r];
     // above its foot the art stands; below it, it lies on the floor
     const top = Math.min(h, Math.max(0, oy));
@@ -197,6 +263,7 @@ function put(k, i, x, y, z, c, size, ang, a, deep, flip, size2, gy) {
     }
   } else {
     const r = s * m;
+    eye(x + K * lx * r, Y - ly * s, z - S * lx * r, far, f[8], c, glow, gy);
     quad(
       [x - K * ox * r, Y + oy * s, z + S * ox * r],
       [K * w * r, 0, -S * w * r],
@@ -236,22 +303,27 @@ export const art = {
     scene.add(mesh);
     fx.art = (...a) => this.play(...a);
     fx.show = (...a) => this.show(...a);
-    new THREE.TextureLoader().load(url, (t) => {
-      t.magFilter = t.minFilter = THREE.NearestFilter;
-      t.generateMipmaps = false;
-      t.flipY = false;
-      t.format = THREE.RGBAFormat;
-      mat.uniforms.uMap.value = t;
-      ready = true;
-    });
+    fx.row = (...a) => this.row(...a);
+    // settles either way: without its art the game still plays
+    this.loaded = new THREE.TextureLoader().loadAsync(url).then(
+      (t) => {
+        t.magFilter = t.minFilter = THREE.NearestFilter;
+        t.generateMipmaps = false;
+        t.flipY = false;
+        t.format = THREE.RGBAFormat;
+        mat.uniforms.uMap.value = t;
+        ready = true;
+      },
+      () => {},
+    );
   },
 
-  play(name, x, y, z, c, size, ang = 0, deep, flip, d, follow, pitch) {
+  play(name, x, y, z, c, size, ang = 0, deep, flip, d, follow, pitch, late = 0) {
     const k = ART[name];
     if (!k) return;
     const l = live[(at = (at + 1) % LIVE)];
     l.k = k;
-    l.t = 0;
+    l.t = -late;
     l.x = x;
     l.y = y + isBase(k);
     l.z = z;
@@ -268,6 +340,19 @@ export const art = {
       l.z -= l.e.z;
     }
     l.gy = l.e?.vy ?? fx.H(x, z);
+  },
+
+  row(name, x, z, ang, len, n, c, size, deep, dt = 0, w = 0) {
+    n = Math.min(40, n);
+    for (let i = 0; i < n; i++) {
+      const d = ((i + 0.5) / n) * len;
+      const q = (Math.random() - 0.5) * w;
+      const X = x + Math.sin(ang) * d + Math.cos(ang) * q;
+      const Z = z + Math.cos(ang) * d - Math.sin(ang) * q;
+      if (!fx.floor(X, Z)) continue;
+      const s = size * (0.85 + Math.random() * 0.3);
+      this.play(name, X, 0, Z, c, s, ang, deep, Math.random() < 0.5, 0, null, 0, i * dt);
+    }
   },
 
   /** name: or its number, as it comes from a friend */
@@ -298,8 +383,9 @@ export const art = {
     if (ready) {
       for (const l of live) {
         if (!l.k) continue;
-        const i = ((l.t / l.d) * l.k.f.length) | 0;
+        const i = Math.floor((l.t / l.d) * l.k.f.length);
         l.t += dt;
+        if (i < 0) continue;
         if (i >= l.k.f.length) {
           l.k = l.e = null;
           continue;

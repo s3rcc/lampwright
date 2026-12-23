@@ -456,7 +456,7 @@ export function isle(p) {
   for (let i = 0; i < 6; i++) {
     p.deco('chainpost', -13.6 - i * 2.4 - 2.4, 17.0, { sx: 1 }).deco('chainpost', -13.6 - i * 2.4 - 2.4, 19.8);
   }
-  p.deco('spire', TOWER[0], TOWER[1], { yaw: Q, at: 2.6 })
+  p.deco('ninefold', TOWER[0], TOWER[1], { yaw: Q, at: 2.6 })
     .solid(TOWER[0], TOWER[1], 6.2)
     .solid(-43.4, 9.6, 2.3)
     .solid(-44.4, 11.9, 0.9)

@@ -272,10 +272,15 @@ export const ui = (G.ui = {
       audio.start();
       const f = m.on?.[b.dataset.a];
       if (f) {
-        audio.play(b.dataset.snd || 'uiOk', { v: 0.5 });
+        audio.play(b.dataset.snd || 'uiOk', { v: b.matches('.tarot') ? 1 : 0.5 });
         f(b.dataset.v, b);
       }
     });
+    const over = (b) => {
+      if (!b.matches('.hand > .tarot')) audio.play('ui', { v: 0.25 });
+      // cards that are dealt under a resting pointer are not touched
+      else if (performance.now() - (stack[stack.length - 1]?.at || 0) > 600) audio.play('cardUp', { gap: 0.07 });
+    };
     const tell = (e) => {
       const t = e.target.closest?.('[data-d]');
       const m = stack[stack.length - 1];
@@ -287,11 +292,19 @@ export const ui = (G.ui = {
     root.addEventListener('focusin', tell);
     root.addEventListener('pointerover', (e) => {
       const b = e.target.closest('button');
-      if (b && b !== this.hov && !b.disabled) audio.play('ui', { v: 0.25 });
+      if (b && b !== this.hov && !b.disabled) over(b);
       this.hov = b;
     });
     root.addEventListener('focusin', (e) => {
-      if (e.target.matches('button:focus-visible')) audio.play('ui', { v: 0.25 });
+      if (e.target.matches('button:focus-visible')) over(e.target);
+    });
+    // a card is heard when it is seen: its own animation calls the sound, however long the window took to draw, and a
+    // window that is gone calls nothing
+    root.addEventListener('animationstart', (e) => {
+      const m = stack[stack.length - 1];
+      if (!m?.e.contains(e.target) || !e.target.matches('.hand > .tarot')) return;
+      if (e.animationName === 'turn') audio.play('card', { gap: 0.02 });
+      if (e.animationName === 'sheen') audio.play('rare', { gap: 0.6 });
     });
     input.onMenu = (a) => {
       const m = stack[stack.length - 1];
@@ -340,6 +353,10 @@ export const ui = (G.ui = {
     input.clear();
     if (G.run) audio.duckTo(0.75, 1400, 0.12);
     document.body.classList.add('menu');
+    if ($('.hand > .tarot', e)) {
+      audio.settle();
+      audio.play('deal');
+    }
     const f = $('[autofocus]', e) || $('button:not([disabled])', e);
     if (input.pad && !input.touch) {
       f?.focus({ preventScroll: true });
@@ -459,13 +476,6 @@ export const ui = (G.ui = {
           </footer>
         </div>
       `;
-    const hot = (l) => {
-      if (l.some((b) => b.flare !== undefined)) {
-        setTimeout(() => audio.play('ready', { v: 0.8, p: 1.4 }), 420);
-      }
-    };
-    hot(list);
-    for (const b of list) if (b.rar > 2) setTimeout(() => audio.play('boon', { v: 0.6, p: 1.5 }), 200);
     this.open(
       view(list),
       {
@@ -479,7 +489,7 @@ export const ui = (G.ui = {
           const n = reroll();
           if (n) {
             list = n;
-            hot(n);
+            audio.play('deal');
             this.redraw(view(list), { fresh: '.hand' });
           }
         },
@@ -690,11 +700,6 @@ export const ui = (G.ui = {
           }
         </div>
       `;
-    const ring = () => {
-      const m = Math.max(...l.map((k) => k.rar));
-      audio.play('boon', { v: 0.45 + m * 0.12, p: 1 + m * 0.14 });
-    };
-    ring();
     this.open(
       view(),
       {
@@ -707,7 +712,7 @@ export const ui = (G.ui = {
           if (r.rerolls < 1) return;
           r.rerolls--;
           l = roll();
-          ring();
+          audio.play('deal');
           this.redraw(view(), { fresh: '.hand' });
         },
       },
@@ -716,7 +721,6 @@ export const ui = (G.ui = {
   },
 
   paths(lvl, h, cb) {
-    audio.play('nova', { v: 0.5 });
     this.open(
       markup`
         <div class="panel wide path">
@@ -731,6 +735,7 @@ export const ui = (G.ui = {
               const c = s.find((o) => o.cap);
               return {
                 v: k,
+                snd: 'oath',
                 scene: q.scene,
                 icon: q.icon,
                 no: i,
@@ -757,7 +762,6 @@ export const ui = (G.ui = {
   steps(lvl, path, list, cb) {
     const P = CALLINGS[path];
     const S = Object.keys(P.steps);
-    audio.play('nova', { v: 0.4, p: 1.2 });
     this.open(
       markup`
         <div class="panel pick">
@@ -775,6 +779,7 @@ export const ui = (G.ui = {
           ${hand(
             list.map((k) => ({
               v: k,
+              snd: 'oath',
               scene: CALLINGS[STEP[k].path].scene,
               icon: STEP[k].icon,
               no: S.includes(k) ? S.indexOf(k) : 9,

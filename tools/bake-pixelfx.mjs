@@ -1,6 +1,6 @@
 // Bakes PixelFX effects into one atlas:  npm run bake:fx
-// Channels: R = brightness of the solid pixels, G = their coverage, B = additive glow. The game tints them,
-// so one bake serves every colour.
+// Channels: R = brightness (upper half: made of the effect's colour, lower half: smoke, which has none), G = coverage,
+// B = light. The same as tools/bake-art.mjs; the game tints them, so one bake serves every colour.
 import { createFx, createFrame, clearFrame } from 'pixelfx';
 import { stockActor } from 'pixelfx/core/actor';
 import { deflateSync } from 'node:zlib';
@@ -31,7 +31,7 @@ const LIST = {
   splash: ['water/splash', 1, 14, { skip: 0.16 }],
 };
 
-const KNEE = 30;
+const KNEE = 9;
 const SIZE = 2048;
 const PAD = 1;
 const img = new Uint8Array(SIZE * SIZE * 3);
@@ -45,7 +45,11 @@ const val = (c) => {
   return 0.5 * Math.max(r, g, b) + 0.5 * (0.3 * r + 0.59 * g + 0.11 * b);
 };
 
-const q = (v) => Math.min(255, Math.round(v / 12) * 12);
+/** smoke and dust: no colour of its own, and not a white core */
+const grey = (c) => {
+  const l = [c & 255, (c >>> 8) & 255, (c >>> 16) & 255];
+  return Math.max(...l) - Math.min(...l) < 46 && val(c) < 175 && c >>> 24 < 252;
+};
 
 for (const [name, [mod, secs, n, { skip = 0, hard, ...opt } = {}]] of Object.entries(LIST)) {
   const m = await import(`pixelfx/fx/${mod}`);
@@ -100,9 +104,10 @@ for (const s of all) {
       const k = (y + s.b[1]) * s.fw + x + s.b[0];
       const o = ((Y + y) * SIZE + X + x) * 3;
       const c = s.f.color[k];
-      img[o] = c ? q(val(c)) : 0;
-      img[o + 1] = q(c >>> 24);
-      img[o + 2] = Math.min(255, Math.round(s.f.light[k] / 6) * 6);
+      const v = val(c) / 255;
+      img[o] = !(c >>> 24) ? 0 : grey(c) ? 6 + Math.round(v * 13) * 8.7 : 132 + Math.round(v * 20) * 6.15;
+      img[o + 1] = Math.round((c >>> 24) / 21.25) * 21.25;
+      img[o + 2] = Math.min(255, Math.round(s.f.light[k] / 12) * 12);
     }
   }
   out[s.name].f[s.i] = [X, Y, s.w, s.h, s.ox, s.oy];

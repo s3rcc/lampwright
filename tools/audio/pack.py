@@ -1,6 +1,7 @@
 """Turns the rendered masters into what the game ships: public/audio/*.mp3 and src/audio/library.json.
 
 python pack.py FX_RENDER[,LATER_FX_RENDER...]     (needs numpy and ffmpeg). Music comes from each piece's newest render, r1, r2, ...; a piece with none keeps what ships.
+With --sheet cards only that sheet of effects is packed; everything else stays as it ships, to the byte.
 An MP3 decoder may shift a file by a few hundredths of a second. A loop therefore carries a little of its own end in front and of its own
 start behind, so any window of exactly the loop's length is seamless; the effects sheet opens with a click the game finds and measures from."""
 import json, os, re, subprocess, sys
@@ -35,10 +36,14 @@ LEVEL = dict(
     hitH=-12.5, punch=-15, hurt=-14.5, die=-16.5, crit=-13.5, block=-16.5, ready=-22.5, coin=-25, throw=-23,
     boom=-11.5, slam=-12, nova=-10.5, death=-11, fire=-17, zap=-19.5, ice=-19.5, shatter=-17.5, hex=-16.5, water=-18.5,
     arrow=-19.5, bolt=-18.5, beam=-15, charge=-21, spawn=-20.5, roar=-11, bell=-17, gear=-24, temper=-19, door=-16,
+    # the choosing screen: under the voice of the menu, up to three in a row
+    card=-30, cardUp=-37, deal=-29, take=-27, rare=-30, oath=-25,
     pickup=-20.5, boon=-18, heal=-20, clear=-16.5, blip=-28, battle=-12.5, wave=-15, kill=-11.5, rage=-10.5,
     bed_hub=-31, bed_wood=-34, bed_brass=-32, bed_abyss=-32,
 )
-NAMES = {'hit_h': 'hitH', 'ui_ok': 'uiOk', 'ui_no': 'uiNo'}
+# effects that ship in a file of their own, so that they can change without touching the rest
+SHEETS = {'cards': ['card', 'cardUp', 'deal', 'take', 'rare', 'oath']}
+NAMES = {'hit_h': 'hitH', 'ui_ok': 'uiOk', 'ui_no': 'uiNo', 'card_up': 'cardUp', 'card_take': 'take', 'card_rare': 'rare'}
 
 
 def read(path):
@@ -183,12 +188,11 @@ def songs():
         return dict(zip(SONGS, pool.map(song, SONGS)))
 
 
-def effects(render):
+def effects(render, only=None):
     man = {}
-    sheet = [np.zeros(SR * 3 // 10)]
-    sheet[0][round(.1 * SR):round(.1 * SR) + 24] = .9
-    at = .3
+    sheets = {}
     fx, beds = {}, {}
+    home = {n: k for k, l in SHEETS.items() for n in l}
     # a later render of a few sounds replaces those in an earlier one
     for folder in render.split(','):
         new = {}
@@ -197,7 +201,12 @@ def effects(render):
             if k.isdigit():
                 new.setdefault(NAMES.get(name, name), []).append(read(p))
         man.update(new)
+    # said before anything is written over
+    missing = set(SHEETS[only] if only else LEVEL) - set(man)
+    assert not missing, missing
     for name, takes in man.items():
+        if only and home.get(name) != only:
+            continue
         if name.startswith('bed_'):
             x = takes[0]
             x = x * 10 ** ((LEVEL[name] - loud(x)) / 20)
@@ -205,6 +214,12 @@ def effects(render):
             beds[name[4:]] = round(len(x) / SR, 6)
             continue
         fx[name] = []
+        if home.get(name, 'fx') not in sheets:
+            head = np.zeros(SR * 3 // 10)
+            head[round(.1 * SR):round(.1 * SR) + 24] = .9
+            sheets[home.get(name, 'fx')] = [head]
+        sheet = sheets[home.get(name, 'fx')]
+        at = sum(map(len, sheet)) / SR
         mono = [t.mean(1) for t in takes]
         for x in mono:
             hot = np.flatnonzero(np.abs(x) > np.abs(x).max() * .003)
@@ -218,17 +233,25 @@ def effects(render):
             gap = SR // 12
             sheet += [x, np.zeros(gap)]
             at += (len(x) + gap) / SR
-    mp3(np.concatenate(sheet), 'fx', '144k')
-    missing = set(LEVEL) - set(man)
-    assert not missing, missing
-    print('sheet', round(at, 1), 's,', sum(map(len, fx.values())), 'takes')
+    for k, sheet in sheets.items():
+        x = np.concatenate(sheet)
+        mp3(x, k, '144k')
+        print('sheet', k, round(len(x) / SR, 1), 's')
     return fx, beds
 
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    fx, beds = effects(sys.argv[1])
-    lib = {'pre': PRE, 'click': .1, 'songs': songs(), 'beds': beds, 'fx': dict(sorted(fx.items()))}
+    only = sys.argv[sys.argv.index('--sheet') + 1] if '--sheet' in sys.argv else None
+    fx, beds = effects(sys.argv[1], only)
+    lib = {
+        'pre': PRE,
+        'click': .1,
+        'songs': OLD['songs'] if only else songs(),
+        'beds': OLD['beds'] if only else beds,
+        'sheets': SHEETS,
+        'fx': dict(sorted({**(OLD['fx'] if only else {}), **fx}.items())),
+    }
     LIB.write_text(
         json.dumps(lib, separators=(',', ':')).replace('},"', '},\n"').replace(']],"', ']],\n"') + '\n',
         encoding='utf-8',

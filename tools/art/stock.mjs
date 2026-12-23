@@ -1,0 +1,40 @@
+// PixelFX's own effects, both layers, where one of them already is what is needed. skip: seconds before the first
+// frame. secs: how much of its time the frames cover; d: how long they play in the game. turn: what flies right, falls
+export const STOCK = {
+  fire: {
+    fx: 'fire/fireball',
+    at: 'along',
+    ref: 13,
+    opt: { radius: 7, speed: 95 },
+    dim: 1.35,
+    skip: 1,
+    secs: 1.2,
+    d: 0.6,
+    n: 8,
+    loop: 1,
+  },
+  meteor: {
+    fx: 'fire/fireball',
+    turn: 1,
+    at: 'stand',
+    ref: 17,
+    opt: { radius: 12, speed: 120, seed: 9 },
+    dim: 2,
+    skip: 1,
+    secs: 1.2,
+    d: 0.6,
+    n: 8,
+    loop: 1,
+  },
+  blaze: {
+    fx: 'fire/flame-pillar',
+    at: 'stand',
+    ref: 26,
+    opt: { height: 92 },
+    dim: 2.3,
+    skip: 0.95,
+    secs: 2.6,
+    d: 0.85,
+    n: 13,
+  },
+};

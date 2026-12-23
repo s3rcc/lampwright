@@ -2,7 +2,7 @@
 // billboards in one instanced call.
 import * as THREE from 'three';
 import { fx, Batch, PREMUL } from './fx.js';
-import { SAFE } from './materials.js';
+import { TONE } from './tone.js';
 import { G } from '../core/state.js';
 import { FX, W, H } from './pixelfx-data.js';
 import url from '../assets/pixelfx.png';
@@ -44,9 +44,9 @@ const mat = new THREE.ShaderMaterial({
       gl_Position = projectionMatrix*c;
     }
   `,
-  // R brightness, G coverage, B glow: shade runs dark tint -> tint -> near white, so any colour keeps a hot core
+  // red: brightness, upper half in the effect's colour, lower half smoke. green: coverage. blue: light
   fragmentShader:
-    SAFE +
+    TONE +
     /* glsl */ `
       uniform sampler2D uMap;
       varying vec2 vU;
@@ -54,14 +54,14 @@ const mat = new THREE.ShaderMaterial({
       void main() {
         vec3 t = texture2D(uMap, vU).rgb;
         if (t.g+t.b<.03) discard;
-        vec3 c = mix(vC.rgb*vC.rgb*.22+.01, vC.rgb, ss(.12, .62, t.r));
-        c = mix(c, vC.rgb*.5+.55, ss(.66, .97, t.r));
-        gl_FragColor = vec4((c*t.g+vC.rgb*t.b*.5)*vC.a, t.g*vC.a);
+        vec3 h = hue(vC.rgb);
+        vec3 c = t.r<.5 ? body(t.r*2.125, vC.rgb) : heat(t.r*2.-1., vC.rgb, shade(h));
+        gl_FragColor = vec4((c*t.g+shine(vC.rgb)*t.b*.75)*vC.a, t.g*vC.a);
       }
     `,
 });
 
-const CAP = { hit: 2, poof: 4, zap: 4, shatter: 4, dark: 4 };
+const CAP = { hit: 2, crit: 2, poof: 4, zap: 4, shatter: 4, dark: 4 };
 const used = {}; // starts allowed per 90 ms, so a swing through a crowd stays readable
 const live = Array.from({ length: MAX }, () => ({ t: 9, k: null }));
 let at = 0;
@@ -162,6 +162,10 @@ export const pfx = {
         const X = e ? e.x : l.x;
         const Y = e ? l.y0 + (e.vy || 0) : l.y;
         const Z = e ? e.z : l.z;
+        // its light on the floor
+        const R = Math.min(6, 0.8 + w * s * 0.75);
+        const c = l.c;
+        fx.ground.push(X, 0.02, Z, 0, R, R, 0, 0, c[0], c[1], c[2], (0.3 * a * (f.length - i)) / f.length, 4, 0, 0, 0);
         const top = (oy - l.sink) * s;
         const bot = top - h * s;
         const half = (a1, b1) => {

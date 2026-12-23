@@ -1,19 +1,19 @@
 // Boss halls: one colossal backdrop per theme, standing on its own shelf of rock behind the arena. Front faces +z.
 import { Geo } from '../render/geo.js';
-import { PROPS } from './props.js';
+import { addProp } from './props.js';
 import { TAU, rng } from '../core/utils.js';
 
 const memo = new Map();
 
 const M = (id, f) => {
-  PROPS[id] = () => {
+  addProp(id, () => {
     if (!memo.has(id)) {
       const g = new Geo();
       f(g, rng(id.length * 71 + 3));
       memo.set(id, g.build());
     }
     return memo.get(id);
-  };
+  });
 };
 
 const S2 = [-1, 1];

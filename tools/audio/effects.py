@@ -633,6 +633,81 @@ S = [
         variants=1,
         trim_db=-6,
     ),
+    # choosing: a real deck of cards on oak. They come up to three at a time, many times a run, so they are small and dry
+    sound(
+        'card',
+        'ui',
+        'One card turned over and laid on the table.',
+        [
+            r(
+                0, .13, d('217501', .444), d('217501', .634), d('217501', 3.732), d('412550', .305),
+                filt=hp(170), env=clip(.13, .001, .06),
+            ),
+            r(.012, .08, d('349291'), d('193865'), d('137084'), gain=-9, filt=lp(1700), cents=-200),
+        ],
+        variants=4,
+        vary={'pitch_cents': 40, 'gain_db': .8},
+        trim_db=-9,
+    ),
+    sound(
+        'card_up',
+        'ui',
+        'A fingertip lifting the edge of a card.',
+        [
+            r(
+                0, .08, e('202544', 1.954), e('423767', 1.452), e('423767', 1.61),
+                filt=bp(2300, .5), env=clip(.08, .003, .05),
+            ),
+        ],
+        variants=3,
+        trim_db=-14,
+    ),
+    sound(
+        'deal',
+        'ui',
+        'The deck comes to the table: a short riffle, one low string.',
+        [
+            r(0, .3, e('96131', .128), filt=lp(6000), env=clip(.3, .004, .14)),
+            harp([(.02, 50, 1.0, 52), (.06, 57, 1.0, 46)], 1.1, gain=-4),
+        ],
+        variants=1,
+        trim_db=-8,
+    ),
+    sound(
+        'card_take',
+        'ui',
+        'The chosen card slides off the table: two strings say yes.',
+        [
+            r(0, .15, d('217501', 2.048), gain=-3, filt=hp(200), env=clip(.15, .003, .08)),
+            harp([(0, 69, .6, 66), (.065, 74, .7, 72)], .85, gain=-2),
+        ],
+        variants=1,
+        trim_db=-7,
+    ),
+    sound(
+        'card_rare',
+        'ui',
+        'Light runs over a rare card: a wet finger on two glasses.',
+        [
+            glass([(0, 81, 1.1, 58), (.1, 86, 1.0, 62)], 1.25, gain=0),
+            harp([(.02, 81, .8, 48), (.12, 86, .8, 52)], 1.1, gain=-8),
+        ],
+        variants=1,
+        chain={'room': {'size': .8, 'decay': .6, 'mix': .1}},
+        trim_db=-8,
+    ),
+    sound(
+        'oath',
+        'ui',
+        'A calling: one soft drum and an open chord, no more than a held breath.',
+        [
+            folk([(0, 35, 1, 62)], 1.0, gain=-7, filt=lp(900)),
+            harp([(.02, 50, 1.6, 66), (.1, 57, 1.6, 60), (.18, 62, 1.5, 62), (.27, 69, 1.4, 66)], 2.0),
+        ],
+        variants=1,
+        chain=hall,
+        trim_db=-5,
+    ),
     sound(
         'ui_no',
         'ui',
@@ -1087,5 +1162,6 @@ if __name__ == '__main__':
             {'name': 'three cuts', 'sounds': ['swing1', 'hit1', 'swing2', 'hit2', 'heavy', 'hit_h'], 'gap': -.08},
             {'name': 'a room', 'sounds': ['door', 'charge', 'slam', 'die', 'coin', 'clear'], 'gap': .1},
             {'name': 'menu', 'sounds': ['ui', 'ui', 'ui_ok', 'ui_no', 'boon'], 'gap': .2},
+            {'name': 'a gift chosen', 'sounds': ['card', 'card', 'card', 'card_up', 'card_up', 'card_take'], 'gap': -.03},
         ],
     )
