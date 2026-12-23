@@ -247,6 +247,12 @@
       "notALampwrightSave": "Not a Lampwright save",
       "eraseEverything": "Erase everything?",
       "friendsVoices": "Friends' voices",
+      "artwork": "Artwork",
+      "artworkIs": "The pictures and frames of the menus",
+      "art": {
+        "print": "Woodcut",
+        "forged": "Forged"
+      },
       "language": "Language",
       "qualities": {
         "auto": "Auto",
@@ -513,6 +519,7 @@
       "floor": "Floor {n}"
     },
     "climb": {
+      "highest": "Highest: floor {best}",
       "nobodyHasGoneIn": "Nobody has gone in yet",
       "theNinefoldSpire": "The Ninefold Spire",
       "nineFloorsNineTyrants": "Nine floors. Nine tyrants. No stairs down.",

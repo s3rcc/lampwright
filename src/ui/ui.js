@@ -7,7 +7,7 @@ import { STARS, RAR, RCOL, BOONS, SLOTS, boonText, boonValue } from '../game/boo
 import { quitRun, leaveRun, resumeRun, transition, enterHub, ORDER } from '../game/run.js';
 import { waiting } from '../game/checkpoint.js';
 import { REALMS } from '../world/realms.js';
-import { $, el, img, pic, time, purse, key, warm, warmStar, bold, hand, price, markup } from './parts.js';
+import { $, el, img, pic, time, purse, key, warm, warmStar, bold, hand, price, markup, ART, usePack } from './parts.js';
 import { panel, row, refold } from './panel.js';
 import { free, box } from './room.js';
 import { HUB, PAGES, frame, nightView } from './menus.js';
@@ -289,6 +289,7 @@ export const ui = (G.ui = {
       if (!t || !m?.page?.detail || m.told === t.dataset.d) return;
       m.told = t.dataset.d;
       $('.detail', m.e).innerHTML = m.page.detail(t.dataset.d);
+      m.page.show?.(t.dataset.d, m.e);
     };
     root.addEventListener('pointerover', tell);
     root.addEventListener('focusin', tell);
@@ -1263,6 +1264,12 @@ export const ui = (G.ui = {
                   .join('')}
               </span>
             </div>
+            <div class="set">
+              <span>${tr('ui.settings.artwork')}<small>${tr('ui.settings.artworkIs')}</small></span>
+              <span class="seg">
+                ${ART.map((k) => `<button data-a="art" data-v="${k}" class="${S.art === k ? 'on' : ''}">${tr(`ui.settings.art.${k}`)}</button>`).join('')}
+              </span>
+            </div>
             ${
               Object.keys(LANGS).length > 1
                 ? markup`
@@ -1338,6 +1345,14 @@ export const ui = (G.ui = {
         q: (q) => {
           S.quality = q;
           R.setTier(q);
+          store();
+          this.redraw(view());
+        },
+
+        art: (k) => {
+          S.art = k;
+          usePack(k);
+          warm();
           store();
           this.redraw(view());
         },
@@ -1607,6 +1622,7 @@ export const ui = (G.ui = {
     const s = G.save;
     const on = G.mode === 'run' || G.mode === 'hub';
     set('calm', !!G.settings.reduced, (v) => document.body.classList.toggle('calm', v));
+    set('art', G.settings.art, usePack);
     set('hud', on, (v) => {
       hud.hidden = !v;
     });
@@ -1991,7 +2007,7 @@ export const ui = (G.ui = {
 
   // ------------------------------------------------------------ touch controls: same intents as keys
   touch() {
-    const flat = (n) => `<img class="ic" alt="" draggable="false" src="${icon(n, '#ffffff')}">`;
+    const flat = (n) => `<img class="ic" alt="" draggable="false" src="${icon(n, '#ffeccb')}">`;
     const T = el(
       markup`
         <div id="touch">

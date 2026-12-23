@@ -99,7 +99,7 @@ export const S0 = () => ({
 const v3 = new THREE.Vector3();
 
 /** the ring at your feet is the same for every hero, and nothing else on the floor has this colour */
-const MARK = [1, 0.58, 0.12];
+const MARK = [1, 0.4, 0.075];
 
 export class Player {
   constructor(hero) {
@@ -921,6 +921,6 @@ export class Player {
     if (this.rage > 0) fx.rune(this.x, this.z, 1.3, C.frost, 0.6, 1, 2);
     if (this.sure > 0) fx.rune(this.x, this.z, 1.2, this.col, 0.8, 1, 5);
     if (this.unfall > 0) fx.ring(this.x, this.z, 1.3, C.enemy2, 0.9, 0.2);
-    if (!G.cutscene && !this.dead && G.mode !== 'title') fx.mark(this.x, this.z, 1.5, this.aim, MARK, 0.95);
+    if (!G.cutscene && !this.dead && G.mode !== 'title') fx.mark(this.x, this.z, 1.5, this.aim, MARK, 0.72);
   }
 }

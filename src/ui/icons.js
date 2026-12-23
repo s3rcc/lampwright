@@ -970,6 +970,9 @@ const FORGED = [
   'spire',
 ];
 
+/** the canvas and texture of the atlas, once it is built */
+let atlas = null;
+
 export function buildAtlas(url) {
   const c = document.createElement('canvas');
   c.width = c.height = S;
@@ -1039,8 +1042,16 @@ export function buildAtlas(url) {
   fx.setAtlas(t);
   fx.glyph = (ch) => uv.get(ch);
   fx.sign = sign;
+  atlas = { x, t };
+  dressAtlas(url);
+}
+
+/** paint the icons that stand in the world from the pack in use */
+export function dressAtlas(url) {
+  if (!atlas) return;
+  const { x, t } = atlas;
   Promise.all(
-    FORGED.filter((k) => url[k]).map(async (k) => {
+    FORGED.filter((k) => url[k] && uv.has('@' + k)).map(async (k) => {
       const m = new Image();
       const [u, v] = uv.get('@' + k);
       m.src = url[k];

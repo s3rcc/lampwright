@@ -3,6 +3,7 @@
 // src/assets/arcana.
 // Only the bake loads this file, so none of it ships with the game.
 import { SKY, MOTIF, leaf, at } from './ui-forge.js';
+import { Tracing } from './plates.js';
 import { drawIcon } from '../src/ui/icons.js';
 import { rng, TAU } from '../src/core/utils.js';
 const W = 600;
@@ -1084,7 +1085,8 @@ export function paint(id, pose, icons) {
   const c = document.createElement('canvas');
   c.width = 720;
   c.height = 960;
-  const x = c.getContext('2d');
+  const t = window.PLATES && new Tracing(720, 960, 1.35);
+  const x = t ? t.x : c.getContext('2d');
   const r = rng(id.length * 91 + pose.length * 13 + id.charCodeAt(0) * 7);
   x.scale(1.2, 1.2);
   x.lineJoin = x.lineCap = 'round';
@@ -1168,6 +1170,7 @@ export function paint(id, pose, icons) {
   BEAST[pose](x, kit(x), COAT[id], icons, id);
   x.restore();
   FRONT[id](o, x, c4);
+  if (t) return t.out();
   const d = document.createElement('canvas');
   d.width = 324;
   d.height = 432;
@@ -1183,7 +1186,7 @@ export async function bake(only) {
   await Promise.all(
     ['lumen', ...stars].map(async (k) => {
       const m = new Image();
-      m.src = `/src/assets/icons/${k}.webp`;
+      m.src = `/src/assets/${window.PLATES ? 'print/' : ''}icons/${k}.webp`; // the woodcut pack sets its own icons in
       await m.decode();
       icons[k] = m;
     }),

@@ -1,6 +1,6 @@
 // Photographs the game's own models for the menus:  npm run bake:portraits   (dev server on 5199)
 // ONLY=heroes,weapons,foes,bosses,folk limits the run; SHEET=1 writes one contact sheet to artifacts/shots
-// instead of the assets.
+// instead of the assets. PLATES=1 writes the bare tracings for the woodcut pack instead (tools/print/figure.py).
 import { writeFileSync, mkdirSync } from 'node:fs';
 
 export default async (p) => {
@@ -9,6 +9,7 @@ export default async (p) => {
   const out = {};
   const dir = 'src/assets/portraits';
   const files = [];
+  const plates = 'node_modules/.cache/plates/portraits';
   let kb = 0;
   await p.eval(
     `
@@ -23,9 +24,25 @@ export default async (p) => {
   );
   for (const set of only) {
     const l = await p.eval(`return window.SW.list('${set}')`);
+    const some = process.env.ID && new RegExp(process.env.ID); // ID=f_ : only pictures whose name matches
     const got = [];
-    if (!sheet) mkdirSync(`${dir}/${set}`, { recursive: true });
+    if (!sheet && !process.env.PLATES) mkdirSync(`${dir}/${set}`, { recursive: true });
     for (const id of l) {
+      if (some && !some.test(id)) continue;
+      if (process.env.PLATES) {
+        const t = await p.eval(
+          `window.PLATES = true; window.SW.shoot('${set}', '${id}'); window.PLATES = false; return window.TRACED;`,
+        );
+        mkdirSync(`${plates}/${set}`, { recursive: true });
+        t.split(' ').forEach((u, i) =>
+          writeFileSync(
+            `${plates}/${set}/${id}.${['col', 'ids', 'nor'][i]}.png`,
+            Buffer.from(u.split(',')[1], 'base64'),
+          ),
+        );
+        got.push(id);
+        continue;
+      }
       const u = await p.eval(`return window.SW.shoot('${set}', '${id}')`);
       got.push([id, u]);
       if (!sheet) {
@@ -34,7 +51,7 @@ export default async (p) => {
         files.push([`${dir}/${set}/${id}.webp`, d]);
       }
     }
-    if (sheet) {
+    if (sheet && !process.env.PLATES) {
       const j = await p.eval(
         `
           const l = ${JSON.stringify(got)},

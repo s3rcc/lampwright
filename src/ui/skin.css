@@ -1,5 +1,5 @@
 /* The illuminated book: leather boards with forged corners, parchment for reading, heraldry for powers, wax for rarity.
-   Layout lives in style.css. HUD parts use no CSS filters: they repaint during fights, and a filter there costs resolution. Every picture here is baked by tools/ui-forge.js at twice its drawn size. */
+   Layout lives in style.css. HUD parts use no CSS filters: they repaint during fights, and a filter there costs resolution. Every picture here is baked by tools/ui-forge.js at twice its drawn size; the four small boxes (--slot, --bezel) are cut by tools/print/slots.py, and print.css changes the rest for the woodcut pack. */
 :root {
   --ink: #120809;
   --plum: #24130f;
@@ -21,8 +21,18 @@
   --seal: url(../assets/ui/seal.webp);
   --rule: url(../assets/ui/rule.webp);
   --leather: url(../assets/ui/leather.webp);
+  --boss: url(../assets/ui/boss.webp);
+  --crest: url(../assets/ui/crest.webp);
+  --initial: url(../assets/ui/initial.webp);
+  --tarot: url(../assets/ui/tarot.webp);
+  --arch: url(../assets/ui/arcana.webp);
+  --arch-tall: url(../assets/ui/arcanaTall.webp);
+  --slot: url(../assets/ui/slot.webp);
+  --slot-red: url(../assets/ui/slotRed.webp);
+  --slot-gilt: url(../assets/ui/slotGilt.webp);
+  --bezel: url(../assets/ui/bezel.webp);
   --goldtext: linear-gradient(#fff6d2 12%, #ffdf92 42%, #dda044 68%, #ffe3a0 92%);
-  --point: url(../assets/ui/cursor.png) 5 5, auto;
+  --point: image-set(url(../assets/ui/cursor.png) 1x, url(../assets/ui/cursor2.png) 2x) 4 4, auto;
 }
 [style*='--c:'] {
   --cd: color-mix(in oklab, var(--c) 34%, #2b0f05);
@@ -34,7 +44,7 @@
 }
 canvas#c {
   cursor:
-    url(../assets/ui/aim.png) 24 24,
+    image-set(url(../assets/ui/aim.png) 1x, url(../assets/ui/aim2.png) 2x) 24 24,
     crosshair;
 }
 .modal,
@@ -451,7 +461,7 @@ h4 {
 .bb > div::after {
   inset: -19px -53px;
   border-width: 0 78px;
-  border-image: url(../assets/ui/boss.webp) 0 168 / 0 80px stretch;
+  border-image: var(--boss) 0 168 / 0 80px stretch;
 }
 .bb::after {
   content: '';
@@ -461,7 +471,7 @@ h4 {
   width: 92px;
   height: 50px;
   margin-left: -46px;
-  background: url(../assets/ui/crest.webp) center/100%;
+  background: var(--crest) center/100%;
 }
 .bb .a {
   height: 6px;
@@ -996,7 +1006,7 @@ input[type='range']:focus-visible {
   width: 1.12em;
   height: 1.12em;
   margin-right: 0.05em;
-  background: url(../assets/ui/initial.webp) center/100%;
+  background: var(--initial) center/100%;
   filter: drop-shadow(0 8px 14px #000a);
 }
 .title h1 span {

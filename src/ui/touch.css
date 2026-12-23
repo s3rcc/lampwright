@@ -15,7 +15,7 @@
   height: 96px;
   margin: -48px 0 0 -48px;
   border-radius: 50%;
-  border: 1.5px solid #fff;
+  border: 1.5px solid #e0a850;
   opacity: 0;
   display: grid;
   place-items: center;
@@ -26,7 +26,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #fff;
+  background: radial-gradient(circle at 38% 32%, #ffe9ae, #d49a3e 55%, #8a5220);
   opacity: 0.75;
 }
 .fresh .stick {
@@ -51,7 +51,7 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  border: 1.5px solid rgb(255 255 255 / calc(var(--pads) * 0.75));
+  border: 1.5px solid rgb(224 168 80 / calc(var(--pads) * 0.9));
   background: rgb(10 6 14 / calc(var(--pads) * 0.5));
   pointer-events: auto;
   touch-action: none;

@@ -1,5 +1,7 @@
 // The forge: draws every piece of the interface art as a height field and lights it from one direction (upper left),
 // so gold, iron, wax and parchment all belong to the same set. Run with:  npm run bake:ui   (needs the dev server)
+import { Tracing } from './plates.js';
+
 const S = 2;
 const TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -196,6 +198,7 @@ export class Piece {
     this.H = h * S;
     this.c = canvas(this.W, this.H);
     this.x = this.c.getContext('2d');
+    if (window.PLATES) this.t = new Tracing(w, h, Math.max(2, Math.min(6, 1100 / Math.max(w, h))));
   }
 
   mask(f) {
@@ -226,6 +229,10 @@ export class Piece {
       under,
     } = {},
   ) {
+    if (this.t) {
+      this.t.part(mat, ramp(RAMP[mat], 0.6 + gain * 0.5), shape, { carve, bevel, ink });
+      return this;
+    }
     const { W, H } = this;
     const n = W * H;
     const [mc, a] = this.mask(shape);
@@ -313,6 +320,13 @@ export class Piece {
   }
 
   paint(f) {
+    if (this.t) {
+      const y = this.t.x;
+      y.save();
+      f(y);
+      y.restore();
+      return this;
+    }
     const x = this.x;
     x.save();
     x.scale(S, S);
@@ -322,6 +336,10 @@ export class Piece {
   }
 
   pixels(f) {
+    if (this.t) {
+      this.t.dots(f, this.w, this.h);
+      return this;
+    }
     const o = this.x.getImageData(0, 0, this.W, this.H);
     for (let y = 0; y < this.H; y++) {
       for (let x = 0; x < this.W; x++) {
@@ -346,6 +364,7 @@ export class Piece {
   }
 
   url(q = 0.9) {
+    if (this.t) return this.t.out();
     return this.c.toDataURL('image/webp', q);
   }
 }
@@ -1868,60 +1887,104 @@ P.leather = () => {
     return [84 * k, 45 * k, 38 * k, 1];
   });
 };
-/** menu pointer and aiming mark. Flat on purpose: a bright face, a dark edge and a pale line round that, so that one
- *  of the three always stands out from what is behind it */
-const bold = (n, shape) => {
-  const p = new Piece(n, n);
-  const { x } = p;
-  x.scale(S, S);
-  x.lineJoin = x.lineCap = 'round';
-  for (const [w, c] of [
-    [4.2, 'rgba(255,240,205,.85)'],
-    [3, '#160709'],
-  ]) {
-    x.strokeStyle = c;
-    x.lineWidth = w;
-    shape(x, () => x.stroke());
-  }
-  shape(x, (i) => {
-    x.fillStyle = i ? '#ffffff' : '#ffc83e';
-    x.fill();
-  });
+/** menu pointer: a dagger, its point at 4, 4. Bright steel in a dark edge, so it reads on parchment and on night */
+const dagger = () => {
+  const p = new Piece(48, 48);
+  const lay = (f) => (x) => at(x, 4, 4, -Math.PI / 4, f);
+  const line = (l) => lay((x) => poly(x, [...l, ...l.map(([a, b]) => [-a, b]).reverse()]));
+  return p
+    .part(
+      'leather',
+      line([
+        [2.6, 32],
+        [2.2, 38],
+        [2.8, 45],
+      ]),
+      { bevel: 2.4, ink: 1.4 },
+    )
+    .part(
+      'steel',
+      line([
+        [0, 0],
+        [5.4, 9.5],
+        [4.6, 31],
+      ]),
+      { bevel: 5, amp: 1.1, flat: true, ink: 1.7, gain: 0.3 },
+    )
+    .part(
+      'gold',
+      line([
+        [3, 29.4],
+        [9.5, 28.2],
+        [12.6, 30.4],
+        [9.8, 33.6],
+        [3, 34.2],
+      ]),
+      { bevel: 2.4, ink: 1.5 },
+    )
+    .part(
+      'gold',
+      lay((x) => dot(x, 0, 47.5, 4.4)),
+      { bevel: 2.4, ink: 1.4 },
+    )
+    .part(
+      'ruby',
+      lay((x) => dot(x, 0, 47.5, 2.5)),
+      { bevel: 2.4, ink: 0.7, shade: 0, gain: 0.12 },
+    );
+};
+/** aiming mark: a brass ring, four spear points toward the middle, and a bright bead where the blow goes */
+const reticle = () => {
+  const p = new Piece(48, 48);
+  const c = 24;
+  const four4 = (f) => (x) => {
+    for (let i = 0; i < 4; i++) at(x, c, c, (i * Math.PI) / 2, f);
+  };
+  return p
+    .part(
+      'gold',
+      (x) => {
+        x.beginPath();
+        x.arc(c, c, 15.4, 0, TAU);
+        x.arc(c, c, 12.6, 0, TAU, true);
+        x.fill();
+      },
+      { bevel: 1.4, ink: 1.3 },
+    )
+    .part(
+      'gold',
+      four4((x) =>
+        poly(x, [
+          [0, -5.6],
+          [4, -14],
+          [2, -16.4],
+          [0, -21.8],
+          [-2, -16.4],
+          [-4, -14],
+        ]),
+      ),
+      {
+        bevel: 4,
+        flat: true,
+        ink: 1.5,
+        gain: 0.08,
+      },
+    )
+    .part('bone', (x) => dot(x, c, c, 1.9), { bevel: 1.9, ink: 1.4, gain: 0.35 });
+};
+// each in two sizes: 2 is for screens with twice the pixels
+P.cursor2 = dagger;
+P.aim2 = reticle;
+P.cursor = () => half(dagger());
+P.aim = () => half(reticle());
+const half = (p) => {
+  const c = canvas(p.w, p.h);
+  const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(p.c, 0, 0, p.w, p.h);
+  p.c = c;
   return p;
 };
-P.cursor = () =>
-  bold(22, (x, draw) => {
-    x.beginPath();
-    for (const [a, b] of [
-      [2.6, 2.6],
-      [18.4, 9.4],
-      [12, 11.8],
-      [18, 17.6],
-      [16.2, 19.2],
-      [10.4, 13.4],
-      [8.2, 19],
-    ]) {
-      x.lineTo(a, b);
-    }
-    x.closePath();
-    draw(0);
-  });
-P.aim = () =>
-  bold(24, (x, draw) => {
-    for (let i = 0; i < 4; i++) {
-      at(x, 12, 12, (i * Math.PI) / 2, (q) => {
-        q.beginPath();
-        q.moveTo(0, -4.4);
-        q.lineTo(2, -9.4);
-        q.lineTo(-2, -9.4);
-        q.closePath();
-        draw(0);
-      });
-    }
-    x.beginPath();
-    x.arc(12, 12, 1.1, 0, TAU);
-    draw(1);
-  });
 P.stud = () => {
   const p = new Piece(28, 28);
   return p.part('gold', (x) => at(x, 14, 14, Math.PI / 4, (q) => ring(q, -8, -8, 16, 16, 3)), {
@@ -1939,12 +2002,13 @@ export async function bake(only) {
   document.fonts.add(await f.load());
   const o = {};
   for (const [k, v] of Object.entries(P)) {
+    if (window.PLATES && /^(cursor|aim|leather|leaf|gilt|scroll)/.test(k)) continue; // these are paper and tools, not prints
     if (!only || only.includes(k)) {
       const p = v();
       o[k] = {
         w: p.w,
         h: p.h,
-        url: k === 'cursor' || k === 'aim' ? p.c.toDataURL('image/png') : p.url(k === 'leather' ? 0.8 : 0.9),
+        url: /^(cursor|aim)/.test(k) ? p.c.toDataURL('image/png') : p.url(k === 'leather' ? 0.8 : 0.9),
       };
     }
   }

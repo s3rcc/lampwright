@@ -184,7 +184,7 @@ const folk = (id, w, h) => {
   });
 };
 
-/** the seven: h_ from the chest up, f_ the whole figure. How each likes to be looked at */
+/** the seven: h_ from the chest up, f_ the whole figure with each weapon (STANCE). How each likes to be looked at */
 const down = (r) => {
   r.set('armR', 0.1, 0, -0.16);
   r.set('armL', 0.1, 0, 0.16);
@@ -261,11 +261,256 @@ const SIT = {
   },
 };
 
+/** bones by name: [x, y, z] turns them, "at" lowers or shifts the hips */
+const lay = (o) => (r) => {
+  for (const [b, v] of Object.entries(o)) {
+    if (b === 'at') r.pos('hips', ...v);
+    else r.set(b, ...[v].flat());
+  }
+};
+
+/**
+ * how each other weapon is carried: the figure on the hero page tells the weapons apart by the stance as well.
+ * fy: turn towards the camera. Arms: x forward is minus, z outward is minus for the right and plus for the left
+ */
+const STANCE = {
+  // the taper asks for patience: a hand up to the moon, the staff planted wide
+  maren_moon: {
+    fy: 0.3,
+    b: {
+      torso: [-0.14, -0.25, 0],
+      head: [-0.3, 0.25, 0.08],
+      armL: [-2.5, 0, 0.55],
+      foreL: -0.35,
+      armR: [-0.45, 0, -0.75],
+      foreR: -0.35,
+      wR: [-0.75, 0, 0],
+      legL: [-0.3, 0.2, 0.12],
+      shinL: 0.3,
+      legR: [0.25, -0.3, -0.14],
+      shinR: 0.15,
+    },
+  },
+  // the coil wants to strike: a long lunge with the staff thrown forward
+  maren_coil: {
+    fy: 0.7,
+    b: {
+      at: [0, -0.2, 0],
+      hips: [0.12, 0.2, 0],
+      torso: [0.3, -0.45, 0],
+      head: [-0.3, 0.25, 0],
+      armR: [-1.75, 0, 0.1],
+      foreR: -0.15,
+      wR: [0.2, 0, 0],
+      armL: [0.7, 0, 0.6],
+      foreL: -0.7,
+      legL: [-1.0, 0.1, 0.08],
+      shinL: 0.85,
+      legR: [0.75, -0.2, -0.1],
+      shinR: 0.35,
+    },
+  },
+  // out of the mist: low, one blade across the face
+  sorrel_mist: {
+    fy: -0.15,
+    b: {
+      at: [0, -0.3, 0],
+      torso: [0.35, 0.3, 0],
+      head: [-0.25, -0.25, 0],
+      armR: [-1.45, 0, 0.55],
+      foreR: -1.3,
+      wR: [0.6, 0.9, 0],
+      armL: [0.6, 0, 0.7],
+      foreL: -0.5,
+      wL: [0.5, 0, 0],
+      legL: [-1.15, 0.35, 0.25],
+      shinL: 1.3,
+      legR: [0.35, -0.4, -0.35],
+      shinR: 0.9,
+    },
+  },
+  // the viper strikes: one arm at full length, the other drawn back above the head
+  sorrel_viper: {
+    fy: 0.85,
+    b: {
+      at: [0, -0.18, 0],
+      torso: [0.35, 0.5, 0],
+      head: [-0.3, -0.35, 0],
+      armR: [-1.65, 0, 0.1],
+      foreR: -0.05,
+      wR: [1.6, 0, 0],
+      armL: [-2.5, 0, 0.55],
+      foreL: -1.1,
+      wL: [2.6, 0, 0],
+      legR: [-1.0, -0.1, -0.05],
+      shinR: 0.9,
+      legL: [0.75, 0.2, 0.1],
+      shinL: 0.35,
+    },
+  },
+  // the wall: the blade planted before him, both hands on the hilt
+  bram_bulwark: {
+    fy: 0.3,
+    b: {
+      at: [0, -0.12, 0],
+      torso: [0.2, 0.25, 0],
+      head: [-0.15, -0.2, 0],
+      armR: [-0.8, 0, 0.3],
+      foreR: -0.8,
+      wR: [3.2, 0, 0],
+      armL: [-1.1, 0, -0.35],
+      foreL: -0.8,
+      legL: [-0.55, 0.3, 0.2],
+      shinL: 0.6,
+      legR: [0.3, -0.35, -0.2],
+      shinR: 0.35,
+    },
+  },
+  // the red one is lifted for the last blow
+  bram_red: {
+    fy: 0.55,
+    b: {
+      torso: [-0.2, -0.35, 0],
+      head: [0.1, 0.3, 0],
+      armR: [-2.6, 0, -0.35],
+      foreR: -0.45,
+      wR: [0.9, 0, 0],
+      armL: [-1.0, 0, 0.8],
+      foreL: -0.5,
+      legL: [-0.6, 0.2, 0.15],
+      shinL: 0.45,
+      legR: [0.4, -0.3, -0.15],
+      shinR: 0.3,
+    },
+  },
+  // drawn to the ear, aimed along the ground
+  ilse_hunter: { fy: -1.0, f: (r) => HEROES.ilse.draw(r) },
+  // the hail falls from above: on one knee, bow to the sky
+  ilse_hail: {
+    fy: -0.95,
+    f: (r) => {
+      HEROES.ilse.draw(r);
+      lay({
+        at: [0, -0.42, 0],
+        torso: [-0.35, -1.0, 0],
+        head: [-0.35, 0.85, 0],
+        armL: [-2.15, 0, 0.9],
+        armR: [-1.9, 0, 0.8],
+        legL: [-1.45, 0.25, 0.1],
+        shinL: 1.5,
+        legR: [0.25, -0.2, -0.1],
+        shinR: 1.5,
+      })(r);
+    },
+  },
+  // the drowned bells toll: one high, one low
+  odo_drown: {
+    fy: -0.3,
+    b: {
+      torso: [-0.05, 0.25, 0.1],
+      head: [-0.12, -0.2, -0.08],
+      armR: [-2.45, 0, -0.5],
+      foreR: -0.35,
+      armL: [-0.35, 0, 0.75],
+      foreL: -0.5,
+    },
+  },
+  // a blessing with incense: both arms wide
+  odo_incense: {
+    fy: 0.1,
+    b: {
+      torso: [-0.12, 0, 0],
+      head: [-0.25, 0, 0],
+      armR: [-1.5, 0, -0.75],
+      foreR: -0.9,
+      armL: [-1.5, 0, 0.75],
+      foreL: -0.9,
+    },
+  },
+  // a straight right with everything behind it
+  tove_spark: {
+    fy: -0.75,
+    b: {
+      at: [0, -0.14, 0],
+      torso: [0.25, 0.65, 0],
+      head: [-0.2, -0.5, 0],
+      armR: [-1.6, 0, 0.12],
+      foreR: -0.05,
+      armL: [-0.5, 0, 0.35],
+      foreL: -2.0,
+      legR: [-0.8, -0.1, -0.05],
+      shinR: 0.7,
+      legL: [0.65, 0.2, 0.1],
+      shinL: 0.35,
+    },
+  },
+  // the titan lifts both fists to bring the floor down
+  tove_titan: {
+    fy: -0.2,
+    b: {
+      torso: [-0.22, 0, 0],
+      head: [0.05, 0, 0],
+      armR: [-2.7, 0, -0.45],
+      foreR: -0.6,
+      armL: [-2.7, 0, 0.45],
+      foreL: -0.6,
+      legL: [-0.25, 0.35, 0.3],
+      shinL: 0.35,
+      legR: [-0.1, -0.35, -0.3],
+      shinR: 0.35,
+    },
+  },
+  // the whaler throws: iron over the shoulder, the free hand on the mark
+  nerys_whaler: {
+    fy: 0.6,
+    b: {
+      torso: [-0.12, -0.6, 0],
+      head: [0, 0.5, 0],
+      armR: [-2.2, 0, -0.55],
+      foreR: -1.1,
+      wR: [2.55, 0, 0],
+      armL: [-1.55, 0, 0.3],
+      foreL: -0.1,
+      legL: [-0.7, 0.2, 0.1],
+      shinL: 0.35,
+      legR: [0.55, -0.3, -0.12],
+      shinR: 0.55,
+    },
+  },
+  // the moon pike rests across the back between two cuts
+  nerys_moon: {
+    fy: -0.25,
+    b: {
+      at: [0, -0.1, 0],
+      torso: [0.12, 0.35, 0],
+      head: [-0.1, -0.35, 0],
+      armR: [0.3, 0, -0.85],
+      foreR: -0.25,
+      wR: [-2.2, 0, 0],
+      armL: [-1.35, 0, 0.45],
+      foreL: -0.35,
+      legL: [-0.65, 0.35, 0.2],
+      shinL: 0.65,
+      legR: [0.35, -0.4, -0.22],
+      shinR: 0.4,
+    },
+  },
+};
+
+/** h_maren: the bust. f_maren_coil: the whole figure with that weapon */
 const hero = (key, w, h) => {
-  const id = key.slice(2);
+  const [, id, form = 'base'] = key.split('_');
   const full = key[0] === 'f';
-  const q = SIT[id];
-  const r = prop('hero_' + key, heroDef(id, HEROES[id].aspects[0], !full));
+  const st = STANCE[`${id}_${form}`];
+  const q = st ? { ...SIT[id], fy: st.fy, pose: st.f || lay(st.b) } : SIT[id];
+  const r = prop(
+    'hero_' + key,
+    heroDef(
+      id,
+      HEROES[id].aspects.find((a) => a.id === form),
+      !full,
+    ),
+  );
   const p = { hid: id, animT: 0.9, moveAmt: 0, speedNow: 0, pose: full ? q.pose : down, dashT: 0 };
   posePlayer(r, p, 0.016);
   for (const b of r.names) r.snap(b);
@@ -305,7 +550,7 @@ export const list = (set) =>
   set === 'weapons'
     ? Object.values(HEROES).flatMap((h) => h.aspects.map((f) => `${h.arm}_${f.id}`))
     : set === 'heroes'
-      ? Object.keys(HEROES).flatMap((k) => ['h_' + k, 'f_' + k])
+      ? Object.keys(HEROES).flatMap((k) => ['h_' + k, ...HEROES[k].aspects.map((a) => `f_${k}_${a.id}`)])
       : set === 'bosses'
         ? BIG
         : set === 'folk'

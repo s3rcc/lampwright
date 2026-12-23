@@ -13,6 +13,8 @@ import './ui/heroes.css';
 import './ui/touch.css';
 import './ui/online.css';
 import './ui/panel.css';
+import './ui/slots.css';
+import './ui/print.css';
 import { G, tickLater } from './core/state.js';
 import { loadSave, store, saving, pack, unpack } from './core/save.js';
 import { input, initInput } from './core/input.js';
@@ -27,7 +29,7 @@ import { U } from './render/materials.js';
 import { setRigScene } from './render/rig.js';
 import { setArenaRoot } from './world/arena.js';
 import { buildAtlas } from './ui/icons.js';
-import { ICONS } from './ui/parts.js';
+import { ICONS, usePack } from './ui/parts.js';
 import { ui } from './ui/ui.js';
 import { updateProj, updateHaz, updateZones, damageEnemy } from './game/combat.js';
 import {
@@ -146,6 +148,7 @@ function frame(t) {
 async function boot() {
   saving.onLost = () => ui.toast(tr('main.boot.nothingIsBeingKept'), tr('main.boot.thisBrowserWillNot'));
   await loadSave(migrate);
+  usePack(G.settings.art);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches && !G.save.runs) G.settings.reduced = true;
   await step(8, tr('main.boot.trimmingTheWick'));
   try {

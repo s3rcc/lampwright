@@ -1,22 +1,66 @@
 // Small pieces every screen is made of. Rule of the house: picture first, number second, sentence last.
 import { G } from '../core/state.js';
 import { input } from '../core/input.js';
-import { icon } from './icons.js';
+import { icon, dressAtlas } from './icons.js';
 import { tr } from '../lang/index.js';
 
 const byName = (m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k.slice(k.lastIndexOf('/') + 1, -5), v]));
 
-export const ICONS = byName(
-  import.meta.glob('../assets/icons/*.webp', { eager: true, query: '?url', import: 'default' }),
-);
+// Two packs of the same pictures. "forged" is baked by the forges in tools/; "print" is every one of those pulled again as a
+// hand-cut block print by tools/print/pack.py. Only the pack in use is ever fetched.
+const PACKS = {
+  forged: {
+    icons: byName(import.meta.glob('../assets/icons/*.webp', { eager: true, query: '?url', import: 'default' })),
+    scenes: byName(import.meta.glob('../assets/ui/scene-*.webp', { eager: true, query: '?url', import: 'default' })),
+    arcana: byName(import.meta.glob('../assets/arcana/*.webp', { eager: true, query: '?url', import: 'default' })),
+    pics: byName(import.meta.glob('../assets/portraits/*/*.webp', { eager: true, query: '?url', import: 'default' })),
+  },
+  print: {
+    icons: byName(import.meta.glob('../assets/print/icons/*.webp', { eager: true, query: '?url', import: 'default' })),
+    scenes: byName(
+      import.meta.glob('../assets/print/ui/scene-*.webp', { eager: true, query: '?url', import: 'default' }),
+    ),
+    arcana: byName(
+      import.meta.glob('../assets/print/arcana/*.webp', { eager: true, query: '?url', import: 'default' }),
+    ),
+    pics: byName(
+      import.meta.glob('../assets/print/portraits/*/*.webp', { eager: true, query: '?url', import: 'default' }),
+    ),
+  },
+};
+export const ART = Object.keys(PACKS).reverse();
 
-const SCENES = byName(import.meta.glob('../assets/ui/scene-*.webp', { eager: true, query: '?url', import: 'default' }));
+/** the pictures in use. A name the pack does not have stays forged */
+export const ICONS = { ...PACKS.forged.icons };
+const SCENES = { ...PACKS.forged.scenes };
+const ARCANA = { ...PACKS.forged.arcana };
+const PICS = { ...PACKS.forged.pics };
+let pack = 'forged';
 
-const ARCANA = byName(import.meta.glob('../assets/arcana/*.webp', { eager: true, query: '?url', import: 'default' }));
-
-const PICS = byName(
-  import.meta.glob('../assets/portraits/*/*.webp', { eager: true, query: '?url', import: 'default' }),
-);
+/** change every picture of the interface, those on the screen too. Frames follow by the class (print.css) */
+export const usePack = (k) => {
+  if (!PACKS[k]) k = 'print';
+  if (k === pack) return;
+  pack = k;
+  const now = new Map();
+  for (const [use, kind] of [
+    [ICONS, 'icons'],
+    [SCENES, 'scenes'],
+    [ARCANA, 'arcana'],
+    [PICS, 'pics'],
+  ]) {
+    for (const [n, u] of Object.entries(PACKS[k][kind])) {
+      now.set(use[n], u);
+      use[n] = u;
+    }
+  }
+  document.documentElement.classList.toggle('print', k === 'print');
+  for (const m of document.images) {
+    const u = now.get(m.getAttribute('src'));
+    if (u) m.src = u;
+  }
+  dressAtlas(ICONS);
+};
 
 export const $ = (s, r = document) => r.querySelector(s);
 
@@ -42,9 +86,13 @@ export const el = (h) => {
 export const img = (n, c = '#ffe9c4', k = '') =>
   `<img class="ic ${k}" alt="" draggable="false" decoding="async" src="${ICONS[n] || icon(n, c)}">`;
 
-/** a photograph of a real model: h_hero (bust), f_hero (figure), weapon_aspect, foe or boss id */
+/** a photograph of a real model: h_hero (bust), f_hero_aspect (the figure with that weapon), weapon_aspect, foe or boss id */
 export const pic = (id, k = '') =>
   `<img class="pic ${k}" alt="" draggable="false" decoding="async" loading="lazy" src="${PICS[id] || ''}">`;
+
+/** the country behind a figure: ember, tide, storm, frost, moth, thorn, dawn, night, wick or forge */
+export const scene = (id, k = 'sc') =>
+  `<img class="${k}" alt="" draggable="false" decoding="async" src="${SCENES['scene-' + id]}">`;
 
 /** fetch icons while nothing is happening, so no menu ever opens with holes in it */
 export const warm = () => {

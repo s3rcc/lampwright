@@ -422,6 +422,26 @@ One material means one kind of thing, and every piece is lit from the upper left
 | Wax seal | Rarity, by colour, with the word beside it |
 | Forged mounts and rings | Life, Lumen, Wick, Nova, Cast, afflictions, touch buttons |
 | Scroll | "Press E" prompts |
+| Small box of tooled leather with a gold fillet | Every row, tab and tile: dark to press, red when chosen or worn, gold leaf for the tab that is open. All of them are set in `slots.css`; a new box joins the list there |
+
+The Ninefold Spire is a page of the same book: a block print of the tower on a leaf, its windows lit as far as you have climbed.
+
+#### Two packs of pictures
+Settings > Artwork chooses between them. Only the pack in use is downloaded, and changing it needs no reload (`usePack` in `src/ui/parts.js`, frames in `src/ui/print.css`).
+
+| Pack | What it is | Made by |
+|---|---|---|
+| Woodcut (the default) | Every icon, card, frame, scene, hero and foe cut anew from its bare shapes: knife contours heavy in the shade, tapered gouge strokes in from the dark edge, bare paper where the light falls, flat pigments a little out of register | `tools/print`, into `src/assets/print` |
+| Forged | Lit metal, enamel and cloth | the `bake:` scripts |
+
+- A woodcut has no gradients, no glow and no bevel. If a surface needs tone, it needs lines.
+- The idea of a picture belongs to the forge, the hand to the cutter: `bake:plates` runs a drawing again and keeps only its shapes, `bake:figures` does the same with the models (each solid, its bare paint, which way it faces). `cut.py` and `figure.py` then cut them, with the pigments of `pigments.py`.
+- Words never stand on strokes: parchment stays bare, and on button plates the strokes stay short.
+- Small black things are printed in slate or violet, or they are lost on dark leather. Eyes and lamps get a heavy line.
+- The sun disc behind heroes and Techniques stays calm, so the figure in front reads first. It is the lost Sun.
+- `tools/print/spire.py` and `slots.py` cut the tower and the small boxes from nothing; both packs share them. The cutting tools (`core.py`, `linocut.py`) come from [claude-drawing-skill](https://github.com/cloveric/claude-drawing-skill), MIT.
+- After changing an icon, card, frame or model: `npm run bake:plates` or `bake:figures`, then `python tools/print/pack.py icons` (or `arcana`, `ui`, `portraits`). `ONLY=a,b` limits both, `NEW=1` prints only what is missing. Icons come before the cards that carry them. All of it takes about 5 minutes and needs Python with numpy and Pillow.
+- The pixel-art effects belong to neither pack and never change.
 
 - Headings are gilt blackletter; everything you need to read quickly stays in the plain face.
 - Text on parchment uses an ink-dark version of its colour, at least 4.5:1 against the darkest common tone of the leaf.
@@ -470,7 +490,7 @@ Nine characters stand in the world (`src/models/folk.js` and `folk2.js` for the 
 - One banner at a time; toasts queue behind it. The place name fades after a few seconds and the depth track stays.
 - Names under buttons and purses show for the first two descents only. Ash and Shards appear in a run only when they change.
 - A gift comes in a chest (`src/game/chests.js`): it drops in when the chamber falls quiet, waits with its lock shining and the sign of the gift above it, and is thrown open. A better gift has a bigger chest. It stays open where it stood. Doors light up in the colour of what they give.
-- The hero stands in a solid golden ring with a dark edge on both sides and an arrow toward the aim (`fx.mark`), so it reads on bright floors and dark ones. Friends have the same ring in their own colour, without the arrow. Both mouse cursors follow the same rule: gold, dark edge, light edge.
+- The hero stands in a forged ring (`fx.mark`): an iron band with rivets between two brass rims, a dark edge round every part so it reads on any floor, and a spearhead with a ruby toward the aim. The ring is thin and partly see-through so it stays behind the fight; only the spearhead is nearly solid. It turns with the aim while its light stays up and left, as in the interface. Friends have the same ring with rims in their own colour, without the spearhead. The mouse pointer is a dagger and the aiming mark a brass ring with four spear points, both from `tools/ui-forge.js` in two sizes. Arrows at the edge of the screen wear the frame of the round buttons. Warnings on the floor stay plain on purpose: they must be read at once.
 
 ### Panels over the game
 Everything that is a list over the game (friends, errands, chat, the keys) is one piece: `panel()` in `src/ui/panel.js`, dressed by `src/ui/panel.css`. Do not style a new list by hand.
@@ -511,7 +531,7 @@ Rules for an effect:
 Look at new art first as a sheet (`SHEET=out.png ONLY=name node tools/bake-art.mjs`), then in the game (`tests/formsheet.mjs` with `LIST=hero.aspect`, `tests/bosssheet.mjs` with `TH=hall`). `tests/framecost.mjs` times the same fight frame by frame.
 
 ### Reading a menu without reading
-Picture first, number second, sentence last. Every icon is forged in colour by `tools/icon-forge.js` (`npm run bake:icons`); every hero, aspect, foe, boss and character is a photograph of its real model (`npm run bake:portraits`). Run both again after changing a model or an icon.
+Picture first, number second, sentence last. Every icon is forged in colour by `tools/icon-forge.js` (`npm run bake:icons`); every hero, aspect, foe, boss and character is a photograph of its real model (`npm run bake:portraits`). Run both again after changing a model or an icon, then the woodcut pack. Each Lampwright has a card for every weapon, 21 in all: its own stance (`STANCE` in `tools/studio-sets.js`) before its own country (`COUNTRY` in `src/ui/heroes.js`). Pointing at a weapon turns its card up.
 
 - The five Lamphouse stations share one frame (`src/ui/menus.js`): a ribbon to walk between them (Q and E, or the bumpers), one line that says what the place is for, pictures to choose from, and one spot that explains whatever you point at.
 - Effects are chips read from the upgrade's own `st()`, so a menu can never disagree with the game. Green helps, red costs, gold is chosen.
@@ -598,7 +618,7 @@ src/world   realms, themes, field (height, collision, routes), map generator, ar
 src/game    player, kit, heroes/ (one file each), blessings, combat, enemies, bosses, run, hub, meta,
             rules (ranks, difficulty, omens), party (what more players change), afflict, setpieces, growth, checkpoint
 src/net     accounts and saves on the server, links between players, coop/ (see 8d)
-src/ui      online/ (rooms, chat, voice, friends on screen), HUD, menus, icons, portraits (style.css = layout, skin.css = materials, heroes.css = the hero pages, stations.css = stations and shared parts, cards.css = tarot cards, signposts, speech and the trade panel, touch.css = everything about phones)
+src/ui      online/ (rooms, chat, voice, friends on screen), HUD, menus, icons, portraits (style.css = layout, skin.css = materials, heroes.css = the hero pages, stations.css = stations and shared parts, cards.css = tarot cards, signposts, speech and the trade panel, slots.css = the small boxes, print.css = the woodcut pack, touch.css = everything about phones)
 tools       ui-forge.js draws the interface art; `npm run bake:ui` writes src/assets/ui; bake:arcana, bake:icons and bake:portraits write their folders
             (needs the dev server on port 5199)
 ```

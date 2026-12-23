@@ -68,6 +68,7 @@ const fresh = () => ({
     shake: 1,
     reduced: false,
     pixelfx: true,
+    art: 'print', // which pack of pictures the menus use: print or forged (ui/parts.js)
     numbers: true,
     holdOmega: true,
     aimAssist: true,

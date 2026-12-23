@@ -12,6 +12,8 @@
     "bake:ui": "node tests/cdp.mjs tools/bake-ui.mjs --size 400x300 --url http://localhost:5199/tools/ui-forge.html",
     "bake:arcana": "node tests/cdp.mjs tools/bake-arcana.mjs --size 400x300 --url http://localhost:5199/tools/ui-forge.html",
     "bake:icons": "node tests/cdp.mjs tools/bake-icons.mjs --size 400x300 --url http://localhost:5199/tools/icon-forge.html",
+    "bake:plates": "node tests/cdp.mjs tools/bake-plates.mjs --size 800x600 --url http://localhost:5199/?debug",
+    "bake:figures": "node tests/cdp.mjs tools/bake-figures.mjs --size 800x600 --url http://localhost:5199/?debug",
     "bake:portraits": "node tests/cdp.mjs tools/bake-portraits.mjs --size 800x600 --url http://localhost:5199/?debug"
   },
   "dependencies": {

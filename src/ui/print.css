@@ -1,0 +1,17 @@
+/* The woodcut pack: the frames of the interface as block prints (tools/print/pack.py). Same sizes and slices as the forged ones in
+   skin.css, so nothing else changes. Parchment, leather and the pointers are the same in both. The class is set by usePack in parts.js. */
+:root.print {
+  --board: url(../assets/print/ui/board.webp);
+  --plate: url(../assets/print/ui/plate.webp);
+  --plate-red: url(../assets/print/ui/plateRed.webp);
+  --bar: url(../assets/print/ui/bar.webp);
+  --ring: url(../assets/print/ui/ring.webp);
+  --seal: url(../assets/print/ui/seal.webp);
+  --rule: url(../assets/print/ui/rule.webp);
+  --boss: url(../assets/print/ui/boss.webp);
+  --crest: url(../assets/print/ui/crest.webp);
+  --initial: url(../assets/print/ui/initial.webp);
+  --tarot: url(../assets/print/ui/tarot.webp);
+  --arch: url(../assets/print/ui/arcana.webp);
+  --arch-tall: url(../assets/print/ui/arcanaTall.webp);
+}

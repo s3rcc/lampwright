@@ -17,7 +17,7 @@ import {
   NODES,
 } from '../game/heroes.js';
 import { css } from '../core/utils.js';
-import { img, pic, key, chip, chips, studs, price, bold, markup } from './parts.js';
+import { $, img, pic, scene, key, chip, chips, studs, price, bold, markup } from './parts.js';
 import { tr } from '../lang/index.js';
 
 const RN = [
@@ -61,6 +61,41 @@ const dashChips = (D) =>
         tr('heroPages.dashChips.untouchable'),
       )}
     </span>
+  `;
+
+/** what lies behind each weapon on its card */
+const COUNTRY = {
+  staff_base: 'wick',
+  staff_moon: 'night',
+  staff_coil: 'storm',
+  daggers_base: 'night',
+  daggers_viper: 'thorn',
+  daggers_mist: 'moth',
+  cleaver_base: 'forge',
+  cleaver_bulwark: 'dawn',
+  cleaver_red: 'ember',
+  bow_base: 'dawn',
+  bow_hunter: 'thorn',
+  bow_hail: 'frost',
+  censers_base: 'wick',
+  censers_incense: 'dawn',
+  censers_drown: 'tide',
+  fists_base: 'forge',
+  fists_titan: 'ember',
+  fists_spark: 'storm',
+  pike_base: 'tide',
+  pike_whaler: 'frost',
+  pike_moon: 'night',
+};
+
+/** the Lampwright's own card. Every weapon has one: its stance, its country, its name */
+const heroCard = (h, f, has) =>
+  markup`
+    <div class="stand" data-f="${f.id}" style="--c:${css(f.c)}">
+      ${scene(COUNTRY[`${h.arm}_${f.id}`] || 'wick')}
+      ${pic(`f_${h.id}_${f.id}`, has ? '' : 'un')}
+      <div class="nm"><h3>${h.name}</h3><small>${has ? f.name : h.title}</small></div>
+    </div>
   `;
 
 export function heroPage(draw) {
@@ -151,10 +186,7 @@ export function heroPage(draw) {
             )
             .join('')}
         </nav>
-        <div class="stand" style="--c:${css(a.c)}">
-          ${pic('f_' + cur, has ? '' : 'un')}
-          <div class="nm"><h3>${h.name}</h3><small>${h.title}</small></div>
-        </div>
+        ${heroCard(h, a, has)}
         <div class="sheet">
           <div class="hd">
             <b>${h.weapon}</b>
@@ -225,6 +257,17 @@ export function heroPage(draw) {
   return {
     view,
     detail: (k) => detail(k),
+
+    /** pointing at a weapon turns up its card, pointing at a move brings back the one in hand */
+    show(k, e) {
+      const h = HEROES[cur];
+      const f = (k[0] === '@' && h.aspects.find((q) => q.id === k.slice(1))) || aspectOf(cur);
+      const o = $('.stand', e);
+      if (!o || o.dataset.f === f.id) return;
+      o.outerHTML = heroCard(h, f, awake(cur));
+      $('.stand', e).classList.add('turn');
+    },
+
     on: {
       w: (v) => {
         if (v !== cur) {

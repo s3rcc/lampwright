@@ -12,7 +12,7 @@ export default async (p) => {
   await run(`while (g.ui.busy) g.ui.close(true); g.hub();`);
   await p.wait(1500);
   await run(`while (g.ui.busy) g.ui.close(true); g.hold(true); G.player.x += 2.5; G.player.z += 2.5; for (let i = 0; i < 90; i++) g.sim(1 / 60); g.R.render(1 / 60);
-    ${put('aim', 760, 240, 24, 24)} ${put('cursor', 520, 260, 5, 5)}`);
+    ${put('aim', 760, 240, 24, 24)} ${put('cursor', 520, 260, 4, 4)}`);
   await p.wait(300);
   await p.shot('mark-hub');
   await run(`g.start(); for (let i = 0; i < 40; i++) g.sim(1 / 60);`);

@@ -201,11 +201,8 @@ export const HOME_UI = {
       const h = heat(s.vows);
       const best = rs.best[len] || 0;
       return markup`
-        <div class="gatep">
-          <div class="tower">
-            ${towerSVG(len === 'short' ? 3 : 9, Math.min(best, 9))}
-            <span>${best ? `Highest: floor ${best}` : tr('home.climb.nobodyHasGoneIn')}</span>
-          </div>
+        <div class="panel gatep">
+          ${tower(len === 'short' ? 3 : 9, Math.min(best, 9), 0, best ? tr('home.climb.highest', { best }) : tr('home.climb.nobodyHasGoneIn'))}
           <div class="in">
             <header><h2>${tr('home.climb.theNinefoldSpire')}</h2><p>${tr('home.climb.nineFloorsNineTyrants')}</p></header>
             <div class="lens">
@@ -224,13 +221,14 @@ export const HOME_UI = {
                 })
                 .join('')}
             </div>
-            <div class="nights">
+            <div class="dark">
               <b>${tr('home.climb.night')}</b>
               ${Object.entries(DIFF)
                 .map(
-                  ([k, D]) =>
+                  ([k, D], i) =>
                     markup`
                       <button data-a="lvl" data-v="${k}" data-snd="ui" class="${k === lvl ? 'on' : ''}" style="--c:${css(D.c)}">
+                        <span class="flames">${img('ember').repeat(i + 1)}</span>
                         ${D.name}
                       </button>
                     `,
@@ -308,8 +306,8 @@ export const HOME_UI = {
     ];
     this.open(
       markup`
-        <div class="gatep over ${won ? 'won' : ''}">
-          <div class="tower">${towerSVG(of, n, won ? 0 : st.floor)}</div>
+        <div class="panel gatep over ${won ? 'won' : ''}">
+          ${tower(of, n, won ? 0 : st.floor)}
           <div class="in">
             <header>
               <h1>${won ? (st.of === 9 ? tr('home.climbEnd.theRoof') : tr('home.climbEnd.youCameBackOut')) : tr('home.climbEnd.theStairGoesDark')}</h1>
@@ -568,97 +566,23 @@ export function errandPage(draw, ui) {
   };
 }
 
-// ------------------------------------------------------------ the tower itself, drawn floor by floor
-/** n floors shown, how many are lit, and which one is burning red */
-export function towerSVG(n = 9, lit = 0, now = 0) {
-  const W = 300;
-  const H = 640;
-  const base = 560;
-  const top = 128;
-  const f = (base - top) / n;
-  const w = (t) => 78 - 50 * Math.pow(t, 0.8);
-  let b = '';
-  let win = '';
-  for (let i = 0; i < n; i++) {
-    const y1 = base - i * f;
-    const y0 = y1 - f;
-    const a = w(i / n);
-    const c = w((i + 0.86) / n);
-    const m = 150;
-    b += markup`
-      <path d="M${m - a} ${y1}L${m - c} ${y0 + 5}L${m + c} ${y0 + 5}L${m + a} ${y1}Z" fill="url(#sb)" stroke="#120408" stroke-width="2"/>
-      <path d="M${m - c - 7} ${y0 + 9}L${m - c - 3} ${y0 - 1}L${m + c + 3} ${y0 - 1}L${m + c + 7} ${y0 + 9}Z" fill="#3a2230" stroke="#120408" stroke-width="1.5"/>
-    `;
-    for (const s of [-1, 1]) {
-      const L = 20 + (i % 2) * 12 + (n - i) * 1.6;
-      b += markup`
-        <path d="M${m + s * c} ${y0 + 12}C${m + s * (c + L)} ${y0 + 6} ${m + s * (c + L + 10)} ${y0 - 14} ${m + s * (c + L)} ${y0 - 34}C${m + s * (c + L + 4)} ${y0 - 12} ${m + s * (c + L * 0.6)} ${y0 - 2} ${m + s * c} ${y0 + 2}Z" fill="url(#sh)" stroke="#120408" stroke-width="1.5"/>
-      `;
-    }
-    const on = i < lit;
-    const hot = now === i + 1;
-    const k = Math.min(1, f / 48);
-    const wy = y0 + f * 0.62;
-    for (const o of c > 40 ? [-1, 0, 1] : [-0.5, 0.5]) {
-      const x = m + o * c * 0.52;
-      const r = (o ? 5 : 6.5) * k + 1;
-      const hh = (o ? 13 : 18) * k;
-      win += markup`
-        <path class="${hot ? 'now' : on ? 'lit' : ''}" d="M${x - r} ${wy + hh}L${x - r} ${wy - hh * 0.3}L${x} ${wy - hh}L${x + r} ${wy - hh * 0.3}L${x + r} ${wy + hh}Z"/>
-      `;
-    }
-  }
+// ------------------------------------------------------------ the tower itself, a print (tools/print/spire.py)
+/** where each floor of the print begins, as a share of its height from the top; the last is the eaves */
+const SILL = [0.8152, 0.7355, 0.6615, 0.5926, 0.5286, 0.469, 0.4137, 0.3622, 0.3142, 0.2697];
+
+/** of: how far this climb goes. Floors below lit burn, now is the one that burns red. A climb without a roof fits the nine */
+function tower(of = 9, lit = 0, now = 0, says = '') {
+  const k = of > 9 ? 9 / of : 1;
+  const band = (a, b, c) =>
+    `<i class="${c}" style="clip-path:inset(${(SILL[b] * 100).toFixed(2)}% 0 ${(100 - SILL[a] * 100).toFixed(2)}%)"></i>`;
+  const up = Math.min(9, Math.floor(lit * k));
+  const at = now ? Math.min(9, Math.max(up + 1, Math.ceil(now * k))) : 0;
   return markup`
-    <svg class="tw" viewBox="0 0 ${W} ${H}" aria-hidden="true">
-      <defs>
-        <linearGradient id="sb">
-          <stop offset="0" stop-color="#6a2a30"/>
-          <stop offset=".45" stop-color="#4a1c28"/>
-          <stop offset="1" stop-color="#1c0a14"/>
-        </linearGradient>
-        <linearGradient id="sh" x2="0" y2="1">
-          <stop offset="0" stop-color="#f0dcb4"/>
-          <stop offset="1" stop-color="#6a3a2c"/>
-        </linearGradient>
-        <linearGradient id="sl" x2="0" y2="1">
-          <stop offset="0" stop-color="#ff7a24" stop-opacity="0"/>
-          <stop offset=".6" stop-color="#ff8a34"/>
-          <stop offset="1" stop-color="#ffe9a0"/>
-        </linearGradient>
-        <radialGradient id="sg">
-          <stop offset="0" stop-color="#ff8a3a" stop-opacity=".85"/>
-          <stop offset="1" stop-color="#ff4a14" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <ellipse cx="150" cy="96" rx="130" ry="110" fill="url(#sg)" class="gl"/>
-      <path class="ray" d="M138 -4L162 -4L157 96L143 96Z" fill="url(#sl)"/>
-      <path class="arc" d="M150 20L132 44L146 50L118 88M154 8L176 34L162 42L188 78" fill="none" stroke="#ffb080" stroke-width="2"/>
-      <ellipse cx="150" cy="596" rx="146" ry="36" fill="url(#sg)"/>
-      <path d="M10 612L40 566L74 572L88 552L212 552L228 572L262 562L290 612L236 634L64 634Z" fill="#1a0c14" stroke="#0a0408" stroke-width="2"/>
-      <path d="M34 606L70 586L64 622M100 624L120 600L112 574M196 626L186 596L212 578M262 608L236 592L242 622" fill="none" stroke="#ff7a2a" stroke-width="3" class="crk"/>
-      ${b}
-      <path d="M118 ${top + 3}L124 98L112 88L132 82L150 40L168 82L188 88L176 98L182 ${top + 3}Z" fill="url(#sb)" stroke="#120408" stroke-width="2"/>
-      ${[-1, 1]
-        .map(
-          (s) =>
-            markup`
-              <path d="M${150 + s * 26} 100C${150 + s * 70} 92 ${150 + s * 78} 50 ${150 + s * 52} 14C${150 + s * 60} 52 ${150 + s * 48} 74 ${150 + s * 22} 82Z" fill="url(#sh)" stroke="#120408" stroke-width="2"/>
-            `,
-        )
-        .join('')}
-      <path class="lit" d="M143 112L143 92L150 76L157 92L157 112Z"/>
-      <g class="win">${win}</g>
-      <path d="M104 562L108 500L150 462L192 500L196 562Z" fill="#2c141e" stroke="#120408" stroke-width="2.5"/>
-      ${[-1, 1]
-        .map(
-          (s) =>
-            markup`
-              <path d="M${150 + s * 44} 504C${150 + s * 84} 496 ${150 + s * 90} 462 ${150 + s * 72} 436C${150 + s * 76} 466 ${150 + s * 62} 482 ${150 + s * 38} 486Z" fill="url(#sh)" stroke="#120408" stroke-width="2"/>
-            `,
-        )
-        .join('')}
-      <path class="door" d="M128 562L128 524L150 494L172 524L172 562Z"/>
-      <path d="M139 562L139 508M161 562L161 508M128 538L172 538" stroke="#3a0e0a" stroke-width="3"/>
-    </svg>
+    <div class="tower">
+      <div class="tw" aria-hidden="true">
+        ${up ? band(0, up, 'lit') : ''}${at ? band(at - 1, at, 'now') : ''}${of < 9 ? `<b style="top:${SILL[of] * 100}%">${of}</b>` : ''}
+      </div>
+      ${says ? `<span>${says}</span>` : ''}
+    </div>
   `;
 }

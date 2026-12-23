@@ -157,6 +157,14 @@ const groundMk = (relief) =>
           c = mix(hue(c)*g*.3, heat(clamp(.32+f*.72, 0., 1.), c, shade(hue(c))), on);
           return max(on, step(.02, g));
         }
+        /** one forged part laid over the ones before it: d how far outside its edge, n which way it leans, m its metal */
+        void forge(float d, vec2 n, vec3 m, vec2 l, float aa, inout vec3 c, inout float a) {
+          float ink = ss(.013+aa, .013, d), on = ss(aa*.5, -aa*.5, d);
+          float f = dot(n, l), g = max(0., f);
+          vec3 t = pow(m, vec3(1.25-.35*g))*(.44+.52*clamp(f, -.7, 1.))+vec3(.75, .5, .28)*max(m.r, max(m.g, m.b))*g*g*g*g;
+          c = mix(mix(c, vec3(.012, .005, .008), ink), t, on);
+          a = max(a, max(ink*.9, on));
+        }
         void main() {
         #ifdef RELIEF
           vec3 d3 = (cameraPosition-vW)/(cameraPosition.y-vW.y);
@@ -225,13 +233,31 @@ const groundMk = (relief) =>
             a = ss(1., .3, r+n*.7-.2)*p;
             add = q;
           } else if (k>7.5) {
-            // solid, with a dark edge on both sides: it has to read on bright floors as well as on dark ones
-            float t = max(.75-v.y, (abs(v.x)-(1.-v.y)*.85)*.76);
-            float d = abs(r-.6);
-            float on = max(ss(.042+aa, .042, d), ss(aa, 0., t)*p);
-            float rim = max(ss(.095+aa, .095, d), ss(.05+aa, .05, t)*p);
-            col *= on;
-            a = max(max(on, rim*.8), .1*step(r, .6));
+            // forged like the frames of the interface: an iron band between two brass rims, rivets, a point on
+            // each side, and a spearhead toward the aim with a ruby at its foot. q: where the light comes from
+            vec2 l = vec2(sin(q), cos(q)), n = v/max(r, .001);
+            vec3 c = vC.rgb;
+            col = vec3(0.);
+            a = .07*step(r, .57);
+            vec2 s = abs(v.x)>abs(v.y) ? vec2(v.y, abs(v.x)) : vec2(v.x, abs(v.y));
+            if (v.y<abs(v.x)||p<.5) forge(max(abs(s.x)*1.5+s.y-.74, .62-s.y), vec2(sign(v.x*v.y)*.1)+n*.3, c, l, aa, col, a);
+            if (p>.5) {
+              float w = v.y<.76 ? mix(.05, .125, ss(.69, .76, v.y)) : .125*pow(max(0., (.96-v.y)/.2), .85);
+              forge(max((abs(v.x)-w)*.8, .65-v.y), vec2(sign(v.x)*.6, .15), c, l, aa, col, a);
+            }
+            forge(abs(r-.615)-.045, n*(r-.615)*4., vec3(.075, .07, .095), l, aa, col, a);
+            forge(abs(r-.661)-.021, n*(r-.661)*38., c*1.15, l, aa, col, a);
+            forge(abs(r-.572)-.012, n*(r-.572)*60., c*1.15, l, aa, col, a);
+            float st = 6.28318/16., an = (floor(atan(v.x, v.y)/st)+.5)*st;
+            vec2 b = v-vec2(sin(an), cos(an))*.616;
+            forge(length(b)-.011, b*60., c, l, aa, col, a);
+            if (p>.5) {
+              b = v-vec2(0., .616);
+              forge(length(b)-.058, b*12., c, l, aa, col, a);
+              forge(length(b)-.037, b*19., vec3(.95, .035, .05), l, aa, col, a);
+              // where the blow goes has to be seen, the ring may stay in the background
+              a *= 1.+.32*max(step(.7, v.y), step(length(b), .07));
+            }
             add = 0.;
           } else {
             float an = atan(v.x, v.y);
@@ -659,6 +685,7 @@ let warning = null;
 export const warnWith = (c) => (warning = c);
 
 const camUp = new THREE.Vector3();
+let lit = 0; // the way on the floor that is up and left on the screen, where the interface has its light
 const camRight = new THREE.Vector3();
 
 export const fx = {
@@ -781,7 +808,7 @@ export const fx = {
 
   /** where a hero stands and, with arrow, which way they aim */
   mark(x, z, r, ang, c, a = 1, arrow = 1) {
-    this.ground.push(x, 0.03, z, ang, r, r, 0, 0, c[0], c[1], c[2], a, 8, arrow, 0, 0);
+    this.ground.push(x, 0.03, z, ang, r, r, 0, 0, c[0], c[1], c[2], a, 8, arrow, lit - ang, 0);
   },
 
   pool(x, z, r, c, a = 1) {
@@ -1112,6 +1139,9 @@ export const fx = {
 
   update(dt, cam) {
     camUp.setFromMatrixColumn(cam.matrixWorld, 1);
+    const m = cam.matrixWorld.elements;
+    const flat = Math.hypot(m[4], m[6]) || 1;
+    lit = Math.atan2(m[4] / flat - m[0], m[6] / flat - m[2]);
     camRight.setFromMatrixColumn(cam.matrixWorld, 0);
     for (const m of this.slashes) {
       if (m.visible) {
