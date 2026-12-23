@@ -1,16 +1,164 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Lampwright listening room</title>
-<style>body{background:#0d0a18;color:#eadfca;font:17px/1.5 Georgia,serif;margin:0 auto;padding:28px 20px 60px;max-width:900px}h1{font-size:30px;margin:0}h2{font-size:21px;margin:32px 0 10px;color:#ffca7a}p{color:#b9ac98;margin:6px 0}button{font:inherit;background:#221a35;color:inherit;border:1px solid #54426f;border-radius:6px;padding:9px 13px;cursor:pointer;min-height:44px}button:hover,button:focus-visible{border-color:#ffca7a}button.on{background:#7a2433;border-color:#ffca7a}#m button{display:grid;width:100%;text-align:left;margin:0 0 8px}#m small{color:#b9ac98;font-size:15px}#f button{margin:0 6px 8px 0}.bar{position:sticky;bottom:0;background:#0d0a18;border-top:1px solid #54426f;padding:12px 0;margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}</style>
-<h1>Listening room</h1><p>Choose a piece. "Fight" adds the second layer, the way a fight or a wounded boss does in the game.</p>
-<h2>Music</h2><div id="m"></div>
-<div class="bar"><button id="calm" class="on">Calm</button><button id="fight">Fight</button><button id="x">Stop</button><span id="s"></span></div>
-<h2>Sound effects</h2><p>Each press plays another take.</p><div id="f"></div>
-<script type="module">
-import { G } from './src/core/state.js'; import { loadSave as load } from './src/core/save.js'; import { audio, music } from './src/core/audio.js';
-load(); window.room = { audio, music }; const $ = (q) => document.querySelector(q);
-const T = { hub: ['The Lamp Stays Lit', 'The Lamphouse'], wood: ['Under the Drowned Trees', 'The Sunken Wood'], brass: ['Names in the Slag', 'The Brass Necropolis'], abyss: ['What the Water Kept', 'The Tidal Abyss'], groth: ['The Hill Stands Up', 'Bosses of the wood: Hesk, Vesper, Groth'], vharok: ['Furnace Hymn', 'Bosses of the necropolis: Ossuar, Vharok, Cinder and Rime'], orrhal: ['The Drowned Court', 'Bosses of the abyss: Ormgrath, Ygrith, Orrhal'], dawn: ['Lamps Along the Road', 'Victory'], fall: ['One Wick Short', 'Defeat'] };
-const add = (box, t, f) => { const b = document.createElement('button'); b.append(t); b.onclick = () => f(b); $(box).append(b); return b; }, off = () => document.querySelectorAll('#m .on').forEach((e) => e.classList.remove('on')); let hot = false;
-const level = () => { music.target = hot ? 1 : 0.2; G.bosses = [{ maxHp: 1, hp: hot ? 0.1 : 1 }]; $('#calm').classList.toggle('on', !hot); $('#fight').classList.toggle('on', hot); }; level();
-for (const k in T) { const b = add('#m', T[k][0], async (b) => { await audio.start(); music.stop(); music.set(k); level(); off(); b.classList.add('on'); $('#s').textContent = T[k][0]; }), s = document.createElement('small'); s.textContent = T[k][1]; b.append(s); }
-$('#calm').onclick = () => { hot = false; level(); }; $('#fight').onclick = () => { hot = true; level(); }; $('#x').onclick = () => { music.stop(); off(); $('#s').textContent = ''; };
-for (const k of audio.names) add('#f', k, async () => { await audio.start(); for (let i = 0; i < 60 && !audio.loaded; i++) await new Promise((r) => setTimeout(r, 50)); audio.play(k, { gap: 0 }); });
-</script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <title>Lampwright listening room</title>
+  <style>
+    body {
+      background: #0d0a18;
+      color: #eadfca;
+      font:
+        17px/1.5 Georgia,
+        serif;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+      max-width: 900px;
+    }
+    h1 {
+      font-size: 30px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 21px;
+      margin: 32px 0 10px;
+      color: #ffca7a;
+    }
+    p {
+      color: #b9ac98;
+      margin: 6px 0;
+    }
+    button {
+      font: inherit;
+      background: #221a35;
+      color: inherit;
+      border: 1px solid #54426f;
+      border-radius: 6px;
+      padding: 9px 13px;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    button:hover,
+    button:focus-visible {
+      border-color: #ffca7a;
+    }
+    button.on {
+      background: #7a2433;
+      border-color: #ffca7a;
+    }
+    #m button {
+      display: grid;
+      width: 100%;
+      text-align: left;
+      margin: 0 0 8px;
+    }
+    #m small {
+      color: #b9ac98;
+      font-size: 15px;
+    }
+    #f button {
+      margin: 0 6px 8px 0;
+    }
+    .bar {
+      position: sticky;
+      bottom: 0;
+      background: #0d0a18;
+      border-top: 1px solid #54426f;
+      padding: 12px 0;
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+  </style>
+  <h1>Listening room</h1>
+  <p>Choose a piece. "Fight" adds the second layer, the way a fight or a wounded boss does in the game.</p>
+  <h2>Music</h2>
+  <div id="m"></div>
+  <div class="bar">
+    <button id="calm" class="on">Calm</button>
+    <button id="fight">Fight</button>
+    <button id="x">Stop</button>
+    <span id="s"></span>
+  </div>
+  <h2>Sound effects</h2>
+  <p>Each press plays another take.</p>
+  <div id="f"></div>
+  <script type="module">
+    import { G } from './src/core/state.js';
+    import { loadSave as load } from './src/core/save.js';
+    import { audio, music } from './src/core/audio.js';
+    load();
+    window.room = { audio, music };
+    const $ = (q) => document.querySelector(q);
+
+    const T = {
+      hub: ['The Lamp Stays Lit', 'The Lamphouse'],
+      wood: ['Under the Drowned Trees', 'The Sunken Wood'],
+      brass: ['Names in the Slag', 'The Brass Necropolis'],
+      abyss: ['What the Water Kept', 'The Tidal Abyss'],
+      groth: ['The Hill Stands Up', 'Bosses of the wood: Hesk, Vesper, Groth'],
+      vharok: ['Furnace Hymn', 'Bosses of the necropolis: Ossuar, Vharok, Cinder and Rime'],
+      orrhal: ['The Drowned Court', 'Bosses of the abyss: Ormgrath, Ygrith, Orrhal'],
+      dawn: ['Lamps Along the Road', 'Victory'],
+      fall: ['One Wick Short', 'Defeat'],
+    };
+
+    const add = (box, t, f) => {
+      const b = document.createElement('button');
+      b.append(t);
+      b.onclick = () => f(b);
+      $(box).append(b);
+      return b;
+    };
+
+    const off = () => document.querySelectorAll('#m .on').forEach((e) => e.classList.remove('on'));
+    let hot = false;
+
+    const level = () => {
+      music.target = hot ? 1 : 0.2;
+      G.bosses = [{ maxHp: 1, hp: hot ? 0.1 : 1 }];
+      $('#calm').classList.toggle('on', !hot);
+      $('#fight').classList.toggle('on', hot);
+    };
+
+    level();
+
+    for (const k in T) {
+      const b = add('#m', T[k][0], async (b) => {
+        await audio.start();
+        music.stop();
+        music.set(k);
+        level();
+        off();
+        b.classList.add('on');
+        $('#s').textContent = T[k][0];
+      });
+      const s = document.createElement('small');
+      s.textContent = T[k][1];
+      b.append(s);
+    }
+
+    $('#calm').onclick = () => {
+      hot = false;
+      level();
+    };
+    $('#fight').onclick = () => {
+      hot = true;
+      level();
+    };
+    $('#x').onclick = () => {
+      music.stop();
+      off();
+      $('#s').textContent = '';
+    };
+
+    for (const k of audio.names) {
+      add('#f', k, async () => {
+        await audio.start();
+        for (let i = 0; i < 60 && !audio.loaded; i++) await new Promise((r) => setTimeout(r, 50));
+        audio.play(k, { gap: 0 });
+      });
+    }
+  </script>
+</html>

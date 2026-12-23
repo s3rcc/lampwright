@@ -1,2 +1,30 @@
-<!doctype html><meta charset="utf-8"><title>UI forge</title><style>body{margin:0;padding:16px;background:#33263f;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}img{display:block}</style>
-<script type="module">import { bake } from './ui-forge.js'; const q = new URLSearchParams(location.search).get('only'); if (q !== null) { const o = await bake(q ? q.split(',') : null); for (const k in o) { const i = new Image(); i.src = o[k].url; i.width = o[k].w; i.title = k; document.body.append(i); } } window.__THREE_GAME_DIAGNOSTICS__ = { state: { frame: 9 } };</script>
+<!doctype html><meta charset="utf-8" /><title>UI forge</title
+><style>
+  body {
+    margin: 0;
+    padding: 16px;
+    background: #33263f;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  img {
+    display: block;
+  }
+</style>
+<script type="module">
+  import { bake } from './ui-forge.js';
+  const q = new URLSearchParams(location.search).get('only');
+  if (q !== null) {
+    const o = await bake(q ? q.split(',') : null);
+    for (const k in o) {
+      const i = new Image();
+      i.src = o[k].url;
+      i.width = o[k].w;
+      i.title = k;
+      document.body.append(i);
+    }
+  }
+  window.__THREE_GAME_DIAGNOSTICS__ = { state: { frame: 9 } };
+</script>

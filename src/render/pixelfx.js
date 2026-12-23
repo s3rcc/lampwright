@@ -1,4 +1,5 @@
-// Optional pixel-art accents: frames baked from PixelFX (MIT, github.com/patch-gg/pixelfx) drawn as tinted billboards in one instanced call.
+// Optional pixel-art accents: frames baked from PixelFX (MIT, github.com/patch-gg/pixelfx) drawn as tinted
+// billboards in one instanced call.
 import * as THREE from 'three';
 import { fx, Batch, PREMUL } from './fx.js';
 import { SAFE } from './materials.js';
@@ -6,38 +7,198 @@ import { G } from '../core/state.js';
 import { FX, W, H } from './pixelfx-data.js';
 import url from '../assets/pixelfx.png';
 
-// The art is drawn from the side, the camera looks down. A blast reads as a dome on the floor when the middle of its shock circle lies on its floor spot,
-// so SEAT says how many pixels above the origin that middle is, and how wide the circle is: fit() then sizes the art to the area it really hits.
-const SEAT = { boom: [9, 52], plasma: [0, 75], dark: [50, 80], snow: [50, 40], smite: [10, 60], splash: [4, 50], poof: [9, 40], spark: [18, 36] };
+// The art is drawn from the side, the camera looks down. A blast reads as a dome on the floor when the middle
+// of its shock circle lies on its floor spot,
+// so SEAT says how many pixels above the origin that middle is, and how wide the circle is: fit() then sizes
+// the art to the area it really hits.
+const SEAT = {
+  boom: [9, 52],
+  plasma: [0, 75],
+  dark: [50, 80],
+  snow: [50, 40],
+  smite: [10, 60],
+  splash: [4, 50],
+  poof: [9, 40],
+  spark: [18, 36],
+};
+
 const SLOPE = 0.75; // how fast the floor comes nearer going down the screen: 1 / tan(camera pitch)
-const MAX = 48, up = new THREE.Vector3(), right = new THREE.Vector3();
+const MAX = 48;
+const up = new THREE.Vector3();
+const right = new THREE.Vector3();
+
 const mat = new THREE.ShaderMaterial({
-  ...PREMUL, uniforms: { uMap: { value: null } }, side: THREE.DoubleSide,
-  vertexShader: /* glsl */`attribute vec4 iA,iB,iC,iD; varying vec2 vU; varying vec4 vC;
-  void main(){ vC=iC; vU=iD.xy+vec2(position.x*.5+.5,.5-position.y*.5)*iD.zw; vec4 c=viewMatrix*vec4(iA.xyz,1.); c.xy+=iB.xy+position.xy*vec2(iA.w,iB.z); c.z+=iB.w+max(0.,-(iB.y+position.y*iB.z))*${SLOPE}; gl_Position=projectionMatrix*c; }`,
+  ...PREMUL,
+  uniforms: { uMap: { value: null } },
+  side: THREE.DoubleSide,
+  vertexShader: /* glsl */ `
+    attribute vec4 iA, iB, iC, iD;
+    varying vec2 vU;
+    varying vec4 vC;
+    void main() {
+      vC = iC;
+      vU = iD.xy+vec2(position.x*.5+.5, .5-position.y*.5)*iD.zw;
+      vec4 c = viewMatrix*vec4(iA.xyz, 1.);
+      c.xy += iB.xy+position.xy*vec2(iA.w, iB.z);
+      c.z += iB.w+max(0., -(iB.y+position.y*iB.z))*${SLOPE};
+      gl_Position = projectionMatrix*c;
+    }
+  `,
   // R brightness, G coverage, B glow: shade runs dark tint -> tint -> near white, so any colour keeps a hot core
-  fragmentShader: SAFE + /* glsl */`uniform sampler2D uMap; varying vec2 vU; varying vec4 vC;
-  void main(){ vec3 t=texture2D(uMap,vU).rgb; if(t.g+t.b<.03) discard; vec3 c=mix(vC.rgb*vC.rgb*.22+.01,vC.rgb,ss(.12,.62,t.r)); c=mix(c,vC.rgb*.5+.55,ss(.66,.97,t.r)); gl_FragColor=vec4((c*t.g+vC.rgb*t.b*.5)*vC.a,t.g*vC.a); }`,
+  fragmentShader:
+    SAFE +
+    /* glsl */ `
+      uniform sampler2D uMap;
+      varying vec2 vU;
+      varying vec4 vC;
+      void main() {
+        vec3 t = texture2D(uMap, vU).rgb;
+        if (t.g+t.b<.03) discard;
+        vec3 c = mix(vC.rgb*vC.rgb*.22+.01, vC.rgb, ss(.12, .62, t.r));
+        c = mix(c, vC.rgb*.5+.55, ss(.66, .97, t.r));
+        gl_FragColor = vec4((c*t.g+vC.rgb*t.b*.5)*vC.a, t.g*vC.a);
+      }
+    `,
 });
-const CAP = { hit: 2, poof: 4, zap: 4, shatter: 4, dark: 4 }, used = {}; // starts allowed per 90 ms, so a swing through a crowd stays readable
-const live = Array.from({ length: MAX }, () => ({ t: 9, k: null })); let at = 0, batch = null, ready = false, asked = false;
+
+const CAP = { hit: 2, poof: 4, zap: 4, shatter: 4, dark: 4 };
+const used = {}; // starts allowed per 90 ms, so a swing through a crowd stays readable
+const live = Array.from({ length: MAX }, () => ({ t: 9, k: null }));
+let at = 0;
+let batch = null;
+let ready = false;
+let asked = false;
+
 export const pfx = {
-  init(scene) { batch = new Batch(MAX * 2, mat, 5.5); scene.add(batch.mesh); fx.px = (...a) => this.play(...a); fx.fit = (n, r) => Math.min(0.09, Math.max(0.024, (r * 1.1) / (SEAT[n]?.[1] || 46))); this.load(); },
-  /** fetched only while the setting is on, so switching the layer off costs nothing */
-  load() { if (asked || !G.settings.pixelfx) return; asked = true; new THREE.TextureLoader().load(url, (t) => { t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.flipY = false; mat.uniforms.uMap.value = t; ready = true; }, undefined, () => { asked = false; }); },
-  get on() { return ready && G.settings.pixelfx; },
-  /** s: world units per pixel. ang: direction of the hit, mirrors the frame. follow: entity to stick to. Returns whether it played. */
-  play(name, x, y, z, c, s = 0.042, ang, follow) {
-    if (!this.on) { this.load(); return false; } const k = FX[name]; if (!k) return false; if (CAP[name]) { const u = (used[name] ||= { t: -9, n: 0 }); if (G.time - u.t > 0.09 || G.time < u.t) { u.t = G.time; u.n = 0; } if (++u.n > CAP[name]) return false; } const l = live[at = (at + 1) % MAX]; l.k = k; l.sink = SEAT[name]?.[0] || 0; l.t = 0; l.x = x; l.y = y + fx.H(x, z); l.y0 = y; l.z = z; l.c = c; l.s = s; l.fw = follow || null; l.fl = ang !== undefined && right.x * Math.sin(ang) + right.z * Math.cos(ang) < 0; return true;
+  init(scene) {
+    batch = new Batch(MAX * 2, mat, 5.5);
+    scene.add(batch.mesh);
+    fx.px = (...a) => this.play(...a);
+    fx.fit = (n, r) => Math.min(0.09, Math.max(0.024, (r * 1.1) / (SEAT[n]?.[1] || 46)));
+    this.load();
   },
+
+  /** fetched only while the setting is on, so switching the layer off costs nothing */
+  load() {
+    if (asked || !G.settings.pixelfx) return;
+    asked = true;
+    new THREE.TextureLoader().load(
+      url,
+      (t) => {
+        t.magFilter = t.minFilter = THREE.NearestFilter;
+        t.generateMipmaps = false;
+        t.flipY = false;
+        mat.uniforms.uMap.value = t;
+        ready = true;
+      },
+      undefined,
+      () => {
+        asked = false;
+      },
+    );
+  },
+
+  get on() {
+    return ready && G.settings.pixelfx;
+  },
+
+  /**
+   * s: world units per pixel. ang: direction of the hit, mirrors the frame. follow: entity to stick to.
+   * Returns whether it played.
+   */
+  play(name, x, y, z, c, s = 0.042, ang, follow) {
+    if (!this.on) {
+      this.load();
+      return false;
+    }
+    const k = FX[name];
+    if (!k) return false;
+    if (CAP[name]) {
+      const u = (used[name] ||= { t: -9, n: 0 });
+      if (G.time - u.t > 0.09 || G.time < u.t) {
+        u.t = G.time;
+        u.n = 0;
+      }
+      if (++u.n > CAP[name]) return false;
+    }
+    const l = live[(at = (at + 1) % MAX)];
+    l.k = k;
+    l.sink = SEAT[name]?.[0] || 0;
+    l.t = 0;
+    l.x = x;
+    l.y = y + fx.H(x, z);
+    l.y0 = y;
+    l.z = z;
+    l.c = c;
+    l.s = s;
+    l.fw = follow || null;
+    l.fl = ang !== undefined && right.x * Math.sin(ang) + right.z * Math.cos(ang) < 0;
+    return true;
+  },
+
   update(dt, cam) {
-    if (!batch) return; up.setFromMatrixColumn(cam.matrixWorld, 1); right.setFromMatrixColumn(cam.matrixWorld, 0); const a = G.settings.reduced ? 0.6 : 1;
-    if (this.on) for (const l of live) { if (!l.k) continue; const f = l.k.f, i = (l.t / l.k.d * f.length) | 0; l.t += dt; if (i >= f.length) { l.k = l.fw = null; continue; } const [u, v, w, h, ox, oy] = f[i]; if (!w) continue;
-      const s = l.s, m = l.fl ? -1 : 1, e = l.fw, last = f.length - i < 4 ? (f.length - i) / 4 : 1;
-      // above the floor line the art stands up; below it, it lies along the floor. Two halves, so what stands in front of a blast stays in front
-      const X = e ? e.x : l.x, Y = e ? l.y0 + (e.vy || 0) : l.y, Z = e ? e.z : l.z, top = (oy - l.sink) * s, bot = top - h * s, half = (a1, b1) => { const hh = (a1 - b1) / 2, v0 = v + (top - a1) / s, dv = (a1 - b1) / s; batch.push(X, Y, Z, w * s / 2, (w / 2 - ox) * s * m, (a1 + b1) / 2, hh, 1.1, l.c[0], l.c[1], l.c[2], a * last, l.fl ? (u + w) / W : u / W, v0 / H, l.fl ? -w / W : w / W, dv / H); };
-      if (top > 0 && bot < 0) { half(top, 0); half(0, bot); } else half(top, bot); }
+    if (!batch) return;
+    up.setFromMatrixColumn(cam.matrixWorld, 1);
+    right.setFromMatrixColumn(cam.matrixWorld, 0);
+    const a = G.settings.reduced ? 0.6 : 1;
+    if (this.on) {
+      for (const l of live) {
+        if (!l.k) continue;
+        const f = l.k.f;
+        const i = ((l.t / l.k.d) * f.length) | 0;
+        l.t += dt;
+        if (i >= f.length) {
+          l.k = l.fw = null;
+          continue;
+        }
+        const [u, v, w, h, ox, oy] = f[i];
+        if (!w) continue;
+        const s = l.s;
+        const m = l.fl ? -1 : 1;
+        const e = l.fw;
+        const last = f.length - i < 4 ? (f.length - i) / 4 : 1;
+        // above the floor line the art stands up; below it, it lies along the floor. Two halves, so what
+        // stands in front of a blast stays in front
+        const X = e ? e.x : l.x;
+        const Y = e ? l.y0 + (e.vy || 0) : l.y;
+        const Z = e ? e.z : l.z;
+        const top = (oy - l.sink) * s;
+        const bot = top - h * s;
+        const half = (a1, b1) => {
+          const hh = (a1 - b1) / 2;
+          const v0 = v + (top - a1) / s;
+          const dv = (a1 - b1) / s;
+          batch.push(
+            X,
+            Y,
+            Z,
+            (w * s) / 2,
+            (w / 2 - ox) * s * m,
+            (a1 + b1) / 2,
+            hh,
+            1.1,
+            l.c[0],
+            l.c[1],
+            l.c[2],
+            a * last,
+            l.fl ? (u + w) / W : u / W,
+            v0 / H,
+            l.fl ? -w / W : w / W,
+            dv / H,
+          );
+        };
+        if (top > 0 && bot < 0) {
+          half(top, 0);
+          half(0, bot);
+        } else {
+          half(top, bot);
+        }
+      }
+    }
     batch.flush();
   },
-  clear() { for (const l of live) l.k = l.fw = null; },
+
+  clear() {
+    for (const l of live) l.k = l.fw = null;
+  },
 };

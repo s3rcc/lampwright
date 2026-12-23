@@ -2,75 +2,427 @@ import { G } from './state.js';
 import { rand, clamp } from './utils.js';
 import lib from '../audio/library.json';
 
-// Everything heard is a recording: see tools/audio. Files are fetched when a place needs them and decoded when they are about to play.
-let ctx = null, sheet = null, skew = 0; const raw = new Map(), last = {}, live = {}; let voices = 0;
-const fetched = (f) => { if (!raw.has(f)) raw.set(f, fetch(`${import.meta.env.BASE_URL}audio/${f}.mp3`).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); }).catch((e) => { raw.delete(f); throw e; })); return raw.get(f); };
-const ahead = (l) => l.forEach((f) => fetched(f).catch(() => {})), decode = async (f) => ctx.decodeAudioData((await fetched(f)).slice(0));
-const KEYED = new Set(['bell', 'battle', 'rage', 'pickup', 'ready', 'boon', 'heal', 'clear', 'uiOk', 'uiNo']); // harp, glass and bells, played in D: they follow the key of the music
+// Everything heard is a recording: see tools/audio. Files are fetched when a place needs them and decoded
+// when they are about to play.
+let ctx = null;
+let sheet = null;
+let skew = 0;
+const raw = new Map();
+const last = {};
+const live = {};
+let voices = 0;
+
+const fetched = (f) => {
+  if (!raw.has(f)) {
+    raw.set(
+      f,
+      fetch(`${import.meta.env.BASE_URL}audio/${f}.mp3`)
+        .then((r) => {
+          if (!r.ok) throw new Error(f + ' ' + r.status);
+          return r.arrayBuffer();
+        })
+        .catch((e) => {
+          raw.delete(f);
+          throw e;
+        }),
+    );
+  }
+  return raw.get(f);
+};
+
+const ahead = (l) => l.forEach((f) => fetched(f).catch(() => {}));
+const decode = async (f) => ctx.decodeAudioData((await fetched(f)).slice(0));
+// harp, glass and bells, played in D: they follow the key of the music
+const KEYED = new Set(['bell', 'battle', 'rage', 'pickup', 'ready', 'boon', 'heal', 'clear', 'uiOk', 'uiNo']);
+
 // these push the music back: [to, seconds]. Blows do it for an instant, which is what makes them land over a loud band
-const HEAVY = { nova: [0.4, 1], death: [0.35, 1.4], roar: [0.5, 0.9], rage: [0.35, 1.1], boon: [0.6, 1.1], clear: [0.5, 1.3], battle: [0.5, 0.45], wave: [0.7, 0.3], kill: [0.5, 0.4], boom: [0.6, 0.35], slam: [0.66, 0.3], hurt: [0.6, 0.35], crit: [0.74, 0.2], hitH: [0.72, 0.18], beam: [0.7, 0.5], bell: [0.75, 0.7] };
+const HEAVY = {
+  nova: [0.4, 1],
+  death: [0.35, 1.4],
+  roar: [0.5, 0.9],
+  rage: [0.35, 1.1],
+  boon: [0.6, 1.1],
+  clear: [0.5, 1.3],
+  battle: [0.5, 0.45],
+  wave: [0.7, 0.3],
+  kill: [0.5, 0.4],
+  boom: [0.6, 0.35],
+  slam: [0.66, 0.3],
+  hurt: [0.6, 0.35],
+  crit: [0.74, 0.2],
+  hitH: [0.72, 0.18],
+  beam: [0.7, 0.5],
+  bell: [0.75, 0.7],
+};
+
 const SCALE = [0, 2, 5, 7, 12]; // safe against any chord, major or minor
-const snap = (p) => { const s = 12 * Math.log2(p), o = Math.floor(s / 12) * 12, r = s - o; return o + SCALE.reduce((a, b) => (Math.abs(b - r) < Math.abs(a - r) ? b : a)); };
-const curve = (v) => v * v, ease = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }; // a slider the ear hears as even
+
+const snap = (p) => {
+  const s = 12 * Math.log2(p);
+  const o = Math.floor(s / 12) * 12;
+  const r = s - o;
+  return o + SCALE.reduce((a, b) => (Math.abs(b - r) < Math.abs(a - r) ? b : a));
+};
+
+const curve = (v) => v * v;
+
+const ease = (a, b, x) => {
+  const k = clamp((x - a) / (b - a), 0, 1);
+  return k * k * (3 - 2 * k);
+}; // a slider the ear hears as even
+
 /** a small stone room for sounds that happen at a distance */
-const stone = () => { const n = Math.round(ctx.sampleRate * 0.7), b = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const x = b.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const t = i / ctx.sampleRate; y += (Math.random() * 2 - 1 - y) * (0.7 * Math.exp(-t * 5) + 0.08); x[i] = t < 0.008 ? 0 : y * Math.exp(-t * 8.5); } } return b; };
+const stone = () => {
+  const n = Math.round(ctx.sampleRate * 0.7);
+  const b = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const x = b.getChannelData(c);
+    let y = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / ctx.sampleRate;
+      y += (Math.random() * 2 - 1 - y) * (0.7 * Math.exp(-t * 5) + 0.08);
+      x[i] = t < 0.008 ? 0 : y * Math.exp(-t * 8.5);
+    }
+  }
+  return b;
+};
 
 export const audio = {
-  ready: false, place: null, names: Object.keys(lib.fx), get loaded() { return !!sheet; },
-  async start() {
-    if (ctx) { if (ctx.state === 'suspended' && !document.hidden) ctx.resume(); return; }
-    try { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); } catch { return; }
-    const gain = (to, v = 1) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }, comp = (th, ra, at, re, kn) => { const c = ctx.createDynamicsCompressor(); c.threshold.value = th; c.ratio.value = ra; c.attack.value = at; c.release.value = re; c.knee.value = kn; return c; };
-    const glue = comp(-16, 1.8, 0.015, 0.25, 12), limit = comp(-4, 20, 0.001, 0.09, 0); this.master = gain(null); this.post = gain(ctx.destination, 0.8); this.master.connect(glue).connect(limit).connect(this.post);
-    this.sfxBus = gain(this.master); this.airBus = gain(this.master); this.duck = gain(this.master); this.push = gain(this.duck); this.musLP = ctx.createBiquadFilter(); this.musLP.type = 'lowpass'; this.musLP.Q.value = 0.4; this.musLP.frequency.value = 18000; this.musLP.connect(this.push); this.musBus = gain(this.musLP);
-    this.room = ctx.createConvolver(); this.room.buffer = stone(); this.room.connect(this.sfxBus); this.rev = gain(this.room);
-    this.volumes(); this.ready = true; if (this.place) this.air(this.place); music.boot();
-    try { const b = await decode('fx'), x = b.getChannelData(0), n = Math.round(b.sampleRate * lib.click * 2); let k = 0; for (let i = 0; i < n; i++) if (Math.abs(x[i]) > Math.abs(x[k])) k = i; skew = Math.abs(x[k]) > 0.2 ? k / b.sampleRate - lib.click : 0; sheet = b; raw.delete('fx'); } catch { /* the game plays on without effects */ }
+  ready: false,
+  place: null,
+  names: Object.keys(lib.fx),
+  get loaded() {
+    return !!sheet;
   },
-  volumes() { if (!ctx) return; const s = G.settings, t = ctx.currentTime, to = (g, v) => g.gain.setTargetAtTime(v, t, 0.02); to(this.master, curve(s.master) * 1.5); to(this.sfxBus, curve(s.sfx) * 1.9); to(this.airBus, curve(s.sfx) * 1.7); to(this.musBus, curve(s.music) * 2.5); },
+
+  async start() {
+    if (ctx) {
+      if (ctx.state === 'suspended' && !document.hidden) ctx.resume();
+      return;
+    }
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    } catch {
+      return;
+    }
+    const gain = (to, v = 1) => {
+      const g = ctx.createGain();
+      g.gain.value = v;
+      if (to) g.connect(to);
+      return g;
+    };
+    const comp = (th, ra, at, re, kn) => {
+      const c = ctx.createDynamicsCompressor();
+      c.threshold.value = th;
+      c.ratio.value = ra;
+      c.attack.value = at;
+      c.release.value = re;
+      c.knee.value = kn;
+      return c;
+    };
+    const glue = comp(-16, 1.8, 0.015, 0.25, 12);
+    const limit = comp(-4, 20, 0.001, 0.09, 0);
+    this.master = gain(null);
+    this.post = gain(ctx.destination, 0.8);
+    this.master.connect(glue).connect(limit).connect(this.post);
+    this.sfxBus = gain(this.master);
+    this.airBus = gain(this.master);
+    this.duck = gain(this.master);
+    this.push = gain(this.duck);
+    this.musLP = ctx.createBiquadFilter();
+    this.musLP.type = 'lowpass';
+    this.musLP.Q.value = 0.4;
+    this.musLP.frequency.value = 18000;
+    this.musLP.connect(this.push);
+    this.musBus = gain(this.musLP);
+    this.room = ctx.createConvolver();
+    this.room.buffer = stone();
+    this.room.connect(this.sfxBus);
+    this.rev = gain(this.room);
+    this.volumes();
+    this.ready = true;
+    if (this.place) this.air(this.place);
+    music.boot();
+    try {
+      const b = await decode('fx');
+      const x = b.getChannelData(0);
+      const n = Math.round(b.sampleRate * lib.click * 2);
+      let k = 0;
+      for (let i = 0; i < n; i++) if (Math.abs(x[i]) > Math.abs(x[k])) k = i;
+      skew = Math.abs(x[k]) > 0.2 ? k / b.sampleRate - lib.click : 0;
+      sheet = b;
+      raw.delete('fx');
+    } catch {
+      /* the game plays on without effects */
+    }
+  },
+
+  volumes() {
+    if (!ctx) return;
+    const s = G.settings;
+    const t = ctx.currentTime;
+    const to = (g, v) => g.gain.setTargetAtTime(v, t, 0.02);
+    to(this.master, curve(s.master) * 1.5);
+    to(this.sfxBus, curve(s.sfx) * 1.9);
+    to(this.airBus, curve(s.sfx) * 1.7);
+    to(this.musBus, curve(s.music) * 2.5);
+  },
+
   /** play(name, {v, p, pan, x, z, rv}) */
   play(name, o = {}) {
-    const l = lib.fx[name]; if (!this.ready || !sheet || !l) return; const t = ctx.currentTime; if (t - (last[name] || -1) < (o.gap ?? 0.035) || (live[name] || 0) > 4 || voices > 36) return; last[name] = t; live[name] = (live[name] || 0) + 1; voices++;
-    const s = ctx.createBufferSource(), g = ctx.createGain(); let i = (Math.random() * l.length) | 0; if (l.length > 1 && i === l.i) i = (i + 1) % l.length; l.i = i; s.buffer = sheet; const tuned = KEYED.has(name);
-    s.playbackRate.value = tuned ? Math.pow(2, (snap(o.p || 1) + music.key) / 12) : (o.p || 1) * rand(0.95, 1.05); let v = (o.v ?? 1) * (tuned ? 1 : rand(0.86, 1.1)), out = g; s.connect(g);
-    if (o.x !== undefined && G.player) { const dx = o.x - G.player.x, dz = o.z - G.player.z; v /= 1 + Math.max(0, Math.hypot(dx, dz) - 7) * 0.055; if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = clamp((dx - dz) * 0.05, -0.75, 0.75); g.connect(p); out = p; } }
-    g.gain.value = v; out.connect(this.sfxBus); const rv = o.rv ?? (o.x !== undefined ? 0.22 : 0); let r = null; if (rv) { r = ctx.createGain(); r.gain.value = rv; out.connect(r).connect(this.rev); } const h = HEAVY[name]; if (h && v > 0.45) this.dip(1 - (1 - h[0]) * Math.min(1, v), h[1]);
-    s.onended = () => { live[name]--; voices--; g.disconnect(); if (out !== g) out.disconnect(); r?.disconnect(); }; s.start(0, l[i][0] + skew, l[i][1]);
+    const l = lib.fx[name];
+    if (!this.ready || !sheet || !l) return;
+    const t = ctx.currentTime;
+    if (t - (last[name] || -1) < (o.gap ?? 0.035) || (live[name] || 0) > 4 || voices > 36) return;
+    last[name] = t;
+    live[name] = (live[name] || 0) + 1;
+    voices++;
+    const s = ctx.createBufferSource();
+    const g = ctx.createGain();
+    let i = (Math.random() * l.length) | 0;
+    if (l.length > 1 && i === l.i) i = (i + 1) % l.length;
+    l.i = i;
+    s.buffer = sheet;
+    const tuned = KEYED.has(name);
+    s.playbackRate.value = tuned ? Math.pow(2, (snap(o.p || 1) + music.key) / 12) : (o.p || 1) * rand(0.95, 1.05);
+    let v = (o.v ?? 1) * (tuned ? 1 : rand(0.86, 1.1));
+    let out = g;
+    s.connect(g);
+    if (o.x !== undefined && G.player) {
+      const dx = o.x - G.player.x;
+      const dz = o.z - G.player.z;
+      v /= 1 + Math.max(0, Math.hypot(dx, dz) - 7) * 0.055;
+      if (ctx.createStereoPanner) {
+        const p = ctx.createStereoPanner();
+        p.pan.value = clamp((dx - dz) * 0.05, -0.75, 0.75);
+        g.connect(p);
+        out = p;
+      }
+    }
+    g.gain.value = v;
+    out.connect(this.sfxBus);
+    const rv = o.rv ?? (o.x !== undefined ? 0.22 : 0);
+    let r = null;
+    if (rv) {
+      r = ctx.createGain();
+      r.gain.value = rv;
+      out.connect(r).connect(this.rev);
+    }
+    const h = HEAVY[name];
+    if (h && v > 0.45) this.dip(1 - (1 - h[0]) * Math.min(1, v), h[1]);
+    s.onended = () => {
+      live[name]--;
+      voices--;
+      g.disconnect();
+      if (out !== g) out.disconnect();
+      r?.disconnect();
+    };
+    s.start(0, l[i][0] + skew, l[i][1]);
   },
+
   /** push the music back for a moment so a big sound has room */
-  dip(to = 0.6, sec = 0.22) { if (!ctx || !this.ready) return; const t = ctx.currentTime, g = this.push.gain; if (t < this.dipT && to > this.dipV) return; this.dipT = t + sec; this.dipV = to; g.cancelScheduledValues(t); g.setTargetAtTime(to, t, 0.015); g.setTargetAtTime(1, t + sec * 0.45, sec * 0.35); },
-  duckTo(v, f = 18000, tc = 0.3) { if (!ctx) return; this.duck.gain.setTargetAtTime(v, ctx.currentTime, tc); this.musLP.frequency.setTargetAtTime(f, ctx.currentTime, tc); },
+  dip(to = 0.6, sec = 0.22) {
+    if (!ctx || !this.ready) return;
+    const t = ctx.currentTime;
+    const g = this.push.gain;
+    if (t < this.dipT && to > this.dipV) return;
+    this.dipT = t + sec;
+    this.dipV = to;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(to, t, 0.015);
+    g.setTargetAtTime(1, t + sec * 0.45, sec * 0.35);
+  },
+
+  duckTo(v, f = 18000, tc = 0.3) {
+    if (!ctx) return;
+    this.duck.gain.setTargetAtTime(v, ctx.currentTime, tc);
+    this.musLP.frequency.setTargetAtTime(f, ctx.currentTime, tc);
+  },
+
   /** the background air of a place, crossfaded */
   async air(name) {
-    this.place = name; if (!this.ready || this.airName === name || !lib.beds[name]) return; this.airName = name; let b; try { b = await decode('bed_' + name); } catch { if (this.airName === name) this.airName = null; return; } if (this.airName !== name) return;
-    const t = ctx.currentTime, old = this.airNode; if (old) { old.g.gain.setTargetAtTime(0, t, 0.5); old.s.stop(t + 4); } const g = ctx.createGain(), s = loop(b, lib.beds[name], g); g.gain.value = 0; g.gain.setTargetAtTime(1, t, 0.8); g.connect(this.airBus); s.start(t, lib.pre + rand(0, lib.beds[name] - 1)); s.onended = () => g.disconnect(); this.airNode = { s, g };
+    this.place = name;
+    if (!this.ready || this.airName === name || !lib.beds[name]) return;
+    this.airName = name;
+    let b;
+    try {
+      b = await decode('bed_' + name);
+    } catch {
+      if (this.airName === name) this.airName = null;
+      return;
+    }
+    if (this.airName !== name) return;
+    const t = ctx.currentTime;
+    const old = this.airNode;
+    if (old) {
+      old.g.gain.setTargetAtTime(0, t, 0.5);
+      old.s.stop(t + 4);
+    }
+    const g = ctx.createGain();
+    const s = loop(b, lib.beds[name], g);
+    g.gain.value = 0;
+    g.gain.setTargetAtTime(1, t, 0.8);
+    g.connect(this.airBus);
+    s.start(t, lib.pre + rand(0, lib.beds[name] - 1));
+    s.onended = () => g.disconnect();
+    this.airNode = { s, g };
   },
 };
+
 /** a file that carries a little of its own end in front: any window of the loop's length has no seam */
-const loop = (b, len, to) => { const s = ctx.createBufferSource(); s.buffer = b; if (len) { s.loop = true; s.loopStart = lib.pre; s.loopEnd = lib.pre + len; } s.connect(to); return s; };
+const loop = (b, len, to) => {
+  const s = ctx.createBufferSource();
+  s.buffer = b;
+  if (len) {
+    s.loop = true;
+    s.loopStart = lib.pre;
+    s.loopEnd = lib.pre + len;
+  }
+  s.connect(to);
+  return s;
+};
 
 // ---------------------------------------------------------------- music
-// One piece for each place and one for the bosses of each realm. A piece has a layer that always plays and one that joins for the fight, or when a boss is half beaten.
-const BOSS = { hesk: 'boss_wood', vesper: 'boss_wood', groth: 'boss_wood', ossuar: 'boss_brass', vharok: 'boss_brass', twins: 'boss_brass', ormgrath: 'boss_abyss', ygrith: 'boss_abyss', orrhal: 'boss_abyss' };
-const SONG = (id) => lib.songs[BOSS[id] || id], WITH = { hub: ['fall', 'wood'], wood: ['boss_wood'], brass: ['boss_brass'], abyss: ['boss_abyss', 'dawn'] }; // what comes next is fetched early
+// One piece for each place and one for the bosses of each realm. A piece has a layer that always plays and
+// one that joins for the fight, or when a boss is half beaten.
+const BOSS = {
+  hesk: 'boss_wood',
+  vesper: 'boss_wood',
+  groth: 'boss_wood',
+  ossuar: 'boss_brass',
+  vharok: 'boss_brass',
+  twins: 'boss_brass',
+  ormgrath: 'boss_abyss',
+  ygrith: 'boss_abyss',
+  orrhal: 'boss_abyss',
+};
+
+const SONG = (id) => lib.songs[BOSS[id] || id];
+
+const WITH = {
+  hub: ['fall', 'wood'],
+  wood: ['boss_wood'],
+  brass: ['boss_brass'],
+  abyss: ['boss_abyss', 'dawn'],
+}; // what comes next is fetched early
+
 export const music = {
-  song: null, want: null, inten: 0, target: 0, cur: null, key: 0, names: [...Object.keys(lib.songs).filter((k) => !k.startsWith('boss')), ...Object.keys(BOSS)],
-  boot() { setInterval(() => this.tick(), 60); if (this.want) this.open(this.want); },
-  /** ask for a song. The old one plays until the new one is ready */
-  set(id) { if (!SONG(id) || this.want === id) return; this.want = id; if (lib.beds[id]) audio.air(id); ahead(SONG(id).files); if (audio.ready) this.open(id); },
-  async open(id) {
-    const S = SONG(id); let bufs; try { bufs = await Promise.all(S.files.map(decode)); } catch { if (this.want === id) this.want = null; return; } if (this.want !== id || this.song === id) return;
-    const had = !!this.cur, t = ctx.currentTime + (had ? 0.35 : 0.08), boss = !!BOSS[id]; this.cur?.fade(boss ? 0.5 : 1.4); this.song = id; this.key = S.key; if (boss) this.inten = 0.8;
-    const out = ctx.createGain(); out.gain.value = S.gain; const parts = bufs.map((b) => { const g = ctx.createGain(); g.gain.value = 0; g.connect(out); const s = loop(b, S.len, g); s.start(t, S.once ? 0 : lib.pre); return { s, g }; }); out.connect(audio.musBus);
-    const me = this.cur = { boss, parts, dead: false, fade(sec) { const n = ctx.currentTime; this.dead = true; out.gain.setValueAtTime(S.gain, n); out.gain.linearRampToValueAtTime(0, n + sec); parts.forEach((p) => p.s.stop(n + sec + 0.05)); } }; this.mix(true);
-    parts[0].s.onended = () => { out.disconnect(); if (this.cur === me && !me.dead) this.cur = this.song = this.want = null; }; ahead((WITH[id] || []).flatMap((k) => lib.songs[k].files)); const keep = new Set(['fall', id, ...(WITH[id] || [])].flatMap((k) => SONG(k).files)); for (const f of raw.keys()) if (!f.startsWith('bed') && f !== 'fx' && !keep.has(f)) raw.delete(f);
+  song: null,
+  want: null,
+  inten: 0,
+  target: 0,
+  cur: null,
+  key: 0,
+  names: [...Object.keys(lib.songs).filter((k) => !k.startsWith('boss')), ...Object.keys(BOSS)],
+
+  boot() {
+    setInterval(() => this.tick(), 60);
+    if (this.want) this.open(this.want);
   },
-  stop() { this.want = null; this.cur?.fade(0.7); this.cur = this.song = null; },
-  /** how much of the fight layer is heard now. The calm layer steps back behind it; the last wave, an elite or a guardian pushes it a little further */
-  mix(now) { const c = this.cur; if (!c) return; const f = c.parts[1] ? (c.boss ? ease(0.82, 1, this.inten) : ease(0.35, 0.75, this.inten)) : 0, set = (p, v) => { if (now) p.g.gain.value = v; else p.g.gain.setTargetAtTime(v, ctx.currentTime, 0.12); }; set(c.parts[0], !c.parts[1] ? 1 : c.boss ? 1 - 0.18 * f : 1.25 - 0.6 * f); if (c.parts[1]) set(c.parts[1], c.boss ? f * 0.85 : f * (0.9 + 0.2 * ease(0.8, 1, this.inten))); },
+
+  /** ask for a song. The old one plays until the new one is ready */
+  set(id) {
+    if (!SONG(id) || this.want === id) return;
+    this.want = id;
+    if (lib.beds[id]) audio.air(id);
+    ahead(SONG(id).files);
+    if (audio.ready) this.open(id);
+  },
+
+  async open(id) {
+    const S = SONG(id);
+    let bufs;
+    try {
+      bufs = await Promise.all(S.files.map(decode));
+    } catch {
+      if (this.want === id) this.want = null;
+      return;
+    }
+    if (this.want !== id || this.song === id) return;
+    const had = !!this.cur;
+    const t = ctx.currentTime + (had ? 0.35 : 0.08);
+    const boss = !!BOSS[id];
+    this.cur?.fade(boss ? 0.5 : 1.4);
+    this.song = id;
+    this.key = S.key;
+    if (boss) this.inten = 0.8;
+    const out = ctx.createGain();
+    out.gain.value = S.gain;
+    const parts = bufs.map((b) => {
+      const g = ctx.createGain();
+      g.gain.value = 0;
+      g.connect(out);
+      const s = loop(b, S.len, g);
+      s.start(t, S.once ? 0 : lib.pre);
+      return { s, g };
+    });
+    out.connect(audio.musBus);
+    const me = (this.cur = {
+      boss,
+      parts,
+      dead: false,
+
+      fade(sec) {
+        const n = ctx.currentTime;
+        this.dead = true;
+        out.gain.setValueAtTime(S.gain, n);
+        out.gain.linearRampToValueAtTime(0, n + sec);
+        parts.forEach((p) => p.s.stop(n + sec + 0.05));
+      },
+    });
+    this.mix(true);
+    parts[0].s.onended = () => {
+      out.disconnect();
+      if (this.cur === me && !me.dead) this.cur = this.song = this.want = null;
+    };
+    ahead((WITH[id] || []).flatMap((k) => lib.songs[k].files));
+    const keep = new Set(['fall', id, ...(WITH[id] || [])].flatMap((k) => SONG(k).files));
+    for (const f of raw.keys()) if (!f.startsWith('bed') && f !== 'fx' && !keep.has(f)) raw.delete(f);
+  },
+
+  stop() {
+    this.want = null;
+    this.cur?.fade(0.7);
+    this.cur = this.song = null;
+  },
+
+  /**
+   * how much of the fight layer is heard now. The calm layer steps back behind it; the last wave, an elite or
+   * a guardian pushes it a little further
+   */
+  mix(now) {
+    const c = this.cur;
+    if (!c) return;
+    const f = c.parts[1] ? (c.boss ? ease(0.82, 1, this.inten) : ease(0.35, 0.75, this.inten)) : 0;
+    const set = (p, v) => {
+      if (now) {
+        p.g.gain.value = v;
+      } else {
+        p.g.gain.setTargetAtTime(v, ctx.currentTime, 0.12);
+      }
+    };
+    set(c.parts[0], !c.parts[1] ? 1 : c.boss ? 1 - 0.18 * f : 1.25 - 0.6 * f);
+    if (c.parts[1]) set(c.parts[1], c.boss ? f * 0.85 : f * (0.9 + 0.2 * ease(0.8, 1, this.inten)));
+  },
+
   tick() {
-    if (!this.cur || ctx.state !== 'running') return; const now = ctx.currentTime, dt = Math.min(0.2, now - (this.at || now)); this.at = now; let goal = this.target; if (this.cur.boss) { const b = G.bosses?.filter((e) => e.maxHp && !e.dead); goal = b?.length && b.every((e) => e.hp < e.maxHp * 0.5) ? 1 : 0.8; if (goal === 1 && !this.cur.raged) { this.cur.raged = true; audio.play('rage'); } }
-    const was = this.inten; this.inten += clamp(goal - was, -0.25 * dt, 2.4 * dt); if (this.inten !== was) this.mix();
+    if (!this.cur || ctx.state !== 'running') return;
+    const now = ctx.currentTime;
+    const dt = Math.min(0.2, now - (this.at || now));
+    this.at = now;
+    let goal = this.target;
+    if (this.cur.boss) {
+      const b = G.bosses?.filter((e) => e.maxHp && !e.dead);
+      goal = b?.length && b.every((e) => e.hp < e.maxHp * 0.5) ? 1 : 0.8;
+      if (goal === 1 && !this.cur.raged) {
+        this.cur.raged = true;
+        audio.play('rage');
+      }
+    }
+    const was = this.inten;
+    this.inten += clamp(goal - was, -0.25 * dt, 2.4 * dt);
+    if (this.inten !== was) this.mix();
   },
 };
+
 ahead(['fx', 'hub', 'bed_hub', 'fall']);

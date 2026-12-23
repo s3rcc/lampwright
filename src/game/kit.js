@@ -1,4 +1,5 @@
-// The words every hero's moves are written in. Moves are coroutines on the player: strike a pose, wait, hit something, wait.
+// The words every hero's moves are written in. Moves are coroutines on the player: strike a pose, wait, hit
+// something, wait.
 import { G } from '../core/state.js';
 import { fx } from '../render/fx.js';
 import { audio } from '../core/audio.js';
@@ -7,50 +8,208 @@ import { C, hitArc, hitCircle, shoot, zone, nearest, alive } from './combat.js';
 
 /** techniques learned in this run */
 export const T = (p) => p.tmp;
-export function* w(p, t) { let k = 0; while (k < t) { k += G.dt * p.aspd; yield; } }
+
+export function* w(p, t) {
+  let k = 0;
+  while (k < t) {
+    k += G.dt * p.aspd;
+    yield;
+  }
+}
+
 export const col = (p, s) => p.slotCol[s] || p.col;
-export const face = (p) => { p.yaw = p.aim; };
+
+export const face = (p) => {
+  p.yaw = p.aim;
+};
+
 /** swing visuals + hit */
 export function swing(p, o) {
-  const a = p.yaw + (o.off || 0), c = col(p, o.src || 'attack'), f = o.fwd ?? 0.3, x = p.x + Math.sin(a) * f, z = p.z + Math.cos(a) * f, sz = 1 + p.st.reach;
-  fx.slash({ x, z, y: o.y ?? 1.05, ang: a, arc: o.arc * 1.12, r0: (o.r0 ?? 0.5) * sz, r1: o.r * sz, c, dir: o.dir || 1, d: o.d ?? 0.24, tilt: o.tilt || 0, roll: o.roll || 0, follow: p, a: o.a ?? 1.1 }); fx.light(x + Math.sin(a), 1.2, z + Math.cos(a), c, 4.5, 0.16, 1.6);
+  const a = p.yaw + (o.off || 0);
+  const c = col(p, o.src || 'attack');
+  const f = o.fwd ?? 0.3;
+  const x = p.x + Math.sin(a) * f;
+  const z = p.z + Math.cos(a) * f;
+  const sz = 1 + p.st.reach;
+  fx.slash({
+    x,
+    z,
+    y: o.y ?? 1.05,
+    ang: a,
+    arc: o.arc * 1.12,
+    r0: (o.r0 ?? 0.5) * sz,
+    r1: o.r * sz,
+    c,
+    dir: o.dir || 1,
+    d: o.d ?? 0.24,
+    tilt: o.tilt || 0,
+    roll: o.roll || 0,
+    follow: p,
+    a: o.a ?? 1.1,
+  });
+  fx.light(x + Math.sin(a), 1.2, z + Math.cos(a), c, 4.5, 0.16, 1.6);
   audio.play(o.snd || 'swing1', { v: o.v ?? 0.5, p: o.p || 1 });
-  return hitArc(x, z, a, o.arc, o.r * sz, o.dmg, o.src || 'attack', { pc: o.pc ?? 1, kb: o.kb, heavy: o.heavy, om: o.om, crit: o.crit, snd: o.hs, stag: o.stag });
+  return hitArc(x, z, a, o.arc, o.r * sz, o.dmg, o.src || 'attack', {
+    pc: o.pc ?? 1,
+    kb: o.kb,
+    heavy: o.heavy,
+    om: o.om,
+    crit: o.crit,
+    snd: o.hs,
+    stag: o.stag,
+  });
 }
-export const bolt = (p, o) => shoot({ x: p.x + Math.sin(p.yaw + (o.off || 0)) * 0.9, z: p.z + Math.cos(p.yaw + (o.off || 0)) * 0.9, ang: p.yaw + (o.off || 0), c: col(p, o.src || 'attack'), ...o });
-export const pose = (p, f, rate = 26) => { p.pose = f; p.poseRate = rate; };
+
+export const bolt = (p, o) =>
+  shoot({
+    x: p.x + Math.sin(p.yaw + (o.off || 0)) * 0.9,
+    z: p.z + Math.cos(p.yaw + (o.off || 0)) * 0.9,
+    ang: p.yaw + (o.off || 0),
+    c: col(p, o.src || 'attack'),
+    ...o,
+  });
+
+export const pose = (p, f, rate = 26) => {
+  p.pose = f;
+  p.poseRate = rate;
+};
+
 // ------------------------------------------------------------ fighting stances
 /** two hands on one long weapon */
-export const both = (tw, ax, wx, lean = 0.12, z = 0.3, roll = 0) => (r) => { r.set('torso', lean, tw, 0); r.set('head', -lean * 0.5, -tw * 0.7, 0); r.set('armR', ax, 0, z); r.set('foreR', -0.35); r.set('armL', ax + 0.1, 0, -z); r.set('foreL', -0.4); r.set('wR', wx, 0, roll); r.set('legL', -0.5); r.set('legR', 0.55); r.set('shinR', 0.4); };
-/** a weapon in each hand: [arm, spread, forearm, wrist] */
-export const duo = (l, rr, tw = 0, lean = 0.2) => (r) => { r.set('torso', lean, tw, 0); r.set('armR', rr[0], 0, rr[1] || 0); r.set('foreR', rr[2] ?? -0.1); r.set('wR', rr[3] ?? 1.5); r.set('armL', l[0], 0, l[1] || 0); r.set('foreL', l[2] ?? -0.1); r.set('wL', l[3] ?? 1.5); r.set('legL', -0.45); r.set('legR', 0.5); r.set('shinR', 0.4); };
-/** on top of another stance: knees bent, weight low */
-export const low = (f, k = 0.18) => (r, p) => { f(r, p); r.pos('hips', 0, -k, 0); r.set('legL', -0.95, 0, 0.12); r.set('shinL', 1.15); r.set('legR', 0.35, 0, -0.12); r.set('shinR', 1.05); };
+export const both =
+  (tw, ax, wx, lean = 0.12, z = 0.3, roll = 0) =>
+  (r) => {
+    r.set('torso', lean, tw, 0);
+    r.set('head', -lean * 0.5, -tw * 0.7, 0);
+    r.set('armR', ax, 0, z);
+    r.set('foreR', -0.35);
+    r.set('armL', ax + 0.1, 0, -z);
+    r.set('foreL', -0.4);
+    r.set('wR', wx, 0, roll);
+    r.set('legL', -0.5);
+    r.set('legR', 0.55);
+    r.set('shinR', 0.4);
+  };
 
-// ------------------------------------------------------------ the Cast: whatever a hero sets down, the stars treat it as their lantern
+/** a weapon in each hand: [arm, spread, forearm, wrist] */
+export const duo =
+  (l, rr, tw = 0, lean = 0.2) =>
+  (r) => {
+    r.set('torso', lean, tw, 0);
+    r.set('armR', rr[0], 0, rr[1] || 0);
+    r.set('foreR', rr[2] ?? -0.1);
+    r.set('wR', rr[3] ?? 1.5);
+    r.set('armL', l[0], 0, l[1] || 0);
+    r.set('foreL', l[2] ?? -0.1);
+    r.set('wL', l[3] ?? 1.5);
+    r.set('legL', -0.45);
+    r.set('legR', 0.5);
+    r.set('shinR', 0.4);
+  };
+
+/** on top of another stance: knees bent, weight low */
+export const low =
+  (f, k = 0.18) =>
+  (r, p) => {
+    f(r, p);
+    r.pos('hips', 0, -k, 0);
+    r.set('legL', -0.95, 0, 0.12);
+    r.set('shinL', 1.15);
+    r.set('legR', 0.35, 0, -0.12);
+    r.set('shinR', 1.05);
+  };
+
+// -------------------------------------------- the Cast: whatever a hero sets down, the stars treat it as their lantern
 /** o: x, z, r, dmg, every, dur, kb, c, hold (snares), draw(z, k, a, c, R), tick(z), end(z), move(z, dt) */
 export function lamp(p, o) {
-  const S = p.st, R = o.r * (1 + S.castR), c = p.slotCol.cast || o.c || p.col; if (p.lantern) p.lantern.kill = true;
-  const me = zone({ x: o.x, z: o.z, r: R, own: 0, dur: (o.dur ?? 4.2) + S.castDur, every: (o.every ?? 0.5) / (1 + S.castRate), move: o.move,
+  const S = p.st;
+  const R = o.r * (1 + S.castR);
+  const c = p.slotCol.cast || o.c || p.col;
+  if (p.lantern) p.lantern.kill = true;
+  const me = zone({
+    x: o.x,
+    z: o.z,
+    r: R,
+    own: 0,
+    dur: (o.dur ?? 4.2) + S.castDur,
+    every: (o.every ?? 0.5) / (1 + S.castRate),
+    move: o.move,
+
     draw: (z, k, a) => {
-      o.draw?.(z, k, a, c, R); for (const e of G.enemies) if (alive(e) && hypot(e.x - z.x, e.z - z.z) < R + e.r) { if (o.hold !== false) e.snare = 0.15; if (S.castVuln) e.vuln = Math.max(e.vuln || 0, 0.2); }
-      if (S.castFollow && !o.move) { const n = nearest(z.x, z.z, 8); if (n) { const an = angOf(n.x - z.x, n.z - z.z), d = Math.min(3 * G.dt, hypot(n.x - z.x, n.z - z.z)); z.x += Math.sin(an) * d; z.z += Math.cos(an) * d; } }
+      o.draw?.(z, k, a, c, R);
+      for (const e of G.enemies) {
+        if (alive(e) && hypot(e.x - z.x, e.z - z.z) < R + e.r) {
+          if (o.hold !== false) e.snare = 0.15;
+          if (S.castVuln) e.vuln = Math.max(e.vuln || 0, 0.2);
+        }
+      }
+      if (S.castFollow && !o.move) {
+        const n = nearest(z.x, z.z, 8);
+        if (n) {
+          const an = angOf(n.x - z.x, n.z - z.z);
+          const d = Math.min(3 * G.dt, hypot(n.x - z.x, n.z - z.z));
+          z.x += Math.sin(an) * d;
+          z.z += Math.cos(an) * d;
+        }
+      }
     },
-    tick: (z) => { fx.wave(z.x, z.z, R, c, 0.4, 0.1, 0.6); if (hitCircle(z.x, z.z, R, o.dmg ?? 9, 'cast', { kb: o.kb || 0, soft: true, pc: 0.5, stag: 0.05 })) audio.play('hit2', { x: z.x, z: z.z, v: 0.2 }); o.tick?.(z); },
-    end: (z) => { if (p.lantern === z) p.lantern = null; o.end?.(z); },
-  }); return (p.lantern = me);
+
+    tick: (z) => {
+      fx.wave(z.x, z.z, R, c, 0.4, 0.1, 0.6);
+      if (hitCircle(z.x, z.z, R, o.dmg ?? 9, 'cast', { kb: o.kb || 0, soft: true, pc: 0.5, stag: 0.05 })) {
+        audio.play('hit2', { x: z.x, z: z.z, v: 0.2 });
+      }
+      o.tick?.(z);
+    },
+
+    end: (z) => {
+      if (p.lantern === z) p.lantern = null;
+      o.end?.(z);
+    },
+  });
+  return (p.lantern = me);
 }
+
 export const inLamp = (p, z = p.lantern) => !!z && hypot(p.x - z.x, p.z - z.z) < z.r;
 
 // ------------------------------------------------------------ the trait gauge
 /** fill the hero's own gauge; true when this filled it to the top */
-export function gain(p, n) { const b = p.tr, m = p.trMax; p.tr = Math.min(m, Math.max(0, b + n)); if (n > 0) p.trT = 0; return b < m && p.tr >= m; }
+export function gain(p, n) {
+  const b = p.tr;
+  const m = p.trMax;
+  p.tr = Math.min(m, Math.max(0, b + n));
+  if (n > 0) p.trT = 0;
+  return b < m && p.tr >= m;
+}
+
 /** empty it and say how much there was */
-export function spend(p) { const n = Math.floor(p.tr); p.tr = 0; return n; }
+export function spend(p) {
+  const n = Math.floor(p.tr);
+  p.tr = 0;
+  return n;
+}
+
 export const say = (p, t, c) => fx.number(p.x, 2.5, p.z, 0, c || C.gold, 0.95, t);
+
 /** drag foes toward a point */
-export function draw(x, z, r, k, f) { for (const e of G.enemies) if (alive(e) && !e.ghost && !e.boss && !e.def?.fixed) { const d = hypot(e.x - x, e.z - z); if (d < r && d > 0.5) { const a = angOf(x - e.x, z - e.z), q = k / (e.def?.mass || 1); e.kx += Math.sin(a) * q; e.kz += Math.cos(a) * q; f?.(e); } } }
-export const stun = (e, t) => { if (!e.boss) e.stun = Math.max(e.stun || 0, t); };
+export function draw(x, z, r, k, f) {
+  for (const e of G.enemies) {
+    if (alive(e) && !e.ghost && !e.boss && !e.def?.fixed) {
+      const d = hypot(e.x - x, e.z - z);
+      if (d < r && d > 0.5) {
+        const a = angOf(x - e.x, z - e.z);
+        const q = k / (e.def?.mass || 1);
+        e.kx += Math.sin(a) * q;
+        e.kz += Math.cos(a) * q;
+        f?.(e);
+      }
+    }
+  }
+}
+
+export const stun = (e, t) => {
+  if (!e.boss) e.stun = Math.max(e.stun || 0, t);
+};
 
 // ------------------------------------------------------------ shorthand for the data
 export const tm = (id, icon, name, d) => ({ id, icon, name, d });

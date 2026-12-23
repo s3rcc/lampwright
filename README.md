@@ -33,6 +33,14 @@ npm run dev
 
 The full design is in [DESIGN.md](DESIGN.md).
 
+## Code style
+
+The code is laid out by [Prettier](https://prettier.io); `.prettierrc.json` holds the rules. In VS Code, install the Prettier extension and turn on *Format on Save*. A few things Prettier leaves to you:
+
+- One declaration per `const` or `let`, and braces around any body that does not fit beside its `if` or loop.
+- Page markup in `src/ui` longer than a line goes in a `` markup`...` `` template (in `src/ui/parts.js`). It drops the line breaks and indents, so the page is the same as if it were written on one line. A space that matters has to be on the same line as the words around it.
+- Shaders have one statement a line.
+
 ## Third-party work
 
 - [three.js](https://threejs.org), MIT

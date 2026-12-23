@@ -1,0 +1,8 @@
+node_modules
+dist
+public
+artifacts
+docs
+package-lock.json
+src/audio/library.json
+*.md
