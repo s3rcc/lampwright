@@ -8,6 +8,7 @@ import './ui/style.css';
 import './ui/skin.css';
 import './ui/stations.css';
 import './ui/cards.css';
+import './ui/spire.css';
 import './ui/touch.css';
 import { G, tickLater } from './core/state.js';
 import { loadSave } from './core/save.js';
@@ -23,7 +24,7 @@ import { setArenaRoot } from './world/arena.js';
 import { buildAtlas } from './ui/icons.js';
 import { ICONS } from './ui/parts.js';
 import { ui } from './ui/ui.js';
-import { updateProj, updateHaz, updateZones } from './game/combat.js';
+import { updateProj, updateHaz, updateZones, damageEnemy } from './game/combat.js';
 import { updateFoes, updateRun, updateWorld, tickSwap, tickCutscene, enterHub, transition, startRun, enterRoom, ORDER } from './game/run.js';
 import { spawnFoe } from './game/foekit.js';
 import { gainBoon, BOONS } from './game/boons.js';
@@ -31,6 +32,10 @@ import { afflict, cure } from './game/afflict.js';
 import { DIFF, OMEN, plan, RANK } from './game/rules.js';
 import { DEF } from './game/foekit.js';
 import { addXp, STEP } from './game/growth.js';
+import { startClimb } from './game/rush.js';
+import { goTo } from './game/hub.js';
+import { QUESTS, accept, handIn, track, stateOf } from './game/quests.js';
+import { BOSSES } from './game/bosses.js';
 
 const bar = document.querySelector('#load i'), msg = document.querySelector('#load p'), step = (p, t) => { bar.style.width = p + '%'; if (t) msg.textContent = t; return new Promise((r) => setTimeout(r, 16)); };
 let lastT = 0, held = false, frames = 0, still = false;
@@ -59,11 +64,11 @@ async function boot() {
 }
 
 // ------------------------------------------------------------ diagnostics and test hooks (the QA contract from threejs-game-skills)
-window.__THREE_GAME_DIAGNOSTICS__ = { get renderer() { return R.r.info; }, get state() { const p = G.player, r = G.run; return { frame: frames, mode: G.mode, paused: G.paused, fps: Math.round(R.fps), ms: +R.ms.toFixed(2), tier: R.tier, scale: +R.scale.toFixed(2), calls: G.calls, triangles: R.r.info.render.triangles, geometries: R.r.info.memory.geometries, textures: R.r.info.memory.textures, player: p && { x: +p.x.toFixed(2), z: +p.z.toFixed(2), hp: p.hp, maxHp: p.maxHp, dead: p.dead }, enemies: G.enemies.filter((e) => !e.dead).length, score: G.runStats?.kills || 0, realm: r && ORDER[r.realm], room: r?.room, roomState: r?.state, complete: r?.state === 'won', failed: !!p?.dead }; } };
+window.__THREE_GAME_DIAGNOSTICS__ = { get renderer() { return R.r.info; }, get state() { const p = G.player, r = G.run; return { frame: frames, mode: G.mode, paused: G.paused, fps: Math.round(R.fps), ms: +R.ms.toFixed(2), tier: R.tier, scale: +R.scale.toFixed(2), calls: G.calls, triangles: R.r.info.render.triangles, geometries: R.r.info.memory.geometries, textures: R.r.info.memory.textures, player: p && { x: +p.x.toFixed(2), z: +p.z.toFixed(2), hp: p.hp, maxHp: p.maxHp, dead: p.dead }, enemies: G.enemies.filter((e) => !e.dead).length, score: G.runStats?.kills || 0, realm: r && (r.rush ? 'spire' : ORDER[r.realm]), floor: r?.floor, room: r?.room, roomState: r?.state, complete: r?.state === 'won', failed: !!p?.dead }; } };
 if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) window.__THREE_GAME_TEST_HOOKS__ = { audio, music,
   G, R, fx, ui, input, sim, spawnFoe, BOONS, DEF, DIFF, OMEN, RANK, STEP, plan, afflict, cure, addXp, seed: seedRandom, setPausedForScreenshot(v) { still = v; }, setReducedMotion(v) { G.settings.reduced = v; }, hold(v) { held = v; },
   /** advance n fixed steps without waiting for the display */
   advance(n = 60, dt = 1 / 60) { for (let i = 0; i < n; i++) { sim(dt); ui.tick(); } R.render(dt); G.calls = R.r.info.render.calls; return window.__THREE_GAME_DIAGNOSTICS__.state; },
-  start: startRun, room(realm, room, type = 'combat', reward = { kind: 'boon', star: 'ember' }, o = {}) { if (!G.run) { startRun(); G.swap = null; } G.run.realm = realm; G.run.room = room - 1; G.run.open = 0; if (o.theme) G.run.themes[realm] = [o.theme, o.theme]; enterRoom({ type, reward, ...o }); R.fade = R.fadeT = 0; }, boon(id, rar = 1, lvl = 1) { return gainBoon({ id, rar, lvl }); }, hub: () => transition(() => enterHub()),
+  start: startRun, climb: startClimb, hit: damageEnemy, goTo, quests: { QUESTS, accept, handIn, track, stateOf }, BOSSES, room(realm, room, type = 'combat', reward = { kind: 'boon', star: 'ember' }, o = {}) { if (!G.run) { startRun(); G.swap = null; } G.run.realm = realm; G.run.room = room - 1; G.run.open = 0; if (o.theme) G.run.themes[realm] = [o.theme, o.theme]; enterRoom({ type, reward, ...o }); R.fade = R.fadeT = 0; }, boon(id, rar = 1, lvl = 1) { return gainBoon({ id, rar, lvl }); }, hub: () => transition(() => enterHub()),
 };
 boot();

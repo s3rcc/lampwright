@@ -91,6 +91,7 @@ export const SETS = {
   wood: { tall: ['tree', 'arch', 'tree'], col: ['menhir'], low: ['rock', 'mush', 'fern'], small: ['fern', 'mush', 'rock', 'fern'], sway: { tree: 0.35, fern: 1.5, mush: 0.4 } },
   brass: { tall: ['tomb', 'gear', 'pipe'], col: ['obelisk'], low: ['urn', 'cogs', 'pipe'], small: ['cogs', 'urn'], sway: {} },
   abyss: { tall: ['coral', 'spire', 'ribs'], col: ['crystal'], low: ['weed', 'shell', 'spire'], small: ['weed', 'shell'], sway: { coral: 0.25, weed: 2 } },
+  spire: { tall: ['tpier'], col: ['tstub'], low: ['firebowl'], small: ['skulls', 'candles'], sway: {} },
 };
 export const cliffRock = M('cliffRock', (g) => { g.ico(1, { c: 0xffffff, c2: 0x888888, s: [1, 1.5, 0.9], r: [0.3, 0.7, 0.1] }, 0); });
 export { rand };

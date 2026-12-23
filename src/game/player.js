@@ -1,3 +1,4 @@
+import { thanksStats } from './quests.js';
 import * as THREE from 'three';
 import { G } from '../core/state.js';
 import { input } from '../core/input.js';
@@ -27,7 +28,7 @@ export class Player {
   }
   recalc() {
     const s = (this.st = S0()), old = this.maxHp || 0, oldL = this.maxLumen || 0; for (const k of ['onHit', 'onCrit', 'onKill', 'onDash', 'onHurt', 'onTick', 'onFreeze', 'onArc', 'onCastTick', 'onOmega']) this[k] = [];
-    this.form.st(s); for (const c of G.save.equipped) CARDS[c]?.st?.(s); if (G.save.relic) RELICS[G.save.relic]?.st?.(s);
+    this.form.st(s); for (const c of G.save.equipped) CARDS[c]?.st?.(s); if (G.save.relic) RELICS[G.save.relic]?.st?.(s); thanksStats(s);
     if (this.tmp.has('quickwick')) s.atkSpeed += 0.22; if (this.tmp.has('flurry') || this.tmp.has('swift') || this.tmp.has('jab') || this.tmp.has('quickdraw')) s.atkSpeed += 0.25; if (this.tmp.has('whirl')) s.atkSpeed += 0.22; if (this.tmp.has('reach')) s.reach += 0.25;
     this.slotCol = {}; this.hasArc = false;
     for (const b of this.boons) { const d = BOONS[b.id], f = d.on(boonValue(b)); f.st?.(s); if (f.hit) this.onHit.push(f.hit); if (f.crit) this.onCrit.push(f.crit); if (f.kill) this.onKill.push(f.kill); if (f.dash) this.onDash.push(f.dash); if (f.hurt) this.onHurt.push(f.hurt); if (f.tick) this.onTick.push(f.tick); if (f.freeze) this.onFreeze.push(f.freeze); if (f.arc) this.onArc.push(f.arc); if (f.castTick) this.onCastTick.push(f.castTick); if (d.slot && STARS[d.star]) this.slotCol[d.slot] = STARS[d.star].col; if (['st_a', 'st_s', 'st_d', 'st_c', 'st_5'].includes(b.id)) this.hasArc = true; }

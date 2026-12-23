@@ -2,6 +2,8 @@
 // Order: pattern (authored idea, random numbers) -> mirror/turn -> bake grid -> contour, doors, entrance -> cover -> set pieces -> prove it can be walked -> retry or fall back.
 import { Field, CELL } from './field.js';
 import { THEMES } from './themes.js';
+import { isle } from './isle.js';
+import { LANDINGS, spireHall } from './spire.js';
 import { rng, hypot, TAU, lerp } from '../core/utils.js';
 
 // Metrics, from the hero: dash 5.1 units, run 6.9 units a second, melee reach about 2.6.
@@ -9,7 +11,7 @@ export const M = { gap: 2.7, edge: 1.7, door: 3.9, entry: 4.6, ledge: 1.5, stair
 const snap = (v) => Math.round(v / CELL) * CELL;
 
 class Plan extends Field {
-  constructor(r, theme) { super(); this.r = r; this.theme = theme; this.ph = [r() * 9, r() * 9]; const a = (r() * 8) | 0; this.m = [[1, 0, 0, 1], [-1, 0, 0, 1], [1, 0, 0, -1], [-1, 0, 0, -1], [0, 1, 1, 0], [0, -1, 1, 0], [0, 1, -1, 0], [0, -1, -1, 0]][a]; this.vents = []; this.patches = []; this.sweeps = []; this.whirls = []; this.mark = null; this.lampsAt = []; this.orn = null; }
+  constructor(r, theme) { super(); this.r = r; this.theme = theme; this.ph = [r() * 9, r() * 9]; const a = (r() * 8) | 0; this.m = [[1, 0, 0, 1], [-1, 0, 0, 1], [1, 0, 0, -1], [-1, 0, 0, -1], [0, 1, 1, 0], [0, -1, 1, 0], [0, 1, -1, 0], [0, -1, -1, 0]][a]; this.place = []; this.solids = []; this.zones = []; this.vents = []; this.patches = []; this.sweeps = []; this.whirls = []; this.mark = null; this.lampsAt = []; this.orn = null; }
   R(a, b) { return a + this.r() * (b - a); }
   one(l) { return l[(this.r() * l.length) | 0]; }
   has(p) { return this.r() < p; }
@@ -27,6 +29,15 @@ class Plan extends Field {
   wall(x, z, len, turned = false, o = {}) { const [X, Z] = this.t(x, z), t = this.m[0] ? turned : !turned; this.want.push({ x: X, z: Z, hx: t ? 0.42 : len / 2, hz: t ? len / 2 : 0.42, turned: t, h: 1.15, low: true, prop: this.one(this.theme.wall), ...o }); return this; }
   pillar(x, z, s = 1, o = {}) { const [X, Z] = this.t(x, z); this.want.push({ x: X, z: Z, r: 0.8 * s, h: 3, s, prop: this.one(this.theme.col), ...o }); return this; }
   center(x, z) { this.mark = this.t(x, z); return this; }
+  // ---- authored maps: furniture, solids and coloured ground are laid down by hand (isle.js, spire.js)
+  /** one prop, merged into the scenery. o: {yaw, s, y (above the ground), at (absolute height), tint, sx, on: a save condition} */
+  deco(n, x, z, o = {}) { const [X, Z] = this.t(x, z), yaw = o.yaw || 0; this.place.push({ ...o, n, x: X, z: Z, yaw: this.m[0] ? yaw : Math.PI / 2 - yaw }); return this; }
+  /** something you cannot walk through: a circle (r) or a box (hx, hz) */
+  solid(x, z, a, b, o = {}) { const [X, Z] = this.t(x, z), q = b === undefined ? null : this.t2(a, b); this.solids.push({ x: X, z: Z, ...(q ? { hx: q[0], hz: q[1] } : { r: a }), h: 3, ...o }); return this; }
+  /** a row of 2.4-long pieces from one point to another, facing yaw, with one solid for the whole row */
+  row(n, x0, z0, x1, z1, yaw, o = {}) { const L = Math.abs(x1 - x0) + Math.abs(z1 - z0), X = Math.abs(x1 - x0) > 0.1, c = Math.max(1, Math.round(L / 2.4)), sx = L / (c * 2.4), l = Array.isArray(n) ? n : [n]; for (let i = 0; i < c; i++) { const t = (i + 0.5) / c; if (l[i % l.length]) this.deco(l[i % l.length], x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, { ...o, yaw, sx }); } if (!o.ghost) this.solid((x0 + x1) / 2, (z0 + z1) / 2, X ? L / 2 : 0.3, X ? 0.3 : L / 2, { low: !!o.low, h: o.low ? 0.9 : 3 }); return this; }
+  /** tint a patch of ground: [r, g, b], hot 0-1 opens glowing cracks */
+  zone(x0, z0, x1, z1, tint, hot = 0) { this.zones.push({ ...this.box(x0, z0, x1, z1), tint, hot }); return this; }
 }
 
 // ------------------------------------------------------------ patterns: each asks a different spatial question
@@ -82,7 +93,7 @@ function contour(p) {
   p.edge = segs.map(([a, b]) => { const x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, h = 0.1; let gx = p.sdf(x + h, z) - p.sdf(x - h, z), gz = p.sdf(x, z + h) - p.sdf(x, z - h); const l = hypot(gx, gz) || 1; gx /= l; gz /= l; return { x, z, nx: gx, nz: gz, back: -(gx + gz) * Math.SQRT1_2, pit: p.outer(x, z) < -0.7, y: p.hAt(x - gx * 0.3, z - gz * 0.3) }; });
 }
 function doors(p, want) {
-  p.doors = []; if (!want) return true; const onStair = (e) => p.stairs.some((s) => e.x > s.x0 - 2 && e.x < s.x1 + 2 && e.z > s.z0 - 2 && e.z < s.z1 + 2), back = p.edge.filter((e) => !e.pit && e.back > 0.7 && !onStair(e) && p.free(e.x - e.nx * 1.8, e.z - e.nz * 1.8, 1.1)).map((e) => ({ ...e, s: (e.x - e.z) * Math.SQRT1_2 })).sort((a, b) => a.s - b.s); if (!back.length) return false;
+  p.doors = []; if (!want) return true; if (p.doorAt) { const [x, z, nx, nz] = p.doorAt; p.doors.push({ x, z, yaw: Math.atan2(-nx, -nz), nx, nz, y: p.hAt(x - nx * 1.2, z - nz * 1.2) }); return true; } const onStair = (e) => p.stairs.some((s) => e.x > s.x0 - 2 && e.x < s.x1 + 2 && e.z > s.z0 - 2 && e.z < s.z1 + 2), back = p.edge.filter((e) => !e.pit && e.back > 0.7 && !onStair(e) && p.free(e.x - e.nx * 1.8, e.z - e.nz * 1.8, 1.1)).map((e) => ({ ...e, s: (e.x - e.z) * Math.SQRT1_2 })).sort((a, b) => a.s - b.s); if (!back.length) return false;
   const lo = back[0].s, hi = back[back.length - 1].s; for (let i = 0; i < want; i++) { const t = want === 1 ? (lo + hi) / 2 : lerp(lo + 1.6, hi - 1.6, i / (want - 1)); let best = null, bd = 1e9; for (const e of back) { const d = Math.abs(e.s - t) - (e.back - 0.7) * 2; if (d < bd && p.doors.every((q) => hypot(q.x - e.x, q.z - e.z) > 4.6)) { bd = d; best = e; } } if (best) p.doors.push({ x: best.x, z: best.z, yaw: Math.atan2(-best.nx, -best.nz), nx: best.nx, nz: best.nz, y: best.y }); } return p.doors.length === want;
 }
 function entrance(p) { let b = null, bs = -1e9; for (let k = 0; k < p.walk.length; k++) { if (!p.walk[k]) continue; const x = p.X(k), z = p.Z(k); if (!p.free(x, z, 1.5)) continue; const s = x + z - Math.abs(x - p.cx - (z - p.cz)) * 0.25 - p.hc[k] * 2; if (s > bs) { bs = s; b = { x, z }; } } return (p.entry = b); }
@@ -98,7 +109,7 @@ function clear(p, x, z, r, o = {}) {
 function spot(p, r, o, tries = 40) { for (let i = 0; i < tries; i++) { const k = (p.r() * p.walk.length) | 0; if (!p.walk[k]) continue; const x = p.X(k) + p.R(-0.4, 0.4), z = p.Z(k) + p.R(-0.4, 0.4); if (o?.near && hypot(x - o.near[0], z - o.near[1]) > o.nr) continue; if (clear(p, x, z, r, o)) return { x, z }; } return null; }
 const put = (p, o) => { o.y = p.hAt(o.x, o.z); p.obs.push(o); return o; };
 function furnish(p, th, o) {
-  const quiet = o.kind === 'quiet' || o.kind === 'hub', boss = o.kind === 'boss'; let area = 0; for (const w of p.walk) area += w * CELL * CELL; p.area = area; let solid = 0; const used = (q) => (q.r ? Math.PI * q.r * q.r : 4 * q.hx * q.hz);
+  const quiet = o.kind === 'quiet' || o.kind === 'hub' || o.kind in LANDINGS, boss = o.kind === 'boss'; let area = 0; for (const w of p.walk) area += w * CELL * CELL; p.area = area; let solid = 0; const used = (q) => (q.r ? Math.PI * q.r * q.r : 4 * q.hx * q.hz);
   if (!quiet && !boss && p.mark && p.has(0.75)) { const [x, z] = p.mark; if (clear(p, x, z, 1.25, { gap: 2.4, ledge: 1.2 })) { put(p, { x, z, r: 1.15, h: 2.6, prop: th.mark, s: 1, mark: true }); } }
   for (const c of p.want) if (clear(p, c.x, c.z, half(c) * 0.8, { gap: c.r ? 2.2 : 1.9, edge: 1.4, ledge: 1.1 })) { put(p, c); solid += used(c); }
   if (quiet) return; if (boss) { for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + p.R(-0.12, 0.12); put(p, { x: Math.sin(a) * 10.4, z: Math.cos(a) * 10.4, r: 0.8, h: 3, s: 1, prop: th.col[0], brk: 2 }); } return; }
@@ -110,12 +121,12 @@ function furnish(p, th, o) {
 }
 /** everything reachable from the entrance and able to come back, wide enough for the big foes */
 function prove(p) {
-  p.nav(M.walker); const all = p.walk.reduce((a, b) => a + b, 0), L = p.loopSet(p.entry.x, p.entry.z); if (all < 260 || L.length < all * 0.93) return false; const S = new Set(L), near = (x, z) => { const k = p.near(x, z); return k >= 0 && S.has(k); }; if (!p.doors.every((d) => near(d.x - d.nx * 1.8, d.z - d.nz * 1.8))) return false; for (const s of p.stairs) { const X = (s.x0 + s.x1) / 2, Z = (s.z0 + s.z1) / 2; if (p.sdf(X, Z) > -1.3 || !near(X, Z)) return false; } p.cells = L; p.nav(0.55); return true;
+  p.nav(p.bare ? 0.7 : M.walker); const all = p.walk.reduce((a, b) => a + b, 0), L = p.loopSet(p.entry.x, p.entry.z); if (all < 260 || L.length < all * 0.93) { p.why = `reach ${L.length}/${all}`; return false; } const S = new Set(L), near = (x, z) => { const k = p.near(x, z); return k >= 0 && S.has(k); }; if (!p.doors.every((d) => near(d.x - d.nx * 1.8, d.z - d.nz * 1.8))) return false; for (const s of p.stairs) { const X = (s.x0 + s.x1) / 2, Z = (s.z0 + s.z1) / 2; if (p.sdf(X, Z) > -1.3 || !near(X, Z)) { p.why = `stair ${X},${Z}`; return false; } } p.cells = L; p.nav(0.55); return true;
 }
 const HUB = { wall: ['crate'], col: ['crate'], haz: [], pat: {} };
-const NEUTRAL = { hub: (p) => p.floor(0, 0, 11.5, 11.5), boss: (p) => p.floor(0, 0, 16.2, 16.2), quiet: (p) => p.floor(0, 0, 9.4, 7.9).center(0, 0), mini: (p) => { p.floor(0, 0, 13.6, 12.6); for (const s of [-1, 1]) p.pillar(s * 8.2, -s * 3).wall(s * 2, s * 8, 2.6); }, plain: (p) => p.floor(0, 0, 13, 12, 1).wall(-5, 0, 2.8, true).wall(5, 0, 2.8, true) };
-function attempt(seed, o, pat) {
-  const th = THEMES[o.realm]?.[o.theme] || HUB, p = new Plan(rng(seed), th); p.want = []; p.pattern = pat; if (!PAT[pat]) p.m = [1, 0, 0, 1]; (PAT[pat] || NEUTRAL[pat])(p); p.bake(); contour(p); if (!entrance(p) || !doors(p, o.doors)) return null; furnish(p, th, o); if (!prove(p)) return null; return p;
+const NEUTRAL = { hub: isle, ...LANDINGS, boss: (p, o) => { p.floor(0, 0, 16.2, 16.2); if (o.realm === 'spire') spireHall(p, o.theme); }, quiet: (p) => p.floor(0, 0, 9.4, 7.9).center(0, 0), mini: (p) => { p.floor(0, 0, 13.6, 12.6); for (const s of [-1, 1]) p.pillar(s * 8.2, -s * 3).wall(s * 2, s * 8, 2.6); }, plain: (p) => p.floor(0, 0, 13, 12, 1).wall(-5, 0, 2.8, true).wall(5, 0, 2.8, true) };
+export function attempt(seed, o, pat) {
+  const th = THEMES[o.realm]?.[o.theme] || HUB, p = new Plan(rng(seed), th); p.want = []; p.pattern = pat; if (!PAT[pat]) p.m = [1, 0, 0, 1]; (PAT[pat] || NEUTRAL[pat])(p, o); p.bake(); for (const q of p.solids) put(p, q); if (p.solids.length) p.nav(); contour(p); if (!entrance(p) || !doors(p, o.doors)) return null; furnish(p, th, o); if (!prove(p)) return o.debug ? p : null; return p;
 }
 /** o: {realm, theme, seed, kind: combat|mini|boss|quiet, doors, level 0-24, not: pattern to avoid, pattern} */
 export function generate(o) {

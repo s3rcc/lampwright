@@ -218,10 +218,40 @@ About half of eligible doors carry an **omen**, a harder chamber that pays more:
 - **Constellations**: 14 cards, equip within a capacity limit.
 - **Relics**: 10 trinkets, one per run (7 of them call a chosen star first).
 - **Vows of Dusk**: 8 difficulty modifiers, each adding 10% Ash per rank.
-- **The Ledger** in the hub: every foe met, 18 Deeds that pay out, best time and depth per difficulty.
+- **The Ledger** in the hub: every foe met, 22 Deeds that pay out, best time and depth per difficulty.
 - Each star has a first-meeting speech and a pool of later lines. Four wanderer events.
 
 ---
+
+## 8a. The Lamphouse isle
+Drawn by hand in `src/world/isle.js`, one walkable island in eight named places. High ground stands at the back so nothing hides the player.
+
+| Place | Level | What is there |
+|---|---|---|
+| Lamp Court | middle | the Great Lamp, the Descent, the Errand Board |
+| Library, Smithy | upper, left and right | the Ledger and Quill; the Armoury and Hobb |
+| Observatory | top | the Orrery and Selka |
+| Quiet Garden, Yard | lower, left and right | the Vow Altar and Fen; the Nova Brazier, straw partners and Tamsin |
+| Harbour | lowest, front | the ferry and Old Wherry |
+| Ninefold Spire | across a chained bridge, two terraces up | Cresset and the door |
+
+- **Errands** (`src/game/quests.js`): 23, in a chain of two or three per person. An errand pays Ash and Shards; finishing a chain earns a gift that lasts, such as +20 max life. Up to four you have taken show on screen; all are on the Errand Board.
+- **The board's map** marks who wants you, and a press on a place takes you there.
+
+## 8b. The Ninefold Spire (boss rush)
+Black iron, old bone and fire from below. Every floor is a boss, and the order is random: none returns until all nine have been met.
+
+| Climb | Floors | Opens |
+|---|---|---|
+| Three Floors | 3 | at once |
+| All Nine | 9 | at once |
+| No Roof | endless | after clearing All Nine |
+
+- The **gatehall** gives three gifts before floor 1. Between floors there is a **landing** (the Loft, the Broken Stair or the Eye, each on several levels): take one gift of three, drink at the well, and sometimes meet someone.
+- The halls change as you climb: the Bone Gallery, the Furnace Heart, the Crown.
+- Bosses have 90% of their life on floor 1 and 20 points more on each floor after it. Best floor and best time are kept for each climb.
+- Falling or giving up sets you down at the Spire's door.
+- Code: `src/game/rush.js` (rules), `src/world/spire.js` (rooms), `src/ui/home.js` and `spire.css` (menus).
 
 ## 9. Models and art direction
 
@@ -275,7 +305,7 @@ The beast says which power the card changes; the colours say which star gave it.
 `tools/arcana-forge.js` draws 8 beasts for 7 stars (56 images, about 1.5 MB; only the three on offer are loaded). `npm run bake:arcana` writes them; `ONLY=a,b` limits a `bake:ui` or `bake:arcana` run to the names given.
 
 ### The people
-Six characters stand in the world (`src/models/folk.js` for the bodies, `src/game/folk.js` for who they are, what they say and where they live).
+Nine characters stand in the world (`src/models/folk.js` and `folk2.js` for the bodies, `src/game/folk.js` for who they are, what they say and where they live).
 
 | Who | Where you meet them | What they do |
 |---|---|---|
@@ -284,7 +314,10 @@ Six characters stand in the world (`src/models/folk.js` for the bodies, `src/gam
 | Selka, astronomer | Wanderer chamber | star bargains |
 | Pip, a moth in a jar | Wanderer chamber | odd bargains |
 | The Other Lampwright | Wanderer chamber | you, if you had stopped |
-| Quill, archivist | the Lamphouse, by the Ledger | keeps the book |
+| Quill, archivist | the Lamphouse, in the Library | keeps the book |
+| Tamsin, knight of one door | the Lamphouse, in the Yard | drills you on the straw partners |
+| Fen, gardener | the Lamphouse, in the Quiet Garden | plants what you bring back; the beds bloom |
+| Cresset, doorward | the foot of the Ninefold Spire, and some landings inside | opens the Spire |
 
 - They turn their head to you, speak one line in a bubble when you come near, and never stop play to do it. Lines move on each time you meet.
 - Whoever you have met below comes to live in the Lamphouse, beside the station that suits them.
@@ -395,7 +428,7 @@ tools       ui-forge.js draws the interface art; `npm run bake:ui` writes src/as
 
 ## 12. Not in this version
 
-Voice acting, localisation, online features, a hub keeper with branching dialogue.
+Voice acting, localisation, online features, branching dialogue.
 
 ---
 

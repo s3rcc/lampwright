@@ -9,8 +9,12 @@ A fast action roguelike for the browser. Carry a lantern down through three drow
 - 6 weapons, 18 forms, blessings from 7 fallen stars
 - 33 kinds of foe, 9 bosses, 3 of them each run
 - Generated maps in 9 themes, 4 difficulty levels
+- A home island to explore on several levels, with 9 people and 23 errands
+- The Ninefold Spire: a boss rush in random order, over 3 floors, 9 floors, or with no end
 - 9 pieces of dark folk and orchestral music that build with the fight ([listening room](https://s3rcc.github.io/lampwright/listen.html))
 - Mouse and keyboard, touch, or gamepad
+
+![The Ninefold Spire](docs/spire.jpg)
 
 ![The nine bosses](docs/bosses.jpg)
 

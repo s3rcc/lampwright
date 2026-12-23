@@ -122,7 +122,7 @@ export function charMaterials(skin, outline = 0.035, boss = false) {
     #ifdef SKIN
     float b=uBase;
     #else
-    float b=max(m[3].y,0.);
+    float b=max(m[3].y+aux.y,0.); // merged scenery keeps the height of its own ground in aux.y
     #endif
     float h=max(w.y-b,0.); w.xz-=uSunDir.xz/uSunDir.y*h; w.y=b+.02; vD=h; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: SAFE + /* glsl */`uniform float uDiss,uDark; varying float vD; void main(){ gl_FragColor=vec4(.0,.004,.015,.55*(1.-uDiss)*(1.-uDark*.8)*ss(12.,3.,vD)); }`,
@@ -130,23 +130,43 @@ export function charMaterials(skin, outline = 0.035, boss = false) {
   return { main, out, shadow, u };
 }
 
-export function floorMaterial(map, ornament) {
-  return new THREE.ShaderMaterial({
+export function floorMaterial(map, ornament, zones = false) {
+  return new THREE.ShaderMaterial({ defines: zones ? { ZONES: 1 } : {},
     uniforms: shared({ uMap: { value: map }, uOrn: { value: ornament }, uOrnCol: { value: new THREE.Color(0.3, 1, 0.8) }, uOrnPos: { value: new THREE.Vector4(0, 0, 5, 1) }, uTone: { value: new THREE.Color(1, 1, 1) }, uWet: { value: 0 } }),
     stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp,
-    vertexShader: /* glsl */`attribute vec2 edge; varying vec3 vW; varying vec2 vE; void main(){ vW=position; vE=edge; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`,
-    fragmentShader: LIGHT + /* glsl */`varying vec3 vW; varying vec2 vE; uniform sampler2D uMap,uOrn,uNoise; uniform vec3 uOrnCol,uTone; uniform vec4 uOrnPos; uniform float uWet;
+    vertexShader: /* glsl */`attribute vec2 edge; varying vec3 vW; varying vec2 vE;
+    #ifdef ZONES
+    attribute vec4 zone; varying vec4 vZ;
+    #endif
+    void main(){
+    #ifdef ZONES
+    vZ=zone;
+    #endif
+    vW=position; vE=edge; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`,
+    fragmentShader: LIGHT + /* glsl */`varying vec3 vW; varying vec2 vE; uniform sampler2D uMap,uOrn,uNoise;
+    #ifdef ZONES
+    varying vec4 vZ;
+    #endif
+    uniform vec3 uOrnCol,uTone; uniform vec4 uOrnPos; uniform float uWet;
     void main(){
       vec2 uv=vW.xz*.11; vec4 t=texture2D(uMap,uv); float h2=texture2D(uMap,uv+vec2(.0035,-.0025)).a;
       float bump=clamp((t.a-h2)*2.2,-.6,.6);
       float n=texture2D(uNoise,vW.xz*.021).r, n2=texture2D(uNoise,vW.xz*.06+.4).g;
       vec3 a=t.rgb*uTone*(.55+n*.95)*(1.+bump);
       a=mix(a,a*vec3(.55,.75,.8),ss(.5,.7,n2)*.6);
+      
+      #ifdef ZONES
+      if(vZ.a<-.05){ float sf=ss(.3,.7,-vZ.a+(n2-.5)*.7)*(1.-ss(.60,.68,texture2D(uNoise,vW.xz*.034+.61).g)); float b1=texture2D(uNoise,vW.xz*vec2(.62,.31)).r, b2=texture2D(uNoise,vW.xz*vec2(.27,.71)+.3).g; // soft ground: turf or sand has grown over the slabs
+        vec3 q0=clamp((vZ.rgb-(1.+vZ.a)*.9)/max(-vZ.a,.3),vec3(.03),vec3(.6)), g=q0*(.2+.42*n+.32*n2)*(.7+1.1*b1*b2); a=mix(a*min(vec3(1.),vZ.rgb+.35),g,sf); bump*=1.-sf; } else a*=vZ.rgb;
+      #endif
       a*=mix(.35,1.,ss(0.,2.4,vE.x))*(1.+vE.y*.16); float tr=ss(.13,.05,abs(vE.x-1.02))*ss(.25,.5,n+n2*.4); a=mix(a,a*.42,tr); // carved border
       vec3 L=lightAt(normalize(vec3(bump*.5,1.,-bump*.4)),vW,1.);
       vec3 c=a*L;
       c+=uOrnCol*ss(.05,.0,abs(vE.x-1.02))*.10*(.4+n); vec2 o=(vW.xz-uOrnPos.xy)/uOrnPos.z;
       if(max(abs(o.x),abs(o.y))<1.){ float m=texture2D(uOrn,o*.5+.5).r; float pulse=.55+.45*sin(uTime*1.2-length(o)*5.); c=mix(c,c*.45,m*.7); c+=uOrnCol*m*(.12+.35*pulse)*uOrnPos.w*(.5+n); }
+      #ifdef ZONES
+      if(vZ.a>.01){ float q=texture2D(uNoise,vW.xz*.045+.13).g+(n2-.5)*.22, k2=ss(.03,.0,abs(q-.52)), w2=ss(.11,.0,abs(q-.52)); float on=ss(.42,.62,texture2D(uNoise,vW.xz*.017+.7).r+vZ.a*.16); k2*=on*(1.-t.a*.5); c=mix(c,c*.35,w2*on*vZ.a); c+=vec3(1.9,.42,.07)*k2*vZ.a*(.75+.35*sin(uTime*1.4+q*40.)); c+=vec3(.5,.07,.01)*w2*on*vZ.a*.5; } // the ground is split and something burns below
+      #endif
       if(uWet>0.){ float w=ss(.46,.60,n2+n*.15); float r=texture2D(uNoise,vW.xz*.16+vec2(uTime*.02,-uTime*.015)).r+texture2D(uNoise,vW.xz*.13-vec2(uTime*.017,uTime*.011)).g; float s=1.-ss(0.,.07,abs(r-1.04)); s*=s; c=mix(c,c*.5+uSkyCol*.1+L*s*vec3(.03,.055,.055),w*uWet); }
       gl_FragColor=vec4(c,1.); }`,
   });
@@ -155,9 +175,9 @@ export function floorMaterial(map, ornament) {
 export function abyssMaterial() {
   return new THREE.ShaderMaterial({
     uniforms: shared({ uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() } }), depthWrite: false,
-    vertexShader: /* glsl */`varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: SAFE + /* glsl */`varying vec3 vW; uniform float uTime,uDark; uniform vec3 uA,uB; uniform sampler2D uNoise;
+    vertexShader: /* glsl */`varying vec3 vW; varying vec2 vL; varying float vD; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vL=uv-.5; vec4 v=viewMatrix*w; vD=-v.z; gl_Position=projectionMatrix*v; }`,
+    fragmentShader: SAFE + /* glsl */`varying vec3 vW; varying vec2 vL; varying float vD; uniform float uTime,uDark; uniform vec3 uA,uB,uFogCol; uniform sampler2D uNoise;
     void main(){ vec2 p=vW.xz*.012; float a=texture2D(uNoise,p+vec2(uTime*.004,uTime*.002)).r; float b=texture2D(uNoise,p*2.3-vec2(uTime*.006,-uTime*.003)+a*.25).g;
-      float v=ss(.35,.75,a*.6+b*.5); float c=ss(.02,.0,abs(b-.5+(a-.5)*.3))*.35; gl_FragColor=vec4((mix(uA,uB,v)+uB*c)*(1.-uDark*.9),1.); }`,
+      float v=ss(.35,.75,a*.6+b*.5); float c=ss(.02,.0,abs(b-.5+(a-.5)*.3))*.35; float far=ss(1.,.45,length(vL)*2.)*ss(182.,96.,vD); gl_FragColor=vec4(mix(uFogCol,(mix(uA,uB,v)+uB*c)*(1.-uDark*.9),far),1.); }`,
   });
 }

@@ -29,7 +29,7 @@ const being = (id, w, h) => {
   const u = photograph(e.rig, { w, h, at: [e.x, e.h * 0.5 + (e.gy || 0), e.z], d: 12 + e.h * 5, yaw: 0.785 - (o.a ?? 0.42), pitch: o.pitch ?? 0.16, crop: o.crop, pad: o.crop ? 0.01 : 0.05, out: D.boss ? 1.1 : 0.8, bloom: 0.7, glow: 0.45 }); e.dead = true; e.deadT = 9; T.sim(1 / 60); return u;
 };
 /** the people of the dark, from the chest up; FULL=1 shows all of them */
-const BUST = { wherry: [0.0, 0, 1, 0.52], hobb: [0.05, 0, 0.95, 0.62], selka: [0.0, 0, 1, 0.66], pip: [0.05, 0, 0.95, 0.72], elder: [0, 0, 1, 0.62], quill: [0, 0, 1, 0.78] };
+const BUST = { wherry: [0.0, 0, 1, 0.52], hobb: [0.05, 0, 0.95, 0.62], selka: [0.0, 0, 1, 0.66], pip: [0.05, 0, 0.95, 0.72], elder: [0, 0, 1, 0.62], quill: [0, 0, 1, 0.78], tamsin: [0.04, 0, 0.96, 0.6], fen: [0, 0, 1, 0.82], cresset: [0, 0.08, 1, 0.66] };
 const folk = (id, w, h) => { const r = prop('folk_' + id, FOLK[id]), n = { t: 1.3, near: 1, look: 0.15, nod: 0, talk: 0, shake: 0 }; r.zero(); FOLK[id].pose(r, n); for (const b of r.names) r.snap(b); r.update(0.001); return photograph(r, { w, h, at: [0, 1.2, 0], d: 18, yaw: -0.35, pitch: 0.12, crop: window.FULL ? null : BUST[id], pad: window.FULL ? 0.05 : 0.01, out: 0.8, bloom: 0.7, glow: 0.5 }); };
 const BIG = ['rootmother', 'colossus', 'maw', 'vesper', 'groth', 'hesk', 'ossuar', 'vharok', 'cinder', 'rime', 'ormgrath', 'ygrith', 'orrhal'];
 export const list = (set) => (set === 'weapons' ? Object.entries(WEAPONS).flatMap(([k, w]) => w.forms.map((f) => `${k}_${f.id}`)) : set === 'bosses' ? BIG : set === 'folk' ? Object.keys(FOLK) : Object.keys(T.DEF).filter((k) => T.DEF[k].rank || k === 'magpie'));

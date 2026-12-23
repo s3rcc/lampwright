@@ -2,12 +2,12 @@
 import { Geo } from '../render/geo.js';
 import { TAU, clamp } from '../core/utils.js';
 
-const S = Math.sin, LR = [['L', 1], ['R', -1]], ring = (n, f) => { for (let i = 0; i < n; i++) f((i / n) * TAU, i); };
-const mk = (bones, f, pose, outline = 0.035) => ({ bones, outline, pose, geo: (I) => { const g = new Geo(); f(g, I); return g.build(); } });
-const man = (o = {}) => { const h = o.hip ?? 0.85, s = o.sh ?? 0.3, a = o.arm ?? 0.32, l = (h - 0.06) / 2; return { hips: [null, 0, h, 0], torso: ['hips', 0, 0.06, 0], head: ['torso', 0, o.neck ?? 0.64, 0.04], armL: ['torso', s, o.sy ?? 0.5, 0], foreL: ['armL', 0, -a, 0], armR: ['torso', -s, o.sy ?? 0.5, 0], foreR: ['armR', 0, -a, 0], legL: ['hips', o.lx ?? 0.14, 0, 0], shinL: ['legL', 0, -l, 0], legR: ['hips', -(o.lx ?? 0.14), 0, 0], shinR: ['legR', 0, -l, 0], ...(o.more || {}) }; };
-const lantern = (g, y, on) => { g.tor(0.06, 0.014, { c: 0xe0ab52, p: [0, y, 0] }, TAU, 8); g.cone(0.17, 0.14, { c: 0xe0ab52, c2: 0x8a5a24, p: [0, y - 0.12, 0] }, 6); g.cyl(0.12, 0.1, 0.24, { c: on ? 0xffc050 : 0x4a5260, glow: on ? 2.4 : 0, p: [0, y - 0.3, 0] }, 6); g.cyl(0.15, 0.15, 0.05, { c: 0x8a5a24, p: [0, y - 0.44, 0] }, 6); };
+export const S = Math.sin, LR = [['L', 1], ['R', -1]], ring = (n, f) => { for (let i = 0; i < n; i++) f((i / n) * TAU, i); };
+export const mk = (bones, f, pose, outline = 0.035) => ({ bones, outline, pose, geo: (I) => { const g = new Geo(); f(g, I); return g.build(); } });
+export const man = (o = {}) => { const h = o.hip ?? 0.85, s = o.sh ?? 0.3, a = o.arm ?? 0.32, l = (h - 0.06) / 2; return { hips: [null, 0, h, 0], torso: ['hips', 0, 0.06, 0], head: ['torso', 0, o.neck ?? 0.64, 0.04], armL: ['torso', s, o.sy ?? 0.5, 0], foreL: ['armL', 0, -a, 0], armR: ['torso', -s, o.sy ?? 0.5, 0], foreR: ['armR', 0, -a, 0], legL: ['hips', o.lx ?? 0.14, 0, 0], shinL: ['legL', 0, -l, 0], legR: ['hips', -(o.lx ?? 0.14), 0, 0], shinR: ['legR', 0, -l, 0], ...(o.more || {}) }; };
+export const lantern = (g, y, on) => { g.tor(0.06, 0.014, { c: 0xe0ab52, p: [0, y, 0] }, TAU, 8); g.cone(0.17, 0.14, { c: 0xe0ab52, c2: 0x8a5a24, p: [0, y - 0.12, 0] }, 6); g.cyl(0.12, 0.1, 0.24, { c: on ? 0xffc050 : 0x4a5260, glow: on ? 2.4 : 0, p: [0, y - 0.3, 0] }, 6); g.cyl(0.15, 0.15, 0.05, { c: 0x8a5a24, p: [0, y - 0.44, 0] }, 6); };
 /** the head follows the hero, nods when a deal is made, bobs while speaking */
-const heed = (r, n, x = 0, k = 1) => r.set('head', x * (1 - n.near) + S(n.nod * 9) * 0.28 * Math.min(1, n.nod * 2) + (n.talk > 0 ? S(n.t * 9) * 0.045 : 0), clamp(n.look, -0.9, 0.9) * n.near * k, n.shake > 0 ? S(n.shake * 18) * 0.14 : 0);
+export const heed = (r, n, x = 0, k = 1) => r.set('head', x * (1 - n.near) + S(n.nod * 9) * 0.28 * Math.min(1, n.nod * 2) + (n.talk > 0 ? S(n.t * 9) * 0.045 : 0), clamp(n.look, -0.9, 0.9) * n.near * k, n.shake > 0 ? S(n.shake * 18) * 0.14 : 0);
 
 export const FOLK = {
   // ------------------------------------------------ the ferryman: a hat, a cloak, two coins for eyes

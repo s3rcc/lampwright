@@ -26,7 +26,7 @@ function tickDrops(dt) {
 // ------------------------------------------------------------ breakables
 export function smash(b, ang) {
   if (b.gone) return; if (b.bomb) { if (!b.fuse) light(b, 0.75); return; } b.gone = true; G.arena.remove(b); const c = b.jar ? C.gold : C.grey; audio.play('shatter', { x: b.x, z: b.z, v: b.jar ? 0.5 : 0.9, p: b.jar ? rand(1.1, 1.4) : 0.6 }); fx.burst({ n: b.jar ? 10 : 24, x: b.x, z: b.z, y: b.jar ? 0.5 : 1.3, ang, spread: ang === undefined ? undefined : 1.2, c, sp: b.jar ? 6 : 9, up: 5, grav: 14 }); fx.shards(b.x, b.z, b.jar ? 5 : 10, { r: b.r, h: b.jar ? 0.4 : 1.1, w: b.jar ? 0.13 : 0.3, c: [0.28, 0.26, 0.24], d: 0.6, lean: 0.9 }); fx.shake(b.jar ? 0.08 : 0.35);
-  if (b.jar && G.run) { G.run.jars = (G.run.jars || 0) + 1; if (chance(0.62)) dropGold(b.x, b.z, chance(0.1) ? irand(6, 10) : irand(1, 3)); if (chance(0.05)) dropEmber(b.x, b.z, 5); }
+  if (b.jar && G.run) { G.run.jars = (G.run.jars || 0) + 1; G.track('jar'); if (chance(0.62)) dropGold(b.x, b.z, chance(0.1) ? irand(6, 10) : irand(1, 3)); if (chance(0.05)) dropEmber(b.x, b.z, 5); }
 }
 function light(b, t) {
   b.fuse = 1; const r = G.run, s = r?.hpScale || 1; audio.play('charge', { x: b.x, z: b.z, v: 0.4, p: 1.6 });

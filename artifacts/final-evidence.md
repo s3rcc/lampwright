@@ -121,3 +121,14 @@ Development server, headless Edge, Intel UHD Graphics, 1920x1080, automatic reso
 - Entrance skip tried at three moments in all nine halls. 60 new runs: each hall drawn 17 to 22 times, no hall twice in a row.
 - Entering a hall takes 0.2 to 0.5 s, hidden by the wipe.
 - Not tested: difficulty with human players, a physical phone, a gamepad.
+
+## The isle and the Ninefold Spire (23 December 2026)
+- `plan.mjs`: every station, home, lamp and crate on the isle can be reached; the 4 Spire rooms pass on 40 seeds each.
+- `keys.mjs`: with real key presses, talk, take an errand, open the board, travel, walk from the court to the Spire's door (8.1 s) and go in.
+- `errands.mjs`: all 23 errands listen for an event the game sends; the lamp and crate errands were finished on the isle.
+- `climb.mjs`: Three Floors cleared from start to end. All Nine was checked in two overlapping parts (floors 1 to 7, then 6 to 9 with its ending), because one test is limited to a minute. Bosses were felled by the test, not fought, so difficulty is unproven.
+- `death.mjs`: falling, waking at the door, floor 12 of No Roof, then a normal run.
+- `exit.mjs`: after each of the six bosses of the first two realms the way down opens and leads on.
+- Isle speed on this computer (Intel UHD, medium): 60 fps at 1080p once settled (53 in the first seconds), 121 draws, 225k triangles.
+- Spire halls at 720p: 59 to 60 fps.
+- Phones: menus checked at 844x390 and 390x844 in an emulated phone, not on a real one.

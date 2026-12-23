@@ -41,6 +41,11 @@ const I = {
   spring: (x) => { I.lumen(x); lite(x, 0.9); fill(x, [[-5, 0], [5, 0], [5, 9], [14, 9], [14, 19], [5, 19], [5, 28], [-5, 28], [-5, 19], [-14, 19], [-14, 9], [-5, 9]]); },
   gate: (x) => { x.beginPath(); x.moveTo(-32, 42); x.lineTo(-32, -8); x.arc(0, -8, 32, Math.PI, 0); x.lineTo(32, 42); x.closePath(); x.fill(); x.stroke(); x.fillStyle = 'rgba(0,0,0,.6)'; x.beginPath(); x.moveTo(-18, 42); x.lineTo(-18, -6); x.arc(0, -6, 18, Math.PI, 0); x.lineTo(18, 42); x.closePath(); x.fill(); },
   lock: (x) => { x.beginPath(); x.arc(0, -10, 17, Math.PI, 0); x.lineWidth += 5; x.stroke(); x.lineWidth -= 5; fill(x, [[-26, -8], [26, -8], [26, 36], [-26, 36]]); },
+  quest: (x) => { fill(x, [[-13, -44], [13, -44], [8, 14], [-8, 14]]); circ(x, 0, 32, 11); },
+  ready: (x) => { fill(x, [[-42, 2], [-28, -12], [-10, 8], [28, -34], [42, -20], [-10, 36]]); },
+  crate: (x) => { fill(x, [[-36, -30], [36, -30], [36, 36], [-36, 36]]); x.beginPath(); x.moveTo(-36, -8); x.lineTo(36, -8); x.moveTo(-36, 14); x.lineTo(36, 14); x.moveTo(-28, 34); x.lineTo(28, -28); x.stroke(); },
+  spire: (x) => { fill(x, [[-30, 46], [-20, 4], [-28, -2], [-16, -8], [-10, -26], [-18, -32], [0, -50], [18, -32], [10, -26], [16, -8], [28, -2], [20, 4], [30, 46]]); x.fillStyle = 'rgba(12,4,8,.92)'; fill(x, [[-8, 46], [-8, 28], [0, 18], [8, 28], [8, 46]]); fill(x, [[-4, 6], [-4, -8], [0, -14], [4, -8], [4, 6]]); },
+  map: (x) => { fill(x, [[-42, -28], [-14, -38], [14, -28], [42, -38], [42, 28], [14, 38], [-14, 28], [-42, 38]]); x.beginPath(); x.moveTo(-14, -38); x.lineTo(-14, 28); x.moveTo(14, -28); x.lineTo(14, 38); x.stroke(); },
   // afflictions and omens
   gloom: (x) => { circ(x, 0, 0, 36); x.save(); x.fillStyle = 'rgba(8,4,16,.92)'; x.beginPath(); x.arc(9, -5, 28, 0, TAU); x.fill(); x.restore(); circ(x, 12, -4, 7); },
   haze: (x) => { for (const [y, w] of [[-26, 24], [-8, 40], [10, 32], [28, 20]]) fill(x, [[-w, y - 5], [w, y - 5], [w + 5, y], [w, y + 5], [-w, y + 5], [-w - 5, y]]); },
@@ -69,7 +74,7 @@ export function icon(name, color = '#ffe9c4', size = 72) {
 // ------------------------------------------------------------ in-world atlas: digits, letters and signs
 const N = 10, S = 1024, cell = S / N, uv = new Map();
 /** emblems that also exist as forged icons: drawn in the world in their own colours */
-const FORGED = ['ember', 'tide', 'storm', 'frost', 'moth', 'thorn', 'dawn', 'temper', 'dust', 'heart', 'vial', 'gold', 'ash', 'shard', 'elite', 'skull', 'shop', 'event', 'spring', 'gate', 'passive', 'gloom', 'nova', 'cast', 'cinder', 'dice', 'dizzy'];
+const FORGED = ['ember', 'tide', 'storm', 'frost', 'moth', 'thorn', 'dawn', 'temper', 'dust', 'heart', 'vial', 'gold', 'ash', 'shard', 'elite', 'skull', 'shop', 'event', 'spring', 'gate', 'passive', 'gloom', 'nova', 'cast', 'cinder', 'dice', 'dizzy', 'quest', 'ready', 'spire'];
 export function buildAtlas(url) {
   const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); let i = 0; const put = (k, f) => { const a = i % N, b = (i / N) | 0; i++; x.save(); x.beginPath(); x.rect(a * cell, b * cell, cell, cell); x.clip(); x.translate((a + 0.5) * cell, (b + 0.5) * cell); f(); x.restore(); uv.set(k, [a / N, 1 - (b + 1) / N, 1 / N]); };
   x.textAlign = 'center'; x.textBaseline = 'middle'; for (const ch of '0123456789+!ABCDEFGHIJKLMNOPQRSTUVWXYZ') put(ch, () => { x.font = `800 ${/\d/.test(ch) ? 92 : 82}px "Alegreya Sans", sans-serif`; x.lineWidth = 15; x.lineJoin = 'round'; x.strokeStyle = 'rgba(6,3,14,.95)'; x.strokeText(ch, 0, 4); x.fillStyle = '#fff'; x.fillText(ch, 0, 4); });

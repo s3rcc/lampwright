@@ -47,7 +47,7 @@ export function damageEnemy(e, base, src, o = {}) {
   if (e.shield > 0) { e.shield -= 1; d *= 0.1; blocked = true; if (e.shield <= 0) { fx.burst({ n: 14, x: ex, z: ez, y: 1.3, c: C.moth, sp: 7 }); audio.play('shatter', { x: ex, z: ez, v: 0.6 }); } }
   let hpD = d;
   if (e.armor > 0) { const a = Math.min(e.armor, d); e.armor -= a; hpD = d - a; if (e.armor <= 0) { e.armor = 0; e.stun = Math.max(e.stun, e.boss ? 0 : 0.8); fx.wave(ex, ez, 2.4, C.armor, 0.3); fx.burst({ n: 16, x: ex, z: ez, y: 1.2, c: C.armor, sp: 8, up: 5 }); audio.play('shatter', { x: ex, z: ez, v: 0.7 }); } }
-  e.hp -= hpD; G.runStats && (G.runStats.dmg += Math.max(0, d + Math.min(0, e.hp))); e.flash = blocked ? 0.25 : e.boss || e.mini ? 0.2 : 0.8; e.lastHit = G.time; e.aggro = true;
+  e.hp -= hpD; G.runStats && (G.runStats.dmg += Math.max(0, d + Math.min(0, e.hp))); if (e.id === 'dummy') G.track('straw', { v: Math.round(d) }); e.flash = blocked ? 0.25 : e.boss || e.mini ? 0.2 : 0.8; e.lastHit = G.time; e.aggro = true;
   const ny = q !== e ? 1.6 : (e.def?.h || 1.6) * (e.scale || 1);
   fx.number(ex, ny + 0.3, ez, d, crit ? C.crit : proc ? col : blocked ? C.grey : C.white, crit ? 1.55 : proc ? 0.72 : clamp(0.8 + d / 160, 0.85, 1.35), crit ? Math.round(d) + '!' : undefined);
   if (!proc) {

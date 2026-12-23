@@ -16,7 +16,7 @@ export const R = {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false });
     r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.autoClear = false; r.info.autoReset = false; r.sortObjects = true;
     this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = true;
-    this.cam = new THREE.PerspectiveCamera(30, 1, 6, 130);
+    this.cam = new THREE.PerspectiveCamera(30, 1, 6, 190);
     this.fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); this.tri = new THREE.Mesh(tri); this.tri.frustumCulled = false; this.fs = new THREE.Scene(); this.fs.add(this.tri);
     this.mDown = pass(`uniform sampler2D t; uniform vec2 px; uniform float th; void main(){ vec3 c=texture2D(t,v+px*vec2(-.5,-.5)).rgb+texture2D(t,v+px*vec2(.5,-.5)).rgb+texture2D(t,v+px*vec2(-.5,.5)).rgb+texture2D(t,v+px*vec2(.5,.5)).rgb; c*=.25; if(th>0.){ c=min(c,vec3(5.)); float l=max(c.r,max(c.g,c.b)); c*=ss(th,th+.55,l); } gl_FragColor=vec4(c,1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() }, th: { value: 0 } });

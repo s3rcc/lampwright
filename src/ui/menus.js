@@ -14,6 +14,7 @@ import { BOSSES, MINIS, bossInfo } from '../game/bosses.js';
 import { THEMES } from '../world/themes.js';
 import { input } from '../core/input.js';
 import { css, clamp } from '../core/utils.js';
+import { errandPage } from './home.js';
 import { img, pic, purse, key, chip, chips, studs, price, bold, time } from './parts.js';
 
 export const HUB = {
@@ -22,6 +23,7 @@ export const HUB = {
   vows: ['Vow Altar', 'vow', 'The Vow Altar', 'Carry one relic. Swear vows for a harder night and more Ash.'],
   novas: ['Nova', 'brazier', 'The Nova Brazier', 'Your greatest move. Fight to fill it, then let go.'],
   ledger: ['Ledger', 'ledger', 'The Ledger', 'Everything you have met, felled and done.'],
+  errands: ['Errands', 'quest', 'The Errand Board', 'What people need, and the quickest way to them.'],
 };
 export const frame = (id, p) => { const h = HUB[id]; return `<div class="panel wide hub h-${id}"><nav class="ribbon" aria-label="Lamphouse"><kbd class="k">${input.pad ? 'LB' : 'Q'}</kbd>${Object.entries(HUB).map(([k, q]) => `<button data-a="go" data-v="${k}" class="${k === id ? 'on' : ''}" ${k === id ? 'aria-current="page"' : ''}>${img(q[1])}<span>${q[0]}</span></button>`).join('')}<kbd class="k">${input.pad ? 'RB' : 'E'}</kbd></nav><header class="row"><div><h2>${h[2]}</h2><p>${h[3]}</p></div>${purse()}</header>${p.view()}<button class="shut" data-a="close" aria-label="Close"></button></div>`; };
 
@@ -31,6 +33,7 @@ const RATE = { staff: [3, 3, 4, 3], daggers: [2, 5, 1, 2], cleaver: [5, 1, 3, 4]
 
 // ------------------------------------------------------------ the five stations: each returns view() and what its buttons do
 export const PAGES = {
+  errands: (draw, ui) => errandPage(draw, ui),
   armoury(draw) {
     const s = G.save, own = (k) => s.unlockedWeapons.includes(k); let cur = s.weapon;
     const equip = () => { const p = G.player; p.setWeapon(s.weapon, s.forms[s.weapon]); p.recalc(); p.hp = p.maxHp; p.stop(); store(); audio.play('block', { v: 0.5 }); };
