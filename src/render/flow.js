@@ -4,6 +4,7 @@
 //   fx.band(style, x, z, r, th, c, deep, a, gapHalf, gapAng)      ring on the floor, this frame
 //   fx.ray(style, x1, y1, z1, x2, y2, z2, w, c, deep, k)          beam of half width w, this frame. k: 1 whole, 0 gone
 //   fx.gout(style, x, y, z, len, ang, half, c, deep, k)           breath, this frame. k: how far it has come
+//   fx.shaft(x, y, z, w, h, c, k)                                 light standing over a place, this frame: half width w
 //   fx.ripple(style, x, z, r0, r1, d, c, deep, th)                ring that runs out by itself
 //   fx.flare(style, x1, y1, z1, x2, y2, z2, w, c, deep, d)        beam that closes by itself
 import * as THREE from 'three';
@@ -20,6 +21,7 @@ const FL = 20;
 const RING = 0;
 const RAY = 1;
 const CONE = 2;
+const SHAFT = 3;
 
 const mat = new THREE.ShaderMaterial({
   ...PREMUL,
@@ -52,6 +54,11 @@ const mat = new THREE.ShaderMaterial({
         vP = vec2(mix(-w, l + w, position.x*.5 + .5), position.y*w);
         p = iA.xyz + d*vP.x + n*vP.y;
         vE.y = l;
+      } else if (vK == 3) {
+        vec3 n = normalize(cross(vec3(0., 1., 0.), cameraPosition - iA.xyz));
+        vP = vec2(position.x*iB.x, mix(-iB.x*.6, iB.y, position.y*.5 + .5));
+        p = iA.xyz + n*vP.x + vec3(0., vP.y, 0.);
+        vE = vec4(iB.xyz, iA.x*1.7 + iA.z*2.3);
       } else {
         float l = iB.x*1.08;
         vP = vec2(position.x*.5 + .5, position.y*min(1., sin(min(1.57, iB.z*1.25)) + .06))*l;
@@ -60,7 +67,7 @@ const mat = new THREE.ShaderMaterial({
         vE.xy = iB.xz;
       }
       vec4 c = viewMatrix*vec4(p, 1.);
-      c.z += .3;
+      c.z += vK == 3 ? .3 + max(0., -vP.y)*1.5 : .3;
       gl_Position = projectionMatrix*c;
     }
   `,
@@ -221,6 +228,28 @@ const mat = new THREE.ShaderMaterial({
       return;
     }
 
+    // light over a gate, a gift, a tower: threads of it, each with its own breath, thinning out upwards pixel by
+    // pixel, and sparks climbing through. Only light, so what stands behind stays readable
+    void shaft(vec2 p, float w, inout vec3 o) {
+      float W = vE.x, k = vE.z, t = uTime, s = vE.w, u = p.x/W;
+      // it stands on a round patch of floor, and narrows a little on its way up
+      float foot = -sqrt(max(0., 1. - u*u))*W*.55;
+      float h = max(0., p.y)/vE.y, e = 1. - u*u*(1. + h*1.4);
+      if (e < 0. || p.y < foot) return;
+      e *= .35 + .65*e;
+      float up = pow(max(0., 1. - h), 1.4);
+      float a = noise(vec2(p.x*2.3 + s, t*.45)), b = noise(vec2(p.x*6.5 + s*3., t*.8 + p.y*.12));
+      float v = e*up*(.18 + a*a*1.25 + b*b*b*.8) + e*exp(-abs(p.y)*1.5)*.35 + .3*exp(-(p.y - foot)*14.);
+      o.z = floor(v*k*9. + w*.95)/9.;
+      // sparks: one to a cell, every lane at its own pace
+      float C = max(.3, W*.22), l = floor(p.x/C), y = p.y - t*(.7 + hash(vec2(l, s))*1.1);
+      vec2 c = vec2(l, floor(y/1.3));
+      vec2 q = vec2(p.x - l*C, y - c.y*1.3) - vec2(.2 + .5*hash(c + s), .3 + .7*hash(c.yx + s))*vec2(C, 1.);
+      float on = step(max(abs(q.x), abs(q.y)), PX*.5)*step(.62, hash(c*1.7 + s))*step(h, .75)*step(abs(u), .85)*step(.25, k);
+      o.x = .95 - h*.5;
+      o.y = on;
+    }
+
     void main() {
       vec2 i = floor(vP/PX);
       vec2 p = (i + .5)*PX;
@@ -228,6 +257,7 @@ const mat = new THREE.ShaderMaterial({
       vec3 q = vec3(0.);
       if (vK == 0) ring(p, w, q);
       else if (vK == 1) ray(p, w, q);
+      else if (vK == 3) shaft(p, w, q);
       else cone(p, w, q);
       if (q.y + q.z < .02) discard;
       vec3 lit = shine(vC.rgb);
@@ -301,6 +331,9 @@ export const flow = {
       put(RAY, style, x1, y1, z1, x2, y2, z2, c, 1, deep, w, 0, k, 0);
     fx.gout = (style, x, y, z, len, ang, half, c, deep, k = 1) =>
       put(CONE, style, x, y, z, len, ang, half, c, 1, deep, 0, 0, k, 0);
+    // told nobody: every machine lights its own places
+    fx.shaft = (x, y, z, w, h, c, k = 1) =>
+      put(SHAFT, 0, x, fx.H(x, z) + y, z, w, h, Math.min(1.6, k), c, 1, null, 0, 0, 0, 0);
     // what plays by itself draws through these, so that friends are not told twice
     fx.bandNow = fx.band;
     fx.rayNow = fx.ray;
@@ -313,6 +346,7 @@ export const flow = {
     fx.band(0, x, z, 1, 0.4, c, c);
     fx.ray(0, x, 1, z, x + 1, 1, z, 0.4, c, c);
     fx.gout(0, x, 1, z, 1, 0, 0.5, c, c);
+    fx.shaft(x, 0, z, 1, 2, c);
   },
 
   update(dt) {

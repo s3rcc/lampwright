@@ -8,6 +8,8 @@ import { quitRun, leaveRun, resumeRun, transition, enterHub, ORDER } from '../ga
 import { waiting } from '../game/checkpoint.js';
 import { REALMS } from '../world/realms.js';
 import { $, el, img, pic, time, purse, key, warm, warmStar, bold, hand, price, markup } from './parts.js';
+import { panel, row, refold } from './panel.js';
+import { free, box } from './room.js';
 import { HUB, PAGES, frame, nightView } from './menus.js';
 import { HOME_UI } from './home.js';
 import { active, have, QUESTS } from '../game/quests.js';
@@ -126,7 +128,7 @@ export const ui = (G.ui = {
         <div class="tl">
           <div class="depth"></div>
           <div class="where"><div class="realm"></div><div class="place"></div></div>
-          <div class="track"></div>
+          <div class="dock"></div>
         </div>
         <div class="tr">
           <div class="till">
@@ -201,7 +203,7 @@ export const ui = (G.ui = {
       el('<div id="modals"></div>'),
     );
     for (const [k, s] of Object.entries({
-      track: '.track',
+      dock: '.dock',
       realm: '.realm',
       place: '.place',
       where: '.where',
@@ -1566,7 +1568,6 @@ export const ui = (G.ui = {
 
   hint(k) {
     if (input.touch) return;
-    const h = $('#fx .hints');
     const l =
       k === 'hub'
         ? [
@@ -1581,7 +1582,10 @@ export const ui = (G.ui = {
             ['Q', tr('ui.hint.castYourLantern')],
             [tr('ui.hint.hold'), tr('ui.hint.anyOfThemFor')],
           ];
-    h.innerHTML = l.map((q) => `<div><kbd>${q[0]}</kbd>${q[1]}</div>`).join('');
+    this.keyPanel ||= panel('keys', { icon: 'controls', title: tr('ui.hint.title') });
+    if (!this.keyPanel.el.isConnected) $('#fx .hints').append(this.keyPanel.el);
+    this.keyPanel.rows(l.map((q) => `<div class="pn-r"><kbd>${q[0]}</kbd><span>${q[1]}</span></div>`).join(''));
+    this.keyPanel.show(true);
     this.show('#fx .hints', 13000);
   },
 
@@ -1895,13 +1899,11 @@ export const ui = (G.ui = {
       this.zw = innerWidth;
       this.zoom = +getComputedStyle(root).zoom || 1;
     }
+    const put = (this.badges = []); // friends' names keep off these
     if (!l.length || stack.length) return;
     const z = this.zoom;
     const W = innerWidth / z;
     const T = innerHeight / z;
-    const slim = W < 560;
-    const small = slim || T < 560;
-    const put = [];
     l.forEach((i, n) => {
       const q = R.toScreen(i.x, i.ware ? 0 : i.def || i.own ? 0.8 : (i.top ?? 3), i.z);
       const px = q.x / z;
@@ -1916,44 +1918,9 @@ export const ui = (G.ui = {
       let y = py | 0;
       if (k0 && x > W - 330) y = Math.max(y, 84);
       if (far) {
-        const tch = input.touch;
-        const e0 = tch ? 26 : 44;
-        x = clamp(px, e0, W - e0) | 0;
-        const low = tch
-          ? slim
-            ? 262
-            : x > W - 200
-              ? 206
-              : 30
-          : run && !slim && (x < 430 || x > W - 400)
-            ? 175
-            : run && slim
-              ? 285
-              : 60;
-        y =
-          clamp(
-            py,
-            tch
-              ? x < 230 || x > W - 130
-                ? 72
-                : 28
-              : x < (small ? 200 : 260)
-                ? 92
-                : x > W - (small ? 280 : 330)
-                  ? 104
-                  : 46,
-            T - low,
-          ) | 0;
-        for (const o of put) {
-          if (Math.abs(o[0] - x) < 58 && Math.abs(o[1] - y) < 58) {
-            if (x < 60 || x > W - 60) {
-              y = o[1] + 60;
-            } else {
-              x = o[0] + (x > W / 2 ? -60 : 60);
-            }
-          }
-        }
-        put.push([x, y]);
+        const half = input.touch ? 24 : 30;
+        [x, y] = free(px, py, half, half, input.touch ? 4 : 14, z, put).map(Math.round);
+        put.push(box(x, y, half, half));
       }
       const a = far ? Math.round(Math.atan2(py - T / 2, px - W / 2) * 12) / 12 : 0;
       const k = far ? 'far' : seen ? (i.ware ? 'ware' : 'name') : 'gone';
@@ -1967,32 +1934,52 @@ export const ui = (G.ui = {
     });
   },
 
-  /** the errands you have taken on. At home they stay on screen; below they only show when one of them moves */
+  /** the errands you have taken on. At home they stay on screen; below they open for a moment when one of them moves */
   promises() {
+    refold();
     const l = active().slice(0, 4);
     const v = l.map((k) => k + have(k)).join();
-    if (v === last.qv) return;
-    const first = last.qv === undefined;
+    const run = G.mode === 'run';
+    if (v === last.qv && run === last.qr) return;
+    const moved = last.qv !== undefined && v !== last.qv;
     const old = this.qn || {};
     last.qv = v;
+    last.qr = run;
     this.qn = Object.fromEntries(l.map((k) => [k, have(k)]));
-    H.track.innerHTML = l
-      .map((k) => {
-        const n = have(k);
-        const q = QUESTS[k];
-        const ok = n >= q.n;
-        return markup`
-          <span class="${ok ? 'ready' : ''} ${old[k] !== undefined && old[k] !== n ? 'tick' : ''}">
-            ${img(ok ? 'ready' : 'quest')}${ok ? tr('ui.promises.tell', { castName: G.castName(q.who) }) : q.goal}
-            <b>${ok ? '' : `${n}/${q.n}`}</b>
-          </span>
-        `;
-      })
-      .join('');
-    if (first) return;
-    H.track.classList.add('show');
+    if (!this.promised) {
+      this.promised = panel('track', { icon: 'quest', title: tr('ui.promises.title'), small: true });
+      H.dock.append(this.promised.el);
+    }
+    const p = this.promised;
+    const ready = l.filter((k) => have(k) >= QUESTS[k].n);
+    p.count(l.length ? `${ready.length}/${l.length}` : '');
+    // below only the ones that moved: a fight is no time to read a list
+    const told = run ? l.filter((k) => old[k] !== undefined && old[k] !== have(k)) : l;
+    if (!run || told.length)
+      p.rows(
+        told
+          .map((k) => {
+            const n = have(k);
+            const q = QUESTS[k];
+            const ok = n >= q.n;
+            return row({
+              icon: ok ? 'ready' : 'quest',
+              text: ok ? tr('ui.promises.tell', { castName: G.castName(q.who) }) : q.goal,
+              value: ok ? '' : `${n}/${q.n}`,
+              k: `${ok ? 'ready' : ''} ${old[k] !== undefined && old[k] !== n ? 'tick' : ''}`,
+            });
+          })
+          .join(''),
+      );
     clearTimeout(this.qt);
-    this.qt = setTimeout(() => H.track.classList.remove('show'), 2600);
+    if (!run) {
+      p.show(l.length > 0);
+      return;
+    }
+    p.show(l.length > 0 && moved);
+    if (!moved) return;
+    p.peek(2600);
+    this.qt = setTimeout(() => p.show(G.mode !== 'run' && active().length > 0), 2600);
   },
 
   pop(e) {

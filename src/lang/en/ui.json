@@ -302,7 +302,8 @@
       "dashThroughDanger": "Dash through danger",
       "castYourLantern": "Cast your lantern",
       "hold": "Hold",
-      "anyOfThemFor": "Any of them for its Ω form"
+      "anyOfThemFor": "Any of them for its Ω form",
+      "title": "Controls"
     },
     "tick": {
       "floor": "Floor {floor}.",
@@ -313,6 +314,7 @@
       "omen": "Omen: {name}."
     },
     "promises": {
+      "title": "Errands",
       "tell": "Tell {castName}"
     },
     "screen": {

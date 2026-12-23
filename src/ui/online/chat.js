@@ -10,7 +10,8 @@ const KEEP = 40; // lines
 const SHOWN = 12000; // ms before a line fades while nobody is typing
 const PACE = [5, 5000]; // lines in so many ms
 
-let hud = null;
+let box = null; // the panel it lives in
+let missed = 0;
 let log = null;
 let line = null;
 let sent = [];
@@ -19,13 +20,21 @@ export let typing = false;
 export function talk(on) {
   if (typing === on) return;
   typing = on;
-  hud.classList.toggle('typing', on);
+  box.el.classList.toggle('typing', on);
+  box.peek(on ? Infinity : 0);
+  read();
   if (on) {
     input.clear();
     line.focus();
   } else {
     line.blur();
   }
+}
+
+/** nothing is unread while the box is open */
+function read() {
+  if (!box.folded) missed = 0;
+  box.count(missed || '');
 }
 
 /** name '' is the game speaking. Text from others is only ever put in as text, never as markup */
@@ -43,12 +52,16 @@ export function add(name, text, mine) {
   log.append(e);
   while (log.children.length > KEEP) log.firstChild.remove();
   log.scrollTop = log.scrollHeight;
+  if (name && !mine) missed++;
+  read();
   setTimeout(() => e.classList.add('old'), SHOWN);
 }
 
 export function clear() {
   talk(false);
   log.replaceChildren();
+  missed = 0;
+  read();
 }
 
 function post(e) {
@@ -77,11 +90,13 @@ export const onKey = (code, f) =>
     f();
   });
 
-export function init(root) {
-  hud = root;
+export function init(panel) {
+  box = panel;
+  const root = box.el;
+  $('.pn-h', root).addEventListener('click', read);
   log = $('.log', root);
-  line = $('.chat input', root);
-  $('.chat form', root).onsubmit = post;
+  line = $('input', root);
+  $('form', root).onsubmit = post;
   $('[data-n=talk]', root).onclick = () => talk(true);
   line.onblur = () => talk(false);
   line.onkeydown = (e) => {

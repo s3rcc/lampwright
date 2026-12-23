@@ -427,7 +427,7 @@ kbd {
 .fps {
   position: absolute;
   right: calc(24px + var(--sr));
-  top: calc(66px + var(--st));
+  top: calc(98px + var(--st));
   font-size: 13px;
   color: var(--dim);
   font-variant-numeric: lining-nums tabular-nums;
@@ -466,8 +466,7 @@ kbd {
 .card,
 .tag,
 .bark,
-.flash,
-.hints {
+.flash {
   position: absolute;
   opacity: 0;
   transition: opacity 0.4s;
@@ -475,8 +474,7 @@ kbd {
 .card.on,
 .tag.on,
 .bark.on,
-.flash.on,
-.hints.on {
+.flash.on {
   opacity: 1;
   transition-duration: 0.15s;
 }
@@ -592,23 +590,6 @@ kbd {
   color: var(--dim);
   font-size: 15px;
 }
-.hints {
-  right: calc(24px + var(--sr));
-  bottom: calc(28px + var(--sb));
-  display: grid;
-  gap: 9px;
-  text-shadow: 0 1px 4px #000;
-}
-.hints div {
-  display: flex;
-  gap: 11px;
-  align-items: center;
-}
-.hints kbd {
-  min-width: 84px;
-  text-align: center;
-}
-
 /* modals */
 .modal {
   position: absolute;

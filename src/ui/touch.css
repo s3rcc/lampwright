@@ -215,7 +215,7 @@ body.cine :is(.acts, .vitals, .tr, .tl) {
 }
 .touch .affs {
   left: calc(16px + var(--sl));
-  top: calc(48px + var(--st));
+  top: calc(62px + var(--st));
   bottom: auto;
   transform: none;
   gap: 6px;
@@ -240,10 +240,13 @@ body.cine :is(.acts, .vitals, .tr, .tl) {
 /* the room card says where you are; the track shows for a moment, an omen stays */
 .touch .tl {
   left: calc(16px + var(--sl));
-  top: calc(48px + var(--st));
+  top: calc(62px + var(--st));
+}
+.touch #hud[data-mode='hub'] .tl {
+  top: calc(6px + var(--st));
 }
 .touch #hud:has(.affs > span) .tl {
-  top: calc(84px + var(--st));
+  top: calc(96px + var(--st));
 }
 .touch .tl:has(.where.on) .depth {
   animation: where 6s both;

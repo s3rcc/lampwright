@@ -472,6 +472,15 @@ Nine characters stand in the world (`src/models/folk.js` and `folk2.js` for the 
 - A gift comes in a chest (`src/game/chests.js`): it drops in when the chamber falls quiet, waits with its lock shining and the sign of the gift above it, and is thrown open. A better gift has a bigger chest. It stays open where it stood. Doors light up in the colour of what they give.
 - The hero stands in a solid golden ring with a dark edge on both sides and an arrow toward the aim (`fx.mark`), so it reads on bright floors and dark ones. Friends have the same ring in their own colour, without the arrow. Both mouse cursors follow the same rule: gold, dark edge, light edge.
 
+### Panels over the game
+Everything that is a list over the game (friends, errands, chat, the keys) is one piece: `panel()` in `src/ui/panel.js`, dressed by `src/ui/panel.css`. Do not style a new list by hand.
+- A panel has a head (picture, name, count) and rows. Pressing the head folds it to the picture and the count; what is folded is kept in the settings. Unread chat lines are counted while it is folded.
+- Panels in one corner stand in a `.dock`, one under the other, so they cannot cover each other however long they get.
+- What moves goes round what stands still: arrows at the edge and friends' names ask `free()` in `src/ui/room.js` for the nearest free place. A new fixed block only has to be added to the list there.
+- In a run the errands open for a moment when one of them moves, and show only that one.
+- On a phone errands and chat begin folded, and opening one folds the others.
+- `tests/panels.mjs` measures every block on the screen and fails when two of them touch.
+
 ### On a phone
 The game owns the screen (`src/ui/touch.css`, all of it under `.touch`; the logic is `touch()` and `thumbs()` in `src/ui/ui.js`).
 
@@ -484,7 +493,9 @@ The game owns the screen (`src/ui/touch.css`, all of it under `.touch`; the logi
 - Held upright, the camera stands further back than on a desktop.
 
 ### Effects
-PixelFX is the look of every hit, blast, death and heal. Follow its own guide, `node_modules/pixelfx/skills/pixelfx/SKILL.md`: use the ready-made effect, stand it on its origin, keep hard pixels, recolour through the tint. Do not swap these for another style. The art is drawn from the side and the camera looks down, so `SEAT` in `src/render/pixelfx.js` puts the middle of each blast on its floor spot, `fx.fit(name, radius)` sizes it to the area it really hits, and the half below the floor line is sorted as if it lay on the floor. Fix a misplaced effect there, not in the art.
+PixelFX is the look of every hit, blast, death and heal. Follow its own guide, `node_modules/pixelfx/skills/pixelfx/SKILL.md`: use the ready-made effect, stand it on its origin, keep hard pixels, recolour through the tint. Do not swap these for another style. PixelFX draws from the side and the game's camera looks down, so `npm run bake:fx` bakes the same painter, colours and timing from the game's angle (`tools/look-down.mjs`): what spreads over the floor (shock rings, cracks, smoke, shards) is flattened to the floor, what flies up is foreshortened. Small sparks of a blow stay side on. In `src/render/pixelfx.js`, `SPAN` is how wide each effect was drawn, so `fx.fit(name, radius)` covers the area it really hits, and `LIFT` lowers the few that hang too high. After changing the angle or an effect, bake again.
+
+A light that marks a place (a gate, a gift, a spire, a friend's ping) is `fx.shaft`: dithered light standing on a round foot with sparks rising in it. Gates and stations use `gateLight` in `src/game/lights.js`, which adds the pool on the floor and the lamp.
 
 Weapon moves and boss attacks have pixel art of their own, drawn in `tools/art` with PixelFX's painter and baked by `npm run bake:art` into one sheet (`src/assets/art.png`, about 1.3 MB). Each channel is a layer: red is brightness (upper half takes the effect's colour, lower half is smoke, stone or bone), green is how solid it is, blue is the light around it. `src/render/art.js` sets it into the world in one draw call: `fx.art` plays a picture once, `fx.show` draws it this frame, `fx.row` plays several along a line. How it stands belongs to the drawing: `lay` is flat (slashes at blade height, pools on the floor), `along` runs from hand to point (stabs, arrows, ropes), `stand` faces the camera from its floor spot, `wall` stands across the aim.
 

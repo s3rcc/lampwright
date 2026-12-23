@@ -76,7 +76,7 @@
   width: min(360px, 100%);
 }
 .net .fld input,
-#net input {
+.chat input {
   font:
     700 18px/1.2 'Alegreya Sans',
     sans-serif;
@@ -91,7 +91,7 @@
   -webkit-user-select: text;
 }
 .net .fld input:focus-visible,
-#net input:focus-visible {
+.chat input:focus-visible {
   outline: 2px solid #8a1c14;
   outline-offset: 1px;
 }
@@ -497,24 +497,6 @@
   pointer-events: none;
   z-index: 1;
 }
-#net .mates {
-  position: absolute;
-  left: calc(24px + var(--sl));
-  top: calc(118px + var(--st));
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 7px;
-  width: 168px;
-}
-#net .mates li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 8px;
-  align-items: baseline;
-  text-shadow: 0 1px 3px #000;
-}
-#net .mates b,
 #net .tag2 b {
   font-size: 15px;
   color: var(--c);
@@ -522,31 +504,20 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#net .mates small {
-  font-size: 13px;
-  color: var(--dim);
-}
-#net .mates .down small {
-  color: var(--blood);
-}
-#net .mates i,
 #net .tag2 i {
   display: block;
   height: 5px;
   background: rgb(11 6 20 / 0.75);
   overflow: hidden;
 }
-#net .mates i {
-  grid-column: 1 / -1;
-}
-#net .mates u,
 #net .tag2 u {
   display: block;
   height: 100%;
   background: #e8485a;
   transform-origin: 0 0;
 }
-#net .loud b::after {
+#ui .tag2.loud b::after,
+#ui .mate.loud span::after {
   content: '';
   display: inline-block;
   width: 8px;
@@ -598,15 +569,19 @@
   background: rgb(11 6 20 / 0.85);
   color: var(--flame);
 }
-#net .chat {
+.pn.chat {
+  width: 320px;
+}
+/* at home there is no life bar, so the corner is free */
+#ui:has(#hud[data-mode='hub']) #net > .pn.chat {
+  bottom: calc(24px + var(--sb));
+}
+#net > .pn.chat {
   position: absolute;
   left: calc(24px + var(--sl));
-  bottom: calc(178px + var(--sb));
-  width: min(320px, 60vw);
-  display: grid;
-  gap: 6px;
+  bottom: calc(196px + var(--sb));
 }
-#net .log {
+.chat .log {
   max-height: 132px;
   overflow: hidden;
   font-size: 16px;
@@ -615,47 +590,48 @@
     0 1px 3px #000,
     0 0 6px #000;
 }
-#net .log p {
+.chat .log p {
   overflow-wrap: anywhere;
   transition: opacity 0.6s;
 }
-#net .log b {
+.chat .log b {
   color: #9fd8ff;
 }
-#net.typing .tools {
-  display: none;
-}
-#net .log b.mine {
+.chat .log b.mine {
   color: var(--flame);
 }
-#net .log .sys {
+.chat .log .sys {
   color: var(--dim);
 }
-#net .log .old {
+.chat .log .old {
   opacity: 0;
 }
-#net.typing .log {
+.chat.typing .log {
   overflow: auto;
   max-height: 210px;
   background: rgb(11 6 20 / 0.72);
   padding: 8px;
   pointer-events: auto;
 }
-#net.typing .log .old {
+.chat.typing .log .old {
   opacity: 1;
 }
-#net .chat form {
+.chat form {
   display: none;
   pointer-events: auto;
 }
-#net.typing .chat form {
+.chat.typing form {
   display: block;
 }
-#net .tools {
+.chat .tools {
   display: flex;
   gap: 6px;
+  padding-top: 5px;
 }
-#net .tools button {
+.chat.typing .tools {
+  display: none;
+}
+.chat .tools button {
   pointer-events: auto;
   font:
     700 14px/1 'Alegreya Sans',
@@ -666,29 +642,24 @@
   padding: 7px 10px;
   min-height: 32px;
 }
-#net .tools button[aria-pressed='true'] {
+.chat .tools button[aria-pressed='true'] {
   background: #2f6a2a;
 }
-.touch #net .tools kbd {
+.touch .chat .tools :is(kbd, .tip) {
   display: none;
 }
-.touch #net .tools button {
+.touch .chat .tools button {
   min-height: 44px;
 }
-.touch #net .chat {
-  bottom: auto;
-  top: calc(64px + var(--st));
-  left: 50%;
-  transform: translateX(-50%);
+.touch .chat:not(.typing) .log {
+  max-height: 40px;
 }
-.touch #net .mates {
-  top: calc(84px + var(--st));
-  width: 120px;
+.touch .pn.chat:not(.folded) {
+  width: 220px;
 }
-.menu #net .mates,
 .menu #net .ready,
 .menu #net .plea,
-.menu #net .chat,
+.menu .pn.chat,
 .menu #net .tags {
   visibility: hidden;
 }
@@ -721,7 +692,7 @@
 #net .plea small {
   font-size: 16px;
 }
-#net .tip {
+.chat .tip {
   align-self: center;
   padding: 0 6px;
   font-size: 14px;
@@ -730,7 +701,4 @@
 }
 #net .tag2.down b {
   color: var(--blood);
-}
-.touch #net .tip {
-  display: none;
 }

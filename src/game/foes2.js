@@ -2,6 +2,7 @@
 // Grammar: what it does to you is in its silhouette, its colour, and a mark on the floor before it lands.
 import { G, later } from '../core/state.js';
 import { fx } from '../render/fx.js';
+import { FLOW } from '../render/flow.js';
 import { C, hazard, eachHero, hurtPlayer, zone, shoot } from './combat.js';
 import { rgb, rand, chance, hypot, angOf, angDiff, clamp, TAU } from '../core/utils.js';
 import {
@@ -899,7 +900,8 @@ D('blindeye', {
           const q = a + (i * TAU) / 4;
           const sx = Math.sin(q);
           const sz = Math.cos(q);
-          fx.beam(e.x + sx * 0.7, 1.1, e.z + sz * 0.7, e.x + sx * 10, 0.6, e.z + sz * 10, 0.5, c, 1.2);
+          const h = fx.H(e.x, e.z);
+          fx.ray(FLOW.light, e.x + sx * 0.7, 1.1 + h, e.z + sz * 0.7, e.x + sx * 10, 0.6 + h, e.z + sz * 10, 0.32, c);
           fx.line(e.x, e.z, q, 10, 0.32, RED, 0.6, 1);
           eachHero(() => {
             const dx = P().x - e.x;

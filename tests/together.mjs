@@ -183,11 +183,11 @@ try {
     await guests[0].eval('G.player.x-=2;');
     await wait(300);
     await host.eval(
-      "dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',bubbles:true})); const i=document.querySelector('#net input'); i.value='Hello <b>there</b> & welcome'; i.form.requestSubmit();",
+      "dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',bubbles:true})); const i=document.querySelector('.chat input'); i.value='Hello <b>there</b> & welcome'; i.form.requestSubmit();",
     );
     await wait(500);
     const c = await guests[0].eval(
-      "return [document.querySelector('#net .log').textContent, document.querySelector('#net .log').querySelectorAll('p b').length, document.querySelector('.tag2 span:not([hidden])')?.textContent]",
+      "return [document.querySelector('.chat .log').textContent, document.querySelector('.chat .log').querySelectorAll('p b').length, document.querySelector('.tag2 span:not([hidden])')?.textContent]",
     );
     check('chat arrives as plain text', c[0].includes('Hello <b>there</b> & welcome') && c[2]?.includes('<b>'), c);
     await host.eval("u.online('room')");

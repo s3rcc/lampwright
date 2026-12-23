@@ -7,20 +7,22 @@ import { G } from '../core/state.js';
 import { FX, W, H } from './pixelfx-data.js';
 import url from '../assets/pixelfx.png';
 
-// The art is drawn from the side, the camera looks down. A blast reads as a dome on the floor when the middle
-// of its shock circle lies on its floor spot,
-// so SEAT says how many pixels above the origin that middle is, and how wide the circle is: fit() then sizes
-// the art to the area it really hits.
-const SEAT = {
-  boom: [9, 52],
-  plasma: [0, 75],
-  dark: [50, 80],
-  snow: [50, 40],
-  smite: [10, 60],
-  splash: [4, 50],
-  poof: [9, 40],
-  spark: [18, 36],
+// The bake draws the blasts from the game's camera angle (tools/look-down.mjs), so the origin of a frame is the
+// middle of the blast on the floor. SPAN: how many pixels from there to its shock ring; fit() sizes the art with
+// it to the area it really hits. LIFT: what bursts in the air is drawn round a point this many pixels up.
+const SPAN = {
+  boom: 54,
+  plasma: 84,
+  dark: 92,
+  snow: 38,
+  smite: 64,
+  splash: 48,
+  poof: 40,
+  spark: 28,
+  strike: 46,
+  shatter: 60,
 };
+const LIFT = { spark: 18, snow: 14, poof: 9 };
 
 const SLOPE = 0.75; // how fast the floor comes nearer going down the screen: 1 / tan(camera pitch)
 const MAX = 48;
@@ -74,7 +76,7 @@ export const pfx = {
     batch = new Batch(MAX * 2, mat, 5.5);
     scene.add(batch.mesh);
     fx.px = (...a) => this.play(...a);
-    fx.fit = (n, r) => Math.min(0.09, Math.max(0.024, (r * 1.1) / (SEAT[n]?.[1] || 46)));
+    fx.fit = (n, r) => Math.min(0.09, Math.max(0.024, (r * 1.1) / (SPAN[n] || 46)));
     this.load();
   },
 
@@ -123,7 +125,7 @@ export const pfx = {
     }
     const l = live[(at = (at + 1) % MAX)];
     l.k = k;
-    l.sink = SEAT[name]?.[0] || 0;
+    l.sink = LIFT[name] || 0;
     l.t = 0;
     l.x = x;
     l.y = y + fx.H(x, z);

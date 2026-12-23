@@ -5,6 +5,8 @@ import { G, later } from '../core/state.js';
 import { store } from '../core/save.js';
 import { audio, music } from '../core/audio.js';
 import { fx } from '../render/fx.js';
+import { FLOW } from '../render/flow.js';
+import { gateLight } from './lights.js';
 import { R } from '../render/renderer.js';
 import { STATION, DUMMY, SPAWN, TOWER, LAMPS, CRATES, PLACE, placeAt, nearSpire } from '../world/isle.js';
 import { Player } from './player.js';
@@ -155,9 +157,7 @@ function station(k, x, z) {
     fx.glow(x, y, z, 0.95, c, 0.4);
     emblem(x, y + Math.sin(t * 1.8 + x) * 0.08, z, on ? 0.66 : 0.54, ic, c);
     if (k === 'gate') {
-      fx.glow(x, 1.6, z, 2.4, c, 0.5);
-      fx.lamp(x, 2, z, c, 7, 1.4);
-      if (chance(0.25)) fx.mote(x + rand(-1, 1), 0.2, z + rand(-1, 1), c, 0.07, 1.6, 1.4);
+      gateLight(x, z, c, 1.1, 1.1, on ? 1.3 : 1);
     }
     if (k === 'novas') {
       fx.lamp(x, 2, z, C.ember, 5.5, 1 + Math.sin(t * 11) * 0.15);
@@ -184,8 +184,7 @@ function station(k, x, z) {
     }
     if (k === 'spire') {
       fx.lamp(x + 0.8, 1.6, z + 0.8, HOT, 9, 1.7 + Math.sin(t * 5) * 0.2);
-      fx.glow(x - 0.4, 1.7, z - 0.4, 2.6, HOT, 0.4);
-      if (chance(0.4)) fx.mote(x + rand(-1.4, 1.4), 0.2, z + rand(-1.4, 1.4), HOT, 0.08, 1.6, 1.8);
+      gateLight(x - 0.4, z - 0.4, HOT, 1, 1, on ? 1.3 : 1);
     }
   };
   G.interactables.push(it);
@@ -376,8 +375,8 @@ function tower(h, p, dt, t) {
   const tw = nearSpire(p.x, p.z);
   const show = G.mode === 'title' || tw > 0 || hypot(p.x - X, p.z - Z) < 40;
   if (show) {
-    fx.beam(X, 22, Z, X, 58, Z, 3.4 + Math.sin(t * 3) * 0.3, HOT, 0.42);
-    fx.beam(X, 22, Z, X, 58, Z, 1.2, C.gold, 0.5);
+    fx.shaft(X, 22, Z, 4.2, 44, HOT, 1.6);
+    fx.ray(FLOW.light, X, 22, Z, X, 52, Z, 0.9, C.gold, HOT, 0.8 + Math.sin(t * 3) * 0.1);
     fx.glow(X, 25, Z, 7, HOT, 0.55);
     fx.glow(X, 24, Z, 3, C.gold, 0.6);
     if (chance(0.025)) {

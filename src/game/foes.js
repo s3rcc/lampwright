@@ -1,5 +1,6 @@
 import { G } from '../core/state.js';
 import { fx } from '../render/fx.js';
+import { FLOW } from '../render/flow.js';
 import { audio } from '../core/audio.js';
 import { C, hazard, eachHero, hurtPlayer, zone, killEnemy, alive } from './combat.js';
 import { rgb, rand, chance, clamp, hypot, angOf, angTo, angDiff, lerp, TAU } from '../core/utils.js';
@@ -1128,8 +1129,9 @@ D('watcher', {
         const f = dx * sx + dz * sz;
         return f > 0 && f < L && Math.abs(dx * sz - dz * sx) < 0.62 && hurtPlayer(dmgOf(e), e);
       });
-      fx.beam(x, 1.3, z, x + sx * L, 0.5, z + sz * L, 0.7, rgb(0xff3a70), 1.3);
-      fx.beam(x, 1.3, z, x + sx * L, 0.5, z + sz * L, 0.25, C.white, 1.4);
+      const X = x + sx * L;
+      const Z = z + sz * L;
+      fx.ray(FLOW.light, x, 1.3 + fx.H(x, z), z, X, 0.5 + fx.H(X, Z), Z, 0.42, rgb(0xff3a70));
       fx.line(x, z, e.yaw, L, 0.4, RED, 0.6, 1);
       fx.lamp(x + sx * 4, 1, z + sz * 4, RED, 6, 1.5);
       fx.burst({ n: 1, x: x + sx * L, z: z + sz * L, y: 0.4, c: RED, sp: 4, up: 3 });

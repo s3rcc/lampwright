@@ -49,7 +49,7 @@ export function draw(dt) {
     const a = Math.min(1, q.t * 2);
     const r = (q.foe?.r || 0.7) + 0.25 + Math.abs(Math.sin(G.real * 4)) * 0.25;
     fx.ring(on.x, on.z, r, c, a, 0.16);
-    fx.beam(on.x, 0.2, on.z, on.x, 5, on.z, 0.7, c, 0.35 * a);
+    fx.shaft(on.x, 0, on.z, 0.8, 5.5, c, 1.3 * a);
     fx.glow(on.x, 2.4, on.z, 1, c, 0.7 * a);
   }
 }

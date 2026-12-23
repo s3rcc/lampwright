@@ -2,6 +2,7 @@
 // sweeping hand.
 import { G, later } from '../core/state.js';
 import { fx } from '../render/fx.js';
+import { FLOW } from '../render/flow.js';
 import { audio } from '../core/audio.js';
 import { C, damageEnemy, hazard, hitCircle, hurtPlayer, inLine, heal } from './combat.js';
 import { afflict } from './afflict.js';
@@ -298,7 +299,8 @@ export function tickSet(dt) {
         v.hit = 1;
         audio.play(st ? 'dash' : 'water', { x: v.x, z: v.z, v: 0.7, p: 0.6 });
         fx.wave(v.x, v.z, v.r * 1.4, c, 0.35);
-        fx.px(st ? 'fire' : 'splash', v.x, 0.1, v.z, c, fx.fit('splash', v.r));
+        const k = st ? 'poof' : 'splash';
+        fx.px(k, v.x, 0.1, v.z, c, fx.fit(k, v.r));
         if (live) {
           if (hypot(p.x - v.x, p.z - v.z) < v.r + 0.2 && hurtPlayer(9 * dm, null) && st) {
             afflict('scald', 2.5);
@@ -427,8 +429,7 @@ export function tickSet(dt) {
     const Z = z + Math.cos(s.ph) * L;
     fx.line(x, z, s.ph, L, 0.42, RED, 0.75 * k, 1);
     fx.cone(s.x, s.z, s.len, s.ph + s.dir * 0.2, 0.2, RED, 0.35 * k, 0);
-    fx.beam(x, 0.55, z, X, 0.55 + s.y - fx.H(X, Z), Z, 0.5, c, 1.1 * k);
-    fx.beam(x, 0.55, z, X, 0.55 + s.y - fx.H(X, Z), Z, 0.16, C.white, 1 * k);
+    fx.ray(FLOW.light, x, 0.55 + fx.H(x, z), z, X, 0.55 + s.y, Z, 0.32, c, null, k);
     fx.glow(X, 0.55 + s.y - fx.H(X, Z), Z, 0.7, c, k, 9);
     if (!live) continue;
     if (

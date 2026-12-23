@@ -95,7 +95,7 @@ export function tickChests(dt) {
       q.open += dt;
       const a = Math.max(0, 1 - q.open / 1.6);
       if (a > 0) {
-        fx.beam(x, 0.6 * s, z, x, 7, z, 1.5 * s, c, 0.55 * a);
+        fx.shaft(x, 0.5 * s, z, 1.7 * s, 8, c, 1.6 * a);
         fx.glow(x, 0.9 * s, z, 2.4 * s, c, a);
         emblem(x, 1.5 + Math.min(1, q.open * 3.2) * 1.1, z, 1.1, q.icon, c, a);
       }
@@ -105,7 +105,7 @@ export function tickChests(dt) {
     const w = 0.75 + Math.sin(q.t * 3) * 0.25;
     const f = Math.SQRT1_2;
     fx.pool(x, z, 3.4, c, q.near ? 0.7 : 0.45);
-    fx.beam(x, 0.9 * s, z, x, 6, z, 0.7, c, 0.1);
+    fx.shaft(x, 0.7 * s, z, 1.1 * s, 6, c, q.near ? 1 : 0.8);
     // the lock, and light under the lid
     fx.glow(x + f * 0.62 * s, 0.66 * s, z + f * 0.62 * s, 0.7 * s, c, w);
     fx.lamp(x, 1.6, z, c, 7, 1.4);

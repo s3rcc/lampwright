@@ -6,6 +6,7 @@ import { store } from '../core/save.js';
 import { input } from '../core/input.js';
 import { audio, music } from '../core/audio.js';
 import { fx } from '../render/fx.js';
+import { gateLight } from './lights.js';
 import { R } from '../render/renderer.js';
 import { Arena } from '../world/arena.js';
 import { REALMS } from '../world/realms.js';
@@ -850,10 +851,7 @@ function drawDoors() {
     const a = open ? 1 : 0.34;
     const y = 3.5 + Math.sin(G.time * 1.7 + d.x) * 0.07;
     if (open) {
-      fx.glow(X, 1.4, Z, 2.1, c, 0.5);
-      fx.beam(X, 0, Z, X, 6.5, Z, 1.5, c, 0.13);
-      fx.pool(d.x - d.nx, d.z - d.nz, 3, c, 0.5);
-      if (chance(0.2)) fx.mote(X + rand(-0.8, 0.8), 0.2, Z + rand(-0.8, 0.8), c, 0.07, 1.4, 1.3);
+      gateLight(X, Z, c, -1.5 * d.nx, -1.5 * d.nz);
     }
     fx.glow(X, y, Z, 1.15, c, 0.5 * a);
     emblem(X, y, Z, 0.78, ic, c, a);
@@ -1028,10 +1026,7 @@ export function spring(x, z) {
     sub: tr('run.spring.drinkOnceRestore30'),
 
     draw() {
-      fx.pool(x, z, 3, c, 0.6);
-      fx.glow(x, 0.9, z, 1.3, c, 0.5);
-      fx.lamp(x, 1.6, z, c, 6, 1.2);
-      if (chance(0.3)) fx.mote(x + rand(-1, 1), 0.7, z + rand(-1, 1), c, 0.07, 1.3, 1.1);
+      gateLight(x, z, c, 0, 0, 0.9, 1.1, 3.6);
     },
 
     act() {
@@ -1281,21 +1276,7 @@ function fogGate() {
   const c = rgb(G.arena.realm.orn);
   const e = G.arena.entry;
   const q = 1.7;
-  for (let i = -3; i <= 3; i++) {
-    const x = e.x + q + i * 0.95;
-    const z = e.z + q - i * 0.95;
-    fx.streak(
-      x,
-      1.3 + Math.sin(G.time * 1.3 + i) * 0.15,
-      z,
-      0,
-      1.7,
-      0,
-      0.85,
-      c,
-      0.16 + Math.sin(G.time * 2 + i * 1.9) * 0.05,
-    );
-  }
+  fx.shaft(e.x + q, 0, e.z + q, 3.6, 4.2, c, 1 + Math.sin(G.time * 1.3) * 0.15);
   if (chance(0.3)) {
     const k = rand(-3.4, 3.4);
     fx.mote(e.x + q + k, rand(0.1, 1.6), e.z + q - k, c, 0.08, 1.4, 0.8);

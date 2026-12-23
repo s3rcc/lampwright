@@ -6,7 +6,7 @@ import { audio } from '../../core/audio.js';
 import { R } from '../../render/renderer.js';
 import { transition, enterHub } from '../../game/run.js';
 import { cloud, resume } from '../../net/cloud.js';
-import { leave, tidyCode, isCode, LOCAL } from '../../net/link.js';
+import { link, leave, tidyCode, isCode, LOCAL } from '../../net/link.js';
 import { comeBack } from '../../net/coop/comeback.js';
 import { net } from '../../net/coop/index.js';
 import { tr } from '../../lang/index.js';
@@ -78,9 +78,9 @@ function connect() {
 }
 
 export function initOnline() {
-  const root = hud.build();
-  chat.init(root);
-  voice.init(root);
+  const box = hud.build();
+  chat.init(box);
+  voice.init(box.el);
   chat.onKey('KeyG', net.ping);
   ui.online = panel.open;
   ui.chip = panel.titleChip;
@@ -94,3 +94,6 @@ export function initOnline() {
     if (back) panel.enterRoomView();
   });
 }
+
+/** the page's own copies, for a test that puts friends on the screen without a line to anybody */
+export const forTests = { hud, chat, link, net };

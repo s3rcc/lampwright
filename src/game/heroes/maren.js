@@ -2,6 +2,7 @@
 import { G, hitstop, later } from '../../core/state.js';
 import { input } from '../../core/input.js';
 import { fx } from '../../render/fx.js';
+import { FLOW } from '../../render/flow.js';
 import { audio } from '../../core/audio.js';
 import { TAU, angOf, hypot } from '../../core/utils.js';
 import { C, hitCircle, hitLine, hazard, zone, eachIn, heal, nearest, alive, gap } from '../combat.js';
@@ -570,8 +571,7 @@ export default {
           const z = p.z + Math.cos(a) * 0.9;
           const X = x + Math.sin(a) * L;
           const Z = z + Math.cos(a) * L;
-          fx.beam(x, 1.2, z, X, 1.2, Z, 1.3 + Math.sin(k * 50) * 0.15, C.gold, 1.3);
-          fx.beam(x, 1.2, z, X, 1.2, Z, 0.5, C.white, 1.5);
+          fx.ray(FLOW.light, x, 1.2 + fx.H(x, z), z, X, 1.2 + fx.H(X, Z), Z, 0.85 + Math.sin(k * 50) * 0.08, C.gold);
           for (let i = 0; i < 5; i++) {
             fx.lamp(x + Math.sin(a) * i * 3, 1, z + Math.cos(a) * i * 3, C.gold, 5, 1.6);
           }

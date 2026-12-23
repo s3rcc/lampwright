@@ -1,33 +1,35 @@
 // Bakes PixelFX effects into one atlas:  npm run bake:fx
 // Channels: R = brightness (upper half: made of the effect's colour, lower half: smoke, which has none), G = coverage,
 // B = light. The same as tools/bake-art.mjs; the game tints them, so one bake serves every colour.
-import { createFx, createFrame, clearFrame } from 'pixelfx';
-import { stockActor } from 'pixelfx/core/actor';
+import { lookDown } from './look-down.mjs';
 import { deflateSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+const { createFx, createFrame, clearFrame } = await import('pixelfx');
+const { stockActor } = await import('pixelfx/core/actor');
 // heal wants a body to glow around; ours is the 3D hero, so give it a one-pixel stand-in
 const A = stockActor(2);
 const body = new Uint8Array(A.mask.data.length);
 body[(A.mask.h - 1) * A.mask.w + (A.mask.w >> 1)] = 1;
 const GHOST = { ...A, mask: { ...A.mask, data: body }, pixels: new Uint32Array(A.pixels.length) };
 
-// name: [module, seconds to keep, frames, { skip: wind-up to drop, hard: opaque pixels only, ...effect options }]
+// name: [module, seconds to keep, frames, { skip: wind-up to drop, hard: opaque pixels only,
+// side: drawn from the side as it is, for what bursts in the air, ...effect options }]
 const LIST = {
-  hit: ['impacts/hit-spark', 0.36, 8],
-  crit: ['impacts/crit-hit', 0.62, 12],
-  block: ['impacts/parry', 0.6, 10],
+  hit: ['impacts/hit-spark', 0.36, 8, { side: true }],
+  crit: ['impacts/crit-hit', 0.62, 12, { side: true }],
+  block: ['impacts/parry', 0.6, 10, { side: true }],
   boom: ['explosions/small-explosion', 0.8, 15],
   plasma: ['explosions/plasma-explosion', 0.9, 15],
   dark: ['shadow/dark-explosion', 0.75, 14, { skip: 0.5 }],
   shatter: ['ice/ice-shatter', 1.1, 14, { skip: 0.64 }],
   snow: ['ice/snowflake-burst', 1.3, 15, { skip: 0.14 }],
-  zap: ['lightning/zap-hit', 0.7, 12],
+  zap: ['lightning/zap-hit', 0.7, 12, { side: true }],
   strike: ['lightning/lightning-strike', 0.6, 12, { skip: 0.62, hard: true }],
   poof: ['spawn/poof', 0.8, 12, { skip: 0.17 }],
   heal: ['holy/heal', 1.6, 18, { actor: GHOST }],
   smite: ['holy/smite', 1.4, 18, { skip: 0.46 }],
-  spark: ['pickups/collect-burst', 0.9, 14],
+  spark: ['pickups/collect-burst', 0.9, 14, { side: true }],
   splash: ['water/splash', 1, 14, { skip: 0.16 }],
 };
 
@@ -51,11 +53,13 @@ const grey = (c) => {
   return Math.max(...l) - Math.min(...l) < 46 && val(c) < 175 && c >>> 24 < 252;
 };
 
-for (const [name, [mod, secs, n, { skip = 0, hard, ...opt } = {}]] of Object.entries(LIST)) {
+for (const [name, [mod, secs, n, { skip = 0, hard, side, ...opt } = {}]] of Object.entries(LIST)) {
   const m = await import(`pixelfx/fx/${mod}`);
   const M = m.meta;
-  const [w, h] = M.size;
   const [ox, oy] = M.origin;
+  const w = M.size[0];
+  const h = side ? M.size[1] : Math.max(M.size[1], oy + 100); // seen from above the floor needs room below
+  lookDown(!side);
   const x = createFx(m, { x: ox, y: oy, ...opt });
   out[name] = { d: secs, f: [] };
   x.update(1 / 60 + skip);

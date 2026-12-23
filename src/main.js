@@ -12,6 +12,7 @@ import './ui/spire.css';
 import './ui/heroes.css';
 import './ui/touch.css';
 import './ui/online.css';
+import './ui/panel.css';
 import { G, tickLater } from './core/state.js';
 import { loadSave, store, saving, pack, unpack } from './core/save.js';
 import { input, initInput } from './core/input.js';
@@ -59,7 +60,7 @@ import { party } from './game/party.js';
 import { net, init as initNet } from './net/coop/index.js';
 import * as account from './net/cloud.js';
 import * as line from './net/link.js';
-import { initOnline, tickOnline } from './ui/online/index.js';
+import { initOnline, tickOnline, forTests } from './ui/online/index.js';
 import { tr } from './lang/index.js';
 
 const bar = document.querySelector('#load i');
@@ -256,6 +257,7 @@ window.__THREE_GAME_DIAGNOSTICS__ = {
 if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
   window.__THREE_GAME_TEST_HOOKS__ = {
     net,
+    online: forTests,
     account,
     line,
     audio,

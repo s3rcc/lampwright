@@ -237,6 +237,8 @@
       "trouble": "That did not work"
     },
     "hud": {
+      "friends": "Friends",
+      "write": "Write",
       "say": "Say something",
       "chat": "Chat",
       "point": "Point",

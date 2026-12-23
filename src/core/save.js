@@ -73,6 +73,7 @@ const fresh = () => ({
     aimAssist: true,
     pads: 0.5,
     fps: false,
+    folds: {}, // which panels over the game are folded: id -> true or false, nothing where nobody chose
   },
 });
 
@@ -102,7 +103,7 @@ function read(text, upgrade) {
   }
   for (const k in s) if (!(k in d)) d[k] = s[k];
   if (kind(s.settings) === 'object') {
-    for (const k in set) if (typeof s.settings[k] === typeof set[k]) set[k] = s.settings[k];
+    for (const k in set) if (kind(s.settings[k]) === kind(set[k])) set[k] = s.settings[k];
   }
   return d;
 }
