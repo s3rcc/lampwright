@@ -55,6 +55,7 @@ import { QUESTS, accept, handIn, track, stateOf } from './game/quests.js';
 import { BOSSES } from './game/bosses.js';
 import { party } from './game/party.js';
 import { net, init as initNet } from './net/coop/index.js';
+import * as account from './net/cloud.js';
 import { initOnline, tickOnline } from './ui/online/index.js';
 
 const bar = document.querySelector('#load i');
@@ -243,6 +244,7 @@ window.__THREE_GAME_DIAGNOSTICS__ = {
 if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
   window.__THREE_GAME_TEST_HOOKS__ = {
     net,
+    account,
     audio,
     music,
     G,

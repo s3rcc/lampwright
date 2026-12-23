@@ -2,12 +2,14 @@
 // The game never waits for it. The browser's own save stays the first copy, and the cloud follows it.
 import { G } from '../core/state.js';
 import { saving, pack, unpack } from '../core/save.js';
+import { clamp } from '../core/utils.js';
 
 const env = import.meta.env;
 const URL_ = env.VITE_SUPABASE_URL;
 const KEY = env.VITE_SUPABASE_KEY;
 const MARK = 'lampwright.cloud'; // { user, rev: cloud revision this browser last matched, local: our own rev then }
-const EVERY = 60e3; // a busy night is about one small write a minute
+const EVERY = 60e3; // under way, about one small write a minute
+const SOON = 10e3; // at rest, where somebody may be about to leave. The server takes no more than one in 8 s
 
 /** name: a username and password. email: the same with an address, which needs a mail sender. guest, google, discord */
 export const ways = (env.VITE_SIGN_IN || 'name,guest').split(',').map((s) => s.trim());
@@ -17,6 +19,7 @@ let loading = null;
 let timer = 0;
 let sentAt = 0;
 let busy = false;
+let token = ''; // for the last save of a page that is closing
 let held = false; // two saves disagree: nothing is sent until the player has chosen
 
 export const cloud = {
@@ -57,6 +60,7 @@ export function client() {
       auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
     });
     sb.auth.onAuthStateChange((ev, s) => {
+      token = s?.access_token || '';
       // never call the library from inside its own callback
       setTimeout(() => {
         if (ev === 'PASSWORD_RECOVERY') cloud.onRecover?.();
@@ -268,15 +272,31 @@ async function match() {
   });
 }
 
-const later = (ms = EVERY) => {
+const due = () => sentAt + (G.mode === 'run' ? EVERY : SOON);
+
+/** send the save when its time has come; coming home from a run brings that time forward */
+const later = () => {
   if (timer || !cloud.user || held) return;
   timer = setTimeout(
     () => {
       timer = 0;
-      push();
+      if (Date.now() < due()) later();
+      else push();
     },
-    Math.max(1000, sentAt + ms - Date.now()),
+    clamp(due() - Date.now(), 1000, 5000),
   );
+};
+
+/** a call that still arrives when the page is being closed: sent at once, and not dropped with the page */
+const parting = async (fn, args) => {
+  const r = await fetch(`${URL_}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    keepalive: true,
+    headers: { apikey: KEY, authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(args),
+  });
+  if (!r.ok) throw new Error('not sent');
+  return r.json();
 };
 
 /** send the save if it has changed since last time */
@@ -288,14 +308,15 @@ export async function push(now, force = false) {
     return;
   }
   if (!now && Date.now() - sentAt < 9000) {
-    later(10e3);
+    later();
     return;
   }
   busy = true;
   const rev = G.save.rev;
   sentAt = Date.now();
   try {
-    const r = await call('put_save', { p_base: m.rev || 0, p_data: JSON.parse(pack()), p_force: force });
+    const send = document.hidden && token ? parting : call;
+    const r = await send('put_save', { p_base: m.rev || 0, p_data: JSON.parse(pack()), p_force: force });
     if (r.ok) {
       setMark(r.rev);
       if (G.save.rev !== rev) {
@@ -311,12 +332,12 @@ export async function push(now, force = false) {
     } else {
       busy = false;
       tell('waiting');
-      if (r.why === 'wait') later(10e3);
+      if (r.why === 'wait') later();
     }
   } catch {
     busy = false;
     tell('offline');
-    later(EVERY);
+    later();
   }
   busy = false;
 }

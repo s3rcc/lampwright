@@ -56,7 +56,7 @@ PLAYERS=3 PART=gate node tests/together.mjs
 node tests/cdp.mjs tests/resume.mjs --url "http://localhost:5199/?debug"
 ```
 
-`node tests/live.mjs` checks the real server in `.env`: two guests sign in, one takes a username, they meet by code and play, and their accounts are deleted again.
+`node tests/live.mjs` checks the real server in `.env`: two guests sign in, one takes a username, they meet by code and play, and their accounts are deleted again. `tests/progress.mjs` plays a run on one account and picks it up in a second browser. `tests/site.mjs` checks the published site through its own pages; both take a url.
 
 `PART` is any of meet, fight, gate, quiet, late, boss, win, climb, fall, part. Each opens its own browser, so two or three can run side by side.
 
