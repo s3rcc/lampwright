@@ -15,6 +15,8 @@ A fast action roguelike for the browser. Carry a lantern down through three drow
 - Progress is saved in your browser, runs included: leave in the middle and continue later, or take your save along as a file
 - 9 pieces: dark folk for the road, orchestra and metal for the fights ([listening room](https://s3rcc.github.io/lampwright/listen.html))
 - Mouse and keyboard, touch, or gamepad
+- Co-op for up to four with a room code, voices that fade with distance, and chat
+- Optional account: progress on every device, and leaderboards
 
 ![The Ninefold Spire](docs/spire.jpg)
 
@@ -32,6 +34,31 @@ npm run dev
 `npm run build` writes the finished game to `dist/`. Every push to `main` builds and publishes it with GitHub Actions.
 
 The full design is in [DESIGN.md](DESIGN.md).
+
+## Accounts and co-op
+
+The game runs without a server; the Online page then says it is not set up. To switch it on:
+
+1. Make a free project at [supabase.com](https://supabase.com) and run `supabase/schema.sql` in its SQL editor. It can be run again after a change.
+2. Copy `.env.example` to `.env` and fill in the project's URL and **publishable** key. `.env` is ignored by git. The secret key is never needed.
+3. For the published page, add the same names as repository secrets: Settings > Secrets and variables > Actions.
+4. In Supabase, turn off Confirm email (usernames have no address to write to), allow anonymous sign-ins for guests, set the Site URL to the game's address, and turn off public access under Realtime settings.
+5. For Google or Discord: turn the provider on in Supabase, allow manual linking, and add `google` or `discord` to `VITE_SIGN_IN`.
+
+To try co-op without a server, open `http://localhost:5199/?debug&localnet` in two tabs of one browser.
+
+## Tests
+
+They drive the installed Edge or Chrome and need the dev server on port 5199 (`npm run dev -- --port 5199`).
+
+```
+PLAYERS=3 PART=gate node tests/together.mjs
+node tests/cdp.mjs tests/resume.mjs --url "http://localhost:5199/?debug"
+```
+
+`node tests/live.mjs` checks the real server in `.env`: two guests sign in, one takes a username, they meet by code and play, and their accounts are deleted again.
+
+`PART` is any of meet, fight, gate, quiet, late, boss, win, climb, fall, part. Each opens its own browser, so two or three can run side by side.
 
 ## Code style
 

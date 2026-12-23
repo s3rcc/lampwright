@@ -11,6 +11,7 @@ import './ui/cards.css';
 import './ui/spire.css';
 import './ui/heroes.css';
 import './ui/touch.css';
+import './ui/online.css';
 import { G, tickLater } from './core/state.js';
 import { loadSave, store, saving, pack, unpack } from './core/save.js';
 import { input, initInput } from './core/input.js';
@@ -52,6 +53,9 @@ import { goTo } from './game/hub.js';
 import { HEROES, STEP, migrate, mine } from './game/heroes.js';
 import { QUESTS, accept, handIn, track, stateOf } from './game/quests.js';
 import { BOSSES } from './game/bosses.js';
+import { party } from './game/party.js';
+import { net, init as initNet } from './net/coop/index.js';
+import { initOnline, tickOnline } from './ui/online/index.js';
 
 const bar = document.querySelector('#load i');
 const msg = document.querySelector('#load p');
@@ -71,6 +75,8 @@ let still = false;
 function sim(raw) {
   G.real += raw;
   let dt = raw;
+  if (net.shared) G.hitstop = G.slowT = 0;
+  const stop = G.paused && !net.shared;
   if (G.hitstop > 0) {
     G.hitstop -= raw;
     dt *= 0.05;
@@ -79,32 +85,38 @@ function sim(raw) {
     G.slowT -= raw;
     dt *= G.slow;
   }
-  if ((G.paused && G.mode !== 'title') || still) dt = 0;
+  if ((stop && G.mode !== 'title') || still) dt = 0;
   G.dt = dt;
   G.time += dt;
   U.uTime.value = G.time;
   input.update(raw);
   tickSwap(raw);
   if (dt > 0) {
+    net.begin(raw);
     tickLater(dt);
     tickCutscene(dt);
+    net.roll();
     G.player.update(dt);
     updateFoes(dt);
     updateProj(dt);
     updateHaz(dt);
     updateZones(dt);
+    net.end();
     updateRun(dt);
+  } else {
+    net.begin(raw);
   }
-  if (!still && !G.paused) {
+  if (!still && !stop) {
     updateWorld(dt);
-  } else if (G.paused) {
+  } else if (stop) {
     updateWorld(0);
   }
   G.arena.update(dt);
+  net.frame(raw);
   U.uDark.value = Math.max(G.dark, R.gloom * 0.94);
-  R.camera(G.paused ? 0 : raw);
-  fx.update(G.paused || still ? 0 : dt > 0 ? Math.max(dt, raw * 0.3) : 0, R.cam);
-  pfx.update(G.paused || still ? 0 : dt, R.cam);
+  R.camera(stop ? 0 : raw);
+  fx.update(stop || still ? 0 : dt > 0 ? Math.max(dt, raw * 0.3) : 0, R.cam);
+  pfx.update(stop || still ? 0 : dt, R.cam);
   fx.flush(dt);
 }
 
@@ -119,6 +131,7 @@ function frame(t) {
   G.calls = R.r.info.render.calls;
   if (!G.paused && document.visibilityState === 'visible') R.adapt(ms);
   ui.tick();
+  tickOnline();
   frames++;
 }
 
@@ -151,6 +164,8 @@ async function boot() {
     for (const o of G.arena?.outs || []) o.visible = R.t.outline;
   };
   ui.init();
+  const keepUp = initNet();
+  initOnline();
   initInput(document.querySelector('#c'));
   await step(66, 'Waking the Lamphouse');
   enterHub(true);
@@ -170,8 +185,9 @@ async function boot() {
   addEventListener('pagehide', last);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) last();
+    keepUp(() => sim(0.033));
     const c = audio.master?.context;
-    if (c) document.hidden ? c.suspend() : c.resume();
+    if (c && !net.on) document.hidden ? c.suspend() : c.resume();
   });
   const wake = () => {
     audio.start();
@@ -226,6 +242,7 @@ window.__THREE_GAME_DIAGNOSTICS__ = {
 
 if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
   window.__THREE_GAME_TEST_HOOKS__ = {
+    net,
     audio,
     music,
     G,
@@ -242,6 +259,7 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
     RANK,
     STEP,
     plan,
+    party,
     afflict,
     cure,
     addXp,

@@ -287,12 +287,21 @@ export function rollSparks(n = 3) {
 export function spend(then) {
   const r = G.run;
   const p = G.player;
-  const l = r.owed.shift();
+  // first what was left behind when the others went on
+  if (r.carry.length && !p.dead) {
+    G.give(r.carry.shift(), () => {
+      p.recalc();
+      later(0.12, () => spend(then));
+    });
+    return;
+  }
+  const l = r.owed[0];
   if (!l || p.dead) {
     then();
     return;
   }
   const next = () => {
+    r.owed.shift();
     p.recalc();
     check();
     later(0.12, () => spend(then));

@@ -16,7 +16,7 @@ import { bend, resetAff, tickAff } from './afflict.js';
 import { C, nearest, status, hitCircle, heal } from './combat.js';
 import { rnd, rgb, clamp, damp, hypot, angOf, angDiff, lerp, rand, TAU } from '../core/utils.js';
 
-const S0 = () => ({
+export const S0 = () => ({
   all: 0,
   attack: 0,
   special: 0,
@@ -613,7 +613,7 @@ export class Player {
     this.stop();
     this.deadT = 0;
     audio.play('death');
-    music.set('fall');
+    if (!G.net.on) music.set('fall');
     G.slow = 0.15;
     G.slowT = 1.2;
     fx.shake(1);

@@ -26,7 +26,13 @@ jobs:
       # the lock file names one public package by an ssh address; read it over https instead
       - run: git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
       - run: npm ci
+      # set these under Settings > Secrets and variables > Actions; without them the game builds with no online part
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_KEY }}
+          VITE_SIGN_IN: ${{ secrets.VITE_SIGN_IN }}
+          VITE_TURN: ${{ secrets.VITE_TURN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

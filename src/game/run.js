@@ -21,11 +21,12 @@ import { DEF, spawnFoe, clearFoes, updateFoes } from './foekit.js';
 import './foes.js';
 import './foes2.js';
 import { plan, diff, DIFF, OMEN } from './rules.js';
+import { party } from './party.js';
 import { tickSet, clearSet, dropGold } from './setpieces.js';
 import { tickGrowth, spend, grade, check, buySpark } from './growth.js';
 import { cure } from './afflict.js';
 import { summonBoss, BOSSES, MINIS, CALLS, bossInfo, parts } from './bosses.js';
-import { playIntro, tickIntro } from './bosses/intro.js';
+import { playIntro, tickIntro, skipIntro } from './bosses/intro.js';
 import { v3 } from './foekit.js';
 import { sign, emblem } from '../ui/icons.js';
 import { enterHub } from './hub.js';
@@ -176,7 +177,10 @@ export function newRun(level) {
     diff: DIFF[s.difficulty] ? s.difficulty : 'med',
     lvl: 1,
     xp: 0,
-    owed: [],
+    owed: [], // levels whose choice is still to be made
+    due: null, // the gift this place owes, until it stands on its dais
+    taking: null, // the gift being chosen from right now
+    carry: [], // gifts left behind when the others went on; they are opened after the next fight
     streak: 0,
     streakT: 0,
     realm: 0,
@@ -204,6 +208,7 @@ export function newRun(level) {
 }
 
 export function startRun(level) {
+  if (!G.net.start('run', level)) return;
   newRun(level);
   transition(() =>
     enterRoom({ type: 'combat', reward: { kind: 'boon', star: G.run.first || pick(Object.keys(STARS)) } }),
@@ -265,7 +270,7 @@ export function enterRoom(d) {
   music.set(L.song);
   music.target = quiet ? 0.15 : 0.35;
   audio.duckTo(1);
-  G.maxAtk = Math.max(2, 3 + r.realm + D.atk);
+  G.maxAtk = Math.max(2, 3 + r.realm + D.atk) + party().atk;
   r.wave = 0;
   r.waves = quiet ? 0 : 1;
   r.t = 0;
@@ -341,6 +346,7 @@ function planWaves() {
     type: r.type,
     vows: G.save.vows,
     diff: r.diff,
+    heads: G.net.heads,
     omen: r.omenD,
   });
   r.waves = r.plan.length;
@@ -376,11 +382,25 @@ export function updateRun(dt) {
   const r = G.run;
   const p = G.player;
   if (!r) return;
-  if (!p.dead && r.state !== 'won') G.runStats.time += dt;
+  if ((!p.dead || G.net.on) && r.state !== 'won') G.runStats.time += dt;
   r.t += dt;
   if (r.state === 'fight' && !G.cutscene) r.fightT += dt;
   tickGrowth(dt);
-  if (r.state === 'enter' && r.t > 0.75 && !G.swap) {
+  if (G.net.guest) {
+    // the host's room decides what happens; a quiet room has nothing to decide
+    if (
+      r.state === 'enter' &&
+      r.t > 0.75 &&
+      !G.swap &&
+      (r.type === 'shop' || r.type === 'event' || r.type === 'rest')
+    ) {
+      r.state = 'quiet';
+      openDoors();
+    }
+    G.dark += ((G.darkT || 0) - G.dark) * Math.min(1, dt * 1.5);
+    return;
+  }
+  if (r.state === 'enter' && r.t > 0.75 && !G.swap && G.net.ready()) {
     if (r.type === 'combat' || r.type === 'elite') {
       r.state = 'fight';
       music.target = r.type === 'elite' || r.waves < 2 ? 1 : 0.8;
@@ -425,7 +445,7 @@ export function updateRun(dt) {
   G.dark += ((G.darkT || 0) - G.dark) * Math.min(1, dt * 1.5);
 }
 
-function clearRoom() {
+export function clearRoom() {
   const r = G.run;
   const p = G.player;
   r.state = 'clear';
@@ -447,8 +467,8 @@ function clearRoom() {
     addShard(1);
     addAsh(8 + r.realm * 4);
   }
-  const q = r.reward;
-  later(r.owed.length ? 1 : 0.65, () =>
+  const q = (r.due = r.reward);
+  later(r.owed.length || r.carry.length ? 1 : 0.65, () =>
     spend(() => {
       const c = safeSpot();
       pedestal(c.x, c.z, q, () => {
@@ -479,6 +499,7 @@ const safeSpot = () => {
 
 // ------------------------------------------------------------ rewards
 export function pedestal(x, z, rw, then, o = {}) {
+  if (G.run.due === rw) G.run.due = null;
   const c = colOf(rw);
   const ic = markOf(rw);
   G.arena.prop('dais', x, z);
@@ -496,6 +517,8 @@ export function pedestal(x, z, rw, then, o = {}) {
     born: G.time,
     mark: ic,
     own: 1,
+    gift: rw,
+    set: o.set, // gifts of one set: only one of them may be taken
   };
   it.draw = () => {
     const k = Math.min(1, (G.time - it.born) * 2.5);
@@ -527,15 +550,38 @@ export function pedestal(x, z, rw, then, o = {}) {
   return it;
 }
 
+/** growth.js opens gifts too, and cannot import this file */
+G.give = (rw, then) => give(rw, then);
+
 export const drop = (it) => {
   const i = G.interactables.indexOf(it);
   if (i >= 0) G.interactables.splice(i, 1);
   if (G.interact === it) G.interact = null;
 };
 
-export function give(rw, then, o = {}) {
+/** whatever is still waiting to be taken here goes along to the next place. May be asked twice: nothing counts double */
+export function keepGifts() {
+  const r = G.run;
+  if (!r) return;
+  const sets = new Set();
+  const left = [r.taking, r.due];
+  for (const it of G.interactables) {
+    if (it.gift && !sets.has(it.set)) left.push(it.gift);
+    if (it.set) sets.add(it.set);
+    it.gift = null;
+  }
+  r.carry.push(...left.filter(Boolean));
+  r.taking = r.due = null;
+}
+
+export function give(rw, done, o = {}) {
   const p = G.player;
   const r = G.run;
+  r.taking = rw;
+  const then = () => {
+    r.taking = null;
+    done();
+  };
   if (rw.bonus && rw.kind !== 'boon') dropGold(p.x, p.z, 60);
   switch (rw.kind) {
     case 'boon': {
@@ -786,6 +832,7 @@ export function openDoors() {
 
       act() {
         if (G.swap) return;
+        if (G.net.vote(r.doors.indexOf(q))) return;
         G.player.locked = 1;
         transition(t.go || (() => enterRoom(t)));
       },
@@ -1213,6 +1260,7 @@ function bossIntro() {
   playIntro(id, G.bosses, bossInfo(id), v3.constructor, () => {
     later(1.1, () => G.ui.bark(bossInfo(id).name, TAUNT[id] || TAUNT.cinder));
   });
+  if (G.net.on) skipIntro();
   G.save.met[id] = 1;
   store();
 }
@@ -1251,7 +1299,7 @@ function fogGate() {
   }
 }
 
-function bossDown() {
+export function bossDown() {
   const r = G.run;
   const id = bossOf(r);
   const last = !r.rush && r.realm === 2;
@@ -1298,14 +1346,16 @@ function bossDown() {
   if (r.rush) {
     floorDown(b);
   } else if (last) {
+    r.done = true;
     later(3.4, () => victory());
   } else {
+    const q = (r.due = { kind: 'boon', star: rollBoonStar([]), bonus: 0.6 });
     later(2.6, () =>
       spend(() => {
         heal(G.player.maxHp * 0.45);
         music.set(ORDER[r.realm]);
         music.target = 0.2;
-        pedestal(0, 0, { kind: 'boon', star: rollBoonStar([]), bonus: 0.6 }, () => openDoors());
+        pedestal(0, 0, q, () => openDoors());
       }),
     );
   }
@@ -1337,6 +1387,7 @@ function finish(won) {
   }
   check();
   store();
+  G.onRunEnd?.(st);
   return st;
 }
 
@@ -1366,6 +1417,12 @@ function victory() {
 }
 
 G.onDeath = () => {
+  if (G.net.down()) return;
+  endRun();
+};
+
+/** the light is out for good: count the run and go home */
+export function endRun() {
   forget();
   store();
   if (G.run?.rush) {
@@ -1381,12 +1438,12 @@ G.onDeath = () => {
       transition(() => enterHub());
     }),
   );
-};
+}
 ENTER.room = enterRoom;
 
 /** back into a run that was left */
 export function resumeRun() {
-  if (G.swap?.f) return false;
+  if (G.swap?.f || G.net.on) return false;
   const go = revive();
   if (go) transition(go);
   return !!go;
@@ -1401,6 +1458,7 @@ export function leaveRun() {
 
 export function quitRun() {
   const up = G.run?.rush;
+  G.net.quit();
   forget();
   store();
   R.satT = 1;
@@ -1454,7 +1512,7 @@ export function updateWorld(dt) {
     drawDoors();
     if (dt > 0) tickSet(dt);
   }
-  if (b && input.take('interact')) b.act();
+  if (b && !G.paused && input.take('interact')) b.act();
 }
 
 export { updateFoes, TAU, dropGold };

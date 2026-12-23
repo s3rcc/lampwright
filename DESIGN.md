@@ -57,6 +57,7 @@ Heartwick (+max life), Lumen Vial (+max Lumen), Glints (gold), Ash / Starshard (
 | Nova (ultimate) | F | RT |
 | Interact | E | RB |
 | Build / pause | Tab / Esc | Start |
+| With friends: chat, voice, point | Enter, V, G | |
 
 ---
 
@@ -288,7 +289,79 @@ Black iron, old bone and fire from below. Every floor is a boss, and the order i
 - **Ways back**: Continue on the title, or either gate on the isle. Starting another run gives the old one up. Death, victory and Abandon clear it at once.
 - **No farming**: Ash and Starshards found since the checkpoint are taken back before the chamber is played again.
 - **Safety** (`src/core/save.js`): a spare copy is made each time a good save is opened and is used if the main one is damaged. Loaded files are checked field by field. The game says so once if the browser will not store anything.
-- **A server later**: storage is a "keeper" with `read`, `write` and `remove`. `useKeeper(server)` before `loadSave` is the only change the game needs; `read` may be asynchronous, and every write carries `rev` and `at` for deciding between two copies. Accounts and the server itself are not built.
+- **Signing in**: a username and password, no email, or a guest account that can take a username later and keep everything. Google and Discord can be linked as a second way in, which is also the only way back after a forgotten password. The server wants an address, so a username is kept as one that no letter can reach (`NOBODY` in `src/net/cloud.js`; never change it).
+- **Accounts** (`src/net/cloud.js`): signed in, the save also goes to the account a little after it changes. Every write carries `rev` and `at`; if this device and the account have both moved on, the player chooses which to keep.
+
+---
+
+## 8d. Together
+
+Up to four players share a run. One opens a room and gives the others its six-letter code. Everybody plays their own hero on their own machine, so a dash or a dodge never waits for the network; the host's machine also plays the foes.
+
+**Harder with more players** (`PARTY` in `src/game/party.js`, on top of 7c)
+
+| Heroes | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Foe life | 100% | 135% | 165% | 195% |
+| Boss and guardian life | 100% | 200% | 310% | 430% |
+| Foe count (18 at once at most) | 100% | 140% | 175% | 205% |
+| Foe damage | 100% | 110% | 120% | 130% |
+| Attack speed | 100% | 105% | 109% | 113% |
+| Crowned foes | 100% | 130% | 160% | 190% |
+| Foes attacking at the same time | base | +2 | +4 | +6 |
+
+Bosses gain more than others because four heroes can all strike one body, and they choose a new target for every move. For comparison: Soul Knight adds 50% foe life for each player and more foes; Nightreign's bosses are reported at about three times their solo life for three.
+
+**Case by case**
+
+| Case | Rule |
+|---|---|
+| A gift appears | Everybody gets their own and chooses alone. Nobody can take a friend's. |
+| Somebody is choosing | The game never pauses for the others. They show as *Choosing*. |
+| A gate is used | It counts as a vote, and a light in the player's colour hangs over it. Using it again takes the vote back. |
+| Everybody has voted | The party moves. Most votes win; the host's breaks a tie. |
+| Somebody is not ready | Once half have voted, the rest have 30 seconds. The count runs at a third of the speed while one of them has a choice open. |
+| Moved on with a gift untaken | Nothing is lost: the gift comes along and is opened after the next fight. Of three landing gifts where one may be taken, one comes along. |
+| The next place loads slowly for one | The fight waits for them, 6 seconds at most. |
+| A hero falls | They are down, not out. Foes leave them alone. |
+| Raising a friend | Stand within 2.8 metres: 3 seconds for the first fall, 5 for the second, 8 after that. A second helper adds 60%. Striking at them helps too, also from afar. They stand up with 40% life and 2.5 seconds of safety. |
+| Nobody helps | The progress fades slowly. Winning the fight raises everybody with 35% life, the next gate with 50%. |
+| A boss is beaten | Old falls are forgotten, so the next one takes 3 seconds again. |
+| Everybody is down | The run is lost for all, and each gets their own summary. |
+| Somebody joins during a run | They wait in the house and come in at the next gate, at the party's level, with up to four blessings to choose. |
+| A friend loses the line or reloads | They join with the same code and come back at the next gate with the same hero. This works in the same tab. |
+| A friend leaves | The next place is balanced for those who remain. |
+| The host leaves | The run ends for everybody; what was earned is kept. After the last boss has fallen it still counts as won. |
+| The host opens another tab | A clock in the background keeps the run going. |
+| Playing without talking | G points at the ground or at a foe. |
+
+What was taken from where: striking a fallen friend to raise them, and each fall costing more until a rest, from Nightreign; standing beside them, and safety after getting up, from Soul Knight.
+
+**Chat and voice** go straight between the players and are stored nowhere. Voices are at full strength within 5 metres and gone at 22.
+
+**What the server does** (`supabase/schema.sql`): accounts, one save for each player, best results, and helping players find each other by code. It never sees a fight, a chat line or a voice. Tables are closed; everything goes through a few functions that check and limit what they are given.
+
+**How the code is split** (`src/net`)
+
+| File | Answers |
+|---|---|
+| `link.js` | Who is connected |
+| `codec.js`, `stage.js` | How a frame of the game becomes a few bytes, and is drawn again |
+| `coop/session.js` | Who is here, how far the shared run has come |
+| `coop/messages.js` | Which messages exist, who may send them and when they count |
+| `coop/friend.js`, `coop/foes.js` | Friends and foes on every screen |
+| `coop/journey.js` | Starting, places, winning, losing, coming back |
+| `coop/gates.js`, `coop/rescue.js`, `coop/ping.js` | One rule each |
+| `coop/index.js` | The one object the game talks to |
+
+**Rules for adding to it**
+
+1. The game only asks `G.net`. A new question gets its solo answer in `SOLO` (`src/game/party.js`) first; `coop/index.js` refuses to start if it does not answer it too. The game never asks "is this co-op?" to change a number: numbers go in `PARTY`.
+2. A new message is declared once with `hear(kind, { from, when }, fn)` beside the code it belongs to, and sent with `tellAll`, `tell` or `tellHost`. Read numbers with `num` and lists with `list`: the other side may send anything.
+3. A new number about a hero is one row in `NUMBERS` or `FLAGS` in `friend.js`.
+4. A module keeps its own state and clears it with `on('run')` or `on('place')`.
+5. A new rule is a new file beside `ping.js`, not a longer one.
+6. Every new case gets a line in the table above and a check in `tests/together.mjs`.
 
 ---
 
@@ -463,8 +536,9 @@ src/render  renderer + post, materials, geometry builder, rig, effects
 src/models  player, enemies, bosses, props
 src/world   realms, themes, field (height, collision, routes), map generator, arena
 src/game    player, kit, heroes/ (one file each), blessings, combat, enemies, bosses, run, hub, meta,
-            rules (ranks, difficulty, omens), afflict, setpieces, growth, checkpoint
-src/ui      HUD, menus, icons, portraits (style.css = layout, skin.css = materials, heroes.css = the hero pages, stations.css = stations and shared parts, cards.css = tarot cards, signposts, speech and the trade panel, touch.css = everything about phones)
+            rules (ranks, difficulty, omens), party (what more players change), afflict, setpieces, growth, checkpoint
+src/net     accounts and saves on the server, links between players, coop/ (see 8d)
+src/ui      online/ (rooms, chat, voice, friends on screen), HUD, menus, icons, portraits (style.css = layout, skin.css = materials, heroes.css = the hero pages, stations.css = stations and shared parts, cards.css = tarot cards, signposts, speech and the trade panel, touch.css = everything about phones)
 tools       ui-forge.js draws the interface art; `npm run bake:ui` writes src/assets/ui; bake:arcana, bake:icons and bake:portraits write their folders
             (needs the dev server on port 5199)
 ```
@@ -473,7 +547,7 @@ tools       ui-forge.js draws the interface art; `npm run bake:ui` writes src/as
 
 ## 12. Not in this version
 
-Voice acting, localisation, online features, branching dialogue.
+Voice acting, localisation, matchmaking with strangers, passing a run to another host, branching dialogue.
 
 ---
 

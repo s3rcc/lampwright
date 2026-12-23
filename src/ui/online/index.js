@@ -1,0 +1,86 @@
+// Everything online that can be seen. This file only joins the pieces to the events of src/net.
+//   panel.js  rooms, boards, account     hud.js    friends over the game, gates, the call for help
+//   chat.js   the chat box               voice.js  voices by distance
+import { G } from '../../core/state.js';
+import { audio } from '../../core/audio.js';
+import { R } from '../../render/renderer.js';
+import { transition, enterHub } from '../../game/run.js';
+import { cloud, resume } from '../../net/cloud.js';
+import { leave, tidyCode, isCode } from '../../net/link.js';
+import { net } from '../../net/coop/index.js';
+import { ui } from '../ui.js';
+import * as panel from './panel.js';
+import * as hud from './hud.js';
+import * as chat from './chat.js';
+import * as voice from './voice.js';
+
+export const tickOnline = hud.tick;
+
+const ENDED = {
+  host: 'The host has left or lost the line. If they are still there, join again with the same code.',
+  far: 'A direct link to the host could not be made. A phone hotspot or another network often helps.',
+};
+
+const forget = (id) => {
+  hud.forget(id);
+  voice.forget(id);
+};
+
+const ROSTER = {
+  join(p) {
+    if (p.greeted) return;
+    p.greeted = true;
+    chat.add('', `${p.name} is here.`);
+    audio.play('bell', { v: 0.4, p: 1.4 });
+  },
+  leave(p) {
+    forget(p.id);
+    chat.add('', `${p.name} has left.`);
+  },
+  far(p) {
+    chat.add('', `No direct link to ${p.name} could be made.`);
+  },
+  end(_, reason) {
+    chat.clear();
+    voice.label();
+    if (ENDED[reason]) ui.toast('The room is closed', ENDED[reason]);
+  },
+};
+
+function connect() {
+  net.onRoster = (what, p, reason) => {
+    ROSTER[what](p, reason);
+    panel.redraw();
+  };
+  net.onChat = (f, text) => {
+    chat.add(f.name, text);
+    hud.bubble(f, text);
+  };
+  net.onKick = () => {
+    leave('kick');
+    ui.toast('Removed', 'The host has closed the door on you.');
+  };
+  cloud.onChange = panel.redraw;
+  cloud.onChoose = panel.choose;
+  cloud.onRecover = panel.recover;
+  cloud.onTaken = () => {
+    if (G.mode === 'run') return;
+    audio.volumes();
+    R.setTier(G.settings.quality);
+    const title = G.mode === 'title';
+    ui.close(true);
+    transition(() => enterHub(title));
+  };
+}
+
+export function initOnline() {
+  const root = hud.build();
+  chat.init(root);
+  voice.init(root);
+  chat.onKey('KeyG', net.ping);
+  ui.online = panel.open;
+  connect();
+  const code = tidyCode(new URLSearchParams(location.search).get('room'));
+  if (isCode(code)) setTimeout(() => panel.invited(code), 1200);
+  resume().then((trouble) => trouble && ui.toast('That did not work', trouble));
+}

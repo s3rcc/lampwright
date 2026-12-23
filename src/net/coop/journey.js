@@ -1,0 +1,270 @@
+// The run itself: the host starts it, builds each place from a seed and says when a fight begins and ends. Friends
+// build the same place from the same seed. Gifts, levels and purses are everybody's own.
+import { G } from '../../core/state.js';
+import { audio, music } from '../../core/audio.js';
+import { bossInfo } from '../../game/bosses.js';
+import { DIFF } from '../../game/rules.js';
+import { LENGTH } from '../../game/rush.js';
+import { smash } from '../../game/setpieces.js';
+import { ENTER, seedFrom, record, restore, waiting } from '../../game/checkpoint.js';
+import { newRun, transition, clearRoom, bossDown, bossOf, keepGifts, endRun, rollBoonStar } from '../../game/run.js';
+import { hypot } from '../../core/utils.js';
+import { link } from '../link.js';
+import { session, hosting, on, emit } from './session.js';
+import { hear, tell, tellAll, catchUp, num, own, list } from './messages.js';
+import { foeBy } from './foes.js';
+import { raise, rested, LIFE } from './rescue.js';
+
+/** what a place is built from, besides its seed */
+const SHARED = ['realm', 'room', 'floor', 'order', 'kinds', 'themes', 'lastOmen', 'pat', 'used', 'depth', 'bossId'];
+const GRACE = 0.9; // seconds everybody has to be down before the run is lost
+const SLOW = 6; // seconds a fight waits for somebody whose computer is still building the place
+const KEPT = 'lampwright.together'; // this tab's own hero in the shared run, to come back with after a lost line
+
+let state = ''; // the last one told
+let doorsAt = -1;
+let lost = 0;
+let arrived = new Set(); // friends who have stood in this run at least once
+let home = new Set(); // friends who left it by their own choice
+let run = null; // { id, kind, level, len }: what a friend has to know to begin it
+
+on('run', () => {
+  Object.assign(session, { live: true, serial: 0, waiting: false });
+  arrived = new Set();
+  home = new Set();
+  doorsAt = -1;
+  lost = 0;
+});
+on('place', () => {
+  state = '';
+});
+on('gone', (f) => session.party.delete(f.id));
+on('came', (f) => {
+  if (hosting()) tell(f, 'under');
+});
+
+/** nothing that is still open or lying about is lost when the place goes */
+export function packUp() {
+  keepGifts();
+  G.ui.close(true);
+}
+
+// ------------------------------------------------------------ host
+/** false when this player is not the one who starts runs */
+export function start(kind, level, len) {
+  if (!link.on) return true;
+  if (!link.isHost) {
+    G.ui.toast('The host leads the way', 'Whoever opened the room starts the run.');
+    return false;
+  }
+  session.party = new Set([...session.friends.keys()]);
+  emit('run');
+  run = {
+    id: Math.random().toString(36).slice(2),
+    kind,
+    level: DIFF[level] ? level : DIFF[G.save.difficulty] ? G.save.difficulty : 'med',
+    len,
+  };
+  tellAll('start', run);
+  return true;
+}
+
+export function room(place, d, seed) {
+  if (!hosting()) return;
+  packUp();
+  emit('place');
+  // whoever has come since the last place joins here, with the levels and some of the gifts they missed
+  for (const f of session.friends.values()) {
+    if (session.party.has(f.id) || home.has(f.id)) continue;
+    session.party.add(f.id);
+    tell(f, 'start', { ...run, lvl: G.run.lvl, gifts: Math.min(4, Math.ceil(G.runStats.rooms / 3)) });
+  }
+  session.serial++;
+  // the party may have shrunk since the last place
+  session.heads = 1 + session.party.size;
+  G.runStats.coop = true;
+  const r = Object.fromEntries(SHARED.map((k) => [k, G.run[k]]));
+  tellAll('room', { place, d, seed, r, heads: session.heads });
+  raise(LIFE.door);
+}
+
+/** has everybody arrived? */
+export const ready = () =>
+  !hosting() || G.run.t > SLOW || [...session.party].every((id) => session.friends.get(id)?.place === session.serial);
+
+/** tell what has changed, and notice when nobody is left standing */
+export function lead(dt) {
+  const r = G.run;
+  if (!r || G.swap?.f) return;
+  const friends = [...session.friends.values()].filter((f) => session.party.has(f.id));
+  for (const f of friends) {
+    if (f.place === session.serial) arrived.add(f.id);
+    if (f.place !== 0 || !arrived.has(f.id)) continue;
+    session.party.delete(f.id);
+    home.add(f.id);
+  }
+  if (r.doors && doorsAt !== session.serial) {
+    doorsAt = session.serial;
+    const D = G.arena.doors;
+    tellAll('doors', { l: r.doors.map((q) => ({ i: D.indexOf(q.d), t: { ...q.t, go: undefined } })) });
+  }
+  if (r.state !== state) {
+    state = r.state;
+    if (state === 'clear' || state === 'down') raise(LIFE.won);
+    if (state === 'down') rested();
+    if (['fight', 'clear', 'down'].includes(state)) {
+      tellAll('state', { v: state, w: r.waves, b: G.bosses?.map((e) => e.uid) });
+    }
+  }
+  const up = !G.player.dead || friends.some((f) => session.party.has(f.id) && !f.dead);
+  lost = up ? 0 : lost + dt;
+  if (lost > GRACE && !r.done) {
+    tellAll('over');
+    finish();
+  }
+}
+
+// ------------------------------------------------------------ either side
+/** this player leaves the shared run by their own choice */
+export function quit() {
+  if (!session.live) return;
+  if (link.isHost) tellAll('end');
+  stop();
+}
+
+const stop = () => {
+  session.live = false;
+  session.heads = 1;
+  G.net.heroes = null;
+};
+
+/** the shared run is over for this player: count it as lost, unless the last boss is already down */
+export function finish() {
+  if (!session.live) return;
+  stop();
+  if (G.mode !== 'run' || !G.run || G.run.done) return;
+  G.ui.close(true);
+  endRun();
+}
+
+export const smashed = (b, ang) => session.live && tellAll('smash', { x: b.x, z: b.z, a: ang });
+
+hear('smash', {}, (m) => {
+  const b = G.arena.obs.find((q) => q.brk && !q.gone && hypot(q.x - m.x, q.z - m.z) < 0.4);
+  if (b) smash(b, Number.isFinite(m.a) ? m.a : undefined, true);
+});
+
+// ------------------------------------------------------------ guest
+const kept = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(KEPT));
+  } catch {
+    return null;
+  }
+};
+
+const keep = (v) => {
+  try {
+    sessionStorage.setItem(KEPT, JSON.stringify(v));
+  } catch {
+    /* no storage: a lost line then means starting afresh */
+  }
+};
+
+/** a run is going on and this player has just arrived */
+hear('under', { from: 'host', when: 'always' }, () => {
+  G.ui.toast('They are already below', 'You join them at the next gate.');
+});
+
+hear('start', { from: 'host', when: 'always' }, (m) => {
+  if (session.live) return;
+  G.ui.close(true);
+  G.swap = null;
+  const mine = G.save.difficulty;
+  emit('run');
+  run = { id: String(m.id) };
+  const old = kept();
+  if (old?.at && old.id === run.id && waiting(old.at))
+    restore(old.at); // back after a lost line, with everything they had
+  else begin(m);
+  G.save.difficulty = mine;
+  session.waiting = true;
+});
+
+function begin(m) {
+  const r = newRun(own(DIFF, m.level) ? m.level : 'med');
+  // a late one is owed what the others have had
+  r.lvl = G.runStats.lvl = num(m.lvl, 1, 60, 1);
+  for (let l = 2; l <= r.lvl; l++) r.owed.push(l);
+  for (let i = 0; i < num(m.gifts, 0, 4); i++) r.carry.push({ kind: 'boon', star: rollBoonStar([]) });
+  if (m.kind === 'climb') {
+    const len = own(LENGTH, m.len) ? m.len : 'short';
+    Object.assign(r, { rush: { id: len, n: LENGTH[len].n }, floor: 0, order: [], kinds: [], bossId: null });
+    G.save.rush.runs++;
+  }
+}
+
+hear('room', { from: 'host', when: 'live' }, (m) => {
+  if (!own(ENTER, m.place)) return;
+  session.waiting = true;
+  packUp();
+  G.swap = null;
+  transition(() => {
+    if (!G.run || !session.live) return;
+    packUp(); // a gift may have been opened while the screen went dark
+    emit('place');
+    session.serial = num(m.s, 1, 1e6, 1);
+    session.heads = num(m.heads, 1, 4, 1);
+    for (const k of SHARED) if (m.r?.[k] !== undefined) G.run[k] = m.r[k];
+    G.runStats.coop = true;
+    raise(LIFE.door);
+    keep({ id: run.id, at: record(m.place, m.d || null, m.seed >>> 0) });
+    seedFrom(m.seed >>> 0);
+    ENTER[m.place](m.d || null);
+    session.waiting = false;
+    catchUp();
+  });
+});
+
+hear('doors', { from: 'host' }, (m) => {
+  const D = G.arena.doors;
+  const l = list(m.l, 6).filter((q) => D[q?.i] && q.t);
+  if (l.length) G.run.doors = l.map((q) => ({ d: D[q.i], t: q.t, open: false }));
+});
+
+hear('state', { from: 'host' }, (m) => {
+  const r = G.run;
+  if (m.v !== 'fight') {
+    raise(LIFE.won);
+    if (m.v === 'clear') {
+      clearRoom();
+    } else {
+      rested();
+      if (G.bosses?.length) bossDown();
+    }
+    return;
+  }
+  r.state = 'fight';
+  r.t = 0;
+  r.waves = num(m.w, 0, 99, 1);
+  const l = list(m.b, 4).map(foeBy).filter(Boolean);
+  G.bosses = l.length ? l : null;
+  music.target = 1;
+  if (r.type === 'boss') {
+    const id = bossOf(r);
+    const i = bossInfo(id);
+    music.set(id);
+    G.save.met[id] = 1;
+    G.ui.bossCard(i.name, i.title);
+    return;
+  }
+  audio.play('battle', { v: 0.8 });
+  if (G.bosses) G.ui.bossCard(G.bosses[0].def.name, 'Guardian of the way');
+});
+
+hear('over', { from: 'host', when: 'live' }, () => finish());
+
+hear('end', { from: 'host', when: 'live' }, () => {
+  if (!G.run?.done) G.ui.toast('The host has gone home', 'What you found is yours to keep.');
+  finish();
+});

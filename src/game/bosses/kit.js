@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
-import { C, hazard, hurtPlayer, zone, alive, inLine, playerInside } from '../combat.js';
+import { C, hazard, eachHero, hurtPlayer, zone, alive, inLine, playerInside } from '../combat.js';
 import { rgb, rand, chance, clamp, hypot, angOf, angDiff, weighted, TAU } from '../../core/utils.js';
 import {
   DEF,
@@ -139,12 +139,14 @@ export function* roar(e, c, line) {
   fx.punch(2.5);
   fx.wave(e.x, e.z, 14, c, 0.9, 0.14, 1.6);
   fx.light(e.x, 3, e.z, c, 16, 0.7, 5);
-  const p = P();
-  const a = angOf(p.x - e.x, p.z - e.z);
-  if (dist(e) < 11) {
-    p.kx += Math.sin(a) * 13;
-    p.kz += Math.cos(a) * 13;
-  }
+  eachHero(() => {
+    const p = P();
+    const a = angOf(p.x - e.x, p.z - e.z);
+    if (dist(e) < 11) {
+      p.kx += Math.sin(a) * 13;
+      p.kz += Math.cos(a) * 13;
+    }
+  });
   yield* wait(e, 1);
 }
 
@@ -224,7 +226,7 @@ export function* leap(e, o = {}) {
   go(e, o.land || 'slam', 42);
   e.rig.squash(0.8, 0.3);
   G.crush?.(e);
-  if (dist(e) < R + 0.3) hurtPlayer(dmgOf(e, o.m || 1.3), e);
+  eachHero(() => dist(e) < R + 0.3 && hurtPlayer(dmgOf(e, o.m || 1.3), e));
   o.fn?.(e);
   yield* wait(e, o.rec ?? 0.5);
 }
@@ -326,9 +328,9 @@ export function* breath(e, o) {
     }
     const q = o.len * 0.5;
     fx.lamp(e.x + Math.sin(e.yaw) * q, 1.5, e.z + Math.cos(e.yaw) * q, o.c, 9, 2.4);
-    if (playerInside(s)) {
-      if (hurtPlayer(dmgOf(e, o.m || 0.9), e) && o.aff) G.afflict?.(o.aff, 3, e);
-    }
+    eachHero(() => {
+      if (playerInside(s) && hurtPlayer(dmgOf(e, o.m || 0.9), e) && o.aff) G.afflict?.(o.aff, 3, e);
+    });
     if (o.zone && (zt += e.dt) > 0.22) {
       zt = 0;
       const d = rand(4, o.len - 1);
@@ -348,14 +350,16 @@ export function* breath(e, o) {
 export function* spinBeams(e, o) {
   let a = o.a ?? aimAt(e) + Math.PI / o.n;
   const L = (i) => (o.lens?.[i] || 1) * o.L;
-  const hit = () => {
-    const p = P();
-    for (let i = 0; i < o.n; i++) {
-      if (inLine({ x: p.x, z: p.z, r: 0.25 }, e.x, e.z, a + (i / o.n) * TAU, L(i), o.w)) {
-        return hurtPlayer(dmgOf(e, o.m || 1), e);
+  const hit = () =>
+    eachHero(() => {
+      const p = P();
+      for (let i = 0; i < o.n; i++) {
+        if (inLine({ x: p.x, z: p.z, r: 0.25 }, e.x, e.z, a + (i / o.n) * TAU, L(i), o.w)) {
+          return hurtPlayer(dmgOf(e, o.m || 1), e);
+        }
       }
-    }
-  };
+      return false;
+    });
   go(e, o.wind || 'wind');
   snd(e, 'charge', 0.7, 0.9);
   yield* wait(e, o.t, (k) => {
@@ -545,7 +549,7 @@ export const noose = (e, o = {}) => {
     every: 0.4,
     own: 1,
     tick: (z) => {
-      if (hypot(P().x - z.x, P().z - z.z) > r(z.t) + 0.2) hurtPlayer(dmgOf(e, 0.7), e, { dot: true });
+      eachHero(() => hypot(P().x - z.x, P().z - z.z) > r(z.t) + 0.2 && hurtPlayer(dmgOf(e, 0.7), e, { dot: true }));
     },
 
     draw: (z, k, a) => {

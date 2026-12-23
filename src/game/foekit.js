@@ -5,7 +5,19 @@ import { R } from '../render/renderer.js';
 import { audio } from '../core/audio.js';
 import { Rig } from '../render/rig.js';
 import { FOES } from '../models/foes.js';
-import { C, damageEnemy, drawShape, hurtPlayer, playerInside, shoot, tickStatus, zone, nextId } from './combat.js';
+import {
+  C,
+  damageEnemy,
+  drawShape,
+  eachHero,
+  hurtPlayer,
+  playerInside,
+  shoot,
+  tickStatus,
+  zone,
+  nextId,
+} from './combat.js';
+import { party } from './party.js';
 import { rgb, rand, chance, clamp, damp, hypot, angOf, angTo, angDiff, pick, TAU } from '../core/utils.js';
 
 /** Enemy registry, filled by foes.js and bosses.js. */
@@ -164,7 +176,7 @@ export function* strike(e, o) {
     e.kz += Math.cos(e.yaw) * o.lunge;
   }
   place(s, e, o);
-  if (playerInside(s)) hurtPlayer(dmgOf(e, o.m), e);
+  eachHero(() => playerInside(s) && hurtPlayer(dmgOf(e, o.m), e));
   snd(e, o.snd || 'swing2', 0.6);
   if (s.shape === 'cone' && !o.noSlash) {
     fx.slash({
@@ -212,7 +224,7 @@ export function* rush(e, o) {
     d += q;
     e.x += s * q;
     e.z += c * q;
-    if (!hit && dist(e) < e.r + 0.75) hit = hurtPlayer(dmgOf(e, o.m), e);
+    if (!hit) hit = eachHero(() => dist(e) < e.r + 0.75 && hurtPlayer(dmgOf(e, o.m), e));
     fx.burst({
       n: 1,
       x: e.x,
@@ -276,15 +288,18 @@ export function shockring(x, z, o) {
     move: (q, d) => {
       q.r += (o.v || 8) * d;
       if (q.r > (o.r1 || 9)) q.kill = true;
-      const p = G.player;
-      const dd = hypot(p.x - x, p.z - z);
-      if (
-        !q.hit &&
-        Math.abs(dd - q.r) < th + 0.2 &&
-        !(o.gap && Math.abs(angDiff(o.gap.ang, angOf(p.x - x, p.z - z))) < o.gap.half)
-      ) {
-        q.hit = hurtPlayer(o.dmg, o.from);
-      }
+      eachHero(() => {
+        const p = G.player;
+        const dd = hypot(p.x - x, p.z - z);
+        if (
+          !q.hit?.has(p) &&
+          Math.abs(dd - q.r) < th + 0.2 &&
+          !(o.gap && Math.abs(angDiff(o.gap.ang, angOf(p.x - x, p.z - z))) < o.gap.half) &&
+          hurtPlayer(o.dmg, o.from)
+        ) {
+          (q.hit ||= new Set()).add(p);
+        }
+      });
     },
 
     draw: (q) => {
@@ -523,7 +538,9 @@ export function spawnFoe(id, x, z, o = {}) {
   const RN = G.run;
   const elite = !!o.elite;
   const sc = (d.scale || 1) * (o.scale || 1) * (elite ? 1.22 : 1);
-  const hp = d.hp * (RN?.hpScale || 1) * (elite ? 1.8 : 1) * (o.hpm || 1);
+  const P = party();
+  const life = (RN?.hpScale || 1) * (d.boss || d.mini ? P.boss : P.hp);
+  const hp = d.hp * life * (elite ? 1.8 : 1) * (o.hpm || 1);
   const e = {
     uid: nextId(),
     id,
@@ -537,7 +554,7 @@ export function spawnFoe(id, x, z, o = {}) {
     hp,
     maxHp: hp,
     hpG: hp,
-    armor: ((d.armor || 0) + (elite ? 45 : 0)) * (RN?.hpScale || 1),
+    armor: ((d.armor || 0) + (elite ? 45 : 0)) * life,
     shield: 0,
     guard: !!d.guard,
     ghost: true,
@@ -561,8 +578,8 @@ export function spawnFoe(id, x, z, o = {}) {
     mvz: 0,
     flash: 0,
     inv: 0,
-    dm: (RN?.foeDmg || 1) * (elite ? 1.2 : 1),
-    haste: 1 + (RN?.haste || 0),
+    dm: (RN?.foeDmg || 1) * P.dmg * (elite ? 1.2 : 1),
+    haste: 1 + (RN?.haste || 0) + P.haste,
     boss: !!d.boss,
     mini: !!d.mini,
     minion: o.minion,
@@ -608,6 +625,7 @@ export function spawnFoe(id, x, z, o = {}) {
   d.init?.(e);
   G.enemies.push(e);
   sync(e, 0.001);
+  G.net.spawned(e);
   return e;
 }
 
@@ -648,7 +666,6 @@ function sync(e, dt) {
 function bossRig(e, r, dt) {
   const d = e.def;
   const u = r.u;
-  const p = G.player;
   if (dt > 0) {
     const vx = (e.x - (e.lx ?? e.x)) / dt;
     const vz = (e.z - (e.lz ?? e.z)) / dt;
@@ -686,6 +703,12 @@ function bossRig(e, r, dt) {
   }
   u.uVein.value.w = damp(u.uVein.value.w, e.vein || 0, 3, dt);
   if (e.vein) u.uVein.value.set(...(e.veinC || rgb(d.soul)), u.uVein.value.w);
+  seeThrough(u);
+}
+
+/** a window in the giant's body wherever it covers the hero */
+export function seeThrough(u) {
+  const p = G.player;
   const S = u.uSee.value;
   if (p && !p.dead && !G.shot && R.main) {
     const q = R.toScreen(p.x, (p.gy || 0) + 1, p.z);
@@ -701,6 +724,10 @@ function bossRig(e, r, dt) {
 }
 
 export function updateFoes(dt) {
+  if (G.net.guest) {
+    G.net.foes(dt);
+    return;
+  }
   const E = G.enemies;
   const p = G.player;
   const ft = G.foeTime ?? 1;
@@ -794,15 +821,17 @@ export function updateFoes(dt) {
         e.hop = 0;
         e.guard = !!d.guard;
       }
-    } else if (!G.cutscene && d.ai && !(p.dead && !e.boss)) {
+    } else if (!G.cutscene && d.ai && !((G.player = G.net.target(e) || p).dead && !e.boss)) {
       if (!e.gen) {
         e.gen = d.ai(e);
         e.pn = null;
       }
       const r = e.gen.next();
       if (r.done) e.gen = null;
+      G.player = p;
       if (e.dead) continue;
     }
+    G.player = p;
     // movement
     const sl = hypot(e.mvx, e.mvz);
     e.moveAmt = damp(e.moveAmt, clamp(sl / Math.max(1, d.sp), 0, 1.2), 9, dt);
@@ -873,12 +902,24 @@ export function updateFoes(dt) {
     e.kz *= kf;
     e.rig.rate = damp(e.rig.rate, 14, 2, dt);
     sync(e, dt);
-    d.tick?.(e, dt);
+    if (d.tick) {
+      G.player = e.tgt || p;
+      d.tick(e, dt);
+      G.player = p;
+    }
     fx.pool(e.x, e.z, e.r * 1.6, rgb(d.soul), 0.1 + (e.elite ? 0.15 : 0));
     if (e.shield > 0) {
       fx.ring(e.x, e.z, e.r + 0.35, C.moth, 0.8, 0.15);
       fx.glow(e.x, e.h * 0.5, e.z, e.h * 0.75, C.moth, 0.35, 6, 0.12);
     }
+    plate(e, dt);
+  }
+}
+
+/** rank, life and armour, over the head */
+export function plate(e, dt) {
+  const d = e.def;
+  {
     const rk = e.elite ? 4 : d.rank || 0;
     if (rk > 1 && !e.boss && !e.ghost) {
       const y = e.h + 0.42;

@@ -2,7 +2,7 @@
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio, music } from '../../core/audio.js';
-import { C, hazard, hurtPlayer, zone, alive, inLine } from '../combat.js';
+import { C, hazard, eachHero, hurtPlayer, zone, alive, inLine } from '../combat.js';
 import { rgb, rand, chance, clamp, damp, hypot, angOf, angTo, angDiff, TAU } from '../../core/utils.js';
 import {
   DEF,
@@ -65,15 +65,17 @@ const whirl = (e, x, z, dur = 6.5) =>
     from: e,
 
     move: (q, d) => {
-      const p = P();
-      const dx = q.x - p.x;
-      const dz = q.z - p.z;
-      const l = hypot(dx, dz);
-      if (l < 11 && p.dashT <= 0 && l > 0.3) {
-        const f = 3.1 * d;
-        p.x += (dx / l) * f + (dz / l) * f * 0.45;
-        p.z += (dz / l) * f - (dx / l) * f * 0.45;
-      }
+      eachHero(() => {
+        const p = P();
+        const dx = q.x - p.x;
+        const dz = q.z - p.z;
+        const l = hypot(dx, dz);
+        if (l < 11 && p.dashT <= 0 && l > 0.3) {
+          const f = 3.1 * d;
+          p.x += (dx / l) * f + (dz / l) * f * 0.45;
+          p.z += (dz / l) * f - (dx / l) * f * 0.45;
+        }
+      });
     },
 
     draw: (q, k, a) => {
@@ -374,7 +376,7 @@ const ORM = [
         let hit = false;
         yield* swim(e, [[x, 0, z]], 32, {
           f: () => {
-            if (!hit && dist(e) < 2.5) hit = hurtPlayer(dmgOf(e, 1.3), e);
+            if (!hit) hit = eachHero(() => dist(e) < 2.5 && hurtPlayer(dmgOf(e, 1.3), e));
             spray(e.x, e.z, 1.4);
           },
         });
@@ -442,7 +444,7 @@ const ORM = [
         e.hot = 1;
         go(e, 'hit', 30);
         crash(e, tx, tz, 3.4, { c: PK, p: 0.65 });
-        if (hypot(p.x - tx, p.z - tz) < 3.7) hurtPlayer(dmgOf(e, 1.4), e);
+        eachHero(() => hypot(P().x - tx, P().z - tz) < 3.7 && hurtPlayer(dmgOf(e, 1.4), e));
         shockring(tx, tz, { r0: 3, r1: 11, v: 9, dmg: dmgOf(e, 0.7), from: e, c: PK });
         const X = tx + S(b) * 34;
         const Z = tz + K(b) * 34;
@@ -669,15 +671,18 @@ boss('ormgrath', {
     ),
 
   tick: (e) => {
-    if (e.hot > 0 && P().inv <= 0) {
-      const p = P();
-      for (let i = 3; i < SPINE - 1; i++) {
-        const q = e.pts[i];
-        if (q[1] < 2.2 && q[1] > -0.5 && hypot(q[0] - p.x, q[2] - p.z) < 1.35) {
-          hurtPlayer(dmgOf(e, 0.8), e);
-          break;
+    if (e.hot > 0) {
+      eachHero(() => {
+        const p = P();
+        if (p.inv > 0) return false;
+        for (let i = 3; i < SPINE - 1; i++) {
+          const q = e.pts[i];
+          if (q[1] < 2.2 && q[1] > -0.5 && hypot(q[0] - p.x, q[2] - p.z) < 1.35) {
+            return hurtPlayer(dmgOf(e, 0.8), e);
+          }
         }
-      }
+        return false;
+      });
     }
     if (e.pts) {
       const L = (e.limbs ||= []);
@@ -901,7 +906,7 @@ function* dive(e, to) {
     fx.shake(0.12);
     if (chance(0.8)) fx.burst({ n: 3, x: e.x, z: e.z, y: 0, rad: 3, sp: 3, up: 9, c: AQ, life: 0.7 });
   });
-  if (dist(e) < 5.9) hurtPlayer(dmgOf(e, 1.2), e);
+  eachHero(() => dist(e) < 5.9 && hurtPlayer(dmgOf(e, 1.2), e));
   crash(e, e.x + S(e.yaw), e.z + K(e.yaw), 5, { c: AQ });
   e.ghost = false;
   go(e, 'roar', 20);
@@ -1008,9 +1013,10 @@ const YGR = [
           ];
           fx.line(b[0], b[1], c, L, 1.0, RED, 0.7, 1);
           for (let q = 5; q < L; q += 5) spray(b[0] + S(c) * q, b[1] + K(c) * q, 0.8);
-          const p = P();
-          if (!hit && inLine({ x: p.x, z: p.z, r: 0.25 }, b[0], b[1], c, L, 1.0)) {
-            hit = hurtPlayer(dmgOf(e, 1.1), e);
+          if (!hit) {
+            hit = eachHero(
+              () => inLine({ x: P().x, z: P().z, r: 0.25 }, b[0], b[1], c, L, 1.0) && hurtPlayer(dmgOf(e, 1.1), e),
+            );
           }
         });
         A.g = null;
@@ -1429,10 +1435,11 @@ const ORR = [
         snd(e, 'heavy', 0.9);
         snd(e, 'water', 0.7);
         fx.shake(0.35);
-        const p = P();
-        if (ws.some((o) => inLine({ x: p.x, z: p.z, r: 0.27 }, e.x, e.z, e.yaw + o, 18, 0.7))) {
-          hurtPlayer(dmgOf(e), e);
-        }
+        eachHero(
+          () =>
+            ws.some((o) => inLine({ x: P().x, z: P().z, r: 0.27 }, e.x, e.z, e.yaw + o, 18, 0.7)) &&
+            hurtPlayer(dmgOf(e), e),
+        );
         for (const o of ws) {
           for (let j = 1; j < 9; j++) spray(e.x + S(e.yaw + o) * j * 2, e.z + K(e.yaw + o) * j * 2, 0.7);
         }
@@ -1541,7 +1548,7 @@ const ORR = [
       yield* wait(e, 0.4, (k) => {
         e.spinA = k * TAU;
         fx.ring(e.x, e.z, 6.3 * k + 1, AQ, 1.4, 0.3);
-        if (!h && dist(e) < 6.6) h = hurtPlayer(dmgOf(e, 1.1), e);
+        if (!h) h = eachHero(() => dist(e) < 6.6 && hurtPlayer(dmgOf(e, 1.1), e));
       });
       e.spinA = 0;
       for (let i = 0; i < 14; i++) shot(e, { ang: (i / 14) * TAU, sp: 7, c: VI, size: 0.48, snd: 'water' });
@@ -1614,7 +1621,7 @@ const ORR = [
         fx.shake(0.8);
         snd(e, 'boom', 1, 0.5);
         fx.wave(q[0], q[1], 17, VI, 0.5, 0.4, 1.6);
-        if (hypot(P().x - s[0], P().z - s[1]) > 3.2) hurtPlayer(dmgOf(e, 1.5), e);
+        eachHero(() => hypot(P().x - s[0], P().z - s[1]) > 3.2 && hurtPlayer(dmgOf(e, 1.5), e));
         yield* wait(e, 0.35);
       }
       G.darkT = pd;

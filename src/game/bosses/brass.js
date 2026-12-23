@@ -2,7 +2,7 @@
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
-import { C, hazard, hurtPlayer, zone, alive, playerInside } from '../combat.js';
+import { C, hazard, eachHero, hurtPlayer, zone, alive, playerInside } from '../combat.js';
 import { rgb, rand, chance, clamp, damp, hypot, angOf, angTo, angDiff, TAU } from '../../core/utils.js';
 import {
   RED,
@@ -138,7 +138,7 @@ function* sink(e, spotAt) {
     fx.shake(0.12);
     if (chance(0.7)) rock(e.x + rand(-4, 4), e.z + rand(-4, 4), 0.8);
   });
-  if (hypot(P().x - e.x - S(e.yaw) * 2, P().z - e.z - K(e.yaw) * 2) < 5.6) hurtPlayer(dmgOf(e, 1.2), e);
+  eachHero(() => hypot(P().x - e.x - S(e.yaw) * 2, P().z - e.z - K(e.yaw) * 2) < 5.6 && hurtPlayer(dmgOf(e, 1.2), e));
   crash(e, e.x + S(e.yaw) * 2, e.z + K(e.yaw) * 2, 5, { c: OR, rock: BN });
   e.ghost = false;
   go(e, 'up', 20);
@@ -189,7 +189,7 @@ const OSSUAR = [
         reachFor(e, i, x, 0, z);
         yield* wait(e, 0.09);
         crash(e, x, z, 3, { c: OR });
-        if (hypot(P().x - x, P().z - z) < 3.3) hurtPlayer(dmgOf(e, 1.2), e);
+        eachHero(() => hypot(P().x - x, P().z - z) < 3.3 && hurtPlayer(dmgOf(e, 1.2), e));
         if (e.phase > 1) shockring(x, z, { r0: 2.5, r1: 9, v: 8, dmg: dmgOf(e, 0.7), from: e, c: OR });
         yield* wait(e, 0.3);
       }
@@ -238,9 +238,13 @@ const OSSUAR = [
               a: 0.5,
             });
           }
-          const p = P();
-          if (!hit && dist(e) < 11.6 && Math.abs(angDiff(a, aimAt(e))) < 0.24) {
-            hit = hurtPlayer(dmgOf(e, 1.2), e) || p.inv > 0;
+          if (!hit) {
+            hit = eachHero(
+              () =>
+                dist(e) < 11.6 &&
+                Math.abs(angDiff(a, aimAt(e))) < 0.24 &&
+                (hurtPlayer(dmgOf(e, 1.2), e) || P().inv > 0),
+            );
           }
         });
       }
@@ -277,7 +281,7 @@ const OSSUAR = [
       yield* wait(e, 0.1);
       crash(e, x, z, 4.4, { c: OR, p: 0.6 });
       fx.climax(x, z, 0.5);
-      if (hypot(P().x - x, P().z - z) < 4.8) hurtPlayer(dmgOf(e, 1.5), e);
+      eachHero(() => hypot(P().x - x, P().z - z) < 4.8 && hurtPlayer(dmgOf(e, 1.5), e));
       for (let i = 0; i < 10; i++) shot(e, { x, z, off: 0, ang: (i / 10) * TAU, sp: 7, c: OR, size: 0.45 });
       yield* wait(e, 0.9);
       letGo(e);
@@ -810,7 +814,7 @@ function* land(e, R = 5, x, z) {
   G.crush?.(e);
   crash(e, e.x, e.z, R, { c: FI, p: 0.6 });
   fx.climax(e.x, e.z, 0.6);
-  if (dist(e) < R + 0.3) hurtPlayer(dmgOf(e, 1.5), e);
+  eachHero(() => dist(e) < R + 0.3 && hurtPlayer(dmgOf(e, 1.5), e));
   shockring(e.x, e.z, { r0: R, r1: 15, v: 9.5, dmg: dmgOf(e, 0.8), from: e, c: FI });
   yield* wait(e, 0.75);
 }
@@ -870,8 +874,8 @@ const VHAROK = [
           for (let q = 3; q < 8; q += 2) {
             fx.burst({ n: 1, x: e.x + S(a) * q, z: e.z + K(a) * q, y: 0.3, c: FI, sp: 3, up: 3, life: 0.4 });
           }
-          if (!hit && dist(e) < 7.5 && Math.abs(angDiff(a, aimAt(e))) < 0.5) {
-            hit = hurtPlayer(dmgOf(e, 1.1), e);
+          if (!hit) {
+            hit = eachHero(() => dist(e) < 7.5 && Math.abs(angDiff(a, aimAt(e))) < 0.5 && hurtPlayer(dmgOf(e, 1.1), e));
           }
         });
         e.yaw = y;
@@ -970,9 +974,12 @@ const VHAROK = [
           }
           fx.lamp(fxx, 2, fzz, FI, 10, 2.6);
           fx.shake(0.2);
-          if (!hit && hypot(P().x - fxx, P().z - fzz) < 2.7) {
-            hit = hurtPlayer(dmgOf(e, 1.1), e);
-            if (hit) G.afflict?.('scald', 3, e);
+          if (!hit) {
+            hit = eachHero(() => {
+              const h = hypot(P().x - fxx, P().z - fzz) < 2.7 && hurtPlayer(dmgOf(e, 1.1), e);
+              if (h) G.afflict?.('scald', 3, e);
+              return h;
+            });
           }
           if (zt > 2.3) {
             zt = 0;
@@ -1012,12 +1019,13 @@ const VHAROK = [
         go(e, 'gust', 26);
         snd(e, 'dash', 1, 0.4);
         fx.shake(0.35);
-        const p = P();
-        const a = aimAt(e);
-        if (dist(e) < 15) {
-          p.kx += S(a) * 14;
-          p.kz += K(a) * 14;
-        }
+        eachHero(() => {
+          const a = aimAt(e);
+          if (dist(e) < 15) {
+            P().kx += S(a) * 14;
+            P().kz += K(a) * 14;
+          }
+        });
         fx.wave(e.x, e.z, 12, C.grey, 0.5, 0.1);
         for (let j = 0; j < 7; j++) {
           shot(e, {
@@ -1528,7 +1536,7 @@ const CINDER = [
           trail(e, FI, 0.9, 1.6);
           snd(e, 'swing1', 0.4, 1.3);
         }
-        if (dist(e) < 3.4) hurtPlayer(dmgOf(e, 0.9), e);
+        eachHero(() => dist(e) < 3.4 && hurtPlayer(dmgOf(e, 0.9), e));
         yield;
       }
       e.spinA = 0;

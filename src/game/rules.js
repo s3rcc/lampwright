@@ -3,6 +3,7 @@ import { G } from '../core/state.js';
 import { chance, pick, shuffle, weighted } from '../core/utils.js';
 import { DEF } from './foekit.js';
 import { THEMES } from '../world/themes.js';
+import { PARTY, CROWD } from './party.js';
 
 /**
  * Rank decides how often a foe appears, how many may share a wave, and what it is worth. Crowned is any foe
@@ -209,6 +210,7 @@ export function cast(realm, theme, room, depth) {
 export function plan(o) {
   const { realm, theme, room, depth, type, vows = {}, omen } = o;
   const D = DIFF[o.diff] || DIFF.med;
+  const P = PARTY[(o.heads || 1) - 1];
   const C = cast(realm, theme, room, depth);
   const R = ['wood', 'brass', 'abyss'].indexOf(realm);
   const W = rankWeights(depth, room, D);
@@ -217,9 +219,9 @@ export function plan(o) {
   if (omen?.stray) {
     W[1] *= 3;
   }
-  const budget = (4.6 + R * 1.1 + room * 0.75) * (1 + (vows.crowd || 0) * 0.2) * D.count * (omen?.count || 1);
-  const max = Math.round(9 * Math.min(1.35, D.count * (omen?.count || 1)));
-  const extra = D.count > 1.3 ? 1 : 0;
+  const budget = (4.6 + R * 1.1 + room * 0.75) * (1 + (vows.crowd || 0) * 0.2) * D.count * (omen?.count || 1) * P.count;
+  const max = Math.min(CROWD, Math.round(9 * Math.min(1.35, D.count * (omen?.count || 1)) * P.count));
+  const extra = (D.count > 1.3 ? 1 : 0) + P.cap;
   for (let i = 0; i < waves; i++) {
     const g = [];
     const n = [0, 0, 0, 0, 0];
@@ -240,7 +242,7 @@ export function plan(o) {
       if (DEF[id].fixed) fixed++;
       b -= DEF[id].cost;
       let el = false;
-      if (!n[4] && DEF[id].cost >= 1 && chance(crownChance(depth, D, vows.elite))) {
+      if (!n[4] && DEF[id].cost >= 1 && chance(crownChance(depth, D, vows.elite) * P.crown)) {
         el = true;
         n[4]++;
         b -= DEF[id].cost * 0.8;

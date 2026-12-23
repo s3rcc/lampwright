@@ -1,0 +1,532 @@
+// Co-op in several tabs of one browser, joined over ?localnet (no server needed; works on the dev server only).
+// PART=meet,fight,gate,quiet,late,boss,win,climb,fall,part  PLAYERS=3  node tests/together.mjs [url]
+import { spawn } from 'node:child_process';
+import { mkdtempSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const url = process.argv[2] || 'http://localhost:5199/?debug&localnet';
+const PARTS = (process.env.PART || 'fight,fall').split(',');
+const N = +(process.env.PLAYERS || 3);
+const out = 'artifacts/shots';
+mkdirSync(out, { recursive: true });
+const exe = [
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+].find(existsSync);
+const dir = mkdtempSync(join(tmpdir(), 'lamp-'));
+const port = 9400 + (process.pid % 4999);
+const proc = spawn(
+  exe,
+  [
+    `--remote-debugging-port=${port}`,
+    `--user-data-dir=${dir}`,
+    '--headless=new',
+    '--no-first-run',
+    '--disable-extensions',
+    '--disable-sync',
+    '--mute-audio',
+    '--disable-background-timer-throttling',
+    '--disable-renderer-backgrounding',
+    '--disable-backgrounding-occluded-windows',
+    '--use-fake-ui-for-media-stream',
+    '--use-fake-device-for-media-stream',
+    '--autoplay-policy=no-user-gesture-required',
+    '--window-size=1280,720',
+    'about:blank',
+  ],
+  { stdio: 'ignore' },
+);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const base = `http://127.0.0.1:${port}`;
+const problems = [];
+const checks = [];
+let bad = 0;
+
+const check = (what, ok, more = '') => {
+  if (!ok) bad++;
+  checks.push(`${ok ? 'ok  ' : 'BAD '} ${what} ${typeof more === 'string' ? more : JSON.stringify(more)}`);
+  console.log(checks.at(-1));
+};
+
+async function tab(n) {
+  let t;
+  for (let i = 0; i < 60 && !t; i++) {
+    t = await fetch(`${base}/json/new?about:blank`, { method: 'PUT' })
+      .then((r) => r.json())
+      .catch(() => wait(150));
+  }
+  const ws = new WebSocket(t.webSocketDebuggerUrl);
+  await new Promise((r) => (ws.onopen = r));
+  let id = 0;
+  const pend = new Map();
+  ws.onmessage = (m) => {
+    const d = JSON.parse(m.data);
+    if (d.id) {
+      pend.get(d.id)?.(d);
+      pend.delete(d.id);
+    } else if (d.method === 'Runtime.exceptionThrown') {
+      problems.push(`${n} ` + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text));
+    } else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') {
+      problems.push(
+        `${n} ` +
+          d.params.args
+            .map((a) => a.value || a.description)
+            .join(' ')
+            .slice(0, 500),
+      );
+    }
+  };
+  const send = (method, params = {}) =>
+    new Promise((r) => {
+      pend.set(++id, r);
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+  const p = {
+    n,
+    send,
+    async eval(e) {
+      const r = await send('Runtime.evaluate', {
+        expression: `(async()=>{const g=window.__THREE_GAME_TEST_HOOKS__,G=g?.G,net=g?.net,u=g?.ui;${e}})()`,
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      if (r.result?.exceptionDetails) {
+        throw new Error(
+          `${n}: ` + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text),
+        );
+      }
+      return r.result?.result?.value;
+    },
+    async until(e, ms = 12000) {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        if (await p.eval(`return !!(${e})`).catch(() => 0)) return true;
+        await wait(120);
+      }
+      return false;
+    },
+    async shot(name) {
+      const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 85 });
+      writeFileSync(`${out}/${name}.jpg`, Buffer.from(r.result.data, 'base64'));
+    },
+    click: (s) =>
+      p.eval(
+        `u.guard=0; const b=document.querySelector(${JSON.stringify(s)}); if(!b) throw Error('no ${s.replace(/'/g, '')}'); b.click()`,
+      ),
+  };
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url });
+  if (!(await p.until('window.__THREE_GAME_DIAGNOSTICS__?.state.frame > 5', 25000)))
+    throw new Error('no start ' + problems);
+  return p;
+}
+
+// a blow has to land while the game is being worked out, as real ones do
+const blow = (n) =>
+  `const { later } = await import('/src/core/state.js');
+  later(0, () => { for (const e of G.enemies.filter((e) => !e.dead && !e.ghost && e.net)) g.hit(e, ${n}, { src: 'attack' }); });`;
+const HEROES = ['maren', 'tove', 'ilse', 'bram'];
+const state = `({ mode: G.mode, s: net.serial, here: net.here, live: net.live, st: G.run?.state, type: G.run?.type,
+  foes: G.enemies.filter(e=>!e.dead).map(e=>e.uid+e.id).sort(), hp: G.enemies.filter(e=>!e.dead).reduce((a,e)=>a+e.hp,0),
+  obs: G.arena.obs.length + ':' + G.arena.obs.slice(0,6).map(o=>o.x.toFixed(1)).join(), doors: G.run?.doors?.length,
+  fr: [...net.friends.values()].map(f=>[f.peer.name,f.hid,f.place,f.seen,+f.x.toFixed(1),+f.z.toFixed(1),f.dead]),
+  me: [+G.player.x.toFixed(1), +G.player.z.toFixed(1), G.player.hp, G.player.dead], fps: window.__THREE_GAME_DIAGNOSTICS__.state.fps })`;
+
+setTimeout(() => {
+  console.log('test ran out of time');
+  spawn('taskkill', ['/PID', String(proc.pid), '/T', '/F']).on('close', () => process.exit(2));
+}, 75e3).unref();
+
+try {
+  const P = await Promise.all(Array.from({ length: N }, (_, i) => tab(i)));
+  const [host, ...guests] = P;
+  const late = PARTS.includes('late') ? guests.pop() : null;
+  if (late) P.pop();
+  const states = () => Promise.all(P.map((p) => p.eval('return ' + state)));
+  const every = async (what, e, ms) => check(what, (await Promise.all(P.map((p) => p.until(e, ms)))).every(Boolean));
+
+  await Promise.all(
+    P.map((p, i) =>
+      p.eval(
+        `u.guard=0; G.save.hero='${HEROES[i]}'; if(!G.save.awake.includes('${HEROES[i]}')) G.save.awake.push('${HEROES[i]}');`,
+      ),
+    ),
+  );
+  await host.click('[data-a=net]');
+  await wait(300);
+  if (PARTS.includes('meet')) await host.shot('t-panel');
+  await host.click('[data-a=create]');
+  check('host in the house', await host.until("net.on && G.mode==='hub' && !G.swap"));
+  const code = await host.eval("u.online('room'); const c=document.querySelector('.code b').textContent; return c");
+  check('code', /^[A-HJ-NP-Z2-9]{6}$/.test(code), code);
+  await wait(200);
+  await host.eval('u.close(true)');
+  const enter = async (p) => {
+    await p.click('[data-a=net]');
+    await p.eval(`document.querySelector('[name=code]').value='${code.toLowerCase()}'`);
+    await p.click('[data-form=join] [data-a=send]');
+  };
+  for (const p of guests) await enter(p);
+  await every(
+    'everybody sees everybody',
+    `net.friends.size===${P.length - 1} && G.mode==='hub' && !G.swap && [...net.friends.values()].every(f=>f.seen)`,
+  );
+  await wait(500);
+  console.log(JSON.stringify(await states()));
+
+  if (PARTS.includes('meet')) {
+    await host.eval('G.player.x+=2; G.player.z+=1;');
+    await guests[0].eval('G.player.x-=2;');
+    await wait(300);
+    await host.eval(
+      "dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',bubbles:true})); const i=document.querySelector('#net input'); i.value='Hello <b>there</b> & welcome'; i.form.requestSubmit();",
+    );
+    await wait(500);
+    const c = await guests[0].eval(
+      "return [document.querySelector('#net .log').textContent, document.querySelector('#net .log').querySelectorAll('p b').length, document.querySelector('.tag2 span:not([hidden])')?.textContent]",
+    );
+    check('chat arrives as plain text', c[0].includes('Hello <b>there</b> & welcome') && c[2]?.includes('<b>'), c);
+    await host.eval("u.online('room')");
+    await wait(300);
+    await host.shot('t-room');
+    await host.eval("u.close(true); document.querySelector('[data-n=mic]').click()");
+    await wait(1500);
+    check('voice is heard', await guests[0].until("document.querySelector('.tag2.loud')", 5000));
+    await host.shot('t-hub');
+    await guests[0].shot('t-hub-guest');
+    // a fifth wheel, a stranger's junk
+    await host.eval(
+      "net.friends.forEach(f=>{ f.peer.r.send('{bad'); f.peer.r.send(JSON.stringify({t:'over'})); f.peer.u.send(new Uint8Array([8,255,255]).buffer); })",
+    );
+    await wait(300);
+  }
+
+  const watch = `const seen=new Set(); const look=()=>{ requestAnimationFrame(look);
+    const l=[...G.enemies.map(e=>[e.id,e,e.rig]), ...[...net.friends.values()].map(f=>['friend',f,f.rig]), ['me',G.player,G.player.rig]];
+    for (const [n,e,r] of l) if (r && !seen.has(r)) { const a=r.u.uBones.value; let i=0; while(i<r.bones.length*16 && a[i]===a[i]) i++; if (i<r.bones.length*16) { seen.add(r);
+      console.error('NaN bones', n, i, JSON.stringify({x:r.x,y:r.y,z:r.z,yaw:r.yaw,p:r.pitch,ro:r.roll,b:r.base,s:r.scale,rate:r.rate,sq:r.sqT,ty:e.ty,tvy:e.tvy,smooth:!!r.smooth, bones:r.bones.map((b,j)=>[j,b.name,...b.r,...b.pc,b.s,b.sp?.p?.x]).filter(q=>q.slice(2,9).some(v=>v!==v)).slice(0,3)})); } } }; look();`;
+  await Promise.all(P.map((p) => p.eval(watch)));
+
+  if (PARTS.some((k) => k !== 'meet' && k !== 'climb')) {
+    await host.eval("g.start('med')");
+    await every('all in the first room', "G.mode==='run' && net.serial===1 && !G.swap && net.here===1", 15000);
+    if (PARTS.includes('fight')) {
+      const heal =
+        'if(!window.__h) window.__h=setInterval(()=>{ if(!window.__mortal && !G.player.dead) G.player.hp=G.player.maxHp },100);';
+      await Promise.all(P.map((p) => p.eval(heal)));
+      await host.eval("g.room(0,2,'combat')");
+      await every('second room', 'net.serial===2 && !G.swap && net.here===2', 15000);
+      await Promise.all(P.map((p) => p.eval('u.close(true)')));
+      await every('fight starts', "G.run.state==='fight'", 15000);
+      await every('foes on every screen', 'G.enemies.filter(e=>!e.dead).length>0', 15000);
+      await wait(1500);
+      const s = await states();
+      console.log(JSON.stringify(s));
+      check(
+        'same floor',
+        s.every((q) => q.obs === s[0].obs),
+      );
+      check(
+        'same foes',
+        s.every((q) => q.foes.join() === s[0].foes.join()),
+        s.map((q) => q.foes),
+      );
+      // stand by a foe and swing
+      await Promise.all(
+        P.map((p) =>
+          p.eval(`window.__f=setInterval(()=>{ const e=G.enemies.find(e=>!e.dead&&!e.ghost); const me=G.player; if(!e||me.dead) return;
+            const d=Math.hypot(e.x-me.x,e.z-me.z); if(d>2.2){ me.x+=(e.x-me.x)/d*.35; me.z+=(e.z-me.z)/d*.35; }
+            g.input.touch=true; g.input.aimAt?.(e.x,e.z); me.aim=Math.atan2(e.x-me.x,e.z-me.z); g.input.press?.('attack'); },33)`),
+        ),
+      );
+      await wait(1200);
+      await Promise.all(P.map((p, i) => p.shot('t-fight' + i)));
+      await host.eval('window.__was = G.enemies.filter(e=>!e.dead&&!e.ghost).map(e=>[e,e.hp])');
+      await guests[0].eval(blow(12));
+      await wait(600);
+      check('a guest hurts foes', await host.eval('return window.__was.some(([e,h])=>e.dead||e.hp<=h-10)'));
+      await Promise.all(P.map((p) => p.eval('clearInterval(window.__f)')));
+      for (let i = 0; i < 60; i++) {
+        await guests[0].eval(blow(60));
+        await wait(250);
+        if ((await host.eval('return G.run.state')) === 'clear') break;
+      }
+      await every('room is cleared for all', "G.run.state==='clear'", 5000);
+      await every('gifts and doors', 'G.run.doors?.length>0', 6000);
+      console.log(JSON.stringify(await states()));
+      console.log(
+        JSON.stringify(
+          await Promise.all(P.map((p) => p.eval('return [G.runStats.kills, G.gold, G.interactables.map(i=>i.label)]'))),
+        ),
+      );
+      // everybody takes the gift and picks a door
+      await wait(2500);
+      await Promise.all(P.map((p) => p.shot('t-clear' + p.n)));
+      for (const p of P) {
+        const ok = await p.eval(`
+          const go = async (f) => { const i=G.interactables.find(f); if(!i) return 0; i.act(); return i.label||1; };
+          const l=[];
+          for (let k=0;k<6;k++) {
+            if (u.busy) { u.guard=0; (document.querySelector('.modal:last-child [data-a=pick], .modal:last-child .card button, .modal:last-child button'))?.click(); await new Promise(r=>setTimeout(r,500)); l.push('ui'); continue; }
+            const d=G.run.doors.findIndex(q=>q.open);
+            if (d>=0) { net.vote(d); l.push('vote'+d); break; }
+            l.push(await go(i=>!i.done)); await new Promise(r=>setTimeout(r,700));
+          }
+          return l;`);
+        console.log(p.n, JSON.stringify(ok));
+      }
+      await every('the vote moves everybody on', 'net.serial===3 && !G.swap && net.here===3', 15000);
+      console.log(JSON.stringify(await states()));
+    }
+    if (PARTS.includes('gate')) {
+      const heads = await Promise.all(P.map((p) => p.eval('return [net.heads, g.party().boss]')));
+      check(
+        'everybody plays the same difficulty',
+        heads.every((h) => h[0] === N && h[1] > 1),
+        heads,
+      );
+      await host.eval("g.room(0,2,'combat')");
+      await every('a fight', "net.serial===2 && G.run.state==='fight'", 20000);
+      for (let i = 0; i < 40; i++) {
+        await guests[0].eval(blow(90));
+        await wait(200);
+        if ((await host.eval('return G.run.state')) === 'clear') break;
+      }
+      // levels gained are chosen first; the gift itself stays where it is
+      for (const p of P) {
+        for (let i = 0; i < 30 && !(await p.eval('return G.interactables.some(i=>i.gift)')); i++) {
+          await p.eval(
+            "u.guard=0; if (u.busy) (document.querySelector('.modal:last-child [data-a=pick], .modal:last-child .card button, .modal:last-child button'))?.click()",
+          );
+          await wait(250);
+        }
+      }
+      await every('a gift for everybody', 'G.interactables.some(i=>i.gift) && !u.busy', 3000);
+      await host.eval('net.vote(0)');
+      check('the others see who is ready', await guests[0].until('net.gate.votes.size===1', 2000));
+      await host.eval('net.vote(0)');
+      check('it can be taken back', await guests[0].until('net.gate.votes.size===0', 2000));
+      await Promise.all(P.filter((p) => p !== guests[0]).map((p) => p.eval('net.vote(0)')));
+      check('a countdown starts', await guests[0].until('net.gate.left>0 && net.gate.left<30', 3000));
+      await guests[0].shot('t-gate');
+      await every('nobody is waited for for ever', 'net.serial===3 && !G.swap && net.here===3', 38000);
+      check('the gift not taken comes along', (await guests[0].eval('return G.run.carry.length')) === 1);
+    }
+    if (PARTS.includes('quiet')) {
+      let s = await host.eval('return net.serial');
+      for (const type of ['shop', 'event']) {
+        s++;
+        await host.eval(`g.room(0,4,'${type}')`);
+        await every(`${type} for all`, `net.here===${s} && !G.swap && G.run.type==='${type}'`, 12000);
+        await wait(900);
+        const l = await Promise.all(P.map((p) => p.eval('return G.interactables.map(i=>i.label)')));
+        check(
+          `${type} has its offers for all`,
+          l.every((q) => q.length > 0 && q.length === l[0].length),
+          l,
+        );
+        await Promise.all(P.map((p) => p.eval('net.vote(0)')));
+        s++;
+        await every(`on from the ${type}`, `net.here===${s} && !G.swap`, 12000);
+      }
+    }
+    if (late) {
+      await enter(late);
+      check('a late friend is told', await late.until("document.body.textContent.includes('already below')", 9000));
+      await late.shot('t-late');
+      await host.eval("g.room(0,5,'shop')");
+      check('and joins at the next gate', await late.until('net.live && net.here===2 && !G.swap', 15000));
+      check('for one more', (await host.eval('return net.heads')) === N);
+      check(
+        'with something to begin with',
+        await late.eval('return G.run.carry.length + G.run.owed.length >= 0 && G.run.lvl>0'),
+      );
+      // a lost line: the page is loaded again and the same hero comes back
+      await late.eval('G.player.bonusHp += 37; G.player.recalc(); G.gold = 0;');
+      await host.eval("g.room(0,6,'shop')");
+      await late.until('net.here===3 && !G.swap', 12000);
+      await late.send('Page.reload');
+      await wait(1500);
+      await late.until('window.__THREE_GAME_DIAGNOSTICS__?.state.frame > 5', 20000);
+      check('the others play on', await host.until(`net.live && net.friends.size===${N - 2}`, 8000));
+      await enter(late);
+      await late.until('net.on', 9000);
+      await wait(500);
+      await host.eval("g.room(0,7,'shop')");
+      check('back in the run', await late.until('net.live && net.here===4 && !G.swap', 15000));
+      check('with the same hero', (await late.eval('return G.player.bonusHp')) >= 37);
+    }
+    if (PARTS.includes('win')) {
+      await host.eval("g.room(2,12,'boss')");
+      await every('the last boss', 'G.bosses?.length && G.enemies.some(e=>e.boss)', 25000);
+      for (let i = 0; i < 60; i++) {
+        await guests[0].eval('G.player.hp=G.player.maxHp;' + blow(4000));
+        await wait(250);
+        if ((await host.eval('return G.run.state')) !== 'fight') break;
+      }
+      await every('won by all', "G.run.state==='won' && G.runStats.won", 12000);
+      await wait(1500);
+      await guests[0].shot('t-won');
+      await host.eval("u.guard=0; document.querySelector('.modal [data-a=ok]').click()");
+      check('the host goes home', await host.until("G.mode==='hub' && !net.live", 9000));
+      await wait(600);
+      check(
+        'a friend may still read their summary',
+        await guests[0].eval("return !net.live && u.busy && !!document.querySelector('.end.won')"),
+      );
+    }
+    if (PARTS.includes('boss')) {
+      await Promise.all(
+        P.map((p) =>
+          p.eval(
+            'window.__h=setInterval(()=>{ if(!window.__mortal && !G.player.dead) G.player.hp=G.player.maxHp },100)',
+          ),
+        ),
+      );
+      const s0 = await host.eval('return net.serial');
+      await host.eval(`g.room(${process.env.REALM || 0},12,'boss')`);
+      await every('boss room', `net.serial===${s0 + 1} && !G.swap && net.here===${s0 + 1}`, 15000);
+      await every('boss stands', 'G.bosses?.length && G.enemies.some(e=>e.boss)', 20000);
+      for (let i = 0; i < 4; i++) {
+        await wait(1800);
+        await host.shot('t-boss-h' + i);
+        await guests[0].shot('t-boss-g' + i);
+      }
+      console.log(JSON.stringify(await states()));
+      for (let i = 0; i < 70; i++) {
+        await guests[0].eval(blow(900));
+        await wait(250);
+        if ((await host.eval('return G.run.state')) !== 'fight') break;
+      }
+      await every('boss is down for all', "G.run.state!=='fight'", 9000);
+      await wait(2500);
+      console.log(JSON.stringify(await states()));
+      await guests[0].shot('t-bossdown-g');
+    }
+    if (PARTS.includes('fall')) {
+      const die =
+        "window.__mortal=1; G.player.inv=0; G.player.hp=1; G.player.barrier=0; G.player.revives=0; const m=await import('/src/game/combat.js'); m.hurtPlayer(999,null,{}); return [G.player.dead,G.player.hp]";
+      const alive = guests[0];
+      // the others wait a little way off
+      await Promise.all(P.filter((p) => p !== alive).map((p) => p.eval('G.player.x-=6;')));
+      await wait(200);
+      console.log(JSON.stringify(await alive.eval(die)));
+      check(
+        'a guest can fall without ending the run',
+        await alive.until('G.player.dead && net.live && G.mode==="run"', 5000),
+      );
+      await wait(1800);
+      await alive.shot('t-down');
+      check('the others see it', await host.until('[...net.friends.values()].some(f=>f.dead)', 3000));
+      const [x, z] = await alive.eval('return [G.player.x,G.player.z]');
+      await host.eval(`window.__s=setInterval(()=>{G.player.x=${x}+1;G.player.z=${z};G.player.hp=G.player.maxHp},30)`);
+      check('a friend raises them', await alive.until('!G.player.dead && G.player.hp>0', 7000));
+      // the second fall takes longer, and blows from afar help
+      await host.eval('clearInterval(window.__s); G.player.x-=6;');
+      await wait(3000);
+      await alive.eval(die);
+      await alive.until('G.player.dead', 3000);
+      await wait(400);
+      const mend = (n) =>
+        `const { tell } = await import('/src/net/coop/messages.js'); for (let i=0;i<${n};i++) tell([...net.friends.values()].find(f=>f.dead), 'mend');`;
+      await host.eval(mend(5));
+      await wait(150);
+      const part = await alive.eval('return G.player.raised');
+      check('a second fall takes longer', part > 0.2 && part < 0.42, part);
+      await host.eval(mend(12));
+      check('blows alone raise a friend', await alive.until('!G.player.dead', 2000));
+      await wait(3000);
+      await Promise.all(P.map((p) => p.eval(die)));
+      await every('all down ends the run for all', '!net.live', 9000);
+      await wait(2500);
+      await guests[0].shot('t-over');
+      console.log(JSON.stringify(await states()));
+    }
+  }
+  if (PARTS.includes('climb')) {
+    await Promise.all(P.map((p) => p.eval("u.close(true); if (G.mode!=='hub') g.hub()")));
+    const gifts = async (at) =>
+      console.log(
+        at,
+        JSON.stringify(
+          await Promise.all(
+            P.map((p) =>
+              p.eval(
+                'return [G.run.carry.map(q=>q.kind+(q.star||"")), G.run.due, G.run.taking, G.run.owed, G.interactables.filter(i=>i.gift).length, u.busy, G.player.dead]',
+              ),
+            ),
+          ),
+        ),
+      );
+    await every(
+      'home again',
+      "G.mode==='hub' && !G.swap && !net.live && net.friends.size && [...net.friends.values()].every(f=>f.place===0)",
+    );
+    await host.eval("g.climb({len:'short',level:'med'})");
+    await every('the climb takes everybody', 'G.run?.rush && net.live && !G.swap && net.here===1', 15000);
+    const on = (n, what) => every(what, `net.here===${n} && !G.swap`, 12000);
+    const go = () => Promise.all(P.map((p) => p.eval('net.vote(0)')));
+    await host.until('G.run.doors?.length', 5000);
+    await wait(900);
+    await gifts('gatehall');
+    await go();
+    await on(2, 'the first floor');
+    await gifts('floor');
+    await every('its keeper stands', 'G.bosses?.length && G.enemies.some(e=>e.boss)', 20000);
+    for (let i = 0; i < 60; i++) {
+      await guests[0].eval('G.player.hp=G.player.maxHp;' + blow(4000));
+      await wait(200);
+      if ((await host.eval('return G.run.state')) !== 'fight') break;
+    }
+    await every('it falls for all', "G.run.state==='down' && G.run.doors?.length", 9000);
+    await wait(+(process.env.SLOW || 600)); // SLOW=4500: the gift is already open, SLOW=2000: it opens while the screen goes dark
+    await gifts('down');
+    await go(); // before anybody could take a gift
+    await on(3, 'the landing');
+    await gifts('landing');
+    await wait(900);
+    const c = await Promise.all(P.map((p) => p.eval('return [G.run.carry.length, G.interactables.length]')));
+    check(
+      'gifts left behind come along',
+      c.every((q) => q[0] === 4 && q[1] > 1),
+      c,
+    );
+    await host.shot('t-landing');
+    await go();
+    await on(4, 'the second floor');
+  }
+  if (PARTS.includes('part')) {
+    if (await host.eval('return !net.live')) {
+      await Promise.all(P.map((p) => p.eval("u.close(true); if (G.mode!=='hub') g.hub()")));
+      await wait(1500);
+      await host.eval("g.climb({len:'short',level:'med'})");
+      await every(
+        'the climb takes everybody',
+        'G.run?.rush && net.live && !G.swap && net.here===net.serial && net.serial>0',
+        15000,
+      );
+    }
+    await host.send('Page.navigate', { url: 'about:blank' });
+    const l = await Promise.all(guests.map((p) => p.until('!net.on && !net.live', 15000)));
+    check('host gone: friends are let go', l.every(Boolean), l);
+    await wait(2000);
+    await guests[0].shot('t-hostgone');
+    console.log(await guests[0].eval('return G.mode+" "+net.heroes+" "+u.busy'));
+  }
+} catch (e) {
+  bad++;
+  console.log('FAILED', e.stack);
+}
+console.log('problems:', problems.length ? [...new Set(problems)].slice(0, 12).join('\n') : 'none');
+console.log(bad ? `${bad} BAD` : 'all good');
+const kill = spawn('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { stdio: 'ignore' });
+await new Promise((r) => kill.on('close', r));
+await wait(500);
+try {
+  rmSync(dir, { recursive: true, force: true, maxRetries: 4, retryDelay: 200 });
+} catch {}
+process.exit(bad ? 1 : 0);

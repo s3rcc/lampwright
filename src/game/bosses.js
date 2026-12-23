@@ -1,6 +1,6 @@
 import { G } from '../core/state.js';
 import { fx } from '../render/fx.js';
-import { C, hurtPlayer } from './combat.js';
+import { C, eachHero, hurtPlayer } from './combat.js';
 import { rgb, rand, chance, TAU } from '../core/utils.js';
 import {
   DEF,
@@ -72,7 +72,7 @@ mini('rootmother', {
           snd(e, 'slam', 0.9);
           fx.shake(0.6);
           fx.boom(e.x, e.z, 3, C.thorn, 0.7);
-          if (dist(e) < 3.3) hurtPlayer(dmgOf(e, 1.2), e);
+          eachHero(() => dist(e) < 3.3 && hurtPlayer(dmgOf(e, 1.2), e));
           shockring(e.x, e.z, { r0: 2, r1: 11, v: 8.5, dmg: dmgOf(e), from: e });
           yield* wait(e, 0.5);
         }

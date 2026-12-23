@@ -39,6 +39,23 @@ let uid = 1;
 export const nextId = () => uid++;
 export const alive = (e) => e && !e.dead && !e.gone;
 
+/**
+ * run a foe's test against everyone it could touch. Alone that is the hero; in co-op G.net.heroes also holds the
+ * friends, and each of them stands in as G.player for the length of the test
+ */
+export function eachHero(f) {
+  if (!G.net.heroes) return f();
+  const me = G.player;
+  let r = false;
+  for (const h of G.net.heroes) {
+    if (h.dead) continue;
+    G.player = h;
+    r = f() || r;
+  }
+  G.player = me;
+  return r;
+}
+
 // ------------------------------------------------------------ queries
 /**
  * the part of a foe a test touches: its body, or for the giants any limb resting on the floor (e.limbs = [{x,
@@ -360,9 +377,12 @@ export function killEnemy(e, src, ang = 0) {
   e.deadT = 0;
   e.hp = 0;
   const ny = (e.def?.h || 1.6) * (e.scale || 1);
-  G.save.kills++;
-  if (G.runStats) G.runStats.kills++;
-  for (const h of G.player.onKill) h(e, src);
+  G.net.fell(e, src, ang);
+  if (src !== 'net') {
+    G.save.kills++;
+    if (G.runStats) G.runStats.kills++;
+    for (const h of G.player.onKill) h(e, src);
+  }
   G.onFelled?.(e, src, ang);
   const great = !e.boss && (e.elite || e.def?.mass > 2 || !G.enemies.some((q) => q !== e && !q.dead));
   audio.play('die', { x: e.x, z: e.z, v: great ? 0.5 : 0.7, p: e.def?.mass > 2 ? 0.7 : 1.1 });
@@ -400,8 +420,8 @@ export function killEnemy(e, src, ang = 0) {
     e.kx += Math.sin(ang) * 5;
     e.kz += Math.cos(ang) * 5;
   }
-  if (e.affix === 'Volatile') hazard({ x: e.x, z: e.z, r: 2.6, delay: 0.9, dmg: 14, c: C.enemy });
-  if (e.affix === 'Splitting' && G.spawnFoe) {
+  if (e.affix === 'Volatile' && !e.net) hazard({ x: e.x, z: e.z, r: 2.6, delay: 0.9, dmg: 14, c: C.enemy });
+  if (e.affix === 'Splitting' && !e.net && G.spawnFoe) {
     for (let i = 0; i < 2; i++) {
       G.spawnFoe('thornling', e.x + rand(-1, 1), e.z + rand(-1, 1), { quick: true });
     }
@@ -631,7 +651,7 @@ function endProj(q, boom) {
     fx.boom(q.x, q.z, q.boom, q.c, 0.6);
     audio.play('boom', { x: q.x, z: q.z, v: 0.45, p: 1.2 });
     if (q.own) {
-      if (hypot(G.player.x - q.x, G.player.z - q.z) < q.boom + 0.3) hurtPlayer(q.dmg, q.from);
+      eachHero(() => hypot(G.player.x - q.x, G.player.z - q.z) < q.boom + 0.3 && hurtPlayer(q.dmg, q.from));
     } else {
       hitCircle(q.x, q.z, q.boom, q.dmg, q.src, { om: q.om, pc: q.pc, kb: q.kb, soft: true });
     }
@@ -650,8 +670,8 @@ export function updateProj(dt) {
     let end = q.life <= 0;
     let boom = end;
     if (q.home) {
-      const t = q.own ? p : nearest(q.x, q.z, 11, q.seen);
-      if (t && !(q.own && p.dead)) q.ang = angTo(q.ang, angOf(t.x - q.x, t.z - q.z), q.home * d);
+      const t = q.own ? G.net.near(q.x, q.z) || p : nearest(q.x, q.z, 11, q.seen);
+      if (t && !(q.own && t.dead)) q.ang = angTo(q.ang, angOf(t.x - q.x, t.z - q.z), q.home * d);
     }
     if (q.ret && q.t > q.ret) {
       q.ang = angOf(p.x - q.x, p.z - q.z);
@@ -681,9 +701,11 @@ export function updateProj(dt) {
     }
     if (!end) {
       if (q.own) {
-        if (hypot(p.x - q.x, p.z - q.z) < q.r + p.r * 0.85) {
+        eachHero(() => {
+          const p = G.player;
+          if (end || hypot(p.x - q.x, p.z - q.z) >= q.r + p.r * 0.85) return;
           if (p.inv <= 0 && !p.dead) {
-            if (p.guard && Math.abs(angDiff(p.yaw, q.ang + Math.PI)) < 1.7) {
+            if (p.guard && !p.remote && Math.abs(angDiff(p.yaw, q.ang + Math.PI)) < 1.7) {
               q.own = 0;
               q.ang += Math.PI;
               q.dmg *= 6;
@@ -700,7 +722,7 @@ export function updateProj(dt) {
           } else {
             p.nearMiss();
           }
-        }
+        });
       } else {
         for (const e of G.enemies) {
           if (!e.dead && !e.ghost && !q.seen.has(e) && gap(e, q.x, q.z) < q.r) {
@@ -835,7 +857,8 @@ export function updateHaz(dt) {
     G.haz.splice(i, 1);
     if (o.dmg) {
       if (o.own) {
-        if (playerInside(o)) hurtPlayer(o.dmg, o.from);
+        const f = () => playerInside(o) && hurtPlayer(o.dmg, o.from);
+        o.local ? f() : eachHero(f);
       } else if (o.shape === 'line') {
         hitLine(o.x, o.z, o.ang, o.len, o.w, o.dmg, o.src || 'attack', o.o);
       } else {
@@ -903,7 +926,9 @@ export function updateZones(dt) {
       if (z.tick) {
         z.tick(z);
       } else if (z.own) {
-        if (hypot(G.player.x - z.x, G.player.z - z.z) < z.r + 0.1) hurtPlayer(z.dmg, z.from, { dot: true });
+        eachHero(
+          () => hypot(G.player.x - z.x, G.player.z - z.z) < z.r + 0.1 && hurtPlayer(z.dmg, z.from, { dot: true }),
+        );
       } else {
         hitCircle(z.x, z.z, z.r, z.dmg, z.src || 'zone', { c: z.c, soft: true, kb: 0, noProc: true });
       }
@@ -918,6 +943,7 @@ export function updateZones(dt) {
 // ------------------------------------------------------------ damage to the player
 export function hurtPlayer(dmg, from, o = {}) {
   const p = G.player;
+  if (p.remote) return G.net.hurt(p, dmg, from, o);
   if (p.dead || p.inv > 0 || G.mode !== 'run' || p.god) return false;
   const S = p.st;
   if (from?.dazzle > 0) dmg *= 0.65;

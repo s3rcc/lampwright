@@ -13,7 +13,7 @@ let again = 0; // the seed of a place being walked back into
 const V = 1;
 const copy = (o) => JSON.parse(JSON.stringify(o));
 /** made again when the place is built */
-const BUILT = new Set(['doors', 'plan', 'omenD', 'reward', 'type', 'state', 'jars', 'booms', 'mk']);
+const BUILT = new Set(['doors', 'plan', 'omenD', 'reward', 'type', 'state', 'jars', 'booms', 'mk', 'due', 'taking']);
 /** kind of place -> how to walk into it (run.js and rush.js fill this in) */
 export const ENTER = {};
 
@@ -23,15 +23,35 @@ const top = (r) => {
   return r;
 };
 
+/** build the next place from a friend's seed */
+export const seedFrom = (n) => {
+  again = n;
+};
+
 export function checkpoint(place, d = null) {
+  const seed = again || irand(1, 2 ** 31);
+  again = 0;
+  if (G.net.on) {
+    // a night with friends is not picked up again later; the run waiting from before stays where it is
+    G.net.room(place, d, seed);
+    seedRandom(seed);
+    store();
+    return;
+  }
+  G.save.run = record(place, d, seed);
+  seedRandom(seed);
+  store();
+  G.ui?.saved();
+}
+
+/** the run and the hero as they stand at the door of a place */
+export function record(place, d, seed) {
   const s = G.save;
   const p = G.player;
   const r = {};
-  const seed = again || irand(1, 2 ** 31);
-  again = 0;
   for (const k in G.run) if (!BUILT.has(k)) r[k] = G.run[k];
   const own = mine(p.hid);
-  s.run = copy({
+  return copy({
     v: V,
     place,
     d,
@@ -64,21 +84,18 @@ export function checkpoint(place, d = null) {
       baseWicks: p.baseWicks,
     },
   });
-  seedRandom(seed);
-  store();
-  G.ui?.saved();
 }
 
 /** Ash and Starshards found since the checkpoint are found again on the way back, so they do not count twice */
 export const found = (k, v) => {
   const q = G.save.run;
-  if (q && G.mode === 'run') q.got[k] += v;
+  if (q && G.mode === 'run' && !G.net.on) q.got[k] += v;
 };
 
 export function settle() {
   const s = G.save;
   const q = s.run;
-  if (!q?.got) return;
+  if (!q?.got || G.net.on) return;
   for (const k of ['ash', 'shards']) {
     s[k] = Math.max(0, s[k] - (q.got[k] || 0));
     q.got[k] = 0;
@@ -87,22 +104,28 @@ export function settle() {
 }
 
 export const forget = () => {
-  G.save.run = null;
+  if (!G.net.on) G.save.run = null;
 };
 
 /** a run this version can still read */
-export const waiting = () => {
-  const q = G.save.run;
-  return q && q.v === V && ENTER[q.place] && HEROES[q.set?.hero] && q.run && q.me ? q : null;
-};
+export const waiting = (q = G.save.run) =>
+  q && q.v === V && ENTER[q.place] && HEROES[q.set?.hero] && q.run && q.me ? q : null;
 
 /** puts run and hero back as they were; returns the way into the place, or null */
 export function revive() {
-  const q0 = waiting();
-  if (!q0) return null;
+  if (!waiting()) return null;
   settle();
+  const q = restore(G.save.run);
+  return () => {
+    again = q.seed;
+    ENTER[q.place](q.d);
+  };
+}
+
+/** run and hero as record() wrote them down */
+export function restore(from) {
   const s = G.save;
-  const q = copy(s.run);
+  const q = copy(from);
   const c = q.set;
   const m = q.me;
   q.run.rush && top(q.run);
@@ -116,7 +139,7 @@ export function revive() {
   Object.assign(mine(c.hero), { aspect: c.aspect, nova: c.nova });
   G.mode = 'run';
   G.hubFight = false;
-  G.run = q.run;
+  G.run = { carry: [], ...q.run }; // a run saved before gifts could be carried has no such list
   G.runStats = q.stats;
   G.player?.rig.free();
   const p = (G.player = new Player(c.hero));
@@ -135,8 +158,5 @@ export function revive() {
   p.recalc();
   p.hp = Math.min(m.hp, p.maxHp);
   p.lumen = Math.min(m.lumen, p.maxLumen);
-  return () => {
-    again = q.seed;
-    ENTER[q.place](q.d);
-  };
+  return q;
 }

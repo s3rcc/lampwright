@@ -141,8 +141,11 @@ function tickDrops(dt) {
 }
 
 // ------------------------------------------------------------ breakables
-export function smash(b, ang) {
+/** far: a friend broke it, and has told us */
+export function smash(b, ang, far) {
   if (b.gone) return;
+  if (!far) G.net.smashed(b, ang);
+  if (far) b.far = 1;
   if (b.bomb) {
     if (!b.fuse) light(b, 0.75);
     return;
@@ -192,6 +195,7 @@ function light(b, t) {
     delay: t,
     dmg: 11 * (r?.foeDmg || 1),
     c: C.ember,
+    local: true,
     draw: (o, k) => fx.glow(b.x, 0.7, b.z, 0.9 + Math.sin(k * k * 60) * 0.35, C.ember, 1),
 
     fn: () => {
@@ -200,7 +204,7 @@ function light(b, t) {
       G.arena.remove(b);
       fx.boom(b.x, b.z, 3.1, C.ember, 0.9);
       audio.play('boom', { x: b.x, z: b.z, v: 0.7 });
-      hitCircle(b.x, b.z, 3.1, 62 * s, 'burst', { c: C.ember, kb: 14, heavy: true });
+      if (!b.far) hitCircle(b.x, b.z, 3.1, 62 * s, 'burst', { c: C.ember, kb: 14, heavy: true });
       if (G.run) G.run.booms = (G.run.booms || 0) + 1;
     },
   });

@@ -1,0 +1,120 @@
+// Going on together. Everybody walks to the door they want; the party moves when all have chosen. A door can be
+// changed or let go again. When most are ready a countdown starts, slower while somebody is still choosing a gift.
+// Whoever has not taken their gift by then keeps it for later (keepGifts in run.js).
+import { G } from '../../core/state.js';
+import { audio } from '../../core/audio.js';
+import { fx } from '../../render/fx.js';
+import { C } from '../../game/combat.js';
+import { transition, enterRoom, keepGifts } from '../../game/run.js';
+import { link } from '../link.js';
+import { session, hosting, on } from './session.js';
+import { hear, tellAll, tellHost, num, list } from './messages.js';
+
+const WAIT = 30; // seconds the last ones get once at least half are ready
+const PATIENT = 1 / 3; // speed of the countdown while one of them has a gift or a menu open
+const SETTLE = 0.6; // everybody has chosen: a breath, so the last vote is seen
+const OPEN = ['clear', 'quiet', 'down']; // states of a place in which it may be left
+
+/** what the interface shows: who chose which door, how many there are, and the seconds left (null: no hurry) */
+export const gate = { votes: new Map(), of: 0, left: null };
+
+let left = WAIT;
+let calm = 0;
+let told = '';
+
+on('place', () => {
+  gate.votes = new Map();
+  gate.of = 0;
+  gate.left = null;
+  left = WAIT;
+  calm = 0;
+  told = '';
+});
+on('gone', (f) => gate.votes.delete(f.id));
+
+const cast = (id, door) => {
+  if (door < 0) gate.votes.delete(id);
+  else gate.votes.set(id, door);
+};
+
+/** the player used a door. Using the same one again takes the choice back */
+export function vote(door) {
+  if (!session.live || (link.isHost && !session.party.size)) return false; // nobody to wait for
+  if (door < 0) return true;
+  const back = gate.votes.get(link.me) === door;
+  if (back) G.ui.toast('Not yet', 'You are no longer waiting at this gate.');
+  else G.ui.toast('Ready', 'The gate opens when everybody has chosen. Use it again to take it back.');
+  audio.play(back ? 'uiNo' : 'ready', { v: 0.6 });
+  cast(link.me, back ? -1 : door);
+  if (!link.isHost) tellHost('vote', { i: back ? -1 : door });
+  return true;
+}
+
+hear('vote', { from: 'guest' }, (m, f) => {
+  if (Number.isInteger(m.i) && m.i < 8 && session.party.has(f.id)) cast(f.id, m.i);
+});
+
+hear('votes', { from: 'host' }, (m) => {
+  gate.votes = new Map(list(m.v, 4).filter((q) => Array.isArray(q) && Number.isInteger(q[1])));
+  gate.of = num(m.n, 1, 4, 1);
+  gate.left = Number.isFinite(m.l) ? num(m.l, 0, 99) : null;
+});
+
+/** most votes win; the host's breaks a tie */
+function favourite() {
+  const n = new Map();
+  for (const [id, door] of gate.votes) n.set(door, (n.get(door) || 0) + (id === link.me ? 1.5 : 1));
+  return [...n].sort((a, b) => b[1] - a[1])[0][0];
+}
+
+function share() {
+  const key = JSON.stringify([[...gate.votes], gate.of, gate.left]);
+  if (key === told) return;
+  told = key;
+  tellAll('votes', { v: [...gate.votes], n: gate.of, l: gate.left });
+}
+
+/** the host counts */
+export function count(dt) {
+  if (!hosting() || !session.party.size || G.swap || !OPEN.includes(G.run.state)) return;
+  const who = [link.me, ...session.party];
+  const late = who.filter((id) => !gate.votes.has(id));
+  const ready = who.length - late.length;
+  gate.of = who.length;
+  if (!late.length) {
+    calm += dt;
+  } else {
+    calm = 0;
+    if (ready && ready >= who.length / 2) {
+      const busy = late.some((id) => (id === link.me ? G.ui.busy : session.friends.get(id)?.busy));
+      left -= dt * (busy ? PATIENT : 1);
+    } else {
+      left = WAIT;
+    }
+  }
+  gate.left = late.length && left < WAIT ? Math.max(0, Math.ceil(left)) : null;
+  share();
+  if (calm < SETTLE && left > 0) return;
+  const q = G.run.doors?.[favourite()];
+  if (!q) return;
+  keepGifts();
+  G.ui.close(true);
+  G.player.locked = 1;
+  transition(q.t.go || (() => enterRoom(q.t)));
+}
+
+/** a light over the door for everybody who has chosen it */
+export function drawVotes() {
+  const at = {};
+  for (const [id, door] of gate.votes) {
+    const d = G.run?.doors?.[door]?.d;
+    if (!d) continue;
+    const c = id === link.me ? G.player.col : session.friends.get(id)?.col || C.gold;
+    const n = (at[door] = (at[door] || 0) + 1);
+    const side = (n - 1) * 0.7 - 1.05;
+    const x = d.x - d.nx * 0.4 - d.nz * side;
+    const z = d.z - d.nz * 0.4 + d.nx * side;
+    fx.orb(x, 2.3 + Math.sin(G.real * 3 + n) * 0.08, z, 0.3, c, 1);
+    fx.glow(x, 2.3, z, 0.9, c, 0.7);
+  }
+}

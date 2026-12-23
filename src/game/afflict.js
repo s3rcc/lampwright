@@ -37,6 +37,7 @@ const S = { warp: 0, dark: 0 };
 export function afflict(id, dur = 3, from) {
   const p = G.player;
   const a = AFF[id];
+  if (p.remote) return G.net.afflict(p, id, dur);
   if (!a || p.dead || p.god === 2 || G.mode !== 'run' || p.affIm?.[id] > 0) return false;
   p.aff ||= {};
   p.affIm ||= {};

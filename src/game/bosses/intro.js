@@ -734,6 +734,18 @@ function settle() {
   G.darkT = 0;
 }
 
+/** no entrance: nobody holds still for one while friends are playing */
+export function skipIntro() {
+  const d = D;
+  settle();
+  G.haz.length = 0;
+  G.ui.bars(false);
+  G.ui.bossCard(d.info.name, d.info.title);
+  G.shot = G.cine = null;
+  G.cutscene = 0;
+  d.after?.();
+}
+
 export function tickIntro(dt) {
   D.dt = dt;
   for (const e of D.bosses) e.dt = dt;

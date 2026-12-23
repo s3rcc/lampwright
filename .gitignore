@@ -6,3 +6,7 @@ artifacts/shots/
 .claude/
 *.log
 .DS_Store
+# keys for the online part; .env.example is the blank form
+.env
+.env.*
+!.env.example

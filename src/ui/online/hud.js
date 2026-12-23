@@ -1,0 +1,148 @@
+// What shows over the game while friends are here: their list, name tags, who is ready, and the call for help.
+import { G } from '../../core/state.js';
+import { R } from '../../render/renderer.js';
+import { clamp, css } from '../../core/utils.js';
+import { link } from '../../net/link.js';
+import { net } from '../../net/coop/index.js';
+import { ui } from '../ui.js';
+import { $, el, markup } from '../parts.js';
+import { hearFrom } from './voice.js';
+
+const SAY = 5000; // ms a line stays over somebody's head
+const EDGE = 60; // px a tag keeps from the edge of the screen
+
+const rows = new Map(); // player id -> { tag, row, and what they show }
+const L = {};
+let root = null;
+
+export function build() {
+  root = el(markup`
+    <div id="net" hidden>
+      <ul class="mates"></ul>
+      <div class="ready" role="status" hidden></div>
+      <div class="plea" hidden><b></b><div><i></i></div><small></small></div>
+      <div class="chat">
+        <div class="log" role="log" aria-live="polite"></div>
+        <form><input type="text" maxlength="160" placeholder="Say something" aria-label="Chat" autocomplete="off"></form>
+        <div class="tools">
+          <button type="button" data-n="talk">Chat <kbd>Enter</kbd></button>
+          <button type="button" data-n="mic" aria-pressed="false">Voice off <kbd>V</kbd></button>
+          <span class="tip">Point <kbd>G</kbd></span>
+        </div>
+      </div>
+      <div class="tags"></div>
+    </div>
+  `);
+  $('#ui').insertBefore(root, $('#modals'));
+  for (const k of ['mates', 'ready', 'plea', 'tags']) L[k] = $('.' + k, root);
+  return root;
+}
+
+/** write to the page only when something has changed */
+const set = (e, k, v, f) => {
+  if (e[k] === v) return;
+  e[k] = v;
+  f(v);
+};
+
+const rowOf = (f) => {
+  let t = rows.get(f.id);
+  if (t) return t;
+  t = {
+    tag: el('<div class="tag2"><b></b><i><u></u></i><span hidden></span></div>'),
+    row: el('<li><b></b><i><u></u></i><small></small></li>'),
+  };
+  rows.set(f.id, t);
+  L.tags.append(t.tag);
+  L.mates.append(t.row);
+  return t;
+};
+
+const doing = (f) => {
+  if (f.dead) return 'Down';
+  if (!f.seen) return f.place < 0 ? 'On the way' : 'Elsewhere';
+  if (net.live && net.gate.votes.has(f.id)) return 'Ready';
+  return f.busy ? 'Choosing' : '';
+};
+
+function mate(f) {
+  const t = rowOf(f);
+  const both = [t.tag, t.row];
+  set(t, 'name', f.name, (v) => both.forEach((e) => ($('b', e).textContent = v)));
+  set(t, 'col', css(f.asp?.c ?? 0xffc65a), (v) => both.forEach((e) => e.style.setProperty('--c', v)));
+  set(t, 'hp', Math.round(clamp(f.hp / f.maxHp, 0, 1) * 50), (v) =>
+    both.forEach((e) => ($('u', e).style.transform = `scaleX(${v / 50})`)),
+  );
+  set(t, 'doing', doing(f), (v) => {
+    $('small', t.row).textContent = v;
+  });
+  set(t, 'dead', f.dead, (v) => both.forEach((e) => e.classList.toggle('down', v)));
+  set(t, 'loud', !!hearFrom(f), (v) => both.forEach((e) => e.classList.toggle('loud', v)));
+  set(t, 'seen', f.seen && !G.cine, (v) => {
+    t.tag.hidden = !v;
+  });
+  if (!f.seen) return;
+  // the interface is drawn larger on big screens, and a tag waits at the edge for a friend who is out of sight
+  const z = ui.zoom || 1;
+  const q = R.toScreen(f.x, (f.vy || 0) + 2.7, f.z);
+  const x = clamp(q.x / z, EDGE, innerWidth / z - EDGE);
+  const y = clamp(q.y / z, EDGE + 20, innerHeight / z - EDGE);
+  t.tag.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+}
+
+const gateText = () => {
+  const { votes, of, left } = net.gate;
+  if (!net.live || !votes.size || !of) return '';
+  const t = `${votes.size} of ${of} ready to go on`;
+  return left === null ? t : `${t}. Leaving in ${left}`;
+};
+
+function plea() {
+  const p = net.plea();
+  set(L.plea, '_k', p ? `${p.mine}${p.helped}${p.name || ''}` : '', (k) => {
+    L.plea.hidden = !k;
+    if (!k) return;
+    $('b', L.plea).textContent = p.mine ? (p.helped ? 'They are raising you' : 'You are down') : `Raising ${p.name}`;
+    $('small', L.plea).textContent = p.mine
+      ? p.helped
+        ? ''
+        : 'A friend beside you can raise you. So can winning this fight.'
+      : 'Stay close. Striking at them is faster.';
+  });
+  if (p) set(L.plea, '_d', Math.round(p.done * 100), (v) => ($('i', L.plea).style.transform = `scaleX(${v / 100})`));
+}
+
+export function tick() {
+  const on = link.on && (G.mode === 'hub' || G.mode === 'run');
+  set(root, '_on', on, (v) => {
+    root.hidden = !v;
+    document.body.classList.toggle('together', v);
+  });
+  if (!on) return;
+  for (const f of net.friends.values()) mate(f);
+  set(L.ready, '_v', gateText(), (v) => {
+    L.ready.hidden = !v;
+    L.ready.textContent = v;
+  });
+  plea();
+}
+
+/** a line over a friend's head */
+export function bubble(f, text) {
+  const e = rows.get(f.id)?.tag;
+  if (!e) return;
+  const s = $('span', e);
+  s.textContent = text;
+  s.hidden = false;
+  clearTimeout(e._t);
+  e._t = setTimeout(() => {
+    s.hidden = true;
+  }, SAY);
+}
+
+export function forget(id) {
+  const t = rows.get(id);
+  t?.tag.remove();
+  t?.row.remove();
+  rows.delete(id);
+}

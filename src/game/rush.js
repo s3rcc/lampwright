@@ -14,6 +14,7 @@ import { STARS } from './boons.js';
 
 import { C, heal } from './combat.js';
 import { diff } from './rules.js';
+import { party } from './party.js';
 import { BOSSES, CALLS, bossInfo, parts } from './bosses.js';
 import { spend, grade, check, buySpark } from './growth.js';
 import { cure } from './afflict.js';
@@ -64,7 +65,8 @@ const deal = (r) => {
 };
 
 export function startClimb({ len = 'short', level } = {}) {
-  if (!openLength(len)) len = 'full';
+  if (!openLength(len) && !G.net.guest) len = 'full';
+  if (!G.net.start('climb', level, len)) return;
   const r = newRun(level);
   const s = G.save;
   Object.assign(r, { rush: { id: len, n: LENGTH[len].n }, floor: 0, order: [], kinds: [], bossId: null });
@@ -99,7 +101,7 @@ const base = (type, theme, kind, n) => {
   place(p, a.entry.x, a.entry.z);
   cure();
   p.arrive();
-  G.maxAtk = Math.max(2, 3 + r.realm + D.atk);
+  G.maxAtk = Math.max(2, 3 + r.realm + D.atk) + party().atk;
   r.state = 'enter';
   audio.duckTo(1);
   store();
@@ -194,14 +196,20 @@ function landing(want) {
   const its = [];
   S.gifts.forEach(([x, z], i) =>
     its.push(
-      pedestal(x, z, l[i], () => {
-        for (const o of its) {
-          if (G.interactables.includes(o)) {
-            fx.burst({ n: 14, x: o.x, z: o.z, y: 1.4, c: o.c, sp: 3, up: 4, life: 0.8 });
-            drop(o);
+      pedestal(
+        x,
+        z,
+        l[i],
+        () => {
+          for (const o of its) {
+            if (G.interactables.includes(o)) {
+              fx.burst({ n: 14, x: o.x, z: o.z, y: 1.4, c: o.c, sp: 3, up: 4, life: 0.8 });
+              drop(o);
+            }
           }
-        }
-      }),
+        },
+        { set: 'landing' },
+      ),
     ),
   );
   for (const it of its) it.sub = `Take one of the three. ${it.sub}`;
@@ -334,6 +342,7 @@ export function floorDown(b) {
   track('floor', { n: r.floor });
   void b;
   if (top) {
+    r.done = true;
     s.rush.clears[k] = (s.rush.clears[k] || 0) + 1;
     const t = (G.runStats.end = G.runStats.time);
     const key = `${k}_${r.diff}`;
@@ -348,21 +357,22 @@ export function floorDown(b) {
     return;
   }
   store();
+  way(G.arena, {
+    icon: 'gate',
+    c: 0xffb050,
+    type: 'realm',
+    reward: null,
+    label: 'The landing',
+    sub: 'A place to breathe',
+    go: landing,
+  });
+  const q = (r.due = { kind: 'boon', star: rollBoonStar([]), bonus: 0.5 });
   later(2.6, () =>
     spend(() => {
       heal(G.player.maxHp * 0.35);
       music.set('brass');
       music.target = 0.2;
-      pedestal(0, 0, { kind: 'boon', star: rollBoonStar([]), bonus: 0.5 }, () => {
-        way(G.arena, {
-          icon: 'gate',
-          c: 0xffb050,
-          type: 'realm',
-          reward: null,
-          label: 'The landing',
-          sub: 'A place to breathe',
-          go: landing,
-        });
+      pedestal(0, 0, q, () => {
         openDoors();
       });
     }),
@@ -416,6 +426,7 @@ export function over(won) {
   });
   check();
   store();
+  G.onRunEnd?.(st);
   G.ui.climbEnd(st, () => {
     R.satT = 1;
     transition(() => enterHub('spire'));

@@ -140,7 +140,7 @@ export const input = {
 
 export function initInput(el) {
   addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' && e.target.type === 'text') return;
+    if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
     if (['Tab', 'Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
     if (e.repeat) return;
     input.pad = false;

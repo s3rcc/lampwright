@@ -2,7 +2,7 @@
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
-import { C, hazard, hurtPlayer, zone, alive } from '../combat.js';
+import { C, hazard, eachHero, hurtPlayer, zone, alive } from '../combat.js';
 import { rgb, rand, chance, clamp, hypot, angOf, TAU } from '../../core/utils.js';
 import {
   RED,
@@ -655,14 +655,14 @@ const GROTH = [
 
           fn: (s) => {
             const L = 15;
-            const hit = dist(e) < L && Math.abs(Math.sin(aimAt(e) - e.yaw)) * dist(e) < 1.6;
-            if (hit) {
+            eachHero(() => {
+              if (dist(e) >= L || Math.abs(Math.sin(aimAt(e) - e.yaw)) * dist(e) >= 1.6) return;
               const p = P();
               const a = aimAt(e) + Math.PI;
               p.kx += S(a) * 20;
               p.kz += K(a) * 20;
               G.afflict?.('slow', 2, e);
-            }
+            });
             fx.kick(e.yaw, 0.6);
             e.tg = 0.34;
             e.tgL = L;
@@ -792,14 +792,16 @@ const GROTH = [
       yield* wait(e, 0.5, () => turn(e));
       yield* wait(e, 2.3, (k) => {
         turn(e, 2.5);
-        const p = P();
-        const d = dist(e);
-        const a = aimAt(e) + Math.PI;
-        const f = (d < 14 ? 3.4 + k * 1.4 : 1.5) * e.dt;
-        if (p.dashT <= 0 && d > 2) {
-          p.x += S(a) * f;
-          p.z += K(a) * f;
-        }
+        eachHero(() => {
+          const p = P();
+          const d = dist(e);
+          const a = aimAt(e) + Math.PI;
+          const f = (d < 14 ? 3.4 + k * 1.4 : 1.5) * e.dt;
+          if (p.dashT <= 0 && d > 2) {
+            p.x += S(a) * f;
+            p.z += K(a) * f;
+          }
+        });
         fx.cone(e.x, e.z, 6.2, e.yaw, 1.05, RED, 0.95, k);
         for (let i = 0; i < 2; i++) {
           const w = e.yaw + rand(-0.9, 0.9);
@@ -1174,7 +1176,7 @@ const HESK = [
         hoof(e, 0);
         go(e, 'slam', 40);
         crash(e, s.x, s.z, 3.7, { c: T });
-        if (hypot(P().x - s.x, P().z - s.z) < 4) hurtPlayer(dmgOf(e, 1.25), e);
+        eachHero(() => hypot(P().x - s.x, P().z - s.z) < 4 && hurtPlayer(dmgOf(e, 1.25), e));
         for (let j = -1; j < 2; j++) {
           lane(e, s.x, s.z, e.yaw + j * 0.5, 11, 0.7, { delay: 0.5, f: root, step: 1.5, m: 0.8, quiet: j });
         }

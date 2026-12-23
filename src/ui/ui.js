@@ -308,6 +308,7 @@ export const ui = (G.ui = {
       if (n) $(`[data-key="${n}"]`, stack[stack.length - 1].e)?.click();
     };
     input.onBlur = () => {
+      if (G.net.live) return;
       if (G.mode === 'run' && !stack.length && !G.player.dead && !G.cutscene && !G.swap && G.run.state === 'fight') {
         this.pause();
       }
@@ -900,6 +901,7 @@ export const ui = (G.ui = {
             <button class="btn ${w ? '' : 'big'}" data-a="go" ${w ? '' : 'autofocus'}>
               ${G.save.runs ? 'Return to the Lamphouse' : 'Light the lantern'}
             </button>
+            <button class="btn" data-a="net">Play online</button>
             <button class="btn" data-a="set">Settings</button>
             <button class="btn" data-a="how">Controls</button>
           </nav>
@@ -931,6 +933,7 @@ export const ui = (G.ui = {
           this.hubEnter();
         },
 
+        net: () => this.online(),
         set: () => this.settings(),
         how: () => this.controls(),
       },
@@ -1054,10 +1057,11 @@ export const ui = (G.ui = {
           <div class="cols">
             <nav class="menu">
               <button class="btn" data-a="close" autofocus>${img('play')}Resume</button>
+              <button class="btn" data-a="net">${img('moth')}Online</button>
               <button class="btn" data-a="set">${img('settings')}Settings</button>
               <button class="btn" data-a="how">${img('controls')}Controls</button>
               ${
-                r && r.state !== 'won' && G.save.run
+                r && r.state !== 'won' && G.save.run && !G.net.live
                   ? `<button class="btn" data-a="leave">${img('gate')}Save and leave</button>`
                   : ''
               }
@@ -1066,8 +1070,9 @@ export const ui = (G.ui = {
                   ? `<button class="btn warn" data-a="quit">${img('quit')}Abandon ${r.rush ? 'climb' : 'run'}</button>`
                   : `<button class="btn" data-a="err">${img('quest')}Errands and map</button>`
               }
+              ${G.net.shared ? '<p class="d note">Your friends play on while this is open.</p>' : ''}
               ${
-                r && G.save.run
+                r && G.save.run && !G.net.live
                   ? markup`
                     <p class="d note">
                       Saved at the start of this ${
@@ -1140,6 +1145,7 @@ export const ui = (G.ui = {
       {
         set: () => this.settings(),
         how: () => this.controls(),
+        net: () => this.online(),
 
         err: () => {
           this.close();

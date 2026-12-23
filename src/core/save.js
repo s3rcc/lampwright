@@ -18,7 +18,7 @@ export const useKeeper = (k) => {
 };
 
 /** set when a write did not go through; the game says so once */
-export const saving = { lost: false, onLost: null };
+export const saving = { lost: false, onLost: null, onStore: null };
 
 const lost = () => {
   if (saving.lost) return;
@@ -140,6 +140,7 @@ export function store() {
   } catch {
     lost();
   }
+  saving.onStore?.();
 }
 
 export function wipe() {
