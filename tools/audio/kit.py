@@ -61,12 +61,24 @@ PLAYERS = {
     'kit': ('drums', 'vcsl 128:48', {}, -25, 0, 28, 9),
     'hand': ('drums', 'vcsl_world 128:25', {}, -25, 0.05, 40, 3),
     'metal': ('drums', 'vcsl_world 128:25', {}, -27, 0.3, 90, 5),
+    'violins_short': ('rhythm', 'vsco_strings 1:40', {'offset_ms': -38}, -26, -0.35, 150, 2.5),
+    'stabs': ('rhythm', 'vsco 0:62', {'offset_ms': -12}, -22, 0.15, 60, 7),
+    'choir': ('harmony', 'vocal_ah 0:52', {'offset_ms': -60}, -24, 0, 90, 7),
+    'rock': ('drums', 'rusty 0:0', {}, -16, 0, 28, 2),
+    'rock2': ('drums', 'rusty 0:0', {}, -20, 0, 28, 2.5),
 }
+# the band: a guitar played twice, left and right, through its own amplifier each; a bass; a lead
+AMPS = {'gtr_l': (-0.85, 0.62), 'gtr_r': (0.85, 0.52)}
+E_STD, DROP_D, DROP_C = [40, 45, 50, 55, 59, 64], [38, 45, 50, 55, 59, 64], [36, 43, 48, 53, 57, 62]
 LIT = {'cello', 'fiddle', 'violins', 'violas', 'cellos', 'horn', 'trombones', 'harp', 'recorder', 'low_recorder', 'alto_flute', 'bass_flute', 'bass_clar', 'clarinet', 'cellos_short', 'strum', 'zither'}   # opened up a little at the top
 FIDDLE_TUNING = {66: 7, 67: 5, 68: 12, 69: 17, 70: 12, 75: 23, 76: 22, 77: 23, 79: 9, 80: 11, 81: 9, 83: 19, 84: -13, 85: -12}   # cents its samples stand off pitch (measured by the skill's authors)
 # drum keys, by what the player hits
 BIG, SNARE, ROLL, CRASH, SUS, SWELL, GONG, TAMB, TRI = 36, 38, 40, 49, 55, 28, 52, 54, 81
 FRAME, FRAME_M, SMALL, SMALL_M, CLAP, DUM, TEK, SHAKE, BRAKE, ANVIL, FINGER, BELLS, OCEAN, SLIT_H, SLIT_L = 35, 36, 37, 38, 39, 44, 46, 71, 78, 79, 80, 81, 84, 76, 77
+
+# the rock kit, one letter a drum: kick, snare, hi-hat shut and open, ride and its bell, two crashes, china, three toms
+ROCK = dict(K=36, S=38, H=42, O=46, R=51, B=53, C=49, Z=57, N=52, T=45, M=43, F=41)
+HIT = {'X': 12, 'x': 0, 'o': -26}
 
 
 class Piece:
@@ -143,7 +155,57 @@ class Piece:
         for i, k in enumerate(kinds.replace(' ', '')):
             for key, hits in patterns.get(k, []):
                 for beat, lean in hits:
-                    self.put(part, bar + i, beat, key, long, velocity=max(8, min(126, vel + lean + self.rng.randint(-6, 6))))
+                    self.put(part, bar + i, beat, key, long, velocity=max(8, min(127, vel + lean + self.rng.randint(-6, 6))))
+
+    def band(self, layer, tuning, scale, gain=0, lead=None):
+        """two rhythm guitars, bass and drums in one layer, and a lead guitar in the layer named"""
+        self.tuning, self.scale = tuning, [pitch_of(n + '4') % 12 for n in scale.split()]
+        def add(ident, role, preset, level, where, amp, **k):
+            fields = {'strings': tuning} if ident.startswith('gtr') else {}
+            self.parts[ident] = self.song.part(ident, role, preset, mix={'level_dbfs': level + gain, 'amp': amp, 'reverb_db': -30, 'depth_m': 1.5, **HALL, **k.pop('mix')}, performance=k, **fields); self.layer.setdefault(where, []).append(ident)
+        for g, (pan, drive) in AMPS.items(): add(g, 'rhythm', 'fsbs_direct 0:0', -19.5, layer, {'voice': 'high_gain', 'drive': drive}, mix={'pan': pan, 'highpass': 85, 'lowpass': 9500})
+        add('bass_gtr', 'bass', 'bass_darkblack 0:33', -20.5, layer, {'voice': 'bass', 'drive': 0.6}, mix={'pan': 0, 'highpass': 32})
+        if lead: add('lead', 'melody', 'fsbs_direct 0:0', -20, lead, {'voice': 'lead', 'drive': 0.6}, legato={'max_interval': 5}, bend_range=7, mix={'pan': 0.12, 'highpass': 180, 'reverb_db': -16, 'delay': {'beats': 0.75, 'feedback': 0.25, 'send_db': -18}})
+
+    def fists(self, r):
+        """a power chord on r as (string, fret) pairs, with the fifth below it where the hand reaches"""
+        t = self.tuning; six, five, drop = r - t[0], r - t[1], t[1] - t[0] == 7
+        if five >= 0: return [(6, five + 2), (5, five), (4, five + 2)] if drop else [(6, five), (5, five), (4, five + 2)]
+        return [(6, six), (5, six), (4, six)] if drop else [(6, six), (5, six + 2), (4, six + 2)]
+
+    def riff(self, bar, figures, kinds, vel=104):
+        """guitars and bass together. A figure divides its bar evenly: 0-7 a muted stroke that many steps of the scale above the
+        chord's root, A-H an open chord as far up, - let it ring, . silence"""
+        low = self.tuning[0]
+        for i, k in enumerate(kinds.replace(' ', '')):
+            text = figures[k].replace(' ', '') if k != '.' else ''
+            for j, c in enumerate(text):
+                if c in '-.': continue
+                step = self.len / len(text); beat = 1 + j * step; root = parse(self.song.chord_at(bar + i, beat))['root'] % 12; r = low + (root - low) % 12
+                ring = c.isalpha(); up = 'ABCDEFGH'.index(c) if ring else int(c); n = r
+                for _ in range(up): n = next(p for p in range(n + 1, n + 5) if p % 12 in self.scale)
+                long = 1
+                while ring and j + long < len(text) and text[j + long] == '-': long += 1
+                v = vel + (12 if ring else -4 if j % 2 else 0) + (6 if j == 0 else 0)
+                for g in AMPS:
+                    chord = self.fists(n) if ring else self.fists(n)[-3:-1]
+                    self.parts[g].shape(bar + i, beat, chord, step * (long if ring else .92), max(70, min(126, v + self.rng.randint(-5, 5))), mute=None if ring else 'palm')
+                self.parts['bass_gtr'].note(bar + i, beat, n - 12, step * long * .95, velocity=max(96, min(126, v + 4 + self.rng.randint(-4, 4))))
+
+    def sing(self, part, bar, kinds, vel=106):
+        """the choir on the chord of the moment, close together where its voices are strong. a: once a bar, b: twice"""
+        for i, k in enumerate(kinds.replace(' ', '')):
+            for j in range({'a': 1, 'b': 2}.get(k, 0)):
+                n = 1 if k == 'a' else 2; beat = 1 + j * self.len / n; h = parse(self.song.chord_at(bar + i, beat))
+                for x in [p for p in range(47, 60) if p % 12 in h['pcs']][:4]: self.parts[part].note(bar + i, beat, x, self.len / n * .97, velocity=vel + self.rng.randint(-5, 5))
+
+    def drum(self, part, bar, tabs, kinds, vel=104):
+        """a kit from tablature: {'a': 'K x..x | S ..X.'}. X leans, o is a ghost; a row divides its bar evenly"""
+        pat = {}
+        for k, t in tabs.items():
+            rows = [w.split(None, 1) for w in t.split('|')]
+            pat[k] = [(ROCK[d.strip()], [(1 + i * self.len / len(x), HIT[c]) for i, c in enumerate(x) if c != '.']) for d, x in ((a, b.replace(' ', '')) for a, b in rows)]
+        self.beat(part, bar, pat, kinds, vel, 0.2)
 
     def hold(self, parts, bar, bars, lo, hi, vel=56, cut=0.0, against=None):
         """sustained chords, voice-led, one voice for each part named; a common tone is tied over"""

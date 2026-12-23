@@ -67,7 +67,7 @@ export function killEnemy(e, src, ang = 0) {
   if (e.dead) return; if (e.onLethal && e.onLethal(e)) return;
   e.dead = true; e.deadT = 0; e.hp = 0; const ny = (e.def?.h || 1.6) * (e.scale || 1); G.save.kills++; if (G.runStats) G.runStats.kills++;
   for (const h of G.player.onKill) h(e, src); G.onFelled?.(e, src, ang);
-  audio.play('die', { x: e.x, z: e.z, v: 0.7, p: e.def?.mass > 2 ? 0.7 : 1.1 }); fx.burst({ n: 18, x: e.x, z: e.z, y: ny * 0.5, sp: 7, up: 5, c: rgb(e.def?.soul || 0xffa050), life: 0.8, rad: e.r }); fx.burst({ n: 5, x: e.x, z: e.z, y: 0.6, sp: 2, up: 2, c: C.dark, kind: 2, size: 0.7 * (e.scale || 1), life: 0.9, grav: -1, a: 0.5 }); fx.light(e.x, 1.2, e.z, rgb(e.def?.soul || 0xffa050), 5, 0.3, 2);
+  const great = !e.boss && (e.elite || e.def?.mass > 2 || !G.enemies.some((q) => q !== e && !q.dead)); audio.play('die', { x: e.x, z: e.z, v: great ? 0.5 : 0.7, p: e.def?.mass > 2 ? 0.7 : 1.1 }); if (great) audio.play('kill', { x: e.x, z: e.z, v: 0.85 }); fx.burst({ n: 18, x: e.x, z: e.z, y: ny * 0.5, sp: 7, up: 5, c: rgb(e.def?.soul || 0xffa050), life: 0.8, rad: e.r }); fx.burst({ n: 5, x: e.x, z: e.z, y: 0.6, sp: 2, up: 2, c: C.dark, kind: 2, size: 0.7 * (e.scale || 1), life: 0.9, grav: -1, a: 0.5 }); fx.light(e.x, 1.2, e.z, rgb(e.def?.soul || 0xffa050), 5, 0.3, 2);
   fx.px(e.boss ? 'smite' : 'poof', e.x, 0.05, e.z, rgb(e.def?.soul || 0xffa050), e.boss ? 0.08 : 0.034 + e.r * 0.022);
   if (!e.boss) { hitstop(0.04); fx.shake(0.22); e.kx += Math.sin(ang) * 5; e.kz += Math.cos(ang) * 5; }
   if (e.affix === 'Volatile') hazard({ x: e.x, z: e.z, r: 2.6, delay: 0.9, dmg: 14, c: C.enemy });

@@ -11,7 +11,7 @@ A fast action roguelike for the browser. Carry a lantern down through three drow
 - Generated maps in 9 themes, 4 difficulty levels
 - A home island to explore on several levels, with 9 people and 23 errands
 - The Ninefold Spire: a boss rush in random order, over 3 floors, 9 floors, or with no end
-- 9 pieces of dark folk and orchestral music that build with the fight ([listening room](https://s3rcc.github.io/lampwright/listen.html))
+- 9 pieces: dark folk for the road, orchestra and metal for the fights ([listening room](https://s3rcc.github.io/lampwright/listen.html))
 - Mouse and keyboard, touch, or gamepad
 
 ![The Ninefold Spire](docs/spire.jpg)
@@ -35,7 +35,7 @@ The full design is in [DESIGN.md](DESIGN.md).
 
 - [three.js](https://threejs.org), MIT
 - Pixel effects baked from [PixelFX](https://github.com/patch-gg/pixelfx), MIT
-- Instrument recordings: [VSCO 2 Community Edition and VCSL](https://versilian-studios.com) by Versilian Studios, Karoryfer Samples x bigcat cello, all CC0; University of Iowa Musical Instrument Samples, free for any use
+- Instrument recordings: [VSCO 2 Community Edition and VCSL](https://versilian-studios.com) by Versilian Studios, Karoryfer Samples (cello, bass, drums, voice) and FreePats electric guitar, all CC0; University of Iowa Musical Instrument Samples, free for any use
 - Sound effects from CC0 recordings in [FSD50K](https://zenodo.org/records/4060432) and Freesound
 - Grenze Gotisch and Alegreya Sans fonts, SIL Open Font License 1.1
 

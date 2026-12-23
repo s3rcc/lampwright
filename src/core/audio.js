@@ -6,8 +6,9 @@ import lib from '../audio/library.json';
 let ctx = null, sheet = null, skew = 0; const raw = new Map(), last = {}, live = {}; let voices = 0;
 const fetched = (f) => { if (!raw.has(f)) raw.set(f, fetch(`${import.meta.env.BASE_URL}audio/${f}.mp3`).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.arrayBuffer(); }).catch((e) => { raw.delete(f); throw e; })); return raw.get(f); };
 const ahead = (l) => l.forEach((f) => fetched(f).catch(() => {})), decode = async (f) => ctx.decodeAudioData((await fetched(f)).slice(0));
-const KEYED = new Set(['bell', 'pickup', 'ready', 'boon', 'heal', 'clear', 'uiOk', 'uiNo']); // harp, glass and bells, played in D: they follow the key of the music
-const HEAVY = { nova: [0.55, 0.8], death: [0.45, 1.3], roar: [0.7, 0.8], boon: [0.65, 1.1], clear: [0.6, 1.3], boom: [0.86, 0.25], slam: [0.88, 0.2], bell: [0.75, 0.7] }; // these push the music back: [to, seconds]
+const KEYED = new Set(['bell', 'battle', 'rage', 'pickup', 'ready', 'boon', 'heal', 'clear', 'uiOk', 'uiNo']); // harp, glass and bells, played in D: they follow the key of the music
+// these push the music back: [to, seconds]. Blows do it for an instant, which is what makes them land over a loud band
+const HEAVY = { nova: [0.4, 1], death: [0.35, 1.4], roar: [0.5, 0.9], rage: [0.35, 1.1], boon: [0.6, 1.1], clear: [0.5, 1.3], battle: [0.5, 0.45], wave: [0.7, 0.3], kill: [0.5, 0.4], boom: [0.6, 0.35], slam: [0.66, 0.3], hurt: [0.6, 0.35], crit: [0.74, 0.2], hitH: [0.72, 0.18], beam: [0.7, 0.5], bell: [0.75, 0.7] };
 const SCALE = [0, 2, 5, 7, 12]; // safe against any chord, major or minor
 const snap = (p) => { const s = 12 * Math.log2(p), o = Math.floor(s / 12) * 12, r = s - o; return o + SCALE.reduce((a, b) => (Math.abs(b - r) < Math.abs(a - r) ? b : a)); };
 const curve = (v) => v * v, ease = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }; // a slider the ear hears as even
@@ -65,11 +66,11 @@ export const music = {
     parts[0].s.onended = () => { out.disconnect(); if (this.cur === me && !me.dead) this.cur = this.song = this.want = null; }; ahead((WITH[id] || []).flatMap((k) => lib.songs[k].files)); const keep = new Set(['fall', id, ...(WITH[id] || [])].flatMap((k) => SONG(k).files)); for (const f of raw.keys()) if (!f.startsWith('bed') && f !== 'fx' && !keep.has(f)) raw.delete(f);
   },
   stop() { this.want = null; this.cur?.fade(0.7); this.cur = this.song = null; },
-  /** how much of the fight layer is heard now. Alone, the calm layer comes forward a little */
-  mix(now) { const c = this.cur; if (!c) return; const f = c.parts[1] ? (c.boss ? ease(0.82, 1, this.inten) : ease(0.35, 0.75, this.inten)) : 0, set = (p, v) => { if (now) p.g.gain.value = v; else p.g.gain.setTargetAtTime(v, ctx.currentTime, 0.12); }; set(c.parts[0], c.parts[1] ? 1.35 - 0.35 * f : 1); if (c.parts[1]) set(c.parts[1], f); },
+  /** how much of the fight layer is heard now. The calm layer steps back behind it; the last wave, an elite or a guardian pushes it a little further */
+  mix(now) { const c = this.cur; if (!c) return; const f = c.parts[1] ? (c.boss ? ease(0.82, 1, this.inten) : ease(0.35, 0.75, this.inten)) : 0, set = (p, v) => { if (now) p.g.gain.value = v; else p.g.gain.setTargetAtTime(v, ctx.currentTime, 0.12); }; set(c.parts[0], !c.parts[1] ? 1 : c.boss ? 1 - 0.18 * f : 1.25 - 0.6 * f); if (c.parts[1]) set(c.parts[1], c.boss ? f * 0.85 : f * (0.9 + 0.2 * ease(0.8, 1, this.inten))); },
   tick() {
-    if (!this.cur || ctx.state !== 'running') return; const now = ctx.currentTime, dt = Math.min(0.2, now - (this.at || now)); this.at = now; let goal = this.target; if (this.cur.boss) { const b = G.bosses?.filter((e) => e.maxHp && !e.dead); goal = b?.length && b.every((e) => e.hp < e.maxHp * 0.5) ? 1 : 0.8; }
-    const was = this.inten; this.inten += clamp(goal - was, -0.25 * dt, 0.9 * dt); if (this.inten !== was) this.mix();
+    if (!this.cur || ctx.state !== 'running') return; const now = ctx.currentTime, dt = Math.min(0.2, now - (this.at || now)); this.at = now; let goal = this.target; if (this.cur.boss) { const b = G.bosses?.filter((e) => e.maxHp && !e.dead); goal = b?.length && b.every((e) => e.hp < e.maxHp * 0.5) ? 1 : 0.8; if (goal === 1 && !this.cur.raged) { this.cur.raged = true; audio.play('rage'); } }
+    const was = this.inten; this.inten += clamp(goal - was, -0.25 * dt, 2.4 * dt); if (this.inten !== was) this.mix();
   },
 };
 ahead(['fx', 'hub', 'bed_hub', 'fall']);

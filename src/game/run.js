@@ -83,13 +83,13 @@ function spawnWave() { const r = G.run, g = r.plan[r.wave++]; g.forEach((o, i) =
 export function updateRun(dt) {
   const r = G.run, p = G.player; if (!r) return; if (!p.dead && r.state !== 'won') G.runStats.time += dt; r.t += dt; if (r.state === 'fight' && !G.cutscene) r.fightT += dt; tickGrowth(dt);
   if (r.state === 'enter' && r.t > 0.75 && !G.swap) {
-    if (r.type === 'combat' || r.type === 'elite') { r.state = 'fight'; music.target = 0.8; spawnWave(); if (G.save.runs === 1 && r.depth === 1) G.ui.hint('intro'); }
+    if (r.type === 'combat' || r.type === 'elite') { r.state = 'fight'; music.target = r.type === 'elite' || r.waves < 2 ? 1 : 0.8; audio.play('battle', { v: 0.8 }); spawnWave(); if (G.save.runs === 1 && r.depth === 1) G.ui.hint('intro'); }
     else if (r.type === 'mini') { r.state = 'fight'; music.target = 1; const f = spawnFoe(MINIS[ORDER[r.realm]], 0, -2); G.bosses = [f]; G.ui.bossCard(f.def.name, 'Guardian of the way'); audio.play('roar', { v: 0.7 }); }
     else if (r.type === 'boss') bossIntro(); else { r.state = 'quiet'; openDoors(); }
   }
   if (r.state === 'fight' && r.t > 0.9) {
     const live = G.enemies.reduce((a, e) => a + (e.dead ? 0 : 1), 0); if (r.type === 'mini' && G.bosses[0].dead && live) for (const e of G.enemies) if (!e.dead && e.minion) e.hp = 0, (e.dead = true), (e.deadT = 0);
-    if (r.type === 'boss') { if (G.bosses.every((b) => b.dead)) bossDown(); } else if (r.type !== 'mini' && r.wave < r.waves && !r.pend && live <= (r.wave ? 1 : 0)) spawnWave(); else if (!live && !r.pend && r.wave >= (r.type === 'mini' ? 0 : r.waves)) clearRoom();
+    if (r.type === 'boss') { if (G.bosses.every((b) => b.dead)) bossDown(); } else if (r.type !== 'mini' && r.wave < r.waves && !r.pend && live <= (r.wave ? 1 : 0)) { spawnWave(); audio.play('wave', { v: 0.75 }); if (r.wave >= r.waves) music.target = 1; } else if (!live && !r.pend && r.wave >= (r.type === 'mini' ? 0 : r.waves)) clearRoom();
   }
   G.dark += ((G.darkT || 0) - G.dark) * Math.min(1, dt * 1.5);
 }

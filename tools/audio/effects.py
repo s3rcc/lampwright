@@ -98,6 +98,62 @@ S = [
 ]
 
 
+# ---------------------------------------------------------------- size
+# Everything that happens in a fight carries weight: a hard front, a thick middle, a low drop under it and a room behind it.
+# The low drop is driven, so its overtones still say "heavy" on a phone that cannot play 50 Hz.
+def drop(start, high, low, length, gain=0, drive=.55, glide=.07): return {**thump(start, high, low, length, gain=gain, glide=glide), 'drive': drive}
+def tear(start, length, low, high, gain=0, q=.9, peak=.45): return whoosh(start, length, low, high, gain=gain, q=q, peak=peak)   # air ripped open
+def meat(length, hz, gain=0): return {**noise(0, length, 'pink', env=decay(length, .001), filt=bp(hz, .55), gain=gain + 12), 'drive': .6}   # the middle of a blow, the part small speakers can play
+def fat(drive=.35, mix=.12, size=1.1, decay=.7, low=0, high=0, thr=-20):   # what the sum of the layers goes through
+    c = {'saturation': {'drive': drive, 'mix': .8}, 'compressor': {'threshold_db': thr, 'ratio': 4, 'attack_ms': 9, 'release_ms': 110, 'makeup_db': 4}, 'room': {'size': size, 'decay': decay, 'mix': mix}}
+    if low or high: c['eq'] = {'low_shelf': {'hz': 140, 'gain_db': low}, 'high_shelf': {'hz': 4500, 'gain_db': high}}
+    return c
+
+WEIGHT = {
+    'swing1': ([tear(0, .3, 260, 3800, gain=8), tear(.01, .28, 90, 620, gain=9, q=.8), r(.04, .3, *STEEL, gain=-15, filt=hp(1800))], fat(.25, .08, high=3)),
+    'swing2': ([tear(0, .27, 380, 5200, gain=8), tear(0, .24, 120, 800, gain=8, q=.8), r(.03, .28, *STEEL[::-1], gain=-14, filt=hp(2200))], fat(.25, .08, high=3)),
+    'heavy': ([meat(.45, 520, -14), tear(0, .5, 70, 1500, gain=11, q=.7, peak=.6), tear(.08, .42, 45, 260, gain=12, q=.7, peak=.6), drop(.24, 120, 42, .34, gain=-5)], fat(.4, .12, low=1)),
+    'dash': ([tear(0, .34, 160, 3000, gain=8, peak=.3), tear(0, .3, 60, 420, gain=9, q=.7, peak=.3), drop(0, 130, 55, .16, gain=-10)], fat(.25, .08)),
+    'throw': ([tear(0, .26, 200, 2600, gain=6, peak=.35), drop(0, 150, 65, .12, gain=-9)], fat(.25, .06)),
+    'hit1': ([meat(.16, 640, -3), crack(0, -3, 1800, .012), r(0, .26, *CHOP, gain=-3, cents=-500), r(0, .2, *BONE, gain=-8, cents=-200), drop(0, 210, 52, .26, gain=1)], fat(.5, .12, low=1, high=2)),
+    'hit2': ([meat(.14, 780, -3), crack(0, -3, 2200, .01), r(0, .24, *BONE[::-1], gain=-6), r(.005, .25, *STEEL, gain=-15, filt=hp(1500)), drop(0, 230, 58, .22, gain=0)], fat(.5, .12, low=1, high=2)),
+    'hit_h': ([meat(.3, 460, 1), crack(0, -2, 1200, .016), r(0, .6, *BOOM, gain=-7, env=clip(.6, .001, .45)), r(0, .3, *CHOP, gain=-4, cents=-800), drop(0, 190, 36, .62, gain=5), rumble(.02, 130, .7, gain=0)], fat(.55, .2, 1.6, 1.1, low=1.5, high=2)),
+    'punch': ([meat(.16, 520, -1), crack(0, -5, 1500, .01), r(0, .25, *BONE, gain=-7, cents=-300), drop(0, 220, 50, .28, gain=2)], fat(.5, .1, low=1, high=2)),
+    'crit': ([meat(.26, 620, 0), crack(0, 0, 2400, .014), r(0, .9, *STEEL[:3], gain=-4, filt=hp(900)), r(0, .5, *BOOM, gain=-8, env=clip(.5, .001, .38)), drop(0, 260, 40, .55, gain=4), tear(0, .3, 700, 7000, gain=2, peak=.12)], fat(.5, .2, 1.5, 1.0, low=1, high=3)),
+    'block': ([meat(.18, 700, -4), crack(0, -4, 1500, .012), r(0, .7, *STEEL, gain=-5, cents=-400), drop(0, 180, 52, .3, gain=0)], fat(.45, .16, 1.3, .9, low=2)),
+    'boom': ([meat(.8, 380, 6), crack(0, 1, 900, .025), noise(0, .5, 'white', env=decay(.5, .001), filt=lp(5200), gain=-5), drop(0, 150, 27, 1.2, gain=7, drive=.7, glide=.16), rumble(0, 170, 1.7, gain=6), r(.1, 1.3, *BONE, gain=-13, cents=-900)], fat(.6, .24, 2.2, 1.9, low=2, high=2)),
+    'slam': ([meat(.5, 340, 5), crack(0, -1, 700, .02), r(0, .9, *BOOM, gain=-4, cents=-300, env=clip(.9, .001, .6)), drop(0, 140, 29, 1.0, gain=7, drive=.7, glide=.12), rumble(.01, 150, 1.2, gain=5), r(.06, .8, *CHOP, gain=-12, cents=-1100)], fat(.6, .22, 2.0, 1.5, low=2, high=1)),
+    'nova': ([meat(1.0, 420, 5), crack(0, 1, 900, .03), tear(0, 1.4, 160, 5200, gain=5, q=.6, peak=.08), drop(0, 170, 25, 1.9, gain=7, drive=.7, glide=.25), rumble(0, 160, 2.2, gain=6)], fat(.55, .26, 2.6, 2.4, low=2, high=2)),
+    'death': ([meat(.9, 360, 2), drop(0, 110, 27, 2.0, gain=5, drive=.6, glide=.3), rumble(0, 110, 2.4, gain=3)], fat(.4, .28, 2.8, 2.8, low=1.5)),
+    'fire': ([meat(.5, 520, 0), tear(0, .75, 110, 1600, gain=9, q=.6, peak=.2), drop(0, 150, 45, .4, gain=-1), rumble(0, 240, .7, gain=1)], fat(.4, .14, low=1)),
+    'zap': ([meat(.14, 1200, -2), crack(0, 0, 2800, .02), r(.0, .3, d('341612', .2), d('341612', 1), d('341612', 1.8), d('341612', 2.6), gain=0, filt=hp(900)), drop(0, 260, 60, .2, gain=1)], fat(.55, .14, low=2, high=-5)),
+    'ice': ([crack(0, -2, 3000, .015), drop(0, 210, 60, .24, gain=-4), r(0, .5, d('389804'), e('378568'), e('422633'), gain=-9, env=clip(.5, .001, .35))], fat(.35, .2, 1.6, 1.2, high=2)),
+    'shatter': ([meat(.25, 700, -2), crack(0, -1, 1800, .015), drop(0, 180, 45, .4, gain=0), r(0, .6, *BONE, gain=-6, cents=-400)], fat(.4, .18, 1.5, 1.1, low=1)),
+    'hex': ([drop(.6, 120, 34, .7, gain=2, glide=.2), {**tone(0, .95, [[0, 58, 'exp'], [.95, 74]], 'saw', env=swell(.95, .75), gain=-13, filt=lp(700)), 'tremolo': {'rate_hz': 46, 'depth': .7}}], fat(.4, .24, 2.2, 1.8, low=1)),
+    'water': ([noise(0, .6, 'white', env=decay(.6, .003), filt=bp(1600, .5), gain=-3), drop(0, 160, 48, .34, gain=-1)], fat(.3, .16, 1.4, 1, low=1)),
+    'arrow': ([crack(0, -5, 1800, .01), tear(.02, .28, 500, 4200, gain=5, peak=.25), drop(0, 190, 80, .12, gain=-6)], fat(.35, .1, high=2)),
+    'bolt': ([meat(.22, 600, -2), tear(0, .4, 180, 3000, gain=8, peak=.2), drop(0, 200, 55, .24, gain=-1)], fat(.4, .14, low=2)),
+    'beam': ([meat(.7, 520, 0), drop(0, 130, 38, .9, gain=3, glide=.3), rumble(0, 260, .95, gain=3, attack=.02), tear(0, .95, 300, 4200, gain=5, q=.6, peak=.3)], fat(.5, .18, 1.6, 1.2, low=1)),
+    'charge': ([tear(0, .82, 90, 1400, gain=10, q=.8, peak=.93), {**tone(0, .82, [[0, 46, 'exp'], [.82, 92]], 'saw', env=swell(.82, .93), gain=-13, filt=lp(600)), 'tremolo': {'rate_hz': 38, 'depth': .6}}], fat(.35, .12)),
+    'spawn': ([meat(.7, 460, 6), r(.04, .6, *CHOP, gain=-4, cents=-900), drop(.05, 95, 36, .6, gain=0, glide=.2), rumble(0, 170, .8, gain=2, attack=.06)], fat(.4, .2, 1.7, 1.3, low=1)),
+    'hurt': ([meat(.22, 480, 1), crack(0, -2, 1300, .014), r(0, .3, *BONE, gain=-5, cents=-300), drop(0, 200, 40, .45, gain=4)], fat(.5, .14, low=1.5, high=1)),
+    'die': ([meat(.32, 420, 1), crack(0, -4, 1400, .012), r(0, .4, *CHOP, gain=-5, cents=-700), drop(0, 170, 38, .5, gain=3), rumble(.03, 150, .6, gain=-2)], fat(.45, .2, 1.6, 1.2, low=1.5, high=1)),
+    'roar': ([{**r(0, 2.0, d('53760', 1.5), d('372533', .3), d('372535', .4), cents=-500, gain=3, env=clip(2.0, .05, 1.0), filt=bp(700, .5)), 'drive': .8}, r(0, 2.2, e('89213'), d('372531'), d('233170'), cents=-1900, gain=-2, env=clip(2.2, .06, 1.1)), {**tone(0, 2.0, [[0, 62, 'exp'], [.4, 78, 'exp'], [2.0, 38]], 'saw', env=clip(2.0, .1, 1.1), gain=-11, filt=lp(420)), 'tremolo': {'rate_hz': 34, 'depth': .6}}, rumble(0, 120, 2.2, gain=3, attack=.08)], fat(.6, .26, 2.6, 2.4, low=1.5, high=2)),
+    'door': ([meat(.4, 320, -20), drop(.265, 110, 30, .9, gain=4, glide=.15), rumble(.26, 140, 1.1, gain=2)], fat(.35, .24, 2.4, 2.0, low=1)),
+}
+for x in S:
+    if x['id'] in WEIGHT: layers, chain = WEIGHT[x['id']]; x['layers'] += layers; x['chain'] = chain
+
+# four sounds that only exist to make a fight bigger
+brass = lambda notes, length, gain=0, **k: inst('vsco', 61, notes, length, gain, **k)
+S += [
+    sound('battle', 'impact', 'The fight begins: war drums and a horn blown once.', [kit([(0, 36, 1.5, 124), (.16, 36, 1.5, 110), (.32, 36, 1.6, 127)], 2.2, gain=1), brass([(.32, 38, 1.3, 122), (.32, 45, 1.3, 120), (.32, 50, 1.3, 124)], 1.9, gain=0), drop(.32, 130, 30, 1.1, gain=5, drive=.7, glide=.15), crack(.32, -4, 1200, .02), rumble(.32, 130, 1.4, gain=1)], variants=1, chain=fat(.45, .22, 2.4, 1.8, low=3, high=2)),
+    sound('wave', 'impact', 'More of them: two drums.', [meat(.3, 380, 2), meat(.02, 900, 2), {**meat(.45, 420, 7), 'start': .17}, crack(.17, -3, 1400, .015), kit([(0, 36, 1.2, 118), (.17, 36, 1.4, 126)], 1.5, gain=1), drop(.17, 120, 34, .8, gain=4, glide=.12), rumble(.17, 130, .9, gain=0)], variants=1, chain=fat(.45, .2, 2.0, 1.4, low=3)),
+    sound('kill', 'impact', 'The blow that ends it: everything at once, then the floor.', [crack(0, 1, 1500, .018), r(0, .5, *BONE, gain=0, cents=-300), r(0, .5, *CHOP, gain=0, cents=-600), r(0, .9, *BOOM, gain=-3, env=clip(.9, .001, .65)), r(0, 1.0, *STEEL[:3], gain=-10, filt=hp(1200)), meat(.5, 420, 4), drop(0, 220, 30, 1.1, gain=6, drive=.7, glide=.12), rumble(0, 140, 1.2, gain=3)], variants=3, chain=fat(.6, .24, 2.0, 1.6, low=1.5, high=3), vary={'pitch_cents': 60}),
+    sound('rage', 'impact', 'A boss half beaten: drums, low brass and the thing itself.', [kit([(0, 36, 2, 127), (0, 52, 3, 90)], 3, gain=1), brass([(0, 38, 1.8, 127), (0, 39, 1.8, 118), (0, 45, 1.8, 122)], 2.4, gain=0), r(.05, 2.2, d('53759', .5), d('253945', .5), cents=-1100, gain=0, env=clip(2.2, .08, 1.1)), drop(0, 140, 26, 1.8, gain=6, drive=.7, glide=.25), rumble(0, 130, 2.2, gain=3), crack(0, -1, 900, .03)], variants=1, chain=fat(.55, .26, 2.8, 2.4, low=4, high=2)),
+]
+
+
 def bed(ident, notes, layers, seconds=24, trim=-10): return sound(ident, 'ambience', notes, layers, use='loop', loop={'seconds': seconds}, channels=2, variants=1, trim_db=trim, crackle=True)
 
 S += [

@@ -9,7 +9,7 @@
 - Mouse and keyboard, gamepad and touch. Gamepad has not been tested on real hardware.
 - PixelFX accents: 15 baked effects, one draw call, can be switched off in Settings.
 - Medieval interface: leather, parchment, shields, wax seals and stained glass, all original art baked by `npm run bake:ui`.
-- Sound: 9 written pieces on recorded instruments, 44 effects from field recordings, two layers that follow the fight, listening room at `listen.html`. Sources in `tools/audio`.
+- Sound: 9 written pieces on recorded instruments (a metal band joins the orchestra in fights), 48 effects from field recordings, two layers that follow the fight, listening room at `listen.html`. Sources in `tools/audio`.
 - Open: human balance pass, a listening pass by ear.
 
 Tests (debug build, `?debug`): `tests/bot.js` plays runs. `node tests/cdp.mjs tests/<name>.mjs` runs `isle`, `home`, `keys`, `errands` (the island and its people), `climb`, `death`, `exit` (the Spire and leaving a boss), `fps`, `menus`, `soak`, `audio`, `audiofight` (effects against music in live fights), `loops` (loop seams and the effects sheet), `gallery`, `strip`, `metrics`, `pixelfx`, `walk` (every map pattern on foot), `zoo` (each new foe alone), `look` (afflictions, new menus), `balance` (mortal bot per difficulty), `boss` (model close-ups), `intro` (entrances frame by frame), `moves` (every boss attack), `bosses` (bot fights to the end), `bossflow` and `bossend` (skip, exit, death, variety), `enter` (load cost of each hall), `hudcost` (what the HUD costs per frame; `OLD=1` on the dev server compares it with the plain look). `node tests/mapgen.mjs 14` and `node tests/ranks.mjs` check the generator and the rank shares.

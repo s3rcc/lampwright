@@ -4,11 +4,12 @@ from kit import *
 
 @piece
 def boss_wood():
-    p = Piece('boss_wood', 'The Hill Stands Up', 56, 152, (7, 8), [('wake', 8, 'one player at a time'), ('hill', 8, 'horns and cellos'), ('hill2', 8, 'the fiddle joins'), ('ridge', 8, 'second strain'), ('breath', 8, 'drums and a low call'), ('hill3', 8, 'the tune at full height'), ('ridge2', 8, 'second strain, everyone')], lufs=-17, c80=10)
+    p = Piece('boss_wood', 'The Hill Stands Up', 56, 170, (7, 8), [('wake', 8, 'it is already standing'), ('hill', 8, 'horns and cellos'), ('hill2', 8, 'the fiddle joins'), ('ridge', 8, 'second strain'), ('breath', 8, 'drums and a low call'), ('hill3', 8, 'the tune at full height'), ('ridge2', 8, 'second strain, everyone')], lufs=-16, c80=10)
     for a in ('cellos_short', 'bass_short', 'horn', 'cellos', 'violas_short', 'fiddle', 'strum', 'timpani'): p.player(a)
     p.player('drums', 'kit', gain=1); p.player('frame', 'hand', gain=1)
     for a in ('trombones', 'tuba', 'violins', 'violas', 'trumpet', 'fiddle_short'): p.player(a, layer='fight')
-    p.player('war', 'kit', 'fight', 0); p.player('sticks', 'hand', 'fight', -2, -0.35)
+    p.player('war', 'kit', 'fight', 2); p.player('sticks', 'hand', 'fight', 0, -0.35)
+    p.player('rock'); p.player('stabs'); p.player('violins_short', gain=1); p.band('base', E_STD, 'E F# G A B C D', lead='fight'); p.player('rock2', layer='fight'); p.player('choir', layer='fight', gain=2)
     A, B = 'Em | C | D | Bm | Em | C | Bm | Em', 'Cmaj7 | G | Am | Bm | Em | Em | B | B'
     p.chords(1, 'Em | Em | Em | Em | C | C | Am | B'); p.chords(9, A); p.chords(17, A); p.chords(25, B); p.chords(33, 'Em | Em | F | F | Em | Em | Am | B'); p.chords(41, A); p.chords(49, B)
     o = {'a': [(1, 0, 12), (1.5, 0, -14), (2, 0, 2), (2.5, 0, -12), (3, 0, 6), (3.5, 2, -8), (4, 1, -4)], 'b': [(1, 0, 12), (1.5, 0, -14), (2, 0, 2), (2.5, 2, -6), (3, 3, 6), (3.5, 2, -8), (4, 1, -6)], 'c': [(1, 0, 10), (2, 0, 0), (3, 0, 6)], 'd': [(1, 0, 12), (2, 0, 0), (3, 0, 8), (3.5, 0, -8), (4, 0, 2)]}
@@ -42,18 +43,32 @@ def boss_wood():
     w = {'a': [(SNARE, [(2, -10), (3.5, -16), (4, -4)])], 'b': [(SNARE, [(1.5, -20), (2, -8), (3, -14), (3.5, -8), (4, 0)])], 'x': [(CRASH, [(1, 0)]), (SNARE, [(2, -10), (4, -4)])], 'r': [(SNARE, [(1, -14), (1.5, -12), (2, -8), (2.5, -6), (3, -2), (3.25, -10), (3.5, 0), (3.75, -8), (4, 4), (4.25, -2)])], 's': [(SUS, [(3, -8)])], 'g': [(GONG, [(1, -8)])]}
     p.beat('war', 1, w, 'g..s a.ar xaab abar xaba baab xbab abbr g.s. s.br xbab abbr xbab bbbr', 82)
     p.beat('sticks', 9, {'a': [(TEK, [(1.5, -8), (2.5, -4), (3.5, -8), (4, 0)])], 'b': [(TEK, [(1.5, -8), (1.75, -14), (2.5, -2), (3.5, -4), (4, 2), (4.25, -10)])]}, 'abab abab aabb abab .... .... abbb abab bbab bbbb', 78)
+    # the band: two, two, three
+    p.riff(1, {'a': 'A-000.0.0.A-B-', 'b': 'A-0.A-0.A-0.0.', 'g': '0.000.0.000.0.', 'r': 'A---A---A-----', 't': 'A-00A-00A-0000', 'h': 'A-00....A-0...', 'e': 'A-A-B-B-C-C-E-'},
+           'hhga ggae abab abae abab abte rtrt rtre hhhh hhae abab abte rtrt rtee')
+    p.drum('rock', 1, {'a': 'K x..xx...x.x... | S ....X.......X. | R X.x.X.x.X.x.x.', 's': 'K X...X...X...x. | S ..X...X...X... | O X...x...x...x.', 'd': 'K xxxx.xxxxxxx.x | S ....X.......X. | R X.x.X.x.X.x.x.', 'b': 'K x.xx..x.x..x.. | S ....X.......X. | H X.x.X.x.X.x.x.',
+                       'h': 'K X.xx....x.x... | S ........X..... | N X...x...X.....', 'f': 'K x...x...x..... | S X.xxX.x....... | T .......xX.x... | F ...........xXx', 'g': 'K x.x.x.x.x.x.x. | S X..xX..xX.X.X. | F ............X.'},
+           'hhbf bbaf bbab bbaf asas asaf dada dadf hhhh hhbg asas asdf dsds dsdg')
+    p.drum('rock', 1, {'x': 'C X.............', 'z': 'Z X.............', 'y': 'C X...... | Z .....X.'}, 'xzxy x.zy x.z. x.zy x.z. x.zy xzxz xzxy xzxz xzxy x.z. x.zy xzxz xzxy', 108)
+    p.pluck('stabs', 1, {'a': [(1, (0, 2, 3), 6)], 'b': [(1, (0, 2, 3), 6), (2, (0, 2, 3), 0), (3, (0, 2, 3), 6)], 'c': [(3, (0, 2, 3), 2), (4, (1, 2, 3), 8)]}, 'baba babc a..c a.bc a..c a.bc a.a. a.bc baba babc a..c a.bc b.b. b.bb', 'E3', 100, 0.4)
+    run = {'a': [(1 + i / 4, t, 8 if i in (0, 4, 8) else -6 if i % 2 else 0) for i, t in enumerate((0, 1, 2, 1, 3, 2, 1, 2, 0, 1, 2, 3, 4, 3))], 'b': [(1 + i / 2, t, 6 if i in (0, 2, 4) else -4) for i, t in enumerate((3, 1, 4, 2, 3, 2, 1))]}
+    p.pluck('violins_short', 1, run, 'bbbb aaaa bbbb bbba .... .... aaaa aaaa bbbb aaaa .... .... aaaa aaaa', 'E4', 92, 0.2)
+    p.tune('lead', 1, 'E4:3.5! | G4:2 F#4:1.5 | B4:3.5! | A4:1 G4:1 F#4:1.5 | C5:3.5! | B4:2 G4:1.5 | A4:2 C5:1.5 | D#5:3.5!', 108); p.tune('lead', 9, hill, 108, 12); p.tune('lead', 25, ridge, 108); p.tune('lead', 33, 'E4:3.5! | -:2 B4:1.5 | C5:2! A4:1.5 | F4:3.5 | E5:2! B4:1.5 | G4:3.5 | A4:2 C5:1.5 | B4:3.5', 108); p.tune('lead', 41, hill, 112, 24); p.tune('lead', 49, ridge, 112)
+    p.sing('choir', 1, 'aaaa aaaa aaaa aaaa .... .... aaaa aaaa aaaa aaaa aaaa aaaa aaaa aaaa')
+    p.drum('rock2', 1, {'a': 'K .xx..xxx.x.xxx | N X...X...X.....', 'b': 'K .xx..xxx.x.xxx | N X...X...X..... | F ..........X.X.', 'c': 'F X.x.X.x.X.xxXx | T ..x...x...X...'}, 'aaab aaab aaab aaab aaab aaab aaab aaab ccac ccab aaab aaab abab abab', 100)
     p.save(style='game/battle', whole='A hill was only a stack of scaffolding with saplings grown through; when it stands the planks slide off one after another and the ground shows its grit.', gives=[('form', 'the players stack up one by one, and it stands', 'wake'), ('rhythm', 'seven to the bar, a heavy thing finding its feet', 'all'), ('sounds', 'gritty short bows and frame drums before any brass', 'base layer')])
 
 
 @piece
 def boss_brass():
-    p = Piece('boss_brass', 'Furnace Hymn', 44, 134, (4, 4), [('stoke', 4, 'hammers'), ('hymn', 8, 'trombone tune'), ('hymn2', 8, 'upside down above it'), ('bell', 8, 'second strain'), ('vent', 4, 'everything stops but the anvil'), ('hymn3', 8, 'the tune complete'), ('stoke2', 4, 'back to the hammers')], tail=11, lufs=-17, c80=9)
+    p = Piece('boss_brass', 'Furnace Hymn', 44, 152, (4, 4), [('stoke', 4, 'hammers'), ('hymn', 8, 'trombone tune'), ('hymn2', 8, 'upside down above it'), ('bell', 8, 'second strain'), ('vent', 4, 'everything stops but the anvil'), ('hymn3', 8, 'the tune complete'), ('stoke2', 4, 'back to the hammers')], tail=11, lufs=-17, c80=9)
     p.player('trombones', gain=2)
     for a in ('cellos_short', 'bass_short', 'bassoon', 'violins', 'violas_short', 'timpani', 'horn'): p.player(a)
     p.player('forge', 'metal', gain=2); p.player('drums', 'kit', gain=1)
     p.player('organ', layer='fight', gain=-3)
     for a in ('tuba', 'trumpet', 'violins_trem', 'cellos', 'violas'): p.player(a, layer='fight')
-    p.player('war', 'kit', 'fight'); p.player('chain', 'metal', 'fight', -2, -0.4)
+    p.player('war', 'kit', 'fight', 2); p.player('chain', 'metal', 'fight', 0, -0.4)
+    p.player('rock'); p.player('stabs'); p.player('violins_short', gain=1); p.band('base', DROP_D, 'D Eb F# G A Bb C', lead='fight'); p.player('rock2', layer='fight'); p.player('choir', layer='fight', gain=2)
     A, B = 'D | D | Gm | D | Gm | Cm | Cm | D', 'D | Gm | Eb | D | Gm | Cm | D | D'
     p.chords(1, 'D | Eb | D | Eb'); p.chords(5, A); p.chords(13, A); p.chords(21, B); p.chords(29, 'D | Eb | Cm | D'); p.chords(33, A); p.chords(41, 'D | Eb | D | Eb')
     hymn = 'D3:2! F#3:1 Eb3:1 | D3:3 A3:1 | Bb3:2! A3:1 G3:1 | F#3:3.5 -:.5 | G3:2! Bb3:1 A3:1 | G3:2 Eb3:2 | C3:2 Eb3:2! | D3:3 -:1'
@@ -86,16 +101,30 @@ def boss_brass():
     w = {'x': [(CRASH, [(1, 2)])], 's': [(SUS, [(3, -6)])], 'y': [(CRASH, [(1, 0), (3, -8)])], 'g': [(GONG, [(1, 0)])], 'r': [(ROLL, [(3, -8)]), (SUS, [(4, 0)])]}
     p.beat('war', 1, w, 'g..r x..s ..xr x.s. x..r y..s x.xr g..r y.x. y.xr x..s', 86)
     p.beat('chain', 1, {'a': [(SHAKE, [(1, 0), (1.5, -14), (2, -4), (2.5, -14), (3, 0), (3.5, -14), (4, -4), (4.5, -10)]), (BRAKE, [(2.5, -14)])], 'b': [(BRAKE, [(1.5, -10), (2.75, -8), (3.5, -4), (4.75, -12)]), (SHAKE, [(1, 0), (2, -4), (3, 0), (4, -4)])]}, 'aabb abab abab baba bbab abab abbb .... bbab bbbb abab', 74)
+    # the band: a steamroller with a double kick
+    p.riff(1, {'a': 'A-000.00A-000.B-', 'b': 'A-0.A-0.A-00B-C-', 'g': '0.000.000.000.00', 'r': 'A-------A---B---', 't': 'A-00A-00A-00B-00', 'h': 'A---..00A---..0.', 'e': 'A-A-A-A-B-B-E-E-', 'c': '0.00B-0.00C-B-A-'},
+           'cgce abab abae atat abte rtrt rtre hhhe rtat atte cgce')
+    p.drum('rock', 1, {'g': 'K x.xx..x.x.xx..xx | S ....X.......X... | R X...x...X...x...', 's': 'K X...x...x...x.x. | S ..X...X...X...X. | O X...x...X...x...', 'd': 'K xxxx.xxxxxxx.xxx | S ....X.......X... | R X.x.x.x.X.x.x.x.', 'h': 'K X.....xxX.....x. | S ....X.......X... | N X...x...X...x...',
+                       'f': 'K x...x...x...x... | S X.xxX.xx........ | T ........X.xx.... | F ............XxXx', 'n': 'K x.x.x.x.x.x.x.x. | S X..x..X..x..X.X. | F ..............X.'},
+           'gsgf gdgd gdgf dgds dgdf sdsd sdsf hhhn dsds dsdf gsgn')
+    p.drum('rock', 1, {'x': 'C X...............', 'z': 'Z X...............', 'y': 'C X....... | Z ......X.'}, 'x.zy x.z. x.zy xzxz x.zy xzxz xzxy xzxy xzxz xzxy x.zy', 108)
+    p.pluck('stabs', 1, {'a': [(1, (0, 2, 3), 6), (2.5, (0, 2, 3), 0)], 'b': [(1, (0, 2, 3), 6), (1.75, (0, 2, 3), -4), (2.5, (0, 2, 3), 2), (4, (1, 2, 3), 8)], 'c': [(4, (0, 2, 3), 2), (4.5, (0, 2, 3), 8)]}, 'abab a..c a..b a.a. a.ab a.a. a.bb abab a.a. b.bb abab', 'D3', 100, 0.38)
+    run = {'a': [(1 + i / 4, t, 8 if i % 4 == 0 else -6 if i % 2 else 0) for i, t in enumerate((0, 1, 2, 1, 3, 2, 1, 2, 0, 1, 2, 1, 3, 4, 3, 2))], 'b': [(1 + i / 2, t, 6 if i % 4 == 0 else -4) for i, t in enumerate((3, 0, 2, 0, 4, 0, 2, 1))]}
+    p.pluck('violins_short', 1, run, 'aaaa bbba bbba aaaa aaaa .... .... aaaa aaaa aaaa aaaa', 'D4', 92, 0.2)
+    p.tune('lead', 1, 'D4:3! A4:1 | Bb4:2 G4:1 Eb4:1 | F#4:3! A4:1 | Eb5:2! C5:1 A4:1', 108); p.tune('lead', 5, hymn, 108, 12); p.tune('lead', 13, 'D5:2! Bb4:1 C5:1 | D5:3 F#4:1 | G4:2 A4:1 Bb4:1 | A4:3.5 -:.5 | D5:2! Bb4:1 C5:1 | C5:2 Eb5:2 | Eb5:2 C5:2! | D5:3 -:1', 110); p.tune('lead', 21, bell, 110); p.tune('lead', 29, 'A4:3! F#4:1 | G4:2 Bb4:2 | C5:3! Eb5:1 | D5:4', 110); p.tune('lead', 33, hymn, 112, 12); p.tune('lead', 41, 'D5:3! A4:1 | Bb4:2 G4:1 Eb4:1 | F#4:2 A4:1 D5:1 | Eb5:2! C5:2', 112)
+    p.sing('choir', 1, 'aaaa abab abab aaaa aaaa abab abab bbbb abab abab aaaa')
+    p.drum('rock2', 1, {'a': 'K .x..x.x..x..x.x. | N X...X...X...X...', 'b': 'K .x..x.x..x..x.x. | N X...X...X...X... | F ............X.X.', 'c': 'F X.xxX.x.X.xxX.xx | T ....x.......X...'}, 'aaab aaab aaab aaab aaab aaab aaab cccc abab abab aaab', 100)
     p.save(style='game/battle', whole='A steamroller of a hymn comes down the boardwalk at bedtime, turns a slow somersault and keeps going.', gives=[('melody', 'the second verse sets the hymn against its own reflection, a somersault', 'hymn2, violins'), ('rhythm', 'a flat, heavy four, hammer on two and four', 'forge'), ('sounds', 'a pipe organ opens when the furnace does', 'fight layer')])
 
 
 @piece
 def boss_abyss():
-    p = Piece('boss_abyss', 'The Drowned Court', 72, 172, (3, 4), [('doors', 8, 'an empty ballroom'), ('waltz', 16, 'violins'), ('waltz2', 16, 'clarinet, a second partner'), ('turn', 16, 'the floor tilts'), ('waltz3', 16, 'the whole court')], tail=7, lufs=-17, c80=8)
+    p = Piece('boss_abyss', 'The Drowned Court', 72, 192, (3, 4), [('doors', 8, 'an empty ballroom'), ('waltz', 16, 'violins'), ('waltz2', 16, 'clarinet, a second partner'), ('turn', 16, 'the floor tilts'), ('waltz3', 16, 'the whole court')], tail=7, lufs=-17, c80=8)
     for a in ('violins', 'clarinet', 'psaltery', 'cellos', 'bass_pizz', 'glass', 'timpani', 'violas_short'): p.player(a)
     p.player('harp', gain=-1); p.player('drums', 'kit', gain=0)
     for a in ('horn', 'trombones', 'tuba', 'violas', 'violins_trem', 'cellos_short', 'trumpet', 'bass_short'): p.player(a, layer='fight')
-    p.player('war', 'kit', 'fight', 1)
+    p.player('war', 'kit', 'fight', 2)
+    p.player('rock'); p.player('stabs'); p.player('violins_short', gain=1); p.band('base', DROP_C, 'C D Eb F G Ab Bb', lead='fight'); p.player('rock2', layer='fight'); p.player('choir', layer='fight', gain=2)
     A = 'Cm | Cm | Fm | Cm | Fm | Ab | Eb | G | Cm | Cm | G | Ab | Cm | G7 | Cm | Cm'; B = 'Ab | Db | Eb | Eb | Ab | Db | Ab | Ab | Bb | Bb | Cm | Cm | Fm | G | G | G'
     p.chords(1, 'Cm | Cm | Ab | Ab | Fm | Fm | G | G'); p.chords(9, A); p.chords(25, A); p.chords(41, B); p.chords(57, A)
     w1 = 'Eb5:2! D5:1 | C5:2 G4:1 | Ab4:3 | G4:2 -:1 | F4:1 G4:1 Ab4:1 | C5:2! Bb4:1 | G4:3 | G4:2 -:1 | Eb5:2! F5:1 | G5:2 Eb5:1 | D5:3 | C5:2 Ab4:1 | G4:1 Ab4:1 G4:1 | F4:2 D4:1 | C4:3 | -:3'
@@ -123,6 +152,18 @@ def boss_abyss():
     p.pluck('cellos_short', 9, c, 'abab abab abab aab. abab abab abab aab. abab abab abab aabb aaab aaab aaab aab.', 'C2', 84, 0.4); p.pluck('bass_short', 9, {'a': [(1, 0, 6)], 'b': [(1, 0, 6), (3, 0, -4)]}, 'aaab aaab aaab aab. aaab aaab aaab aab. abab abab abab abbb abab abab abab abb.', 'E1', 86, 0.5)
     g = {'a': [(BIG, [(1, 6)])], 'b': [(BIG, [(1, 6)]), (SNARE, [(2, -14), (3, -10)])], 'x': [(BIG, [(1, 14)]), (CRASH, [(1, 0)])], 'r': [(BIG, [(1, 6)]), (SNARE, [(2, -8), (2.5, -10), (3, -2), (3.25, -10), (3.5, 0)])], 's': [(SUS, [(1, -2)])], 'g': [(GONG, [(1, -2)]), (BIG, [(1, 8)])]}
     p.beat('war', 1, g, 'g.....sr xbab abar abab abr. xbab abar abab abrs xbab xbab xbab abrr xbab xbar xbab xbr.', 86)
+    # the band: six to the bar under a waltz that will not stop
+    p.riff(1, {'a': 'A-0.0.A-0.0.', 'b': 'A-0.A-0.B-0.', 'g': '0.0.0.0.0.0.', 'r': 'A-----------', 'q': 'A-----A-B-0.', 'h': 'A-0.....A-0.', 'e': 'A---B---C---'},
+           'hghg hgge abab abgb abab abge aqab aqgb aqab aqge rqrq rqgb rqrq rqee aqaq aqgb aqaq aqge')
+    p.drum('rock', 1, {'a': 'K X.x.....x.x. | S ......X..... | R X.x.x.X.x.x.', 'b': 'K x...x...x.x. | S ......X...x. | R X.x.x.X.x.x.', 'd': 'K x.x.x...x.x. | S ......X..... | O X...x...x...', 's': 'K X...x...x... | S ..X...X...X. | O x...x...x...', 'h': 'K X.x.....x.x. | S ......X..... | N X.....x.....', 'f': 'K x.....x..... | S X.x.X....... | T ......X.x... | F ..........X.', 'n': 'K x.x.x.x.x.x. | S X...X...X.X. | F ..........X.'},
+           'hhhh hhbf abab abaf abab abdf dbdb dbdf dbdb dsdf sdsd sdsf sdsd ssdn dsds dsdf dsds dsdn')
+    p.drum('rock', 1, {'x': 'C X...........', 'z': 'Z X...........', 'y': 'C X..... | Z ....X.'}, 'x.z. x..y x... z..y x... z..y x.z. x..y x.z. x.zy xzxz x.zy xzxz xzxy x.z. x.zy xzxz xzxy', 108)
+    p.pluck('stabs', 1, {'a': [(1, (0, 2, 3), 6)], 'b': [(1, (0, 2, 3), 6), (2.5, (0, 2, 3), 2)], 'c': [(1, (0, 2, 3), 6), (2, (0, 2, 3), 0), (3, (1, 2, 3), 6)]}, 'a.a. a.bc a... a..c a... a.bc a.a. a..c a.a. a.bc a.a. a.bc b.b. b.cc a.a. a.bc b.b. b.cc', 'C3', 100, 0.42)
+    run = {'a': [(1 + i / 2, t, 8 if i % 3 == 0 else -4) for i, t in enumerate((0, 2, 3, 4, 3, 2))], 'b': [(1 + i / 2, t, 8 if i % 2 == 0 else -4) for i, t in enumerate((4, 3, 2, 3, 1, 2))]}
+    p.pluck('violins_short', 1, run, 'abab abab .... .... .... .... abab abab abab abab .... .... .... .... .... .... .... ....', 'C4', 94, 0.24)
+    p.tune('lead', 1, 'C4:3! | Eb4:2 G4:1 | Ab4:3 | C5:2 Bb4:1 | Ab4:3! | F4:2 C5:1 | B4:3 | D5:3!', 108); p.tune('lead', 9, w1, 106); p.tune('lead', 25, w1, 108); p.tune('lead', 41, t1, 110); p.tune('lead', 57, w1.replace('C4:3', 'C5:3'), 112)
+    p.sing('choir', 1, 'aaaa ' * 18)
+    p.drum('rock2', 1, {'a': 'K ..x.x.x.x.x. | N X.....X.....', 'b': 'K ..x.x.x.x.x. | N X.....X..... | F ........X.X.', 'c': 'F X.x.X.x.X.x. | T ....x...x...'}, 'cccc cccc ' + 'aaab ' * 16, 98)
     p.save(style='game/battle', whole='An elephant of a ballroom, its mosaic floor dissolving; the dancers flutter past the shutters and nobody has told the band.', gives=[('form', 'a waltz in sixteen-bar turns that will not stop for the flood', 'all'), ('sounds', 'a wet psaltery and wine glasses under polite violins', 'base layer'), ('harmony', 'the floor tilts: a flat second chord where home should be', 'turn')])
 
 

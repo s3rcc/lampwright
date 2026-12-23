@@ -361,7 +361,7 @@ Every mesh is drawn about three times (body, ink, shadow), so small things stay 
 
 ## 10. Sound design
 
-Dark folk for the places, a full orchestra for the bosses. Every note is written out by hand in `tools/audio` and played by
+Dark folk for the places. A fight is an orchestra with a metal band in front of it: two guitars, bass, a rock kit, brass, a choir. Every note is written out by hand in `tools/audio` and played by
 recordings of real instruments; every effect is made from recordings of real things. Nothing comes from an audio generator.
 
 - **Theme.** One figure runs through everything, the lamp motif: a fall of a fourth, a leap of a sixth, a step back down. A solo
@@ -371,21 +371,27 @@ recordings of real instruments; every effect is made from recordings of real thi
 | Piece | Heard | Players |
 |---|---|---|
 | The Lamp Stays Lit | Lamphouse | solo cello, alto flute, folk harp |
-| Under the Drowned Trees | Sunken Wood | harp, bass recorder; fiddle jig for the fight |
-| Names in the Slag | Brass Necropolis | bass clarinet, thumb piano, zither; low brass, strings and anvils for the fight |
-| What the Water Kept | Tidal Abyss | bass flute, wine glasses, harp; horn and strings for the fight |
-| The Hill Stands Up | Hesk, Vesper, Groth | 7/8, short strings, horns, frame drums |
-| Furnace Hymn | Ossuar, Vharok, Cinder and Rime | trombones, anvils, pipe organ |
-| The Drowned Court | Ormgrath, Ygrith, Orrhal | a waltz with a psaltery and wine glasses, then the brass |
+| Under the Drowned Trees | Sunken Wood | harp, bass recorder; the fight is a fiddle jig at a gallop, guitars and double kick |
+| Names in the Slag | Brass Necropolis | bass clarinet, thumb piano, zither; the fight is a thrash beat at twice the speed, low brass, choir and anvils |
+| What the Water Kept | Tidal Abyss | bass flute, wine glasses, harp; the fight is ten strokes to the bar (3+3+2+2), low guitars, horn and choir |
+| The Hill Stands Up | Hesk, Vesper, Groth | 7/8 at 170, guitars, horns, frame drums |
+| Furnace Hymn | Ossuar, Vharok, Cinder and Rime | 152, double kick, trombones, anvils, then the pipe organ |
+| The Drowned Court | Ormgrath, Ygrith, Orrhal | a waltz at 192 over a six-beat gallop, then the brass and choir |
 | Lamps Along the Road | victory | the Lamphouse players, then everyone |
 | One Wick Short | defeat | cello, once |
 
-- **Layers follow the fight.** Places and bosses have two layers in step: one always plays, one joins when the fight starts, or
-  when a boss falls under half life. Tunes rest between phrases, and no piece uses all its players all the time.
-- **Effects.** 44, each a stack of recordings: contact, body, weight, tail. Common ones have 3 to 6 takes. Materials are steel, oak,
+- **Layers follow the fight.** Places and bosses have two layers in step. In a realm the quiet one is for walking; when the doors
+  shut, a horn and two war drums sound and the band is in within a quarter of a second, about 11 dB louder. The last wave, an elite and
+  a guardian push it further. A boss has the band from its first bar; under half life it roars and the choir, the low brass, a
+  lead guitar and a second kit join.
+- **A fight has no holes.** Something strikes in every half bar of a battle layer, and those layers are squeezed so that the quiet
+  bars stay close to the loud ones. Places keep their silences.
+- **Effects.** 48, each a stack: contact, body, weight, tail. Contact and body are recordings. In a fight, a driven middle (300 to
+  800 Hz) carries the blow on small speakers and a low drop falling to 30-60 Hz carries it on large ones. The kill that ends a wave,
+  an elite or something heavy has a sound of its own. Common ones have 3 to 6 takes. Materials are steel, oak,
   stone, water and flame. Rewards are a folk harp, chimes and a wine glass; they are played in D and follow the key of the music.
 - **Place.** A quiet looping bed for each realm: hearth, wind and drips, furnace, deep water.
-- **Mix.** Music, effects and air buses, and a small stone room for distant effects. Big sounds push the music back, menus muffle
+- **Mix.** Music, effects and air buses, and a small stone room for distant effects. Big sounds push the music back; a heavy blow does so for a fifth of a second, which is what makes it land. Menus muffle
   it. Sliders are squared so they feel even.
 - **Loading.** Music is fetched when a place needs it and decoded when it is about to play; only the current piece stays in memory.
 

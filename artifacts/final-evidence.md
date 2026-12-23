@@ -36,7 +36,7 @@ Budgets: desktop 300 draws / 750k triangles, mobile 150 / 300k. Both met. No phy
 
 ## Input, menus, audio
 - Desktop 1920x1080 and phone 844x390 / 390x844 (emulated): menus fit, pause, death and return to hub work, no page errors. Portrait was last run before the balance change.
-- Sound remade. All 44 effects produce signal and none clip. Every instrument is within 10 cents of pitch. In live boss fights the music sits near -20 dB and big effects peak about 8 dB above it. First music 0.9 s after the page starts, 60 fps on the test PC. A full bot run changed songs correctly with no errors. Measured only, not judged by ear.
+- Fights made louder and fuller (2026-12-23). Same test, before and after, RMS in dB: music in a normal fight, median -34 to -22; effects in it, average -27 to -18; effects in a boss fight, average -23 to -15. The battle layer went from -20.5 LUFS with a range of 9.4 to -13.3 with 4.1; the exploring layer stays near -25, so the start of a fight is a jump of about 11 dB. All 48 effects produce signal, none goes over full scale, every loop joins without a click. Measured only, not judged by ear.
 - `bossflow` prints "exit never shown" for the first two realms because it never picks the boss reward, which is what opens the doors. The full run passes them.
 - Gamepad code exists but was never run with a controller.
 
