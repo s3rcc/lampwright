@@ -5,15 +5,27 @@ import { audio } from '../../../core/audio.js';
 import { TAU, rand, hypot } from '../../../core/utils.js';
 import { hitCircle, eachIn, zone } from '../../combat.js';
 import { T, w, col, face, swing, bolt, pose, duo, low, stab, chain, front, stun } from '../../kit.js';
-import { steam } from '../tove.js';
+import { DEEP, flash, fling, puffs, shot } from './ink.js';
 
 const S = Math.sin;
 const K = Math.cos;
-const ROCK = [0.34, 0.2, 0.16];
+const { rust: RUST, storm: STORM } = DEEP;
+const EARTH = [0.42, 0.33, 0.27];
+const UNDER = [0.11, 0.06, 0.05];
 
 const shock = (p) => {
   if (T(p).has('wavep')) {
-    bolt(p, { sp: 20, dmg: 9, r: 0.6, size: 0.5, style: 'wave', life: 0.28, pierce: 3, pc: 0.25 });
+    bolt(p, {
+      sp: 20,
+      dmg: 9,
+      r: 0.6,
+      size: 0.5,
+      style: 'none',
+      life: 0.28,
+      pierce: 3,
+      pc: 0.25,
+      draw: shot('fist', 0.75, { deep: RUST }),
+    });
   }
 };
 
@@ -23,29 +35,17 @@ const blow = (p, L, reach, k = 1) => {
   const a = p.yaw;
   const x = p.x + S(a) * reach;
   const z = p.z + K(a) * reach;
-  fx.streak(p.x + S(a) * reach * 0.6, 1.1, p.z + K(a) * reach * 0.6, S(a) * 1.4, 0, K(a) * 1.4, 0.95 * k, c, 1.4);
-  fx.slash({
-    x: p.x,
-    z: p.z,
-    ang: a,
-    arc: 2.1,
-    r0: 0.6,
-    r1: reach + 1.6,
-    c,
-    d: 0.24,
-    dir: L ? 1 : -1,
-    follow: p,
-    a: 1.2,
-  });
-  fx.glow(x, 1.1, z, 1.7 * k, c, 1, 7);
-  fx.wave(x, z, 1.8 * k, c, 0.22);
+  const side = L ? -0.25 : 0.25;
+  fx.art('blow', p.x + K(a) * side, 1.15, p.z - S(a) * side, c, 2.5 * k, a, RUST, L);
+  flash(x, z, c, 1.8 * k, 0.2);
   return [x, z, c];
 };
 
 const slam = (x, z, R, c, k = 1) => {
-  fx.boom(x, z, R, c, 0.7 * k);
-  fx.shards(x, z, 9, { r: R * 0.7, h: 1.1 * k, w: 0.34, c: ROCK, d: 0.7, lean: 0.7 });
-  steam(x, z, 6);
+  fx.art('quake', x, 0, z, EARTH, R * 1.08, R * 3, UNDER);
+  fx.art('rubble', x, 0, z, EARTH, R * 0.62, 0, UNDER, k > 1);
+  fx.art('star', x, 0.5, z, c, R * 0.55, 0, RUST);
+  flash(x, z, c, R);
   audio.play('slam', { x, z, v: 0.9, p: 1.1 });
   fx.shake(0.45 * k);
 };
@@ -188,6 +188,7 @@ const titan = {
         dmg: big ? 34 : 46,
         r: 1.1,
         size: 1.15,
+        style: 'none',
         pierce: 99,
         life: 0.85,
         kb: 9,
@@ -196,22 +197,12 @@ const titan = {
         soft: false,
         lit: 1,
 
-        draw: (q) => {
-          fx.wave(q.x, q.z, 1.3, c, 0.12, 0.3);
-          fx.burst({
-            n: 1,
-            x: q.x,
-            z: q.z,
-            y: 0.2,
-            rad: 0.8,
-            c: ROCK,
-            kind: 2,
-            size: 0.6,
-            sp: 1.5,
-            up: 1,
-            life: 0.6,
-            a: 0.5,
-          });
+        draw: (q, dt) => {
+          fx.show('fist', q.x, 1.25, q.z, c, 2.5, q.ang, q.t, 1, RUST);
+          q.owe = (q.owe || 0) + dt;
+          if (q.owe < 0.07) return;
+          q.owe = 0;
+          puffs(q.x - S(q.ang), q.z - K(q.ang), 0.5, 1, EARTH, UNDER, 0.75);
         },
 
         onEnd: (q) => {
@@ -260,7 +251,8 @@ const spark = {
       const a = p.yaw;
       const x = p.x + S(a) * 1.5;
       const z = p.z + K(a) * 1.5;
-      fx.streak(x, 1.1, z, S(a) * 0.9, 0, K(a) * 0.9, 0.4, c, 1.5);
+      const side = L ? -0.3 : 0.3;
+      fx.art('jab', p.x + S(a) * 0.4 + K(a) * side, 1.1, p.z + K(a) * 0.4 - S(a) * side, c, 2.3, a, STORM, L, 0.17);
       fx.px('zap', x + S(a) * 0.4, 1.1, z + K(a) * 0.4, c, 0.022);
       audio.play('swing2', { v: 0.3, p: 1.45 + n * 0.04 });
       const hit = hitCircle(x, z, 1.4 * (1 + p.st.reach), 11, 'attack', {
@@ -270,7 +262,7 @@ const spark = {
         stag: 0.14,
         soft: true,
       });
-      if (hit && L) chain(p, x, z, 2, 7, { range: 4 });
+      if (hit && L) chain(p, x, z, 2, 7, { range: 4, deep: STORM });
       if (L) shock(p);
       yield* w(p, 0.075);
       return;
@@ -287,11 +279,13 @@ const spark = {
       kb: 11,
       heavy: true,
       pc: 1.1,
-      d: 0.24,
       p: 1.2,
       snd: 'swing2',
+      art: 'spin',
+      deep: STORM,
     });
-    chain(p, p.x, p.z, 3, 10, { range: 4.5 });
+    fx.art('volt', p.x, 0, p.z, c, 2.5, p.yaw, STORM);
+    chain(p, p.x, p.z, 3, 10, { range: 4.5, deep: STORM });
     yield* w(p, 0.24);
   },
 
@@ -315,8 +309,21 @@ const spark = {
       p.kx = p.kz = 0;
       const back = hypot(p.x - x0, p.z - z0);
       p.ghost(x0, z0);
-      for (let j = 0; j < 2; j++) fx.bolt(x0, 0.7 + j * 0.6, z0, p.x, 1.1, p.z, c, 0.25, 0.7);
-      stab(p, { src: 'special', len: 1.4, back, wide: 1.1, dmg: 62, heavy: true, kb: 4, pc: 1.2, p: 1.4, stag: 0.4 });
+      for (let j = 0; j < 2; j++) fling('arc', x0, 0.7 + j * 0.7, z0, p.x, 1.1, p.z, c, STORM);
+      stab(p, {
+        src: 'special',
+        len: 1.4,
+        back,
+        wide: 1.1,
+        dmg: 62,
+        heavy: true,
+        kb: 4,
+        pc: 1.2,
+        p: 1.4,
+        stag: 0.4,
+        art: 'jab',
+        deep: STORM,
+      });
       audio.play('zap', { v: 0.6 });
       yield* w(p, 0.2);
     }
@@ -329,7 +336,8 @@ const spark = {
     const c = col(p, 'attack');
     pose(p, duo([-1.6, -0.6, -1.2, 0], [-1.6, 0.6, -1.2, 0], 0, 0.1), 50);
     audio.play('zap', { v: 0.9, p: 0.7 });
-    fx.boom(p.x, p.z, 2.4, c, 0.6);
+    fx.art('volt', p.x, 0, p.z, c, 2.8, 0, STORM);
+    flash(p.x, p.z, c, 2.4);
     if (p.orbitZ) p.orbitZ.kill = true;
     p.orbitZ = zone({
       x: p.x,
@@ -345,15 +353,15 @@ const spark = {
       },
 
       draw: (z, k, a) => {
-        fx.ring(p.x, p.z, 4.4, c, 0.4 * a, 0.04);
+        fx.show('storm', p.x, 0, p.z, c, 4.4, 0, z.t, a, STORM);
         fx.lamp(p.x, 1.5, p.z, c, 7, (1 + S(z.t * 45) * 0.4) * a);
-        if (rand() < 0.5) {
+        if (rand() < 9 * G.dt) {
           const q = rand(TAU);
-          fx.bolt(p.x, 1.2, p.z, p.x + S(q) * 1.6, rand(0.2, 2), p.z + K(q) * 1.6, c, 0.1, 0.3);
+          fling('arc', p.x, 1.2, p.z, p.x + S(q) * 1.6, rand(0.2, 2), p.z + K(q) * 1.6, c, STORM);
         }
       },
 
-      tick: () => chain(p, p.x, p.z, 3, 16, { om: 1, range: 4.4, pc: 0.4 }),
+      tick: () => chain(p, p.x, p.z, 3, 16, { om: 1, range: 4.4, pc: 0.4, deep: STORM }),
     });
     yield* w(p, 0.16);
   },
@@ -380,18 +388,32 @@ const spark = {
         [x1, z1],
         [x2, z2],
       ]) {
-        fx.orb(x, 1.1, y, 0.75, c, 1.4);
+        fx.show('ball', x, 1.1, y, c, 0.6, 0, z.t, 1, STORM);
         fx.lamp(x, 1.2, y, c, 4, 1.2);
       }
-      fx.beam(x1, 1.1, z1, x2, 1.1, z2, 0.22, c, 0.9);
-      if (rand() < 0.7) fx.bolt(x1, 1.1, z1, x2, 1.1, z2, c, 0.08, 0.5);
+      // only the young half of the lightning, over and over
+      for (const j of [0, 1]) {
+        fx.show(
+          'arc',
+          x1,
+          1.1,
+          z1,
+          c,
+          wide * 2,
+          Math.atan2(x2 - x1, z2 - z1),
+          (z.t * (1 + j * 0.4) + j * 0.05) % 0.13,
+          1,
+          STORM,
+          j,
+        );
+      }
     };
 
     const go = (x, z, dir, dmg, end) =>
       front(x, z, { a: dir, half, L: 8.5, v: 17, dmg, om: 1, kb: 6, draw: wire, end });
     // out, and back the way it came
     go(p.x + S(a) * 0.8, p.z + K(a) * 0.8, a, big ? 82 : 66, (z) => {
-      fx.boom(z.x, z.z, big ? 3 : 1.8, c, 0.6);
+      fx.art('volt', z.x, 0, z.z, c, big ? 3.2 : 2.1, a, STORM);
       hitCircle(z.x, z.z, big ? 3 : 1.8, 20, 'special', { om: 1, pc: 0.4 });
       go(z.x, z.z, a + Math.PI, big ? 68 : 52);
     });
@@ -403,11 +425,11 @@ const spark = {
     pose(p, duo([-1.5, 1.2, 0, 0], [-1.5, -1.2, 0, 0], 0, 0.2), 60);
     yield* w(p, 0.02);
     const c = col(p, 'attack');
-    fx.wave(p.x, p.z, 2.6, c, 0.25);
+    fx.art('volt', p.x, 0, p.z, c, 2.7, p.yaw, STORM);
     fx.px('strike', p.x, 0.05, p.z, c, 0.03);
     p.twirl = 0.26;
     hitCircle(p.x, p.z, 2.4, 28, 'attack', { kb: 7, pc: 0.9 });
-    chain(p, p.x, p.z, 3, 13, { range: 5 });
+    chain(p, p.x, p.z, 3, 13, { range: 5, deep: STORM });
     yield* w(p, 0.18);
   },
 };

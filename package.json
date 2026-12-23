@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "bake:fx": "node tools/bake-pixelfx.mjs",
+    "bake:art": "node tools/bake-art.mjs",
     "bake:ui": "node tests/cdp.mjs tools/bake-ui.mjs --size 400x300 --url http://localhost:5199/tools/ui-forge.html",
     "bake:arcana": "node tests/cdp.mjs tools/bake-arcana.mjs --size 400x300 --url http://localhost:5199/tools/ui-forge.html",
     "bake:icons": "node tests/cdp.mjs tools/bake-icons.mjs --size 400x300 --url http://localhost:5199/tools/icon-forge.html",

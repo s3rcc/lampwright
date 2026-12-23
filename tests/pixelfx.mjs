@@ -72,8 +72,8 @@ export default async (p) => {
   await p.eval(`document.querySelector('#strip').remove()`);
   for (const on of [true, false]) {
     for (const [n, r, w, bo] of [
-      ['fight', 0, 'staff', 'ember'],
-      ['frost', 1, 'cleaver', 'frost'],
+      ['fight', 0, 'maren', 'ember'],
+      ['frost', 1, 'bram', 'frost'],
     ]) {
       await p.eval(
         `
@@ -84,7 +84,8 @@ export default async (p) => {
           g.room(${r}, 3, 'combat');
           G.run.state = 'x';
           const pl = G.player;
-          pl.setWeapon('${w}');
+          pl.setHero('${w}');
+          pl.recalc();
           for (let i = 0; i < 40; i++) g.sim(1 / 60);
           G.enemies.forEach((e) => {
             e.dead = true;

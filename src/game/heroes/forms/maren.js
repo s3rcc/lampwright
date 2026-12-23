@@ -3,11 +3,14 @@ import { G } from '../../../core/state.js';
 import { fx } from '../../../render/fx.js';
 import { audio } from '../../../core/audio.js';
 import { TAU } from '../../../core/utils.js';
-import { C, hitCircle, hazard, zone } from '../../combat.js';
+import { hitCircle, hazard, zone } from '../../combat.js';
 import { T, w, col, face, swing, bolt, pose, both, stab, chain } from '../../kit.js';
+import { DEEP, flash, fling, shot } from './ink.js';
 
 const S = Math.sin;
 const K = Math.cos;
+const { moon: NIGHT, storm: STORM } = DEEP;
+const COPPER = [0.3, 0.1, 0.02];
 
 /** a moon the size of a cart comes down where it was told to */
 const moonfall = (p, x, z, R, dmg, wait) => {
@@ -26,13 +29,14 @@ const moonfall = (p, x, z, R, dmg, wait) => {
 
     draw: (h, k) => {
       const y = 0.6 + 7 * (1 - k * k);
-      fx.circ(h.x, h.z, R, c, 0.7, k);
-      fx.orb(h.x, y, h.z, R * 0.55, c, 1.4);
-      fx.streak(h.x, y + 0.8, h.z, 0, 1.6, 0, R * 0.3, c, 0.8);
+      fx.circ(h.x, h.z, R, c, 0.6, k);
+      fx.show('moon', h.x, y, h.z, c, R * 0.36, 0, h.t, 1, NIGHT);
     },
 
     fn: (h) => {
-      fx.boom(h.x, h.z, R, c, 0.7);
+      fx.art('moonburst', h.x, 0, h.z, c, R * 1.12, 0.6, NIGHT);
+      flash(h.x, h.z, c, R);
+      fx.shake(0.15);
       audio.play('boom', { x: h.x, z: h.z, v: 0.6, p: 0.85 });
       if (T(p).has('wideorb')) zone({ x: h.x, z: h.z, r: R * 0.8, dur: 2.5, every: 0.4, own: 0, dmg: 7, c });
     },
@@ -61,7 +65,8 @@ const moon = {
       kb: n ? -7 : 5,
       heavy: !!n,
       pc: 1.2,
-      d: 0.32,
+      art: n && p.st.f_ring ? 'reapround' : 'reap',
+      deep: NIGHT,
       p: 0.8,
       snd: n ? 'swing2' : 'swing1',
     });
@@ -74,7 +79,19 @@ const moon = {
 
   sickle(p, dmg) {
     for (const off of T(p).has('split') ? [-0.35, 0, 0.35] : [0]) {
-      bolt(p, { off, sp: 15, dmg, r: 0.9, size: 0.85, style: 'wave', life: 0.5, pierce: 9, pc: 0.5, kb: 3 });
+      bolt(p, {
+        off,
+        sp: 15,
+        dmg,
+        r: 0.9,
+        size: 0.85,
+        style: 'none',
+        life: 0.5,
+        pierce: 9,
+        pc: 0.5,
+        kb: 3,
+        draw: shot('sickle', 0.95, { spin: -16, deep: NIGHT }),
+      });
     }
   },
 
@@ -98,7 +115,6 @@ const moon = {
   *omAttack(p) {
     face(p);
     pose(p, both(1.4, -1.45, 1.5, 0.2), 44);
-    const c = col(p, 'attack');
     audio.play('beam', { v: 0.5, p: 0.7 });
     audio.play('heavy', { v: 0.7, p: 0.9 });
     fx.shake(0.35);
@@ -124,11 +140,7 @@ const moon = {
         lit: 1,
         wall: false,
 
-        draw: (q) => {
-          const a = q.t * 17;
-          fx.slash({ x: q.x, z: q.z, ang: a, arc: 3.4, r0: 0.7 * m, r1: 1.9 * m, c, d: 0.09, dir: 1, a: 1.2 });
-          fx.ring(q.x, q.z, 1.6 * m, c, 0.5, 0.12);
-        },
+        draw: shot('sickle', 1.9 * m, { spin: -17, deep: NIGHT }),
       });
     }
     yield* w(p, 0.32);
@@ -162,11 +174,9 @@ const moon = {
       },
 
       draw: (z, k, a) => {
-        fx.beam(z.x, 0, z.z, z.x, 9, z.z, R * 1.7, c, 0.5 * a);
-        fx.beam(z.x, 0, z.z, z.x, 9, z.z, R * 0.6, C.white, 0.55 * a);
-        fx.ring(z.x, z.z, R, c, a, 0.1);
-        fx.pool(z.x, z.z, R * 1.5, c, 0.7 * a);
-        fx.lamp(z.x, 1.8, z.z, c, R * 3, 2 * a);
+        fx.show('moonring', z.x, 0, z.z, c, R * 1.08, z.t * 0.8, z.t, a, NIGHT);
+        fx.show('pillar', z.x, 0, z.z, c, R * 0.7, 0, z.t, a, NIGHT);
+        fx.lamp(z.x, 1.8, z.z, c, R * 3, 1.6 * a);
         fx.burst({ n: 1, x: z.x, z: z.z, y: 0.1, rad: R * 0.8, c, sp: 0.5, up: 5, grav: -1, life: 0.6, size: 0.1 });
       },
 
@@ -183,8 +193,18 @@ const moon = {
     pose(p, both(-1.2, -1.3, 1.2, 0.1), 50);
     yield* w(p, 0.04);
     pose(p, both(1.3, -1.8, 1.4, 0), 44);
-    swing(p, { dmg: 32, arc: TAU, r: 3, r0: 1.1, kb: 6, heavy: true, pc: 1.1, d: 0.3, p: 0.9, snd: 'swing2' });
-    fx.wave(p.x, p.z, 3, col(p, 'attack'), 0.3);
+    swing(p, {
+      dmg: 32,
+      arc: TAU,
+      r: 3,
+      kb: 6,
+      heavy: true,
+      pc: 1.1,
+      p: 0.9,
+      snd: 'swing2',
+      art: 'reapround',
+      deep: NIGHT,
+    });
     yield* w(p, 0.2);
   },
 };
@@ -203,7 +223,7 @@ const coil = {
       pose(p, both(-0.55 * s, -1.0, 0.95, 0), 50);
       yield* w(p, 0.045);
       pose(p, both(0.35 * s, -1.55, 1.55, 0.32), 60);
-      stab(p, { len: 3.2, dmg: 16, pc: 0.6, kb: 2, p: 1.25 + n * 0.08, stag: 0.14 });
+      stab(p, { len: 3.2, dmg: 16, pc: 0.6, kb: 2, p: 1.25 + n * 0.08, stag: 0.14, art: 'jab', deep: STORM });
       this.zap(p, 0.5);
       yield* w(p, 0.125);
       return;
@@ -218,12 +238,12 @@ const coil = {
     const x = p.x + S(p.yaw) * f;
     const z = p.z + K(p.yaw) * f;
     const R = p.st.f_ring ? 3.3 : 2.2;
-    fx.bolt(x, 7, z, x, 0, z, c, 0.2, 0.9);
     fx.px('strike', x, 0.05, z, c, 0.036);
-    fx.wave(x, z, R, c, 0.28);
+    fx.art('volt', x, 0, z, c, R * 1.1, p.yaw, STORM);
+    flash(x, z, c, R);
     audio.play('zap', { v: 0.7, p: 0.8 });
     hitCircle(x, z, R, 30, 'attack', { heavy: true, kb: 8, pc: 1.2 });
-    chain(p, x, z, T(p).has('split') ? 6 : 3, 18);
+    chain(p, x, z, T(p).has('split') ? 6 : 3, 18, { deep: STORM });
     this.loose(p);
     yield* w(p, 0.26);
   },
@@ -248,18 +268,17 @@ const coil = {
       },
 
       draw: (z, q, al) => {
-        fx.orb(z.x, 1.1, z.z, (0.85 + S(z.t * 30) * 0.12) * k, c, 1.5 * al);
+        fx.show('ball', z.x, 1.1, z.z, c, 0.72 * k, 0, z.t, al, STORM);
         fx.pool(z.x, z.z, 2.6 * k, c, 0.5 * al);
         fx.lamp(z.x, 1.3, z.z, c, 5, 1.5 * al);
-        const r = z.t * 21;
-        fx.streak(z.x, 1.1, z.z, S(r) * 0.7 * k, 0.3, K(r) * 0.7 * k, 0.14, C.white, al, 7);
       },
 
-      tick: (z) => chain(p, z.x, z.z, big ? 3 : 2, 13 * k, { src: 'special', range: 3.4 }),
+      tick: (z) => chain(p, z.x, z.z, big ? 3 : 2, 13 * k, { src: 'special', range: 3.4, deep: STORM }),
 
       end: (z) => {
         const R = (big ? 2.6 : 1.6) * k;
-        fx.boom(z.x, z.z, R, c, 0.5);
+        fx.art('volt', z.x, 0, z.z, c, R * 1.15, z.t, STORM);
+        flash(z.x, z.z, c, R);
         hitCircle(z.x, z.z, R, 18 * k, 'special', { kb: 6, pc: 0.5 });
         if (big) zone({ x: z.x, z: z.z, r: R * 0.8, dur: 2.5, every: 0.4, own: 0, dmg: 7, c });
       },
@@ -290,9 +309,9 @@ const coil = {
       const x = p.x + S(p.yaw) * 1.5;
       const z = p.z + K(p.yaw) * 1.5;
       audio.play('zap', { v: 0.8, p: 0.75 + i * 0.1 });
-      if (!chain(p, x, z, 7, 36, { om: 1, range: i ? 6.5 : 7.5, pc: 0.7 })) {
+      if (!chain(p, x, z, 7, 36, { om: 1, range: i ? 6.5 : 7.5, pc: 0.7, deep: STORM })) {
         for (const o of [-0.25, 0, 0.25]) {
-          fx.bolt(x, 1.2, z, x + S(p.yaw + o) * 6, 0.4, z + K(p.yaw + o) * 6, c, 0.2, 0.5);
+          fling('arc', x, 1.2, z, x + S(p.yaw + o) * 6, 0.4, z + K(p.yaw + o) * 6, c, STORM);
         }
       }
       yield* w(p, 0.11);
@@ -310,6 +329,7 @@ const coil = {
     const t = p.aimPoint(5);
     audio.play('slam', { v: 0.6, p: 1.3 });
     fx.px('strike', t.x, 0.05, t.z, c, 0.04);
+    fx.art('volt', t.x, 0, t.z, c, 2.4, 0, STORM);
     fx.shake(0.35);
     zone({
       x: t.x,
@@ -320,15 +340,13 @@ const coil = {
       every: 0.28,
 
       draw: (z, k, a) => {
-        fx.beam(z.x, 0, z.z, z.x, 2.7, z.z, 0.16, [0.7, 0.42, 0.2], a);
-        for (const y of [1.1, 1.6, 2.1]) fx.glow(z.x, y, z.z, 0.5, c, 0.8 * a);
-        fx.orb(z.x, 2.8, z.z, 0.6, c, 1.5 * a);
-        fx.ring(z.x, z.z, R, c, 0.55 * a, 0.05);
+        fx.show('mast', z.x, 0, z.z, c, 1.25, 0, z.t, a, COPPER);
+        fx.show('storm', z.x, 0, z.z, c, R, 0, z.t, a, STORM);
         fx.lamp(z.x, 2.6, z.z, c, R * 2, (1.2 + S(z.t * 40) * 0.4) * a);
       },
 
-      tick: (z) => chain(p, z.x, z.z, big ? 4 : 2, 18, { src: 'special', om: 1, range: R, pc: 0.4 }),
-      end: (z) => fx.wave(z.x, z.z, R, c, 0.4),
+      tick: (z) => chain(p, z.x, z.z, big ? 4 : 2, 18, { src: 'special', om: 1, range: R, pc: 0.4, deep: STORM }),
+      end: (z) => fx.art('volt', z.x, 0, z.z, c, 2.6, 1, STORM),
     });
     yield* w(p, 0.3);
   },
@@ -339,8 +357,8 @@ const coil = {
     pose(p, both(0.15, -1.55, 1.55, 0.5), 54);
     const c = col(p, 'attack');
     const back = 5;
-    fx.bolt(p.x - S(p.yaw) * back, 0.4, p.z - K(p.yaw) * back, p.x, 1.2, p.z, c, 0.3, 0.9);
-    stab(p, { len: 2.6, back, wide: 1.1, dmg: 32, kb: 5, pc: 1, p: 1.4 });
+    fling('arc', p.x - S(p.yaw) * back, 0.4, p.z - K(p.yaw) * back, p.x, 1.2, p.z, c, STORM);
+    stab(p, { len: 2.6, back, wide: 1.1, dmg: 32, kb: 5, pc: 1, p: 1.4, art: 'jab', deep: STORM });
     audio.play('zap', { v: 0.6 });
     yield* w(p, 0.18);
   },

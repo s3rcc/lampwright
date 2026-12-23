@@ -23,30 +23,32 @@ export const face = (p) => {
   p.yaw = p.aim;
 };
 
-/** swing visuals + hit */
+/** swing visuals + hit. o.art: draw it with this pixel art instead (its shadows in o.deep) */
 export function swing(p, o) {
   const a = p.yaw + (o.off || 0);
-  const c = col(p, o.src || 'attack');
+  const c = o.c || col(p, o.src || 'attack');
   const f = o.fwd ?? 0.3;
   const x = p.x + Math.sin(a) * f;
   const z = p.z + Math.cos(a) * f;
   const sz = 1 + p.st.reach;
-  fx.slash({
-    x,
-    z,
-    y: o.y ?? 1.05,
-    ang: a,
-    arc: o.arc * 1.12,
-    r0: (o.r0 ?? 0.5) * sz,
-    r1: o.r * sz,
-    c,
-    dir: o.dir || 1,
-    d: o.d ?? 0.24,
-    tilt: o.tilt || 0,
-    roll: o.roll || 0,
-    follow: p,
-    a: o.a ?? 1.1,
-  });
+  if (o.art) fx.art(o.art, x, o.y ?? 1, z, c, o.r * sz, a, o.deep, (o.dir || 1) > 0, 0, p);
+  else
+    fx.slash({
+      x,
+      z,
+      y: o.y ?? 1.05,
+      ang: a,
+      arc: o.arc * 1.12,
+      r0: (o.r0 ?? 0.5) * sz,
+      r1: o.r * sz,
+      c,
+      dir: o.dir || 1,
+      d: o.d ?? 0.24,
+      tilt: o.tilt || 0,
+      roll: o.roll || 0,
+      follow: p,
+      a: o.a ?? 1.1,
+    });
   fx.light(x + Math.sin(a), 1.2, z + Math.cos(a), c, 4.5, 0.16, 1.6);
   audio.play(o.snd || 'swing1', { v: o.v ?? 0.5, p: o.p || 1 });
   return hitArc(x, z, a, o.arc, o.r * sz, o.dmg, o.src || 'attack', {
@@ -74,7 +76,7 @@ export function stab(p, o) {
   const a = p.yaw + (o.off || 0);
   const s = Math.sin(a);
   const k = Math.cos(a);
-  const c = col(p, o.src || 'attack');
+  const c = o.c || col(p, o.src || 'attack');
   const b = o.back || 0;
   const L = o.len * (1 + p.st.reach);
   const x = p.x - s * b;
@@ -82,9 +84,13 @@ export function stab(p, o) {
   const X = p.x + s * L;
   const Z = p.z + k * L;
   audio.play(o.snd || 'swing2', { v: o.v ?? 0.5, p: o.p || 1.2 });
-  fx.bolt(x + s * 0.6, 1.1, z + k * 0.6, X, 1.05, Z, c, 0.18, o.w || 0.5, 3);
-  fx.bolt(p.x + s * L * 0.5, 1.1, p.z + k * L * 0.5, X, 1.05, Z, C.white, 0.12, (o.w || 0.5) * 0.45, 3);
-  fx.wave(X, Z, 0.8, c, 0.18, 0.3);
+  if (o.art) {
+    fx.art(o.art, x + s * 0.5, 1.1, z + k * 0.5, c, L + b - 0.4, a, o.deep);
+  } else {
+    fx.bolt(x + s * 0.6, 1.1, z + k * 0.6, X, 1.05, Z, c, 0.18, o.w || 0.5, 3);
+    fx.bolt(p.x + s * L * 0.5, 1.1, p.z + k * L * 0.5, X, 1.05, Z, C.white, 0.12, (o.w || 0.5) * 0.45, 3);
+    fx.wave(X, Z, 0.8, c, 0.18, 0.3);
+  }
   return hitLine(x, z, a, L + b, o.wide || 0.6, o.dmg, o.src || 'attack', {
     pc: o.pc ?? 0.8,
     kb: o.kb ?? 4,
@@ -103,7 +109,8 @@ export function chain(p, x, z, n, dmg, o = {}) {
     const e = nearest(x, z, o.range || 5.5, seen);
     if (!e) break;
     seen.add(e);
-    fx.bolt(x, 1.2, z, e.x, 1.1, e.z, c, 0.2, 0.5);
+    if (o.deep) fx.art('arc', x, 1.2, z, c, Math.max(0.8, hypot(e.x - x, e.z - z)), angOf(e.x - x, e.z - z), o.deep);
+    else fx.bolt(x, 1.2, z, e.x, 1.1, e.z, c, 0.2, 0.5);
     fx.px('zap', e.x, 1.1, e.z, c, 0.03);
     fx.light(e.x, 1.5, e.z, c, 4, 0.15, 2);
     x = e.x;

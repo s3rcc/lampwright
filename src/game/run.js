@@ -1,4 +1,5 @@
 import { pfx } from '../render/pixelfx.js';
+import { art } from '../render/art.js';
 import { G, later, every } from '../core/state.js';
 import { store } from '../core/save.js';
 import { input } from '../core/input.js';
@@ -68,6 +69,7 @@ export function setArena(opt) {
   clearSet();
   fx.clear();
   pfx.clear();
+  art.clear();
   every.length = 0;
   G.interactables.length = 0;
   G.interact = null;

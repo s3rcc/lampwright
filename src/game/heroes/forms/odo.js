@@ -3,11 +3,16 @@ import { G } from '../../../core/state.js';
 import { fx } from '../../../render/fx.js';
 import { audio } from '../../../core/audio.js';
 import { rand, TAU } from '../../../core/utils.js';
-import { C, hitArc, hitCircle, hazard, zone, eachIn, alive, gap, status, shoot } from '../../combat.js';
+import { hitArc, hitCircle, hazard, zone, eachIn, alive, gap, status, shoot } from '../../combat.js';
 import { T, w, col, face, swing, pose, duo, draw, stun } from '../../kit.js';
+import { DEEP, flash, shot } from './ink.js';
 
 const S = Math.sin;
 const K = Math.cos;
+const { plum: PLUM, sea: SEA } = DEEP;
+const BRONZE = [0.62, 0.38, 0.12];
+const DUSK = [0.14, 0.05, 0.02];
+const STONE = [0.26, 0.36, 0.48];
 
 /** a cloud that lies where it was left. o: r, dur, dmg, src, om, move, every, dense, seen(z) */
 const cloud = (p, x, z, o) => {
@@ -22,29 +27,31 @@ const cloud = (p, x, z, o) => {
     move: o.move,
 
     draw: (q, k, a) => {
-      fx.pool(q.x, q.z, q.r * 1.3, c, 0.5 * a);
-      fx.ring(q.x, q.z, q.r, c, 0.3 * a, 0.08);
-      if (rand() > (o.dense || 0.35)) return;
-      const t = rand(TAU);
-      const d = Math.sqrt(rand()) * q.r * 0.75;
-      const x = q.x + S(t) * d;
-      const z = q.z + K(t) * d;
-      // slow round puffs, and now and then one that keeps its shape
-      fx.burst({
-        n: 2,
-        x,
-        z,
-        y: rand(0.3, 1),
-        c: [c[0] * 0.8 + 0.1, c[1] * 0.7 + 0.1, c[2] * 0.75 + 0.1],
-        kind: 2,
-        size: 1.5,
-        sp: 0.5,
-        up: 0.9,
-        grav: -0.4,
-        life: 1,
-        a: 0.7 * a,
-      });
-      if (rand() < 0.16) fx.px('poof', x, 0.05, z, c, 0.03);
+      fx.pool(q.x, q.z, q.r * 1.3, c, 0.4 * a);
+      fx.ring(q.x, q.z, q.r, c, 0.35 * a, 0.06);
+      // breaths of smoke: each swells, drifts up and comes apart, and the next is already there
+      q.puffs ||= [];
+      q.owe = (q.owe ?? 2) + G.dt * Math.min(8, 2 + q.r * 2) * (o.dense ? 1.3 : 1);
+      while (q.owe > 1) {
+        q.owe--;
+        const t = (q.puffs.n = (q.puffs.n || 0) + 2.4);
+        const d = Math.sqrt(rand()) * q.r * 0.72;
+        q.puffs.push({
+          x: S(t) * d,
+          z: K(t) * d,
+          t: 0,
+          s: Math.min(1.5, 0.55 + q.r * 0.28) * rand(0.8, 1.15),
+          m: rand() < 0.5,
+        });
+      }
+      const pale = [c[0] * 0.62 + 0.07, c[1] * 0.55 + 0.05, c[2] * 0.6 + 0.08];
+      for (let i = q.puffs.length - 1; i >= 0; i--) {
+        const u = q.puffs[i];
+        u.t += G.dt * 0.85;
+        if (u.t > 0.94) q.puffs.splice(i, 1);
+        else
+          fx.show('puff', q.x + u.x, 0.1 + u.t * 0.7, q.z + u.z, pale, u.s, 0, u.t, q.r > 3 ? 0.42 : 0.72, PLUM, u.m);
+      }
     },
 
     tick: (q) => {
@@ -94,7 +101,7 @@ const incense = {
       pose(p, s > 0 ? duo([-1.2, 0.9], [-0.4, -0.5], 0.9) : duo([-0.4, 0.5], [-1.2, -0.9], -0.9), 26);
       yield* w(p, 0.08);
       pose(p, s > 0 ? duo([-1.5, -0.8], [-0.4, -0.5], -0.9) : duo([-0.4, 0.5], [-1.5, 0.8], 0.9), 32);
-      swing(p, { dmg: 17, arc: 2.6, r: 3.6, r0: 1.4, dir: -s, kb: 3, pc: 0.8, d: 0.3, p: 0.95, tilt: 0.12 * s });
+      swing(p, { dmg: 17, arc: 2.6, r: 3.6, r0: 1.4, dir: -s, kb: 3, pc: 0.8, p: 0.95, art: 'reap', deep: PLUM });
       cloud(p, p.x + S(p.yaw - s * 0.4) * 2.5, p.z + K(p.yaw - s * 0.4) * 2.5, { r: 1.5, dur: 1.7, dmg: 3, c });
       trail(p);
       yield* w(p, 0.18);
@@ -108,7 +115,8 @@ const incense = {
     const x = p.x + S(p.yaw) * 2.2;
     const z = p.z + K(p.yaw) * 2.2;
     audio.play('fire', { v: 0.5, p: 0.8 });
-    fx.boom(x, z, 2.2, c, 0.5);
+    fx.art('moonburst', x, 0, z, c, 2.4, p.yaw, PLUM);
+    flash(x, z, c, 2.2);
     hitCircle(x, z, 2.2, 29, 'attack', { heavy: true, kb: 6, pc: 1.2 });
     cloud(p, x, z, { r: 2.2, dur: 2.4, dmg: 5, c });
     trail(p);
@@ -140,8 +148,6 @@ const incense = {
           z.z += K(a) * v * dt;
           z.r = 0.9 + z.t * 1.05;
           G.arena.collide(z, 0.4);
-          fx.ring(z.x, z.z, z.r, c, 0.7, 0.08);
-          fx.orb(z.x, 1, z.z, 0.5, c, 1);
         },
       });
     }
@@ -168,6 +174,7 @@ const incense = {
         dmg: 34,
         r: 0.5,
         size: 0.5,
+        style: 'none',
         life: 2.1,
         pierce: 1,
         kb: 2,
@@ -177,9 +184,18 @@ const incense = {
         lit: i % 2 === 0,
         onHit: () => p.gainLumen(2),
 
-        draw: (q, dt) => {
-          q.ang += S(q.t * 9 + i) * 2.4 * dt;
-        },
+        draw: shot('puff', 0.62, {
+          deep: PLUM,
+          at: 0.3,
+
+          also: (q, dt) => {
+            q.ang += S(q.t * 9 + i) * 2.4 * dt;
+            q.owe = (q.owe || 0) + dt;
+            if (q.owe < 0.12) return;
+            q.owe = 0;
+            fx.art('puff', q.x, q.y - 0.2, q.z, c, 0.4, 0, PLUM, i & 1, 0.5);
+          },
+        }),
       });
       audio.play('fire', { v: 0.2, p: 1.6 });
       yield* w(p, 0.055);
@@ -195,7 +211,7 @@ const incense = {
     const R = T(p).has('pillar') ? 5.9 : 4.2;
     audio.play('bell', { v: 0.6, p: 0.9 });
     audio.play('fire', { v: 0.7, p: 0.7 });
-    fx.wave(p.x, p.z, R, c, 0.6);
+    fx.art('toll', p.x, 0, p.z, c, R, 0, PLUM);
     const x = p.x;
     const z = p.z;
     cloud(p, x, z, {
@@ -222,25 +238,8 @@ const incense = {
     yield* w(p, 0.03);
     const c = col(p, 'attack');
     const a = p.yaw;
-    fx.cone(p.x, p.z, 4.6, a, 0.8, c, 0.9, 1);
-    for (let i = 0; i < 12; i++) {
-      fx.burst({
-        n: 1,
-        x: p.x,
-        z: p.z,
-        y: 1,
-        ang: a,
-        spread: 0.7,
-        c: [c[0] * 0.6, c[1] * 0.5, c[2] * 0.6],
-        kind: 2,
-        size: 0.8,
-        sp: rand(4, 13),
-        up: 0.8,
-        grav: -0.3,
-        life: 0.7,
-        a: 0.5,
-      });
-    }
+    fx.art('breath', p.x, 0.5, p.z, c, 4.9, a, PLUM);
+    fx.art('shove', p.x, 0.9, p.z, c, 4.4, a, PLUM);
     audio.play('fire', { v: 0.5, p: 1.3 });
     for (const e of G.enemies) if (alive(e) && gap(e, p.x + S(a) * 2.4, p.z + K(a) * 2.4) < 2.2) status.dazzle(e, 2);
     hitArc(p.x, p.z, a, 1.6, 4.6, 32, 'attack', { kb: 5, pc: 1 });
@@ -251,9 +250,9 @@ const incense = {
 /** one stroke of a very large bell */
 const toll = (x, z, R, c, pitch = 1, v = 0.6) => {
   audio.play('bell', { x, z, v, p: pitch });
-  fx.wave(x, z, R, c, 0.4, 0.2, 1.4);
-  fx.wave(x, z, R * 0.6, c, 0.3, 0.12);
-  fx.px('splash', x, 0.05, z, c, fx.fit('splash', R * 0.7));
+  fx.art('toll', x, 0, z, c, R * 1.05, 0, SEA);
+  if (v > 0.4) fx.art('gush', x, 0, z, c, 0.45 + R * 0.22, 0, SEA);
+  flash(x, z, c, R * 0.8, 0.25);
 };
 
 const drown = {
@@ -270,7 +269,20 @@ const drown = {
       yield* w(p, 0.17);
       p.lunge(8);
       pose(p, duo([-2, 0.1], [-2, -0.1], 0, 0.15), 38);
-      swing(p, { dmg: 28, arc: 2, r: 3.5, r0: 0.8, dir: 1, roll: 1.2, kb: 9, heavy: true, pc: 1.1, d: 0.3, p: 0.75 });
+      swing(p, {
+        dmg: 28,
+        arc: 2,
+        r: 3.5,
+        r0: 0.8,
+        dir: 1,
+        roll: 1.2,
+        kb: 9,
+        heavy: true,
+        pc: 1.1,
+        p: 0.75,
+        art: 'tide',
+        deep: SEA,
+      });
       toll(p.x + S(p.yaw) * 2.4, p.z + K(p.yaw) * 2.4, 1.8, c, 1.35, 0.35);
       yield* w(p, 0.24);
     } else {
@@ -303,7 +315,8 @@ const drown = {
     for (const q of two ? [-1, 1] : [0]) {
       const x = t.x + K(p.yaw) * 1.7 * q;
       const z = t.z - S(p.yaw) * 1.7 * q;
-      fx.bolt(p.x, 1.4, p.z, x, 1.2, z, C.gold, 0.2, 0.3, 3);
+      const x0 = p.x;
+      const z0 = p.z;
       hazard({
         own: 0,
         hide: true,
@@ -318,14 +331,27 @@ const drown = {
 
         draw: (h, k) => {
           draw(h.x, h.z, 4.4, 42 * G.dt);
-          fx.rune(h.x, h.z, 4.2 * (1 - k * 0.5), c, 0.8, 1, -5);
-          fx.orb(h.x, 0.9, h.z, 0.9, c, 1.4);
-          fx.circ(h.x, h.z, 2.6, c, 0.6, k);
+          fx.circ(h.x, h.z, 2.6, c, 0.4, k);
+          fx.show('whirl', h.x, 0, h.z, c, 2.7 * Math.min(1, 0.3 + k * 2), 0, h.t, 1, SEA);
+          // the bell flies there, and goes under
+          const f = Math.min(1, k * 2.4);
+          const y = f < 1 ? 1.3 + S(f * Math.PI) * 1.3 : 1.3 - (k - 0.42) * 2;
+          fx.show(
+            'bell',
+            x0 + (h.x - x0) * f,
+            Math.max(0.05, y - 0.9),
+            z0 + (h.z - z0) * f,
+            BRONZE,
+            0.6,
+            0,
+            0,
+            1,
+            DUSK,
+          );
         },
 
         fn: (h) => {
           toll(h.x, h.z, 3, c, 1.05);
-          fx.boom(h.x, h.z, 2.4, c, 0.5);
         },
       });
     }
@@ -356,7 +382,6 @@ const drown = {
     const t = p.aimPoint(9);
     const c = col(p, 'special');
     const R = T(p).has('pillar') ? 4.8 : 3.4;
-    const BRONZE = [0.5, 0.36, 0.16];
     audio.play('charge', { x: t.x, z: t.z, v: 0.4, p: 0.6 });
     hazard({
       own: 0,
@@ -373,17 +398,19 @@ const drown = {
       draw: (h, k) => {
         const y = 9 * (1 - k * k * k) + 0.2;
         fx.circ(h.x, h.z, R, c, 0.85, k);
-        // the bell: a crown, a waist, a lip
-        fx.beam(h.x, y + 1.9, h.z, h.x, y + 1.1, h.z, 1, BRONZE, 1);
-        fx.beam(h.x, y + 1.2, h.z, h.x, y + 0.35, h.z, 1.7, BRONZE, 1);
-        fx.beam(h.x, y + 0.4, h.z, h.x, y, h.z, 2.5, C.gold, 0.9);
-        fx.glow(h.x, y + 1, h.z, 2.4, c, 0.5);
+        fx.show('bell', h.x, y, h.z, BRONZE, 1.75, 0, 0, 1, DUSK);
+        for (const q of [-1.2, 0, 1.2]) {
+          if (k < 0.96) fx.streak(h.x + q, y + 4.6, h.z, 0, 1.1, 0, 0.12, c, 0.7);
+        }
       },
 
       fn: (h) => {
         toll(h.x, h.z, R + 1, c, 0.55, 1);
-        fx.boom(h.x, h.z, R, c, 1.1);
-        fx.shards(h.x, h.z, 12, { r: R * 0.8, h: 1.7, w: 0.35, c, d: 0.6, lean: 0.8 });
+        fx.art('quake', h.x, 0, h.z, STONE, R * 1.05, 0, SEA);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * TAU + 0.5;
+          fx.art('gush', h.x + S(a) * R * 0.75, 0, h.z + K(a) * R * 0.75, c, 0.85, 0, SEA, i & 1, 0.6);
+        }
         fx.shake(0.75);
         eachIn(h.x, h.z, R, (e) => stun(e, 1));
         zone({
@@ -397,8 +424,8 @@ const drown = {
           c,
 
           draw: (z, k, a) => {
-            fx.pool(z.x, z.z, R * 1.3, c, 0.6 * a);
-            fx.rune(z.x, z.z, R, c, 0.5 * a, 1, -1);
+            fx.show('whirl', z.x, 0, z.z, c, R, 0, z.t * 0.6, a, SEA);
+            if (z.t < 0.5) fx.show('bell', z.x, 0.05 - z.t * 3, z.z, BRONZE, 1.75, 0, 0, 1 - z.t * 2, DUSK);
             for (const e of G.enemies) if (alive(e) && gap(e, z.x, z.z) < R) e.snare = 0.15;
           },
         });
@@ -413,7 +440,19 @@ const drown = {
     yield* w(p, 0.06);
     pose(p, duo([-2.2, 0.2], [-2.2, -0.2], 0, 0.1), 44);
     const c = col(p, 'attack');
-    swing(p, { dmg: 40, arc: 2.6, r: 3.7, r0: 0.9, roll: 1.2, kb: 19, heavy: true, pc: 1.2, d: 0.3, p: 0.7 });
+    swing(p, {
+      dmg: 40,
+      arc: 2.6,
+      r: 3.7,
+      r0: 0.9,
+      roll: 1.2,
+      kb: 19,
+      heavy: true,
+      pc: 1.2,
+      p: 0.7,
+      art: 'tide',
+      deep: SEA,
+    });
     toll(p.x + S(p.yaw) * 2, p.z + K(p.yaw) * 2, 2.4, c, 1.2, 0.4);
     yield* w(p, 0.25);
   },

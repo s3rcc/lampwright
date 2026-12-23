@@ -4,12 +4,13 @@
 import { fx } from '../render/fx.js';
 import { audio } from '../core/audio.js';
 import { G } from '../core/state.js';
+import { art } from '../render/art.js';
 import { Tint, nameColour } from './codec.js';
 
 // drawn anew every frame: only the newest set matters
-const NOW = ['circ', 'ring', 'gapRing', 'cone', 'line', 'rune', 'glow', 'orb', 'streak', 'beam'];
+const NOW = ['circ', 'ring', 'gapRing', 'cone', 'line', 'rune', 'glow', 'orb', 'streak', 'beam', 'show'];
 // happen once and then play out by themselves
-const ONCE = ['wave', 'boom', 'light', 'bolt', 'scorch', 'px', 'burst', 'slash', 'shards'];
+const ONCE = ['wave', 'boom', 'light', 'bolt', 'scorch', 'px', 'burst', 'slash', 'shards', 'art'];
 const BURST = [
   'n',
   'x',
@@ -55,13 +56,15 @@ const real = {};
 
 const plain = (a) =>
   a.map((v) =>
-    Array.isArray(v)
-      ? v.length === 3
-        ? new Tint(v)
-        : null
-      : typeof v === 'object' || typeof v === 'function'
-        ? null
-        : v,
+    v === true || v === false
+      ? +v
+      : Array.isArray(v)
+        ? v.length === 3
+          ? new Tint(v)
+          : null
+        : typeof v === 'object' || typeof v === 'function'
+          ? null
+          : v,
   );
 
 export function wire() {
@@ -69,7 +72,9 @@ export function wire() {
     const f = (real[n] = fx[n]);
     fx[n] = function (...a) {
       if (tape.on && tape.shapes && !depth && tape.now.length < SHAPES && !(n === 'glow' && a[3] < 0.5)) {
-        tape.now.push([NOW.indexOf(n), ...plain(a)]);
+        // a picture goes by its number: it is sent with every message
+        const q = n === 'show' && typeof a[0] === 'string' ? [art.names.indexOf(a[0]), ...a.slice(1)] : a;
+        tape.now.push([NOW.indexOf(n), ...plain(q)]);
       }
       depth++;
       const r = f.apply(this, a);
@@ -127,7 +132,7 @@ export function rewind() {
 const num = (v) => v === undefined || typeof v === 'number';
 const colour = (v) => Array.isArray(v) && v.length === 3 && v.every((q) => typeof q === 'number');
 const WHITE = [1, 1, 1];
-const NC = { circ: 3, ring: 3, gapRing: 3, cone: 5, line: 5, rune: 3, glow: 4, orb: 4, streak: 7, beam: 7 }; // where the colour is
+const NC = { circ: 3, ring: 3, gapRing: 3, cone: 5, line: 5, rune: 3, glow: 4, orb: 4, streak: 7, beam: 7, show: 4 }; // where the colour is
 const NE = { wave: 3, boom: 3, light: 3, bolt: 6, scorch: 3 };
 
 /** shapes of the last message, moved along between messages when the set is the same */
@@ -138,11 +143,11 @@ export function draw(s, k) {
     const a = list[i];
     const n = NOW[a[0]];
     if (!n || !colour(a[NC[n] + 1])) continue;
-    const b = same && prev[i][0] === a[0] ? prev[i] : null;
+    const b = same && prev[i][0] === a[0] && (n !== 'show' || prev[i][1] === a[1]) ? prev[i] : null;
     const v = [];
     for (let j = 1; j < a.length; j++) {
       const q = a[j];
-      if (j === NC[n] + 1) v.push(q);
+      if (j === NC[n] + 1 || colour(q)) v.push(q);
       else if (!num(q)) v.push(undefined);
       else v.push(b && num(b[j]) && Math.abs(q - b[j]) < 3 ? b[j] + (q - b[j]) * k : q);
     }
@@ -189,6 +194,10 @@ export function replay(l, who) {
       fx.shards(a[1] || 0, a[2] || 0, Math.min(30, a[3] || 0), back(SHARDS, a.slice(4)));
     } else if (n === 'px') {
       if (typeof a[1] === 'string' && colour(a[5])) fx.px(a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
+    } else if (n === 'art') {
+      if (art.names.includes(a[1]) && colour(a[5]) && num(a[2]) && num(a[4])) {
+        fx.art(...a.slice(1, 13).map((v, j) => (!j || num(v) || colour(v) ? v : undefined)));
+      }
     } else if (colour(a[NE[n] + 1])) {
       fx[n](...a.slice(1, 12).map((v) => (num(v) || colour(v) ? v : undefined)));
     }

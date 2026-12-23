@@ -19,6 +19,7 @@ import { audio, music } from './core/audio.js';
 import { seedRandom, clamp } from './core/utils.js';
 import { R } from './render/renderer.js';
 import { pfx } from './render/pixelfx.js';
+import { art } from './render/art.js';
 import { fx } from './render/fx.js';
 import { U } from './render/materials.js';
 import { setRigScene } from './render/rig.js';
@@ -120,6 +121,7 @@ function sim(raw) {
   R.camera(stop ? 0 : raw);
   fx.update(stop || still ? 0 : dt > 0 ? Math.max(dt, raw * 0.3) : 0, R.cam);
   pfx.update(stop || still ? 0 : dt, R.cam);
+  art.update(stop || still ? 0 : dt, R.cam);
   fx.flush(dt);
 }
 
@@ -154,6 +156,7 @@ async function boot() {
   setArenaRoot(R.scene);
   fx.init(R.scene);
   pfx.init(R.scene);
+  art.init(R.scene);
   await step(30, tr('main.boot.namingTheStars'));
   await Promise.all([
     document.fonts.load('800 60px "Alegreya Sans"'),

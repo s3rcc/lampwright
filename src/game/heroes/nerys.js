@@ -43,19 +43,23 @@ export const splash = (x, z, c, k = 1) => {
   fx.burst({ n: Math.round(9 * k), x, z, y: 0.3, rad: 0.5 * k, c, sp: 3.5 * k, up: 6, grav: 15, life: 0.6 });
 };
 
-/** one long stab. o: len, dmg, off, src, heavy, kb */
+/** one long stab. o: len, dmg, off, src, heavy, kb, art and deep (draw it with this pixel art) */
 export function thrust(p, o) {
   const a = p.yaw + (o.off || 0);
-  const c = col(p, 'attack');
+  const c = o.c || col(p, 'attack');
   const L = o.len * (1 + p.st.reach);
   const s = S(a);
   const k = K(a);
   const X = p.x + s * L;
   const Z = p.z + k * L;
   audio.play('swing1', { v: 0.5, p: o.p || 1.3 });
-  fx.bolt(p.x + s * 0.7, 1.1, p.z + k * 0.7, X, 1.05, Z, c, 0.17, o.w || 0.5, 3);
-  fx.bolt(p.x + s * L * 0.55, 1.1, p.z + k * L * 0.55, X, 1.05, Z, C.white, 0.12, 0.22, 3);
-  fx.wave(X, Z, 0.8, c, 0.18, 0.3);
+  if (o.art) {
+    fx.art(o.art, p.x + s * 0.6, 1.1, p.z + k * 0.6, c, L - 0.4, a, o.deep);
+  } else {
+    fx.bolt(p.x + s * 0.7, 1.1, p.z + k * 0.7, X, 1.05, Z, c, 0.17, o.w || 0.5, 3);
+    fx.bolt(p.x + s * L * 0.55, 1.1, p.z + k * L * 0.55, X, 1.05, Z, C.white, 0.12, 0.22, 3);
+    fx.wave(X, Z, 0.8, c, 0.18, 0.3);
+  }
   fx.burst({ n: 4, x: X, z: Z, y: 1, ang: a, spread: 0.5, sp: 6, up: 1.5, c, life: 0.3 });
   return hitLine(p.x, p.z, a, L, 0.6, o.dmg, o.src || 'attack', {
     pc: o.pc ?? 0.9,
@@ -65,7 +69,7 @@ export function thrust(p, o) {
   });
 }
 
-/** a wall of water that walks away from her. o: a, half (width), L (length), v (speed), dmg, src, seen(e) */
+/** a wall of water that walks away from her. o: a, half (width), L (length), v (speed), dmg, src, seen(e), draw */
 export function roll(x, z, o) {
   const s = S(o.a);
   const k = K(o.a);
@@ -73,47 +77,49 @@ export function roll(x, z, o) {
   front(x, z, {
     ...o,
 
-    draw: (q, t) => {
-      const a = Math.min(1, t * 6) * Math.min(1, (1 - t) * 4);
-      const f = o.half;
-      for (const [y, b, wd, c] of [
-        [0.35, 0.5, 1.1, o.c],
-        [0.95, 0.15, 0.8, o.c],
-        [1.45, -0.15, 0.34, C.white],
-      ]) {
-        fx.streak(
-          q.x - s * b,
-          y,
-          q.z - k * b,
-          k * f,
-          0,
-          -s * f,
-          wd * (f > 4 ? 0.7 : 1),
-          c,
-          (f > 4 ? 0.42 : 0.85) * a,
-          3,
-        );
-      }
-      fx.line(q.x - s * 1.6, q.z - k * 1.6, o.a, 1.8, f, o.c, 0.5 * a, 1);
-      fx.lamp(q.x, 1.4, q.z, o.c, 6, 1.3 * a);
-      for (let i = 0; i < 2; i++) {
-        const l = rand(-f, f);
-        fx.burst({
-          n: 1,
-          x: q.x + k * l,
-          z: q.z - s * l,
-          y: 1.3,
-          ang: o.a,
-          spread: 0.7,
-          c: i ? C.white : o.c,
-          sp: 5,
-          up: 4,
-          grav: 14,
-          life: 0.45,
-          size: 0.13,
-        });
-      }
-    },
+    draw:
+      o.draw ||
+      ((q, t) => {
+        const a = Math.min(1, t * 6) * Math.min(1, (1 - t) * 4);
+        const f = o.half;
+        for (const [y, b, wd, c] of [
+          [0.35, 0.5, 1.1, o.c],
+          [0.95, 0.15, 0.8, o.c],
+          [1.45, -0.15, 0.34, C.white],
+        ]) {
+          fx.streak(
+            q.x - s * b,
+            y,
+            q.z - k * b,
+            k * f,
+            0,
+            -s * f,
+            wd * (f > 4 ? 0.7 : 1),
+            c,
+            (f > 4 ? 0.42 : 0.85) * a,
+            3,
+          );
+        }
+        fx.line(q.x - s * 1.6, q.z - k * 1.6, o.a, 1.8, f, o.c, 0.5 * a, 1);
+        fx.lamp(q.x, 1.4, q.z, o.c, 6, 1.3 * a);
+        for (let i = 0; i < 2; i++) {
+          const l = rand(-f, f);
+          fx.burst({
+            n: 1,
+            x: q.x + k * l,
+            z: q.z - s * l,
+            y: 1.3,
+            ang: o.a,
+            spread: 0.7,
+            c: i ? C.white : o.c,
+            sp: 5,
+            up: 4,
+            grav: 14,
+            life: 0.45,
+            size: 0.13,
+          });
+        }
+      }),
   });
 }
 
@@ -152,7 +158,7 @@ export function breaks(p) {
 }
 
 /** the line goes taut: small things fly to her, she flies to big ones */
-function reel(p, e, c) {
+function reel(p, e, c, line = rope) {
   if (!alive(e)) return;
   if (p.st.f_chain) e.hookT = G.time + 4;
   if (light(e)) {
@@ -182,7 +188,7 @@ function reel(p, e, c) {
         e.kx = e.kz = 0;
       },
 
-      draw: () => rope(p.x, p.z, e.x, e.z, c),
+      draw: () => line(p.x, p.z, e.x, e.z, c),
 
       end: () => {
         if (!alive(e)) return;
@@ -206,7 +212,7 @@ function reel(p, e, c) {
     every: 99,
     tick: () => {},
     draw: () => {
-      if (alive(e)) rope(p.x, p.z, e.x, e.z, c);
+      if (alive(e)) line(p.x, p.z, e.x, e.z, c);
     },
   });
   if (T(p).has('gaff')) {
@@ -217,7 +223,7 @@ function reel(p, e, c) {
 }
 
 /** iron has bitten: fill the Tide, finish the nearly finished, and pull */
-export function hooked(p, e, c) {
+export function hooked(p, e, c, line) {
   gain(p, 2);
   if (p.st.f_fell && e.hp > 0 && e.hp < e.maxHp * 0.3) {
     splash(e.x, e.z, C.enemy2, 1.6);
@@ -227,7 +233,7 @@ export function hooked(p, e, c) {
       }
     });
   }
-  reel(p, e, c);
+  reel(p, e, c, line);
 }
 
 export default {

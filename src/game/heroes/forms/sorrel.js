@@ -6,13 +6,18 @@ import { audio } from '../../../core/audio.js';
 import { rand, TAU, angOf } from '../../../core/utils.js';
 import { C, hitCircle, eachIn, nearest, shoot, zone, alive, inLine } from '../../combat.js';
 import { T, w, col, face, swing, pose, duo, low, stab, wound } from '../../kit.js';
+import { DEEP, fling, puffs, shot } from './ink.js';
 
 const S = Math.sin;
 const K = Math.cos;
-const VENOM = [0.45, 1, 0.2];
+const VENOM = [0.4, 0.9, 0.12];
+const { venom: BILE, mist: FOG } = DEEP;
+const GREY = [0.3, 0.32, 0.42];
 const venom = (e) => wound(e, 4, 5, VENOM);
 const smoke = (p, n = 8) =>
-  fx.burst({ n, x: p.x, z: p.z, y: 0.9, c: C.dark, kind: 2, size: 0.55, sp: 2.4, up: 1, life: 0.6, a: 0.5 });
+  n > 4
+    ? puffs(p.x, p.z, 0.9, Math.round(n / 2.5), GREY, FOG, 0.95)
+    : fx.burst({ n, x: p.x, z: p.z, y: 0.9, c: C.dark, kind: 2, size: 0.55, sp: 2.4, up: 1, life: 0.6, a: 0.5 });
 
 /** everything a long stab would touch */
 const eachInLine = (p, L, f) => {
@@ -34,7 +39,18 @@ const viper = {
       yield* w(p, 0.05);
       p.lunge(9);
       pose(p, low(n ? duo([-1.6, -0.1], [0.5, -0.4], -0.8, 0.45) : duo([0.5, 0.4], [-1.6, 0.1], 0.8, 0.45), 0.1), 62);
-      stab(p, { len: 2.9, wide: 0.5, dmg: 17, pc: 0.7, kb: 1, crit: 0.05, p: 1.45 + n * 0.1, w: 0.36, stag: 0.14 });
+      stab(p, {
+        len: 2.9,
+        wide: 0.5,
+        dmg: 17,
+        pc: 0.7,
+        kb: 1,
+        crit: 0.05,
+        p: 1.45 + n * 0.1,
+        stag: 0.14,
+        art: 'fang',
+        deep: BILE,
+      });
       yield* w(p, 0.125);
       return;
     }
@@ -47,21 +63,9 @@ const viper = {
     const z = p.z + K(p.yaw) * 1.5;
     const R = F ? 2.8 : 1.7;
     for (const s of [-1, 1]) {
-      fx.slash({
-        x: p.x,
-        z: p.z,
-        ang: p.yaw + s * 0.5,
-        arc: 1.3,
-        r0: 0.6,
-        r1: R + 1.2,
-        c: col(p, 'attack'),
-        d: 0.2,
-        dir: s,
-        tilt: 0.6 * s,
-        follow: p,
-        a: 1.2,
-      });
+      fx.art('claw', p.x, 1 + s * 0.12, p.z, col(p, 'attack'), R + 1.4, p.yaw + s * 0.42, BILE, s > 0, 0, p);
     }
+    fx.art('splat', x, 0, z, VENOM, R * 0.95, p.yaw, BILE);
     audio.play('swing2', { v: 0.6, p: 1.2 });
     eachIn(x, z, R, venom);
     hitCircle(x, z, R, F ? 60 : 32, 'attack', { heavy: true, kb: 5, pc: 1.2 });
@@ -81,10 +85,15 @@ const viper = {
       pc: 0.8,
       onHit: venom,
 
-      draw: (q, dt) => {
-        q.ang += K(q.t * 13) * 5.5 * s * dt;
-        fx.burst({ n: 1, x: q.x, z: q.z, y: 0.9, c: VENOM, sp: 0.3, up: 0.4, grav: 5, size: 0.09, life: 0.4 });
-      },
+      style: 'none',
+
+      draw: shot('serpent', 0.95, {
+        deep: BILE,
+
+        also: (q, dt) => {
+          q.ang += K(q.t * 13) * 5.5 * s * dt;
+        },
+      }),
       ...o,
     });
   },
@@ -97,7 +106,8 @@ const viper = {
     audio.play('throw', { v: 0.6, p: 0.95 });
     for (const s of [-1, 1]) this.fang(p, s * 0.15, 27);
     const n = p.st.f_knives || 0;
-    for (let i = 0; i < n; i++) this.knife(p, (i - (n - 1) / 2) * 0.24, 13);
+    for (let i = 0; i < n; i++)
+      this.knife(p, (i - (n - 1) / 2) * 0.24, 13, { style: 'none', draw: shot('serpent', 0.6, { deep: BILE }) });
     yield* w(p, 0.23);
   },
 
@@ -132,14 +142,26 @@ const viper = {
       p.kx = p.kz = 0;
       smoke(p, 4);
       p.ghost(x0, z0);
-      fx.bolt(x0, 1, z0, p.x, 1, p.z, c, 0.22, 0.4, 3);
+      fling('fang', x0, 1, z0, p.x, 1, p.z, c, BILE);
       pose(
         p,
         low(i % 2 ? duo([-1.6, -0.1], [0.5, -0.4], -0.8, 0.5) : duo([0.5, 0.4], [-1.6, 0.1], 0.8, 0.5), 0.14),
         80,
       );
       yield* w(p, 0.035);
-      stab(p, { len: 2.4, wide: 0.9, dmg: 27, om: 1, heavy: i === n - 1, kb: 2, crit: 0.15, p: 1.4 });
+      stab(p, {
+        len: 2.4,
+        wide: 0.9,
+        dmg: 27,
+        om: 1,
+        heavy: i === n - 1,
+        kb: 2,
+        crit: 0.15,
+        p: 1.4,
+        art: 'fang',
+        deep: BILE,
+      });
+      fx.art('claw', p.x, 1, p.z, c, 2.3, p.yaw, BILE, i % 2, 0, p);
       if (e && alive(e)) venom(e);
       yield* w(p, 0.075);
     }
@@ -156,8 +178,8 @@ const viper = {
     const c = col(p, 'special');
     const R = 3;
     audio.play('shatter', { x: t.x, z: t.z, v: 0.6, p: 1.2 });
-    fx.bolt(p.x, 1.4, p.z, t.x, 0.3, t.z, VENOM, 0.2, 0.35, 3);
-    fx.wave(t.x, t.z, R, VENOM, 0.35);
+    fling('fang', p.x, 1.4, p.z, t.x, 0.3, t.z, VENOM, BILE);
+    fx.art('splat', t.x, 0.02, t.z, VENOM, R * 1.15, p.yaw, BILE);
     zone({
       x: t.x,
       z: t.z,
@@ -167,8 +189,7 @@ const viper = {
       every: 0.35,
 
       draw: (z, k, a) => {
-        fx.pool(z.x, z.z, R * 1.3, VENOM, 0.75 * a);
-        fx.circ(z.x, z.z, R, VENOM, 0.45 * a, 1);
+        fx.show('pool', z.x, 0, z.z, VENOM, R * Math.min(1.05, 0.4 + z.t * 5), 0, z.t, a, BILE);
         fx.burst({
           n: 1,
           x: z.x,
@@ -203,7 +224,7 @@ const viper = {
         dmg: 15,
         r: 0.45,
         size: 0.55,
-        style: 'blade',
+        style: 'none',
         life: 1.7,
         kb: 2,
         om: 1,
@@ -212,9 +233,13 @@ const viper = {
         onHit: venom,
         pierce: T(p).has('pierce') ? 2 : 0,
 
-        draw: (q, dt) => {
-          q.ang += K(q.t * 16 + i) * 7 * dt;
-        },
+        draw: shot('serpent', 0.85, {
+          deep: BILE,
+
+          also: (q, dt) => {
+            q.ang += K(q.t * 16 + i) * 7 * dt;
+          },
+        }),
       });
     }
     yield* w(p, 0.24);
@@ -226,7 +251,7 @@ const viper = {
     pose(p, low(duo([-1.6, 0], [-1.6, 0], 0, 0.7), 0.2), 60);
     yield* w(p, 0.03);
     eachInLine(p, 3.8, venom);
-    stab(p, { len: 3.8, wide: 0.7, dmg: 38, heavy: true, kb: 3, pc: 1.1, crit: 0.3, p: 1.1, w: 0.7 });
+    stab(p, { len: 3.8, wide: 0.7, dmg: 38, heavy: true, kb: 3, pc: 1.1, crit: 0.3, p: 1.1, art: 'fang', deep: BILE });
     yield* w(p, 0.17);
   },
 };
@@ -247,13 +272,25 @@ const mist = {
       pose(p, s > 0 ? duo([-1.6, 0.8], [0.2, -0.4], -0.6) : duo([0.2, 0.4], [-1.6, -0.8], 0.6), 44);
       yield* w(p, 0.04);
       pose(p, s > 0 ? duo([-1.5, -0.8], [0.2, -0.4], -0.9) : duo([0.2, 0.4], [-1.5, 0.8], 0.9), 44);
-      swing(p, { dmg: 13, arc: 2.3, r: 2.5, dir: s, kb: 2, pc: 0.6, snd: 'swing2', p: 1.15, d: 0.18, stag: 0.14 });
+      swing(p, {
+        dmg: 13,
+        arc: 2.3,
+        r: 2.5,
+        dir: s,
+        kb: 2,
+        pc: 0.6,
+        snd: 'swing2',
+        p: 1.15,
+        stag: 0.14,
+        art: 'cut',
+        deep: FOG,
+      });
       yield* w(p, 0.12);
       return;
     }
     if (n === 2) {
       pose(p, duo([-1.5, 1.3], [-1.5, -1.3], 0, 0.1), 44);
-      swing(p, { dmg: 18, arc: TAU, r: 2.8, r0: 0.8, kb: 3, pc: 0.8, snd: 'swing2', p: 0.95, d: 0.26 });
+      swing(p, { dmg: 18, arc: TAU, r: 2.8, r0: 0.8, kb: 3, pc: 0.8, snd: 'swing2', p: 0.95, art: 'spin', deep: FOG });
       let k = 0;
       while (k < 0.2) {
         k += G.dt * p.aspd;
@@ -268,7 +305,7 @@ const mist = {
     pose(p, duo([-1.5, 0.6], [-1.5, -0.6], 0, 0.3), 50);
     audio.play('throw', { v: 0.6, p: 1.1 });
     if (T(p).has('finisher')) {
-      fx.wave(p.x, p.z, 3, c, 0.25);
+      fx.art('spin', p.x, 0.6, p.z, c, 3, p.yaw, FOG, 1);
       hitCircle(p.x, p.z, 3, 28, 'attack', { kb: 7, pc: 0.8 });
     }
     for (const s of [-1, 1])
@@ -278,7 +315,6 @@ const mist = {
 
   /** a blade that knows the way home */
   cutter(p, off, dmg, o = {}) {
-    const c = col(p, o.src || 'special');
     this.knife(p, off, dmg, {
       sp: 22,
       acc: -52,
@@ -293,13 +329,7 @@ const mist = {
       style: 'none',
       kb: 1,
 
-      draw: (q) => {
-        const a = q.t * 24;
-        for (const k of [0, Math.PI]) {
-          fx.streak(q.x, 1, q.z, S(a + k) * 0.55, 0, K(a + k) * 0.55, 0.24, c, 1.5, 8);
-        }
-        fx.glow(q.x, 1, q.z, 0.8, c, 0.6);
-      },
+      draw: shot('disc', 0.72, { spin: -26, deep: FOG }),
       ...o,
     });
   },
@@ -335,22 +365,12 @@ const mist = {
       p.inv = Math.max(p.inv, 0.12);
       p.shroud = Math.max(p.shroud, 0.1);
       p.yaw = p.moveAmt > 0.2 ? angOf(p.vx, p.vz) : p.aim;
-      if (rand() < 0.7) smoke(p, 1);
+      fx.show('gale', p.x, 0.1, p.z, c, 2.7, 0, t, 0.9, FOG);
+      if (rand() < 8 * G.dt) puffs(p.x, p.z, 0, 1, GREY, FOG, 0.8);
       if (h <= 0) {
         h = 0.115;
         for (let i = 0; i < 2; i++) {
-          fx.slash({
-            x: p.x,
-            z: p.z,
-            ang: rand(TAU),
-            arc: 2.4,
-            r0: 0.4,
-            r1: 2.5,
-            c,
-            d: 0.2,
-            tilt: rand(-0.6, 0.6),
-            a: 1,
-          });
+          fx.art('cut', p.x, rand(0.5, 1.5), p.z, c, rand(1.9, 2.6), rand(TAU), FOG, i);
         }
         audio.play('swing2', { v: 0.35, p: rand(1.1, 1.5) });
         hitCircle(p.x, p.z, 2.4, 13, 'attack', { om: 1, soft: true, kb: 1, pc: 0.35 });
@@ -358,7 +378,7 @@ const mist = {
       yield;
     }
     p.free = p.veil = 0;
-    fx.wave(p.x, p.z, 2.8, c, 0.25);
+    fx.art('spin', p.x, 0.9, p.z, c, 2.8, p.yaw, FOG, 1);
     hitCircle(p.x, p.z, 2.6, 26, 'attack', { om: 1, heavy: true, kb: 6, pc: 1 });
     yield* w(p, 0.14);
   },
@@ -384,15 +404,13 @@ const mist = {
         tick: () => {},
 
         draw: (z, k) => {
-          for (let i = 0; i < n; i++) {
-            const a = ((i + r * 0.5) / n) * TAU;
-            fx.streak(z.x + S(a) * R, 1.1, z.z + K(a) * R, -S(a) * 0.5, 0, -K(a) * 0.5, 0.2, c, k * 1.5, 8);
-          }
-          fx.ring(z.x, z.z, R, c, 0.4 * k, 0.05);
+          fx.show('closing', z.x, 0.7, z.z, c, R, r * 0.2, 0, Math.min(1, k * 2), FOG);
+          fx.show('gale', z.x, 0, z.z, c, R, 0, z.t, k * 0.8, FOG);
         },
 
         end: () => {
           audio.play('throw', { x: t.x, z: t.z, v: 0.7, p: 1.1 + r * 0.15 });
+          fx.art('closing', t.x, 0.7, t.z, c, R, r * 0.2, FOG, 0, 0.42);
           for (let i = 0; i < n; i++) {
             const a = ((i + r * 0.5) / n) * TAU;
             shoot({
@@ -404,7 +422,8 @@ const mist = {
               dmg: 7.5 * (T(p).has('pierce') ? 1.25 : 1),
               r: 0.4,
               size: 0.45,
-              style: 'blade',
+              style: 'none',
+              draw: shot('disc', 0.5, { spin: -26, deep: FOG }),
               life: 0.42,
               pierce: 1,
               home: T(p).has('homing') ? 7 : 1.5,
@@ -426,7 +445,19 @@ const mist = {
     pose(p, duo([-1.5, 1.2], [-1.5, -1.2], 0, 0.1), 60);
     p.lunge(6);
     yield* w(p, 0.03);
-    swing(p, { dmg: 34, arc: TAU, r: 2.8, kb: 5, heavy: true, pc: 1.1, crit: 0.2, snd: 'swing2', p: 1.2, d: 0.24 });
+    swing(p, {
+      dmg: 34,
+      arc: TAU,
+      r: 2.8,
+      kb: 5,
+      heavy: true,
+      pc: 1.1,
+      crit: 0.2,
+      snd: 'swing2',
+      p: 1.2,
+      art: 'spin',
+      deep: FOG,
+    });
     p.twirl = 0.26;
     yield* w(p, 0.08);
     const x = p.x;

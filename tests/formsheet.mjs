@@ -1,4 +1,5 @@
 // One picture per Aspect: rows are combo, Special, both Ω moves and the strike out of a dash, six moments of each.
+// BIG=1: three moments, twice as large.
 // LIST=maren.moon,bram.red node tests/cdp.mjs tests/formsheet.mjs --size 1280x720
 import { writeFileSync } from 'node:fs';
 
@@ -17,7 +18,7 @@ export default async (p) => {
     const r = await p.eval(`
       const g = __THREE_GAME_TEST_HOOKS__, G = g.G, I = g.input;
       const c = document.createElement('canvas');
-      const W = 330, H = 270, N = 6;
+      const N = ${process.env.BIG ? 3 : 6}, W = 1980 / N, H = N === 3 ? 540 : 270;
       c.width = W * N; c.height = H * 5;
       const x = c.getContext('2d');
       const m = g.mine('${id}');

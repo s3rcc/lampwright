@@ -1200,4 +1200,7 @@ export const fx = {
   booms: new Map(), // colour -> pixel explosion, filled by combat.js
   fit: () => 0.04,
   px: () => false, // replaced by render/pixelfx.js
+  // both replaced by render/art.js
+  art: () => {},
+  show: () => {},
 };

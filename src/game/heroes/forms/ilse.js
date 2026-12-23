@@ -5,10 +5,17 @@ import { audio } from '../../../core/audio.js';
 import { rand, TAU, hypot, angOf } from '../../../core/utils.js';
 import { C, hitCircle, hazard, zone, nearest, alive, gap, status, shoot } from '../../combat.js';
 import { T, w, col, face, bolt, pose, stun } from '../../kit.js';
+import { DEEP, flash, shot } from './ink.js';
 
 const S = Math.sin;
 const K = Math.cos;
-const TWIG = [0.2, 0.3, 0.12];
+const { wood: WOOD, ice: ICE } = DEEP;
+const BRIER = [0.3, 0.36, 0.13];
+const EARTH = [0.36, 0.3, 0.2];
+const CLOUD = [0.32, 0.42, 0.58];
+
+/** thorns out of the ground */
+const bramble = (x, z, size) => fx.art('thorns', x, 0, z, BRIER, size, 0, WOOD, rand() < 0.5, rand(0.8, 1.1));
 
 const hunter = {
   rate: [5, 2, 5, 2],
@@ -38,7 +45,8 @@ const hunter = {
         dmg: (n ? 44 : 31) * (two ? 0.75 : 1),
         r: 0.36,
         size: n ? 0.85 : 0.7,
-        style: 'streak',
+        style: 'none',
+        draw: shot('arrow', n ? 1.35 : 1.1, { deep: WOOD }),
         life: 0.62,
         pierce: 1 + (T(p).has('pierceA') ? 2 : 0),
         home: p.critB ? 5 : 0,
@@ -76,8 +84,9 @@ const hunter = {
     if (p.snares.length >= 3) p.snares.shift().kill = true;
     const go = (z) => {
       z.kill = z.gone = true;
-      fx.shards(z.x, z.z, 10, { r: R * 0.7, h: 1.3, w: 0.16, c: TWIG, d: 1.1, lean: -0.5 });
-      fx.wave(z.x, z.z, R, c, 0.25);
+      fx.art('quake', z.x, 0, z.z, EARTH, R, z.x, WOOD);
+      bramble(z.x, z.z, R * 0.85);
+      flash(z.x, z.z, c, R);
       audio.play('block', { x: z.x, z: z.z, v: 0.6, p: 1.3 });
       for (const e of G.enemies) {
         if (alive(e) && !e.ghost && gap(e, z.x, z.z) < R) {
@@ -97,7 +106,8 @@ const hunter = {
           dmg: 7,
           r: 0.25,
           size: 0.34,
-          style: 'streak',
+          style: 'none',
+          draw: shot('arrow', 0.6, { deep: WOOD }),
           life: 0.28,
           pc: 0.2,
           c,
@@ -114,22 +124,9 @@ const hunter = {
         every: 0.05,
 
         draw: (z, k, a) => {
-          fx.ring(z.x, z.z, 0.75, c, 0.9 * a, 0.16);
-          fx.ring(z.x, z.z, R, c, 0.28 * a, 0.04);
-          for (let i = 0; i < 6; i++) {
-            const q = (i / 6) * TAU;
-            fx.streak(
-              z.x + S(q) * 0.75,
-              0.2,
-              z.z + K(q) * 0.75,
-              -S(q) * 0.2,
-              0.35,
-              -K(q) * 0.2,
-              0.12,
-              C.white,
-              0.8 * a,
-            );
-          }
+          fx.ring(z.x, z.z, R, c, 0.3 * a, 0.04);
+          fx.ring(z.x, z.z, 0.35, c, 0.9 * a, 0.12);
+          fx.show('brier', z.x, 0.05, z.z, BRIER, 0.95, 0, z.t, a, WOOD);
         },
 
         tick: (z) => {
@@ -153,14 +150,15 @@ const hunter = {
     p.lunge(-9);
     fx.shake(0.35);
     const c = col(p, 'attack');
-    fx.wave(p.x + S(p.yaw), p.z + K(p.yaw), 2, c, 0.25);
+    fx.art('shove', p.x, 1, p.z, c, 3.2, p.yaw, WOOD);
+    flash(p.x + S(p.yaw), p.z + K(p.yaw), c, 2);
     let back = false;
     bolt(p, {
       sp: 34,
       dmg: 62,
       r: 0.65,
       size: 1.05,
-      style: 'streak',
+      style: 'none',
       life: 1.3,
       pierce: 99,
       home: 9,
@@ -175,7 +173,7 @@ const hunter = {
 
       // when nobody new is near it turns round for those it has already met, once
       draw: (q) => {
-        fx.burst({ n: 1, x: q.x, z: q.z, y: 1, c, sp: 0.4, up: 0.6, grav: 0, life: 0.35, size: 0.14, kind: 0 });
+        fx.show('arrow', q.x, q.y, q.z, c, 2, q.ang, q.t, 1, WOOD);
         if (!back && q.seen.size && q.t > 0.3 && !nearest(q.x, q.z, 9, q.seen)) {
           back = true;
           q.seen.clear();
@@ -194,8 +192,8 @@ const hunter = {
     const R = 3.7;
     audio.play('arrow', { v: 0.9, p: 0.7 });
     audio.play('slam', { x: t.x, z: t.z, v: 0.5, p: 1.3 });
-    fx.shards(t.x, t.z, 16, { r: R * 0.9, h: 1.7, w: 0.2, c: TWIG, d: D, lean: -0.6, fill: 1 });
-    fx.wave(t.x, t.z, R, c, 0.35);
+    fx.art('quake', t.x, 0, t.z, EARTH, R, 0, WOOD);
+    for (let i = 0; i < 6; i++) bramble(t.x + S(i * 1.05) * R * 0.6, t.z + K(i * 1.05) * R * 0.6, 1.2);
     zone({
       x: t.x,
       z: t.z,
@@ -205,13 +203,14 @@ const hunter = {
       every: 0.25,
 
       draw: (z, k, a) => {
-        fx.rune(z.x, z.z, R, c, 0.75 * a, 1, -0.4);
-        fx.ring(z.x, z.z, R, c, 0.7 * a, 0.07);
+        fx.show('brier', z.x, 0.05, z.z, BRIER, R, 0, z.t, a, WOOD);
+        fx.show('brier', z.x, 0.05, z.z, BRIER, R * 0.52, 1, z.t, a, WOOD, 1);
+        fx.ring(z.x, z.z, R * 1.04, c, 0.45 * a, 0.05);
         for (const e of G.enemies) if (alive(e) && gap(e, z.x, z.z) < R) e.snare = 0.2;
       },
 
       tick: (z) => {
-        fx.shards(z.x + rand(-2, 2), z.z + rand(-2, 2), 1, { r: 0.1, h: 1.4, w: 0.2, c: TWIG, d: 0.6, lean: 0.4 });
+        bramble(z.x + rand(-2.4, 2.4), z.z + rand(-2.4, 2.4), rand(0.9, 1.3));
         hitCircle(z.x, z.z, R, 19, 'special', { om: 1, pc: 0.4, soft: true, kb: 0, stag: 0.1 });
       },
     });
@@ -235,7 +234,8 @@ const hunter = {
         dmg: two ? 30 : 48,
         r: 0.5,
         size: 0.95,
-        style: 'streak',
+        style: 'none',
+        draw: shot('arrow', 1.6, { deep: WOOD }),
         life: 0.4,
         pierce: 2,
         kb: 16,
@@ -272,7 +272,8 @@ const hail = {
         dmg: (last ? 13 : 13.5) * (two ? (last ? 1.35 : 0.75) : 1),
         r: 0.28,
         size: last ? 0.5 : 0.38,
-        style: last ? 'blade' : 'streak',
+        style: 'none',
+        draw: shot('shard', last ? 0.95 : 0.75, { deep: ICE }),
         life: 0.55,
         pierce: T(p).has('pierceA') ? 2 : 0,
         home: p.critB ? 5 : 0,
@@ -316,8 +317,8 @@ const hail = {
           o: { kb: 4, pc: 0.6, soft: true, stag: 0.3 },
 
           fn: (h) => {
-            fx.shards(h.x, h.z, 4, { r: 0.4, h: 1.3 + i * 0.2, w: 0.24, c, d: 0.6, lean: 0.3 });
-            fx.burst({ n: 4, x: h.x, z: h.z, y: 0.4, c, sp: 4, up: 4, life: 0.35 });
+            fx.art('frost', h.x, 0, h.z, c, 1.05, i + j * 2, ICE, 0, 0.6);
+            fx.shards(h.x, h.z, 3, { r: 0.3, h: 1.2 + i * 0.2, w: 0.22, c, d: 0.55, lean: 0.3 });
             for (const e of G.enemies) if (alive(e) && gap(e, h.x, h.z) < 0.95) p.chillHit(e, 1);
           },
         });
@@ -336,8 +337,9 @@ const hail = {
     const c = col(p, 'attack');
     const burst = (q) => {
       audio.play('ice', { x: q.x, z: q.z, v: 0.8 });
-      fx.boom(q.x, q.z, 2.6, C.frost, 0.7);
-      fx.shards(q.x, q.z, 9, { r: 1, h: 1.6, w: 0.26, c: C.frost, d: 0.7, lean: 0.6 });
+      fx.art('frost', q.x, 0, q.z, C.frost, 2.8, q.ang, ICE);
+      fx.shards(q.x, q.z, 6, { r: 0.7, h: 1.6, w: 0.26, c: C.frost, d: 0.7, lean: 0.6 });
+      flash(q.x, q.z, C.frost, 2.6);
       for (const e of G.enemies) if (alive(e) && gap(e, q.x, q.z) < 2.6) p.chillHit(e, 3);
       hitCircle(q.x, q.z, 2.6, 58, 'attack', { om: 1, heavy: true, kb: 5, pc: 1.2 });
       for (let i = 0; i < 12; i++) {
@@ -350,7 +352,8 @@ const hail = {
           dmg: 15,
           r: 0.3,
           size: 0.46,
-          style: 'blade',
+          style: 'none',
+          draw: shot('shard', 0.7, { deep: ICE }),
           life: 0.36,
           pierce: 1,
           kb: 2,
@@ -365,7 +368,8 @@ const hail = {
       dmg: 44,
       r: 0.5,
       size: 1,
-      style: 'streak',
+      style: 'none',
+      draw: shot('shard', 1.7, { deep: ICE }),
       life: 0.45,
       kb: 4,
       om: 1,
@@ -392,6 +396,7 @@ const hail = {
     audio.play('ice', { x: t.x, z: t.z, v: 0.5, p: 0.7 });
     const c = col(p, 'special');
     const R = 2.9;
+    const fall = []; // [x, z, how far down]
     zone({
       x: t.x,
       z: t.z,
@@ -410,11 +415,22 @@ const hail = {
       },
 
       draw: (z, k, a) => {
-        fx.pool(z.x, z.z, R * 1.3, c, 0.45 * a);
-        fx.ring(z.x, z.z, R, c, 0.6 * a, 0.05);
-        for (let i = 0; i < 4; i++) {
-          const q = z.t * 0.8 + (i / 4) * TAU;
-          fx.glow(z.x + S(q) * 1.3, 5.4, z.z + K(q) * 1.3, 2.4, [0.3, 0.4, 0.55], 0.5 * a);
+        fx.pool(z.x, z.z, R * 1.3, c, 0.35 * a);
+        fx.show('gale', z.x, 0, z.z, c, R * 1.04, 0, z.t, a, ICE);
+        fx.show('gale', z.x, 1.6, z.z, c, R * 0.7, 2, z.t * 1.3, a * 0.9, ICE);
+        for (let i = 0; i < 3; i++) {
+          const q = z.t * 0.8 + (i / 3) * TAU;
+          fx.show('puff', z.x + S(q) * 1.1, 4.1, z.z + K(q) * 1.1, CLOUD, 1.7, 0, 0.3 + (i & 1) * 0.08, a, ICE, i & 1);
+        }
+        for (let i = fall.length - 1; i >= 0; i--) {
+          const f = fall[i];
+          f[2] += G.dt / 0.17;
+          if (f[2] < 1) {
+            fx.show('icicle', f[0], 4.4 * (1 - f[2]) + 0.1, f[1], c, 0.24, 0, z.t, 1, ICE);
+          } else {
+            fx.art('frost', f[0], 0, f[1], c, 0.95, f[0], ICE, 0, 0.5);
+            fall.splice(i, 1);
+          }
         }
       },
 
@@ -423,8 +439,7 @@ const hail = {
         const d = Math.sqrt(rand()) * R * 0.8;
         const x = z.x + S(q) * d;
         const y = z.z + K(q) * d;
-        fx.bolt(x + 0.4, 5.5, y, x, 0.2, y, c, 0.16, 0.5, 3);
-        fx.px('snow', x, 0.1, y, C.frost, 0.022);
+        fall.push([x, y, 0]);
         audio.play('hit2', { x, z: y, v: 0.25, p: 1.5 });
         hitCircle(z.x, z.z, R, 14, 'special', { om: 1, pc: 0.35, soft: true, kb: 0, stag: 0.1 });
         for (const e of G.enemies) if (alive(e) && rand() < 0.35 && gap(e, z.x, z.z) < R) p.chillHit(e, 1);
@@ -439,8 +454,9 @@ const hail = {
     pose(p, this.loose, 60);
     const x = p.x - S(p.dashA ?? p.yaw) * 2;
     const z = p.z - K(p.dashA ?? p.yaw) * 2;
-    fx.boom(x, z, 2.5, C.frost, 0.5);
-    fx.shards(x, z, 8, { r: 1.3, h: 1, w: 0.22, c: C.frost, d: 0.7, lean: 0.5 });
+    fx.art('frost', x, 0, z, C.frost, 2.6, p.yaw, ICE);
+    fx.shards(x, z, 5, { r: 0.9, h: 1, w: 0.22, c: C.frost, d: 0.6, lean: 0.5 });
+    flash(x, z, C.frost, 2.5);
     audio.play('ice', { v: 0.6, p: 1.2 });
     for (const e of G.enemies) if (alive(e) && gap(e, x, z) < 2.5) p.chillHit(e, 2);
     hitCircle(x, z, 2.5, 26, 'attack', { kb: 5, pc: 0.8 });
@@ -455,7 +471,8 @@ const hail = {
         dmg: 12,
         r: 0.3,
         size: 0.45,
-        style: 'blade',
+        style: 'none',
+        draw: shot('shard', 0.85, { deep: ICE }),
         life: 0.45,
         kb: 3,
         pc: 0.4,

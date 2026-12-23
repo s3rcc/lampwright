@@ -6,10 +6,42 @@ import { audio } from '../../../core/audio.js';
 import { TAU } from '../../../core/utils.js';
 import { C, hitCircle, damageEnemy, zone, alive, gap } from '../../combat.js';
 import { T, w, col, face, swing, bolt, pose, both, low, gain, draw, stun } from '../../kit.js';
-import { breaks, hooked, roll, splash, thrust } from '../nerys.js';
+import { breaks, hooked, roll, thrust } from '../nerys.js';
+import { DEEP, cord, flash, fling, shot } from './ink.js';
 
 const S = Math.sin;
 const K = Math.cos;
+const { sea: SEA, ice: ICE, rust: RUST } = DEEP;
+const WATER = [0.1, 0.4, 0.95];
+/** water is blue, whatever the pike is made of, until a gift colours it */
+const wet = (p, slot) => p.slotCol[slot] || WATER;
+const HEMP = [0.55, 0.42, 0.24];
+const TAR = [0.13, 0.07, 0.03];
+const PALE = [0.55, 0.72, 1];
+
+/** water thrown up where something went in */
+const splash = (x, z, c, k = 1) => {
+  fx.art('gush', x, 0, z, c, 0.75 * k, 0, SEA);
+  fx.art('toll', x, 0, z, c, 1.7 * k, 0, SEA);
+};
+
+/** a wave with a face and a crown of foam. o: as roll() takes it */
+const wave = (x, z, o) =>
+  roll(x, z, {
+    ...o,
+
+    draw: (q, t) => {
+      const a = Math.min(1, t * 8) * Math.min(1, (1 - t) * 5);
+      // it is long, not tall: more of them side by side rather than one bigger
+      const n = Math.max(1, Math.round(o.half / 1.5));
+      const w = o.half / n;
+      for (let i = 0; i < n; i++) {
+        const l = (i * 2 - n + 1) * w;
+        fx.show('crest', q.x + K(o.a) * l, 0, q.z - S(o.a) * l, o.c, w * 1.18, o.a, q.t + i * 0.17, a, SEA, i & 1);
+      }
+      fx.lamp(q.x, 1.4, q.z, o.c, 5, a);
+    },
+  });
 const THROWN = (r) => {
   r.set('torso', 0.45, 0.55, 0);
   r.set('armR', -1.5, 0, 0.2);
@@ -25,26 +57,26 @@ const THROWN = (r) => {
 /** with Breakers, the end of a combo sends a low wave out */
 const foam = (p) => {
   if (!T(p).has('foam')) return;
-  roll(p.x + S(p.yaw), p.z + K(p.yaw), {
+  wave(p.x + S(p.yaw), p.z + K(p.yaw), {
     a: p.yaw,
     half: 1.7,
     L: 6.5,
     v: 17,
     dmg: 46,
     kb: 7,
-    c: col(p, 'attack'),
+    c: wet(p, 'attack'),
     p: 1.2,
   });
 };
 
 /** the last and largest wave of a Spring Tide, for those who go Right Through */
 const breaksOn = (p, c) =>
-  roll(p.x + S(p.yaw), p.z + K(p.yaw), { a: p.yaw, half: 3.4, L: 9, v: 20, dmg: 60, src: 'attack', om: 1, c });
+  wave(p.x + S(p.yaw), p.z + K(p.yaw), { a: p.yaw, half: 3.4, L: 9, v: 20, dmg: 60, src: 'attack', om: 1, c });
 
-const cable = (p, q, c) => {
-  fx.beam(p.x, 1.1, p.z, q.x, 1, q.z, 0.09, c, 0.8);
-  fx.beam(p.x, 1.1, p.z, q.x, 1, q.z, 0.035, C.white, 0.8);
-};
+const cable = (p, q) => cord('rope', p, q, HEMP, TAR);
+const line = (x, z, X, Z) => cord('rope', { x, z }, { x: X, z: Z }, HEMP, TAR);
+/** the iron itself, and the rope behind it */
+const iron = (p, size) => shot('iron', size, { deep: RUST, also: (q) => cable(p, q) });
 
 const whaler = {
   rate: [5, 2, 5, 2],
@@ -61,7 +93,7 @@ const whaler = {
       face(p);
       pose(p, low(both(-0.3, -1.6, 1.62, 0.5, 0.2), 0.14), 64);
       p.lunge(10);
-      thrust(p, { len: 4.7, dmg: 54, heavy: true, kb: 3, w: 0.75, p: 1, pc: 1.3 });
+      thrust(p, { len: 4.7, dmg: 54, heavy: true, kb: 3, p: 1, pc: 1.3, art: 'lance', deep: RUST });
       yield* w(p, 0.2);
       return;
     }
@@ -71,11 +103,21 @@ const whaler = {
     p.lunge(-6);
     const c = col(p, 'attack');
     audio.play('heavy', { v: 0.7, p: 1.1 });
-    swing(p, { dmg: 60, arc: 1.5, r: 4.7, r0: 1.4, dir: -1, kb: -15, heavy: true, pc: 1.4, d: 0.26, v: 0 });
-    for (const s of [-1, 1]) {
-      const a = p.yaw + 0.3 * s;
-      fx.streak(p.x + S(a) * 3, 1, p.z + K(a) * 3, -S(a) * 1.4, 0, -K(a) * 1.4, 0.35, c, 1.3);
-    }
+    swing(p, {
+      dmg: 60,
+      arc: 1.5,
+      r: 4.7,
+      r0: 1.4,
+      dir: -1,
+      kb: -15,
+      heavy: true,
+      pc: 1.4,
+      v: 0,
+      art: 'reap',
+      deep: RUST,
+    });
+    // the barbs, torn back toward her
+    fx.art('jab', p.x + S(p.yaw) * 4.4, 1.1, p.z + K(p.yaw) * 4.4, c, 3.6, p.yaw + Math.PI, RUST);
     foam(p);
     yield* w(p, 0.3);
   },
@@ -98,14 +140,14 @@ const whaler = {
         dmg: off ? 20 : 44,
         r: 0.42,
         size: off ? 0.45 : 0.75,
-        style: 'blade',
+        style: 'none',
         life: 0.29 * (1 + p.st.reach),
         pierce: off ? 0 : 3,
         kb: 0,
         pc: off ? 0.4 : 1,
         soft: false,
         snd: 'hitH',
-        draw: (q) => cable(p, q, c),
+        draw: iron(p, off ? 0.75 : 1.15),
         onHit: off ? null : (e) => stuck.push(e),
       });
     }
@@ -114,7 +156,7 @@ const whaler = {
       k += G.dt * p.aspd;
       for (const e of stuck) {
         if (!alive(e)) continue;
-        cable(p, e, c);
+        cable(p, e);
         e.stagger = Math.max(e.stagger || 0, 0.15);
       }
       yield;
@@ -127,7 +169,7 @@ const whaler = {
     }
     for (const e of l) {
       damageEnemy(e, 26, 'special', { heavy: true, kb: 0, pc: 0.4 });
-      if (alive(e)) hooked(p, e, c);
+      if (alive(e)) hooked(p, e, c, line);
     }
     yield* w(p, 0.18);
   },
@@ -141,7 +183,7 @@ const whaler = {
     const x = (t.x - p.x) / 0.34;
     const z = (t.z - p.z) / 0.34;
     pose(p, both(0, -2.9, 0.6, -0.3), 40);
-    splash(p.x, p.z, c, 1.3);
+    splash(p.x, p.z, wet(p, 'attack'), 1.3);
     audio.play('water', { v: 0.8, p: 0.7 });
     p.inv = Math.max(p.inv, 0.5);
     let k = 0;
@@ -158,14 +200,18 @@ const whaler = {
     p.leap = 0;
     p.kx = p.kz = 0;
     pose(p, low(both(0, -0.9, 1.4, 0.75), 0.24), 60);
-    fx.boom(p.x, p.z, 3.3, c, 1);
-    fx.px('splash', p.x, 0.05, p.z, c, fx.fit('splash', 3.3));
-    splash(p.x, p.z, c, 2.2);
+    fx.art('gush', p.x, 0, p.z, wet(p, 'attack'), 2.1, 0, SEA);
+    fx.art('toll', p.x, 0, p.z, wet(p, 'attack'), 3.7, 0, SEA);
+    for (let i = 0; i < 5; i++) {
+      const a = p.yaw + (i / 5) * TAU + 0.6;
+      fx.art('gush', p.x + S(a) * 2.2, 0, p.z + K(a) * 2.2, wet(p, 'attack'), 0.8, 0, SEA, i & 1, 0.55);
+    }
+    flash(p.x, p.z, c, 3.3);
     audio.play('slam', { v: 1, p: 0.8 });
     fx.shake(0.6);
     fx.punch(1.6);
     hitCircle(p.x, p.z, 3.3, 122 * m, 'attack', { om: 1, heavy: true, kb: 13, pc: 2.2, stag: 0.5 });
-    if (m > 1) roll(p.x, p.z, { a: p.yaw, half: 2.4, L: 6, v: 19, dmg: 60, om: 1, c });
+    if (m > 1) wave(p.x, p.z, { a: p.yaw, half: 2.4, L: 6, v: 19, dmg: 60, om: 1, c: wet(p, 'attack') });
     yield* w(p, 0.3);
   },
 
@@ -187,7 +233,7 @@ const whaler = {
         dmg: 38,
         r: 0.5,
         size: 0.7,
-        style: 'blade',
+        style: 'none',
         life: 0.3,
         pierce: 99,
         kb: 2,
@@ -195,7 +241,7 @@ const whaler = {
         pc: 0.8,
         soft: false,
         snd: 'hitH',
-        draw: (q) => cable(p, q, c),
+        draw: iron(p, 1.05),
         onHit: (e) => got.add(e),
       });
       yield* w(p, 0.035);
@@ -209,7 +255,7 @@ const whaler = {
       damageEnemy(e, 42, 'special', { om: 1, heavy: true, kb: 0, pc: 0.5 });
       if (!alive(e) || (e.boss && flown)) continue;
       flown ||= !!e.boss;
-      hooked(p, e, c);
+      hooked(p, e, c, line);
     }
     audio.play('heavy', { v: 0.8, p: 1.1 });
     fx.shake(0.4);
@@ -224,8 +270,8 @@ const whaler = {
     const c = col(p, 'attack');
     const x = p.x + S(p.yaw) * 2.8;
     const z = p.z + K(p.yaw) * 2.8;
-    fx.bolt(p.x, 2.4, p.z, x, 0.2, z, c, 0.2, 0.8, 3);
-    splash(x, z, c, 1.4);
+    fling('lance', p.x, 2.4, p.z, x, 0.2, z, c, RUST);
+    splash(x, z, wet(p, 'attack'), 1.25);
     audio.play('slam', { v: 0.6, p: 1.2 });
     hitCircle(x, z, 2, 48, 'attack', { heavy: true, kb: 9, pc: 1.2 });
     yield* w(p, 0.24);
@@ -255,8 +301,9 @@ const moon = {
         dir: s,
         kb: 3,
         pc: 0.8,
-        d: 0.24,
-        tilt: 0.2 * s,
+        art: 'tide',
+        c: wet(p, 'attack'),
+        deep: SEA,
         p: 1.15 + n * 0.05,
       });
       yield* w(p, 0.13);
@@ -264,7 +311,20 @@ const moon = {
     }
     if (n === 3) {
       pose(p, both(0.4, -1.5, 1.5, 0.1), 40);
-      swing(p, { dmg: 34, arc: TAU, r: 3.9, r0: 1.5, dir: 1, kb: 5, pc: 1, d: 0.3, snd: 'swing2', p: 0.95 });
+      swing(p, {
+        dmg: 34,
+        arc: TAU,
+        r: 3.9,
+        r0: 1.5,
+        dir: 1,
+        kb: 5,
+        pc: 1,
+        snd: 'swing2',
+        p: 0.95,
+        art: 'tideround',
+        c: wet(p, 'attack'),
+        deep: SEA,
+      });
       let k = 0;
       while (k < 0.24) {
         k += G.dt * p.aspd;
@@ -279,7 +339,7 @@ const moon = {
     face(p);
     pose(p, low(both(-0.4, -1.6, 1.62, 0.45, 0.2), 0.12), 64);
     p.lunge(8);
-    thrust(p, { len: 4.6, dmg: 46, heavy: true, kb: 9, w: 0.7, p: 1.15, pc: 1.1 });
+    thrust(p, { len: 4.6, dmg: 46, heavy: true, kb: 9, p: 1.15, pc: 1.1, art: 'lance', c: PALE, deep: SEA });
     foam(p);
     yield* w(p, 0.24);
   },
@@ -287,7 +347,7 @@ const moon = {
   /** once around on the end of the rope, and everything comes in with it */
   *special(p) {
     face(p);
-    const c = col(p, 'special');
+    const c = wet(p, 'special');
     const n = T(p).has('barbs') ? 3 : 1;
     pose(p, both(0.2, -1.9, 1.5, 0), 40);
     audio.play('throw', { v: 0.7, p: 1 });
@@ -335,22 +395,11 @@ const moon = {
           const R = (i ? 2.6 : 4) * (1 + p.st.reach);
           const a = (z.a || p.yaw) + (i ? i * 2.1 : 0);
           const q = { x: p.x + S(a) * R, z: p.z + K(a) * R };
-          cable(p, q, c);
-          fx.slash({
-            x: p.x,
-            z: p.z,
-            ang: a - 0.5,
-            arc: 1.1,
-            r0: R - 0.9,
-            r1: R + 0.5,
-            c,
-            d: 0.12,
-            dir: 1,
-            follow: p,
-            a: 1.2,
-          });
-          fx.orb(q.x, 1, q.z, 0.6, C.white, 1.2);
+          cable(p, q);
+          fx.show('sickle', q.x, 1, q.z, c, 1.25, a + Math.PI / 2 - z.t * 22, z.t, 1, SEA);
+          if (!z.drawn) fx.art('tideround', p.x, 0.8, p.z, c, R + 0.5, a, SEA, 1, 0.5, p);
         }
+        z.drawn = true;
       },
     });
     let k = 0;
@@ -367,7 +416,7 @@ const moon = {
   /** three waves, and each is taller than the one before */
   *omAttack(p) {
     const m = T(p).has('through') ? 1.4 : 1;
-    const c = col(p, 'attack');
+    const c = wet(p, 'attack');
     for (let i = 0; i < 3; i++) {
       const s = i % 2 ? 1 : -1;
       face(p);
@@ -376,7 +425,7 @@ const moon = {
       pose(p, both(1.4 * s, -1.45, 1.5, 0.25), 50);
       p.lunge(-3);
       audio.play('water', { v: 0.6 + i * 0.1, p: 1.2 - i * 0.12 });
-      roll(p.x + S(p.yaw) * 0.6, p.z + K(p.yaw) * 0.6, {
+      wave(p.x + S(p.yaw) * 0.6, p.z + K(p.yaw) * 0.6, {
         a: p.yaw,
         half: 1.5 + i * 0.7,
         L: 7 + i,
@@ -404,7 +453,7 @@ const moon = {
     face(p);
     pose(p, both(0, -2.9, 0.5, -0.2), 34);
     const t = p.aimPoint(9);
-    const c = col(p, 'special');
+    const c = wet(p, 'special');
     const R = 4;
     audio.play('water', { x: t.x, z: t.z, v: 0.9, p: 0.6 });
     zone({
@@ -417,12 +466,10 @@ const moon = {
 
       draw: (z, k, a) => {
         draw(z.x, z.z, R + 1, 34 * G.dt);
-        fx.rune(z.x, z.z, R, c, 0.9 * a, 1, -3.5);
-        fx.rune(z.x, z.z, R * 0.55, C.white, 0.6 * a, 1, -6);
-        fx.pool(z.x, z.z, R * 1.2, c, 0.6 * a);
-        fx.orb(z.x, 0.4 + k * 1.6, z.z, 0.8 + k * 0.7, C.white, 1.3 * a);
-        fx.lamp(z.x, 1.5, z.z, c, R * 2, 1.8 * a);
-        fx.burst({ n: 1, x: z.x, z: z.z, y: 0.1, rad: R * 0.8, c, sp: 1.5, up: 3, grav: 9, life: 0.5, size: 0.12 });
+        fx.show('whirl', z.x, 0, z.z, c, R, 0, z.t, a, SEA);
+        // the moon, coming up out of it
+        fx.show('orb', z.x, 0.3 + k * 1.7, z.z, PALE, 0.7 + k * 0.5, 0, z.t, a, DEEP.moon);
+        fx.lamp(z.x, 1.5, z.z, c, R * 2, 1.4 * a);
       },
 
       tick: (z) => {
@@ -430,9 +477,9 @@ const moon = {
       },
 
       end: (z) => {
-        fx.boom(z.x, z.z, R, C.frost, 1);
-        fx.shards(z.x, z.z, 14, { r: R * 0.7, h: 1.9, w: 0.3, c: C.frost, d: 0.8, lean: 0.5 });
-        splash(z.x, z.z, c, 2);
+        fx.art('frost', z.x, 0, z.z, C.frost, R * 1.1, 0.4, ICE);
+        fx.shards(z.x, z.z, 7, { r: R * 0.45, h: 1.8, w: 0.3, c: C.frost, d: 0.8, lean: 0.5 });
+        flash(z.x, z.z, C.frost, R);
         audio.play('ice', { x: z.x, z: z.z, v: 0.9, p: 0.8 });
         fx.shake(0.5);
         for (const e of G.enemies) if (alive(e) && gap(e, z.x, z.z) < R) p.chillHit(e, 4);
@@ -448,8 +495,21 @@ const moon = {
     pose(p, both(-1.4, -1.3, 1.3, 0.1), 54);
     yield* w(p, 0.03);
     pose(p, both(1.4, -1.45, 1.5, 0.25), 50);
-    swing(p, { dmg: 38, arc: 3.3, r: 4.1, r0: 1.3, dir: 1, kb: 6, heavy: true, pc: 1.1, d: 0.28, snd: 'swing2' });
-    splash(p.x + S(p.yaw) * 3, p.z + K(p.yaw) * 3, col(p, 'attack'), 0.8);
+    swing(p, {
+      dmg: 38,
+      arc: 3.3,
+      r: 4.1,
+      r0: 1.3,
+      dir: 1,
+      kb: 6,
+      heavy: true,
+      pc: 1.1,
+      snd: 'swing2',
+      art: 'tideround',
+      c: wet(p, 'attack'),
+      deep: SEA,
+    });
+    splash(p.x + S(p.yaw) * 3, p.z + K(p.yaw) * 3, wet(p, 'attack'), 0.8);
     for (const e of G.enemies) if (alive(e) && gap(e, p.x, p.z) < 4) p.chillHit(e, 1);
     yield* w(p, 0.22);
   },
