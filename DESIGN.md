@@ -11,13 +11,13 @@ the world, characters, names, art and music are original.
 The Sun did not set. It was *drowned*. Orrhal, the Tide King, dragged it into the Underdeep,
 and every star that dived after it went dark.
 
-You are **Maren, the last Lampwright**. Your lantern can still hold a spark, and the fallen
+You are one of **six Lampwrights**, Maren first among them. Your lantern can still hold a spark, and the fallen
 stars will lend you theirs. Go down through three drowned realms, reach the King, and relight the Sun.
 When you die, your lantern gutters and you wake in the **Lamphouse**, a little warmer than before.
 
 **Pillars**
 1. *Every press answers instantly.* Dash cancels everything; inputs are buffered; hits have weight.
-2. *Every run is a different build.* Weapon x form x temperings x stars x duos.
+2. *Every run is a different build.* Hero x aspect x Techniques x Calling x stars x duos.
 3. *Light against dark.* Danger, power and reward are always the brightest thing on screen.
 
 ---
@@ -25,7 +25,7 @@ When you die, your lantern gutters and you wake in the **Lamphouse**, a little w
 ## 2. Core loop
 
 ```
-Lamphouse (hub) -> pick weapon, form, constellations, relic, vows, difficulty
+Lamphouse (hub) -> pick a hero and aspect, constellations, relic, vows, difficulty
    -> 3 realms x 8 generated chambers:  fight -> coins, Wicks, reward -> choose the next door by its reward
       -> realm guardian (boss) -> next realm -> Tide King
    -> death or victory -> spend Ash and Starshards -> again
@@ -40,7 +40,7 @@ Lamphouse (hub) -> pick weapon, form, constellations, relic, vows, difficulty
 | 7 | Respite: shop + healing spring |
 | 8 | Boss |
 
-**Door rewards:** Kindling (a named star), Tempering (weapon mod), Stardust (level up a Kindling),
+**Door rewards:** Kindling (a named star), Technique (changes one of your moves), Stardust (level up a Kindling),
 Heartwick (+max life), Lumen Vial (+max Lumen), Glints (gold), Ash / Starshard (permanent).
 
 ---
@@ -62,15 +62,15 @@ Heartwick (+max life), Lumen Vial (+max Lumen), Glints (gold), Ash / Starshard (
 
 ## 4. Combat model
 
-- **Life** 100. No natural regeneration. **Second Wick** revives once per charge.
-- **Lumen** 60. Ω moves spend it; it refills slowly, faster once out of combat.
+- **Life** 80 to 140 by hero. No natural regeneration. **Second Wick** revives once per charge.
+- **Lumen** 50 to 80 by hero. Ω moves spend it; it refills slowly, faster once out of combat.
 - **Dash**: 0.20 s with invulnerability, cancels any action. Sprint while held.
 - **Ω moves**: hold to channel. Movement slows, a ring fills, release at full to unleash.
-- **Nova**: charges from damage dealt. Four variants found during a run.
+- **Nova**: charges from damage dealt. Each hero has two of their own.
 - **Armour** (gold bar) prevents stagger until broken. Bosses never stagger, they have phases.
-- **Backstab** and **wall slam** give bonus damage.
+- **Backstab** gives bonus damage. **Wall slam** hits for 18 and stuns for 0.6 s.
 
-**Damage order:** base x (1 + sum of additive bonuses) x weapon form x crit x vulnerability x armour / vow modifiers.
+**Damage order:** base x (1 + sum of additive bonuses) x aspect x crit x vulnerability x armour / vow modifiers.
 All sources flow through one function (`damageEnemy`) so every blessing hooks one place.
 
 **Feel budget per hit:** hit-stop 30-90 ms, white flash, directional sparks, camera kick, layered sound, damage number,
@@ -78,18 +78,33 @@ knockback. Crits and kills scale each.
 
 ---
 
-## 5. Weapons (6 weapons x 3 forms, 5 temperings each)
+## 5. The six Lampwrights (one hero, one weapon)
 
-| Weapon | Identity | Attack | Special | Ω Attack | Ω Special |
-|---|---|---|---|---|---|
-| **Wickstaff** | Mid-range all-rounder | 3-hit, last fires a bolt | Exploding orb | Piercing beam | Sun orb, huge blast |
-| **Twin Snuffers** | Fast assassin | 5-hit flurry | Knife fan | Blink through foes | Homing knife ring |
-| **Gloamcleaver** | Slow heavy | 3 swings, slam | Guarding spin | Whirlwind | Rupture line |
-| **Sunstring** | Ranged precision | Quick arrows | Cone volley | Full-draw pierce shot | Arrow rain |
-| **Chain Censers** | Wide sweeps, burning ground | Long arcs | Boomerang censer | Orbiting censers | Pillar row |
-| **Furnace Fists** | Point-blank pressure | 5 punches | Rising uppercut | Hundred blows | Rocket fists |
+A hero and a weapon are one thing. Nobody can carry another's weapon; choosing how to fight means choosing who goes down.
 
-**Forms** change stats and one rule each. **Temperings** change how a move works, not only its numbers.
+| Hero | Weapon | Life / Lumen / Speed | Trait (the gauge above the life bar) | Attack | Special | Cast | Dash |
+|---|---|---|---|---|---|---|---|
+| **Maren**, the Last Lampwright | Wickstaff | 100 / 60 / 6.9 | *Pilot Light*: Special, Cast and Ω light flames, the third Attack looses them | Sweep and Bolt | Lantern Orb | Thrown Lantern | Lamp-step |
+| **Sorrel**, the Candle Thief | Twin Snuffers | 80 / 50 / 7.6 | *Shade*: crits and hits from behind fill it, full means unseen and every hit a crit | Flurry | Fan of Knives | Smoke Lantern | Slip (two blinks) |
+| **Bram**, the Gravedigger | Gloamcleaver | 140 / 50 / 6.3 | *Grudge*: being hurt and blocking store it, the slam and Ω spend it | Sweep and Slam | Turning Guard | Grave Marker | Shoulder |
+| **Ilse**, the Winter Archer | Sunstring | 85 / 60 / 7.1 | *Focus*: far hits add damage, being hurt breaks it | Three Arrows | Cone Volley | Hunting Post | Vault |
+| **Odo**, the Drowned Cantor | Chain Censers | 105 / 80 / 6.5 | *Incense*: hits fill it, full begins the Rite | Four Wide Arcs | Boomerang Censer | Hanging Censer | Drift |
+| **Tove**, the Stoker | Furnace Fists | 115 / 50 / 7.2 | *Heat*: hits build speed, then an overheat that burns | Relentless | Uppercut | Pressure Boiler | Boiler Kick |
+
+Every hero also owns three Ω moves, a dash attack and two Novas. Maren and Sorrel are awake from the start; the others cost Ash.
+
+**What belongs to a hero, and lives in one file** (`src/game/heroes/<id>.js`): base stats, trait, moves, 2 Novas, 3 Aspects, 8 Techniques, 9 Mastery nodes, 2 Callings. `src/game/kit.js` holds the helpers they share, `src/game/heroes.js` the registry and the upgrade of old saves.
+
+| Layer | Lasts | What it does |
+|---|---|---|
+| **Aspect** (3) | for good, Starshards | another make of the same weapon: a few stats and one rule |
+| **Mastery** (3 branches of 3) | for good, Ash | improves the hero; the third node of one branch wakes the second Nova |
+| **Technique** (8) | one run | changes how a move works, not only its number |
+| **Calling** (2) | one run | who this hero becomes, see 7d |
+
+**Movement is part of the kit.** `MOTION` in `src/models/player.js` gives every hero a stance, idle, walk, dash, cast, Nova and death of their own.
+
+**Balance check:** `tests/power.mjs` has the bot fight a boss with each hero. Aim: no hero takes more than twice as long as the quickest.
 
 ---
 
@@ -206,15 +221,15 @@ About half of eligible doors carry an **omen**, a harder chamber that pays more:
 - **Glints** fall out of foes as coins and fly to the hero. Spent with Old Wherry, the ferryman.
 - **Blaze:** quick kills in a row raise a multiplier on Glints (steps at 6, 14, 26 and 45).
 - **Wicks (levels):** each gives a choice of 3 Sparks from 18, in 4 rarities.
-- **Paths:** at Wick 3 choose Keeper (defence), Reaver (speed and kills) or Stargazer (Ω and Nova). Lessons at 6, 9 and 15, capstone at 12.
+- **Callings:** at Wick 3 choose one of the hero's two, 12 in all. Lessons at 6, 9 and 15 (two of your own Calling, one from a shared set), capstone at 12. Sparks that suit the Calling come up more often.
 - **Kindling flare:** 9% chance that an offered blessing rises one rarity.
 
 ---
 
 ## 8. Permanent progression
 
-- **Ash** (every chamber): weapons and constellation cards.
-- **Starshards** (minibosses, bosses): weapon forms and card capacity.
+- **Ash** (every chamber): waking heroes, Mastery and constellation cards.
+- **Starshards** (minibosses, bosses): Aspects and card capacity.
 - **Constellations**: 14 cards, equip within a capacity limit.
 - **Relics**: 10 trinkets, one per run (7 of them call a chosen star first).
 - **Vows of Dusk**: 8 difficulty modifiers, each adding 10% Ash per rank.
@@ -229,9 +244,9 @@ Drawn by hand in `src/world/isle.js`, one walkable island in eight named places.
 | Place | Level | What is there |
 |---|---|---|
 | Lamp Court | middle | the Great Lamp, the Descent, the Errand Board |
-| Library, Smithy | upper, left and right | the Ledger and Quill; the Armoury and Hobb |
+| Library, Smithy | upper, left and right | the Ledger and Quill; the heroes' house and Hobb |
 | Observatory | top | the Orrery and Selka |
-| Quiet Garden, Yard | lower, left and right | the Vow Altar and Fen; the Nova Brazier, straw partners and Tamsin |
+| Quiet Garden, Yard | lower, left and right | the Vow Altar and Fen; the Mastery brazier, straw partners and Tamsin |
 | Harbour | lowest, front | the ferry and Old Wherry |
 | Ninefold Spire | across a chained bridge, two terraces up | Cresset and the door |
 
@@ -279,7 +294,7 @@ One material means one kind of thing, and every piece is lit from the upper left
 |---|---|
 | Leather board, iron edge, gilt filigree corners | Every panel |
 | Torn parchment, dark ink | Anything you read or choose |
-| Tarot card, crimson and gilt | Anything you choose between: Kindlings, Sparks, Paths, temperings, trades |
+| Tarot card, crimson and gilt | Anything you choose between: Kindlings, Sparks, Callings, Techniques, trades |
 | Wax seal | Rarity, by colour, with the word beside it |
 | Forged mounts and rings | Life, Lumen, Wick, Nova, Cast, afflictions, touch buttons |
 | Scroll | "Press E" prompts |
@@ -310,7 +325,7 @@ Nine characters stand in the world (`src/models/folk.js` and `folk2.js` for the 
 | Who | Where you meet them | What they do |
 |---|---|---|
 | Old Wherry, ferryman | the shop, sitting in his boat | sells |
-| Hobb, smith | Wanderer chamber | tempers, or lets you rest |
+| Hobb, smith | Wanderer chamber | teaches a Technique, or lets you rest |
 | Selka, astronomer | Wanderer chamber | star bargains |
 | Pip, a moth in a jar | Wanderer chamber | odd bargains |
 | The Other Lampwright | Wanderer chamber | you, if you had stopped |
@@ -347,7 +362,7 @@ The game owns the screen (`src/ui/touch.css`, all of it under `.touch`; the logi
 PixelFX is the look of every hit, blast, death and heal. Follow its own guide, `node_modules/pixelfx/skills/pixelfx/SKILL.md`: use the ready-made effect, stand it on its origin, keep hard pixels, recolour through the tint. Do not swap these for another style. The art is drawn from the side and the camera looks down, so `SEAT` in `src/render/pixelfx.js` puts the middle of each blast on its floor spot, `fx.fit(name, radius)` sizes it to the area it really hits, and the half below the floor line is sorted as if it lay on the floor. Fix a misplaced effect there, not in the art.
 
 ### Reading a menu without reading
-Picture first, number second, sentence last. Every icon is forged in colour by `tools/icon-forge.js` (`npm run bake:icons`); every weapon form, foe, boss and character is a photograph of its real model (`npm run bake:portraits`). Run both again after changing a model or an icon.
+Picture first, number second, sentence last. Every icon is forged in colour by `tools/icon-forge.js` (`npm run bake:icons`); every hero, aspect, foe, boss and character is a photograph of its real model (`npm run bake:portraits`). Run both again after changing a model or an icon.
 
 - The five Lamphouse stations share one frame (`src/ui/menus.js`): a ribbon to walk between them (Q and E, or the bumpers), one line that says what the place is for, pictures to choose from, and one spot that explains whatever you point at.
 - Effects are chips read from the upgrade's own `st()`, so a menu can never disagree with the game. Green helps, red costs, gold is chosen.
@@ -423,9 +438,9 @@ src/audio   the list of tracks and effect takes (the sound itself is in public/a
 src/render  renderer + post, materials, geometry builder, rig, effects
 src/models  player, enemies, bosses, props
 src/world   realms, themes, field (height, collision, routes), map generator, arena
-src/game    player, weapons, blessings, combat, enemies, bosses, run, hub, meta,
+src/game    player, kit, heroes/ (one file each), blessings, combat, enemies, bosses, run, hub, meta,
             rules (ranks, difficulty, omens), afflict, setpieces, growth
-src/ui      HUD, menus, icons, portraits (style.css = layout, skin.css = materials, stations.css = stations and shared parts, cards.css = tarot cards, signposts, speech and the trade panel, touch.css = everything about phones)
+src/ui      HUD, menus, icons, portraits (style.css = layout, skin.css = materials, heroes.css = the hero pages, stations.css = stations and shared parts, cards.css = tarot cards, signposts, speech and the trade panel, touch.css = everything about phones)
 tools       ui-forge.js draws the interface art; `npm run bake:ui` writes src/assets/ui; bake:arcana, bake:icons and bake:portraits write their folders
             (needs the dev server on port 5199)
 ```

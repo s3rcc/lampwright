@@ -19,15 +19,15 @@ import { rgb, rand, chance, hypot, damp, clamp } from '../core/utils.js';
 const HOT = rgb(0xff6a24), WARM = rgb(0xffb45a), BLUE = rgb(0x9ab8ff), RED = rgb(0xff3a2a);
 /** label, what it is for, colour, icon over it, map mark, height of the icon and of the name */
 const DO = {
-  gate: ['The Descent', 'Choose how dark the night is', 0xffd060, 'gate', 'gate', 4.6, 5.2, () => G.ui.descend((k) => startRun(k))], armoury: ['The Armoury', 'Choose a weapon and its form', 0xff9a5a, 'attack', 'armoury', 3.2, 3.8, () => G.ui.armoury()], cards: ['The Orrery', 'Set constellations with Ash', 0x9ab8ff, 'dust', 'orrery', 4.6, 5.2, () => G.ui.cards()],
-  vows: ['The Vow Altar', 'Relics, and harder nights', 0xff5a6a, 'elite', 'vow', 3.2, 3.8, () => G.ui.vows()], novas: ['The Nova Brazier', 'Choose your Nova', 0xffb040, 'nova', 'brazier', 3.3, 3.9, () => G.ui.novas()], ledger: ['The Ledger', 'Foes by rank, Deeds and records', 0xb8f060, 'event', 'ledger', 3.4, 4, () => G.ui.ledger()],
+  gate: ['The Descent', 'Choose how dark the night is', 0xffd060, 'gate', 'gate', 4.6, 5.2, () => G.ui.descend((k) => startRun(k))], armoury: ['The Armoury', 'Choose who goes down tonight', 0xff9a5a, 'attack', 'armoury', 3.2, 3.8, () => G.ui.armoury()], cards: ['The Orrery', 'Set constellations with Ash', 0x9ab8ff, 'dust', 'orrery', 4.6, 5.2, () => G.ui.cards()],
+  vows: ['The Vow Altar', 'Relics, and harder nights', 0xff5a6a, 'elite', 'vow', 3.2, 3.8, () => G.ui.vows()], novas: ['The Brazier', 'Mastery and Novas', 0xffb040, 'nova', 'brazier', 3.3, 3.9, () => G.ui.novas()], ledger: ['The Ledger', 'Foes by rank, Deeds and records', 0xb8f060, 'event', 'ledger', 3.4, 4, () => G.ui.ledger()],
   errands: ['The Errand Board', 'What people need, and a map of the isle', 0xffe0a0, 'quest', 'quest', 3.3, 3.9, () => G.ui.errands()], spire: ['The Ninefold Spire', 'Climb it. Every floor is a boss', 0xff5a2a, 'spire', 'spire', 5.2, 6, () => G.ui.climb((o) => startClimb(o))],
 };
 const near = (x, z, d = 24) => { const f = R.focus; return G.mode === 'title' || hypot(f.x - x, f.z - z) < d; };
 const own = () => { const q = (G.save.quests ||= {}); q.lamps ||= []; q.crates ||= []; return q; };
 
 export function enterHub(title) {
-  const s = G.save; G.run = null; G.runStats = null; G.hubFight = true; G.maxAtk = 0; G.player?.rig.free(); const p = (G.player = new Player(s.weapon, s.forms[s.weapon])); p.novaId = s.nova || 'flare'; G.mode = title === true ? 'title' : 'hub';
+  const s = G.save; G.run = null; G.runStats = null; G.hubFight = true; G.maxAtk = 0; G.player?.rig.free(); const p = (G.player = new Player(s.hero)); G.mode = title === true ? 'title' : 'hub';
   const a = setArena({ realm: 'hub', kind: 'hub', seed: 77, orn: [0, 0, 5.4], has: bloom(), keepAs: 'isle' }); music.set('hub'); music.target = 0.3; audio.duckTo(1);
   for (const k in STATION) { const [prop, x, z, yaw, sc, r] = STATION[k]; if (prop) a.prop(prop, x, z, yaw, sc, r); station(k, x, z); }
   lamps(a); crates(a); for (const [x, z] of DUMMY) spawnFoe('dummy', x, z, { quick: true }).yaw = 0.8; settleFolk(); const step = title === 'spire', sp = STATION.spire; G.ui.hush(); if (step) place(p, sp[1] + 2.6, sp[2] + 2.6); else place(p, ...SPAWN); G.hub = { shot: null, w: 0, at: 'court', title: title === true, t: title === 'back' ? 3 : 0 };

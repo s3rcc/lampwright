@@ -30,15 +30,15 @@ export function damageEnemy(e, base, src, o = {}) {
   let add = S.all + (S[src] || 0) + (o.om ? S.omega : 0);
   if (!proc) {
     if (e.burn > 0) add += S.vsBurn; if (e.chill > 0) add += S.vsChill; if (e.hexT > 0) add += S.vsHex; if (e.dazzle > 0) add += S.vsDazzle;
-    if (e.hp >= e.maxHp) add += S.vsFull; if (e.armor > 0) add += S.vsArmor; if (p.dashHot > 0) add += S.afterDash; if (p.hp > p.maxHp * 0.8) add += S.highHp; if (p.rage > 0) add += p.rageV || 0; if (S.vsLow && e.hp < e.maxHp * 0.35) add += S.vsLow; if (p.zenT > 0) add += 0.4;
+    if (e.hp >= e.maxHp) add += S.vsFull; if (e.armor > 0) add += S.vsArmor; if (p.dashHot > 0) add += S.afterDash; if (p.hp > p.maxHp * 0.8) add += S.highHp; if (p.rage > 0) add += p.rageV || 0; if (S.vsLow && e.hp < e.maxHp * 0.35) add += S.vsLow; if (p.zenT > 0) add += 0.4; add += p.trAdd + p.addB;
     if (hypot(ex - p.x, ez - p.z) > 6.5) add += S.far; else if (hypot(ex - p.x, ez - p.z) < 3) add += S.near;
   }
   if (S.blazeDmg && G.run) add += Math.min(30, G.run.streak) * S.blazeDmg; if (G.run?.omenD?.mine) add += G.run.omenD.mine;
   let d = base * (1 + add) * rand(0.95, 1.05), crit = false, back = false;
-  if (!proc && !e.boss && Math.abs(angDiff(e.yaw, ang)) < 1.0 && src !== 'nova') { back = true; d *= 1.2 + S.backstab; }
+  if (!proc && !e.boss && (p.shroud > 0 || Math.abs(angDiff(e.yaw, ang)) < 1.0) && src !== 'nova') { back = true; d *= 1.2 + S.backstab; }
   if (!proc && (p.gy || 0) > (e.gy || 0) + 0.8) d *= 1.15; if (e.mark > 0) d *= 1.2; if (e.freeze > 0) d *= 1.2; if (e.vuln > 0) d *= 1.3;
-  let cc = proc ? (src === 'hex' ? S.hexCrit : src === 'dot' ? S.dotCrit : src === 'arc' ? S.arcCrit : 0) : S.crit + (S['crit_' + src] || 0) + (o.crit || 0) + (e.mark > 0 ? S.markCrit : 0) + (e.chill > 0 ? S.chillCrit : 0) + (e.freeze > 0 && S.freezeCrit ? 1 : 0);
-  if (chance(cc)) { crit = true; d *= 2.5 + S.critDmg; }
+  let cc = proc ? (src === 'hex' ? S.hexCrit : src === 'dot' ? S.dotCrit : src === 'arc' ? S.arcCrit : 0) : S.crit + (S['crit_' + src] || 0) + (o.crit || 0) + (e.mark > 0 ? S.markCrit : 0) + (e.chill > 0 ? S.chillCrit : 0) + (e.freeze > 0 && S.freezeCrit ? 1 : 0) + (p.sure > 0 ? 1 : 0);
+  if (chance(cc)) { crit = true; d *= 2.5 + S.critDmg + p.critB; }
   if (e.warded && !proc) d *= 0.75;
   let blocked = false;
   if (e.guard && !proc && !o.unblock && e.stun <= 0 && e.freeze <= 0 && Math.abs(angDiff(e.yaw, ang + Math.PI)) < 1.05) { e.gb = (e.gb || 0) + d; d *= 0.15; blocked = true; if (e.gb > 170) { e.gb = 0; blocked = false; e.stun = Math.max(e.stun, 1.5); fx.wave(ex, ez, 2.4, C.armor, 0.3); fx.burst({ n: 16, x: ex, z: ez, y: 1.2, c: C.armor, sp: 9, up: 5 }); audio.play('shatter', { x: ex, z: ez, v: 0.8, p: 0.7 }); } }
@@ -57,7 +57,7 @@ export function damageEnemy(e, base, src, o = {}) {
     if (crit) { audio.play('crit', { x: ex, z: ez, v: 0.5 }); fx.shake(0.15); if (heavy) hitstop(0.05); }
     if (heavy && !e.sqL) e.rig?.squash(0.84); else if ((e.rig?.sqT ?? 0) >= 1) e.rig?.squash(0.93, 0.12); if (!o.soft) { fx.kick(ang, heavy ? 0.16 : 0.05); if (heavy) { hitstop(0.065); fx.shake(0.3); } if (heavy && o.om) fx.climax(ex, ez, 0.5, ang); }
     if (!blocked && !e.boss && e.armor <= 0 && !e.def?.fixed) { const k = (o.kb ?? 5) * (1 + S.kb) / (e.def?.mass || 1); e.kx += Math.sin(ang) * k; e.kz += Math.cos(ang) * k; e.kbHit = k > 9 ? 0.3 : 0; if ((e.def?.mass || 1) < 2.4 || heavy) e.stagger = Math.max(e.stagger, (o.stag ?? 0.2) / (e.def?.mass || 1)); }
-    if (!o.noProc) for (const h of p.onHit) h(e, d, src, o);
+    if (!o.noProc) for (const h of p.onHit) h(e, d, src, o, back, crit);
     if (crit) for (const h of p.onCrit) h(e, d, src, o);
   }
   if (e.hp <= 0) killEnemy(e, src, ang); else if (e.onDamage) e.onDamage(e);
@@ -152,10 +152,10 @@ export function updateZones(dt) {
 export function hurtPlayer(dmg, from, o = {}) {
   const p = G.player; if (p.dead || p.inv > 0 || G.mode !== 'run' || p.god) return false; const S = p.st;
   if (from?.dazzle > 0) dmg *= 0.65; if (from?.burn > 0) dmg *= 1 - S.burnWeak; if (chance(S.dodge)) { fx.number(p.x, 2.3, p.z, 0, C.frost, 0.9, 'DODGE'); p.inv = 0.35; return false; }
-  if (p.guard && !o.dot && from && Math.abs(angDiff(p.yaw, angOf(from.x - p.x, from.z - p.z))) < 1.7) { audio.play('block'); fx.wave(p.x, p.z, 2, C.gold, 0.25); fx.shake(0.2); p.inv = 0.2; p.guardHits = (p.guardHits || 0) + 1; return false; }
-  dmg = Math.max(1, Math.round(dmg * (1 + (G.run?.dmgScale || 0)) * (1 - clamp(S.armor, 0, 0.6)) * (p.aff?.marked ? 1.25 : 1) * (S.lowGuard && p.hp < p.maxHp * 0.4 ? 1 - S.lowGuard : 1) * (o.dot ? 0.6 : 1)));
+  if (p.guard && !o.dot && from && Math.abs(angDiff(p.yaw, angOf(from.x - p.x, from.z - p.z))) < 1.7) { audio.play('block'); fx.wave(p.x, p.z, 2, C.gold, 0.25); fx.shake(0.2); p.inv = 0.2; p.guardHits = (p.guardHits || 0) + 1; if (S.f_riposte && !from.dead) { const f = from; later(0.02, () => { if (alive(f)) damageEnemy(f, S.f_riposte, 'thorns', { c: C.gold }); }); } return false; }
+  dmg = Math.max(1, Math.round(dmg * (1 + (G.run?.dmgScale || 0)) * (1 - clamp(S.armor, 0, 0.6)) * (p.aff?.marked ? 1.25 : 1) * (p.ward > 0 ? 0.75 : 1) * (S.lowGuard && p.hp < p.maxHp * 0.4 ? 1 - S.lowGuard : 1) * (o.dot ? 0.6 : 1)));
   if (p.barrier > 0) { p.barrier--; p.inv = 0.6; audio.play('shatter'); fx.burst({ n: 20, x: p.x, z: p.z, c: C.frost, sp: 7 }); fx.wave(p.x, p.z, 2.4, C.frost, 0.3); if (S.barrierBlast) { fx.boom(p.x, p.z, 4, C.gold, 0.8); for (const e of G.enemies) if (!e.dead && !e.ghost && hypot(e.x - p.x, e.z - p.z) < 4.6 && !e.boss) e.stun = Math.max(e.stun, 1.6); hitCircle(p.x, p.z, 4.6, S.barrierBlast, 'thorns', { c: C.gold }); } return false; }
-  p.hp -= dmg; p.flash = 1; p.inv = o.dot ? 0.35 : 0.75; if (G.run) G.run.roomHurt = true; if (G.runStats) { G.runStats.taken += dmg; if (from?.def?.name) G.runStats.by = from.def.name; } R.hurt = 0.6; R.chroma = 0.6; fx.shake(o.dot ? 0.15 : 0.55); if (!o.dot) { hitstop(0.07); p.rig.squash(0.85); input.rumble(180, 0.7, 0.4); } audio.play('hurt', { v: 0.9 }); fx.burst({ n: 14, x: p.x, z: p.z, y: 1.2, c: C.enemy, sp: 8, up: 4 }); fx.number(p.x, 2.2, p.z, dmg, C.enemy, 1.1);
+  p.hp -= dmg; if (p.unfall > 0) { p.hp = Math.max(1, p.hp); } p.flash = 1; p.inv = o.dot ? 0.35 : 0.75; if (G.run) G.run.roomHurt = true; if (G.runStats) { G.runStats.taken += dmg; if (from?.def?.name) G.runStats.by = from.def.name; } R.hurt = 0.6; R.chroma = 0.6; fx.shake(o.dot ? 0.15 : 0.55); if (!o.dot) { hitstop(0.07); p.rig.squash(0.85); input.rumble(180, 0.7, 0.4); } audio.play('hurt', { v: 0.9 }); fx.burst({ n: 14, x: p.x, z: p.z, y: 1.2, c: C.enemy, sp: 8, up: 4 }); fx.number(p.x, 2.2, p.z, dmg, C.enemy, 1.1);
   G.onPlayerHurt?.(); { const a = from?.def?.aff; if (a && p.hp > 0) G.afflict?.(a[0], a[1], from); const b = from?.elite && G.affixAff?.(from.affix); if (b && p.hp > 0) G.afflict?.(b, 3, from); }
   if (from && !from.dead) { for (const h of p.onHurt) h(from, dmg); if (from.affix === 'Vampiric') from.hp = Math.min(from.maxHp, from.hp + from.maxHp * 0.04); }
   if (p.hp <= 0) p.lethal(); return true;

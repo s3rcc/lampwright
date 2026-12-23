@@ -1,0 +1,50 @@
+// Two stations about who you are: the Armoury (who goes down tonight, and with which Aspect of their weapon) and the Brazier (what they have learned for good).
+import { G } from '../core/state.js';
+import { store } from '../core/save.js';
+import { audio } from '../core/audio.js';
+import { HEROES, mine, awake, aspectOf, ownsAspect, novasOf, novaOf, nodeState, NODES } from '../game/heroes.js';
+import { css } from '../core/utils.js';
+import { img, pic, key, chip, chips, studs, price, bold } from './parts.js';
+
+const RN = [['might', 'Power'], ['speed', 'Speed'], ['reach', 'Reach'], ['area', 'Area']], no = () => audio.play('uiNo', { v: 0.4 });
+/** step into somebody else's boots, right there on the isle */
+export function become(id) { const s = G.save, p = G.player; s.hero = id; p.setHero(id); p.stop(); p.recalc(); p.hp = p.maxHp; p.lumen = p.maxLumen; store(); G.onHero?.(id); }
+/** the row that says who you are: portrait, weapon, Nova */
+export const whoami = (s = G.save) => { const h = HEROES[s.hero], a = aspectOf(s.hero); return { h, a, bust: pic('h_' + h.id), arm: pic(`${h.arm}_${a.id}`), nova: novaOf(h.id) }; };
+
+export function heroPage(draw) {
+  const s = G.save; let cur = s.hero, sel = 'trait';
+  const T = { attack: 'omA', special: 'omS', cast: 'omC' };
+  const detail = (k) => { const h = HEROES[cur];
+    if (k === 'trait') return `${img(h.trait.icon, '', 'xl')}<div><small>Trait</small><h3>${h.trait.name}</h3><p>${bold(h.trait.d)}</p></div>`;
+    if (k[0] === '@') { const a = h.aspects.find((q) => q.id === k.slice(1)); return `${pic(`${h.arm}_${a.id}`, 'xl')}<div><small>Aspect</small><h3>${a.name}</h3><p>${bold(a.d)}</p></div>`; }
+    const o = T[k] && h.sk[T[k]]; return `<span class="gl">${key(k)}</span><div><h3>${h.sk[k][0]}</h3><p>${bold(h.sk[k][1])}</p>${o ? `<p class="om"><b>Hold for ${o[0]}</b><i>${img('lumen')}${o[1]}</i> ${bold(o[3])}</p>` : ''}</div>`; };
+  const view = () => {
+    const h = HEROES[cur], has = awake(cur), a = aspectOf(cur), B = h.base, on = s.hero === cur, tile = (k, n) => `<button class="mv ${sel === k ? 'on' : ''}" data-a="see" data-v="${k}" data-d="${k}">${k === 'trait' ? img(h.trait.icon) : key(k)}<span><small>${n}</small><b>${k === 'trait' ? h.trait.name : h.sk[k][0]}</b>${T[k] ? `<em>${h.sk[T[k]][0]}</em>` : ''}</span></button>`;
+    return `<div class="pg who6"><nav class="cast6">${Object.values(HEROES).map((q, i) => `<button data-a="w" data-v="${q.id}" data-key="${i + 1}" class="${q.id === cur ? 'on' : ''} ${awake(q.id) ? '' : 'lk'}" aria-label="${q.name}">${pic('h_' + q.id)}<b>${q.name}</b>${q.id === s.hero ? `<em class="flag">${img('check')}</em>` : awake(q.id) ? '' : `<em class="flag">${img('lock')}</em>`}</button>`).join('')}</nav>
+      <div class="stand" style="--c:${css(a.c)}">${pic('f_' + cur, has ? '' : 'un')}<div class="nm"><h3>${h.name}</h3><small>${h.title}</small></div></div>
+      <div class="sheet"><div class="hd"><b>${h.weapon}</b><span>${h.role}</span><div class="nums"><span>${img('heart')}<b>${B.life}</b>Life</span><span>${img('lumen')}<b>${B.lumen}</b>Lumen</span><span>${img('speed')}<b>${B.speed.toFixed(1)}</b>Speed</span></div></div><p>${h.blurb}</p><div class="rates">${RN.map(([ic, n], i) => `<span>${img(ic)}<b>${n}</b>${studs(h.rate[i])}</span>`).join('')}</div>
+        <div class="mvs">${tile('trait', 'Trait')}${tile('attack', 'Attack')}${tile('special', 'Special')}${tile('cast', 'Cast')}${tile('dash', 'Dash')}</div><div class="go"><div class="detail">${detail(sel)}</div>${has ? `<button class="btn big" data-a="play" ${on ? 'disabled' : 'autofocus'}>${on ? `You are ${h.name}` : `Play as ${h.name}`}</button>` : ''}</div></div>
+      ${has ? `<div class="forms">${h.aspects.map((f) => { const o = ownsAspect(cur, f.id), eq = f.id === a.id; return `<button class="fcard ${eq ? 'on' : ''} ${o ? '' : 'lk'}" data-a="f" data-v="${f.id}" data-d="@${f.id}" ${!o && s.shards < f.cost ? 'aria-disabled="true"' : ''} style="--c:${css(f.c)}">${pic(`${h.arm}_${f.id}`)}<span class="tx"><b>${f.name}</b><span class="chs">${chips(f)}</span></span><em>${eq ? `${img('check')}In hand` : o ? 'Take up' : `Unlock ${price('shard', f.cost, s.shards)}`}</em></button>`; }).join('')}</div>`
+        : `<div class="forms sale"><div><b>“${h.line}”</b><span>Asleep under the stairs. Light a lamp for them and they join you for good.</span></div><button class="btn big" data-a="buy" ${s.ash < h.cost ? 'disabled' : ''}>Wake ${h.name} ${price('ash', h.cost, s.ash)}</button></div>`}</div>`;
+  };
+  return { view, detail: (k) => detail(k), on: {
+    w: (v) => { if (v !== cur) { cur = v; sel = 'trait'; } draw(); }, see: (v) => { sel = v; draw(); }, play: () => { become(cur); audio.play('ready', { v: 0.6 }); draw(); },
+    buy: () => { const h = HEROES[cur]; if (awake(cur) || s.ash < h.cost) return; s.ash -= h.cost; s.awake.push(cur); audio.play('win', { v: 0.4 }); become(cur); draw(); },
+    f: (v) => { const h = HEROES[cur], f = h.aspects.find((q) => q.id === v), M = mine(cur); sel = '@' + v; if (!ownsAspect(cur, v)) { if (s.shards < f.cost) { no(); draw(); return; } s.shards -= f.cost; M.aspects.push(v); } M.aspect = v; if (cur === s.hero) become(cur); store(); audio.play('block', { v: 0.5 }); draw(); } } };
+}
+
+export function masteryPage(draw) {
+  const s = G.save, id = s.hero, h = HEROES[id], M = mine(id), all = h.mastery.flatMap((b) => b.nodes), node = (k) => all.find((n) => n.id === k); let sel = (all.find((n) => nodeState(id, n) === 'next') || all[0]).id, tab = 'learn';
+  const SAY = { have: 'Learned for good.', next: 'Choose it to learn it for good.', poor: 'Fall, and bring home more Ash.', far: 'Learn the one before it first.' };
+  const st = (n) => { const q = nodeState(id, n); return q === 'next' && s.ash < n.ash ? 'poor' : q; };
+  const detail = (k) => { const n = node(k), q = st(n); return `${img(n.icon, '', 'xl')}<div><h3>${n.name}</h3><p>${bold(n.d)}</p></div><div class="say s-${q}">${q === 'have' ? '' : price('ash', n.ash, s.ash)}<span>${SAY[q]}</span></div>`; };
+  const learn = () => `<div class="tree">${h.mastery.map((b) => `<section><h4>${img(b.icon)}${b.name}</h4><div>${b.nodes.map((n) => { const q = st(n); return `<button class="nd s-${q}" data-a="n" data-v="${n.id}" data-d="${n.id}" ${q === 'far' || q === 'poor' ? 'aria-disabled="true"' : ''}><i>${img(q === 'far' ? 'lock' : n.icon)}</i><span><b>${n.name}</b>${n.id === 'c3' ? '<small>New Nova</small>' : chips(n) ? `<span class="chs">${chips(n)}</span>` : `<small class="dd">${bold(n.d)}</small>`}</span><em>${q === 'have' ? img('check') : price('ash', n.ash, s.ash)}</em></button>`; }).join('')}</div></section>`).join('')}</div><div class="detail">${detail(sel)}</div>`;
+  const nova = () => { const own = novasOf(id), cur = novaOf(id).id; return `<div class="nov two">${Object.values(h.novas).map((n) => { const o = own.includes(n.id); return `<button class="ncard ${cur === n.id ? 'on' : ''} ${o ? '' : 'lk'}" data-a="nova" data-v="${n.id}" ${o ? '' : 'aria-disabled="true"'}>${img(n.icon)}<div><h3>${n.name}</h3><span class="chs">${n.chips.map((t) => chip(...t)).join('')}</span><p>${bold(n.d)}</p><em>${cur === n.id ? `${img('check')}Lit` : o ? 'Light it' : `${img('lock')}Learn it under ${h.mastery[2].name}`}</em></div></button>`; }).join('')}</div><p class="how">${img('attack')}<span>Hit foes</span><i></i>${img('nova')}<span>The ring fills</span><i></i>${key('nova')}<span>Spend it all</span></p>`; };
+  const below = () => `<div class="below scroll"><section><h4>${img('wick')}Callings <small>choose one at Wick 3</small></h4><div class="calls">${Object.values(h.callings).map((c) => { const l = Object.values(c.steps), cap = l.find((q) => q.cap); return `<div style="--c:${css(c.c)}">${img(c.icon)}<span><b>${c.name}</b><small>“${c.line}”</small><p>${l[0].d}</p><p><b>At Wick 12:</b> ${cap.d}</p></span></div>`; }).join('')}</div></section><section><h4>${img('temper')}Techniques <small>up to three a descent, from a forge</small></h4><div class="techs">${h.techs.map((t) => `<div>${img(t.icon)}<span><b>${t.name}</b><small>${bold(t.d)}</small></span></div>`).join('')}</div></section></div>`;
+  const TAB = { learn: ['dawn', 'Mastery', () => `${M.learned.length}/${NODES}`, learn], nova: ['nova', 'Nova', null, nova], below: ['gate', 'On a descent', null, below] };
+  const view = () => `<div class="pg mast"><div class="mh">${pic('h_' + id)}<div><h3>${h.name}</h3><small>${h.title}</small></div><nav class="seg">${Object.entries(TAB).map(([k, t]) => `<button data-a="tab" data-v="${k}" class="${tab === k ? 'on' : ''}">${img(t[0])}<b>${t[1]}</b>${t[2] ? `<small>${t[2]()}</small>` : ''}</button>`).join('')}</nav></div>${TAB[tab][3]()}</div>`;
+  return { view, detail: (k) => detail((sel = k)), on: { tab: (t) => { tab = t; draw(true); },
+    n: (k) => { sel = k; const n = node(k), q = st(n); if (q !== 'next') { if (q !== 'have') no(); draw(); return; } s.ash -= n.ash; M.learned.push(k); if (k === 'c3') M.nova = Object.keys(h.novas)[1]; const nx = all[all.indexOf(n) + 1]; if (nx && nodeState(id, nx) === 'next') sel = nx.id; become(id); audio.play('ready', { v: 0.6 }); draw(); },
+    nova: (k) => { if (!novasOf(id).includes(k)) { no(); return; } M.nova = k; become(id); audio.play('ready', { v: 0.5 }); draw(); } } };
+}

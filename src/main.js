@@ -9,6 +9,7 @@ import './ui/skin.css';
 import './ui/stations.css';
 import './ui/cards.css';
 import './ui/spire.css';
+import './ui/heroes.css';
 import './ui/touch.css';
 import { G, tickLater } from './core/state.js';
 import { loadSave } from './core/save.js';
@@ -31,9 +32,10 @@ import { gainBoon, BOONS } from './game/boons.js';
 import { afflict, cure } from './game/afflict.js';
 import { DIFF, OMEN, plan, RANK } from './game/rules.js';
 import { DEF } from './game/foekit.js';
-import { addXp, STEP } from './game/growth.js';
+import { addXp } from './game/growth.js';
 import { startClimb } from './game/rush.js';
 import { goTo } from './game/hub.js';
+import { HEROES, STEP, migrate, mine } from './game/heroes.js';
 import { QUESTS, accept, handIn, track, stateOf } from './game/quests.js';
 import { BOSSES } from './game/bosses.js';
 
@@ -54,7 +56,7 @@ function frame(t) {
 }
 
 async function boot() {
-  loadSave(); if (matchMedia('(prefers-reduced-motion: reduce)').matches && !G.save.runs) G.settings.reduced = true; await step(8, 'Trimming the wick');
+  loadSave(migrate); if (matchMedia('(prefers-reduced-motion: reduce)').matches && !G.save.runs) G.settings.reduced = true; await step(8, 'Trimming the wick');
   try { R.init(document.querySelector('#c')); } catch (e) { msg.textContent = 'This browser could not start WebGL 2. Try updating it, or turn on hardware acceleration.'; console.error(e); return; }
   setRigScene(R.scene); setArenaRoot(R.scene); fx.init(R.scene); pfx.init(R.scene); await step(30, 'Naming the stars'); await Promise.all([document.fonts.load('800 60px "Alegreya Sans"'), document.fonts.load('600 60px "Grenze Gotisch"'), document.fonts.load('500 20px "Alegreya Sans"')]).catch(() => {}); buildAtlas(ICONS); await step(50, 'Laying the floor');
   R.onTier = () => { for (const o of G.arena?.outs || []) o.visible = R.t.outline; }; ui.init(); initInput(document.querySelector('#c')); await step(66, 'Waking the Lamphouse'); enterHub(true); await step(84, 'Warming the glass'); sim(0.016); fx.warm(true); R.r.compile(R.scene, R.cam); R.render(0.016); fx.warm(false); R.r.compile(R.scene, R.cam); R.render(0.016); await step(100, 'Lit');
@@ -69,6 +71,6 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) window.__THREE_G
   G, R, fx, ui, input, sim, spawnFoe, BOONS, DEF, DIFF, OMEN, RANK, STEP, plan, afflict, cure, addXp, seed: seedRandom, setPausedForScreenshot(v) { still = v; }, setReducedMotion(v) { G.settings.reduced = v; }, hold(v) { held = v; },
   /** advance n fixed steps without waiting for the display */
   advance(n = 60, dt = 1 / 60) { for (let i = 0; i < n; i++) { sim(dt); ui.tick(); } R.render(dt); G.calls = R.r.info.render.calls; return window.__THREE_GAME_DIAGNOSTICS__.state; },
-  start: startRun, climb: startClimb, hit: damageEnemy, goTo, quests: { QUESTS, accept, handIn, track, stateOf }, BOSSES, room(realm, room, type = 'combat', reward = { kind: 'boon', star: 'ember' }, o = {}) { if (!G.run) { startRun(); G.swap = null; } G.run.realm = realm; G.run.room = room - 1; G.run.open = 0; if (o.theme) G.run.themes[realm] = [o.theme, o.theme]; enterRoom({ type, reward, ...o }); R.fade = R.fadeT = 0; }, boon(id, rar = 1, lvl = 1) { return gainBoon({ id, rar, lvl }); }, hub: () => transition(() => enterHub()),
+  HEROES, mine, migrate, start: startRun, climb: startClimb, hit: damageEnemy, goTo, quests: { QUESTS, accept, handIn, track, stateOf }, BOSSES, room(realm, room, type = 'combat', reward = { kind: 'boon', star: 'ember' }, o = {}) { if (!G.run) { startRun(); G.swap = null; } G.run.realm = realm; G.run.room = room - 1; G.run.open = 0; if (o.theme) G.run.themes[realm] = [o.theme, o.theme]; enterRoom({ type, reward, ...o }); R.fade = R.fadeT = 0; }, boon(id, rar = 1, lvl = 1) { return gainBoon({ id, rar, lvl }); }, hub: () => transition(() => enterHub()),
 };
 boot();

@@ -6,7 +6,7 @@ import { QUESTS, THANKS, current, chain, stateOf, thanked, active, have, accept,
 import { CAST, known, lineOf } from '../game/folk.js';
 import { LENGTH, openLength, ALL } from '../game/rush.js';
 import { DIFF } from '../game/rules.js';
-import { WEAPONS } from '../game/weapons.js';
+import { whoami } from './heroes.js';
 import { RELICS, heat } from '../game/meta.js';
 import { bossInfo } from '../game/bosses.js';
 import { PLACE, HOME } from '../world/isle.js';
@@ -16,7 +16,7 @@ import { css, clamp, pick } from '../core/utils.js';
 
 const pay = (p) => `${p.ash ? price('ash', '+' + p.ash, 1e9) : ''}${p.shard ? price('shard', '+' + p.shard, 1e9) : ''}`.replace(/poor/g, '');
 const bar = (id) => { const d = QUESTS[id], n = have(id); return `<span class="qbar"><i style="transform:scaleX(${clamp(n / d.n, 0, 1)})"></i><b>${n} / ${d.n}</b></span>`; };
-const WORK = { armoury: ['armoury', 'The Armoury', 'Choose a weapon and its form'], cards: ['orrery', 'The Orrery', 'Set constellations with Ash'], vows: ['vow', 'The Vow Altar', 'Relics, and harder nights'], novas: ['brazier', 'The Nova Brazier', 'Choose your Nova'], ledger: ['ledger', 'The Ledger', 'Foes, Deeds and records'], spire: ['spire', 'Go up', 'Choose how far to climb'] };
+const WORK = { armoury: ['armoury', 'The Armoury', 'Choose who goes down tonight'], cards: ['orrery', 'The Orrery', 'Set constellations with Ash'], vows: ['vow', 'The Vow Altar', 'Relics, and harder nights'], novas: ['brazier', 'The Brazier', 'Mastery and Novas'], ledger: ['ledger', 'The Ledger', 'Foes, Deeds and records'], spire: ['spire', 'Go up', 'Choose how far to climb'] };
 
 // ------------------------------------------------------------ talking
 export const HOME_UI = {
@@ -44,12 +44,12 @@ export const HOME_UI = {
   // ------------------------------------------------------------ the Spire
   climb(go) {
     const s = G.save, rs = s.rush || { best: {}, clears: {}, times: {} }; let len = rs.last && openLength(rs.last) ? rs.last : 'short', lvl = DIFF[s.difficulty] ? s.difficulty : 'med';
-    const view = () => { const w = WEAPONS[s.weapon], f = w.forms.find((q) => q.id === s.forms[s.weapon]) || w.forms[0], nov = s.nova || 'flare', rel = s.relic && RELICS[s.relic], h = heat(s.vows), best = rs.best[len] || 0;
+    const view = () => { const W = whoami(), rel = s.relic && RELICS[s.relic], h = heat(s.vows), best = rs.best[len] || 0;
       return `<div class="gatep"><div class="tower">${towerSVG(len === 'short' ? 3 : 9, Math.min(best, 9))}<span>${best ? `Highest: floor ${best}` : 'Nobody has gone in yet'}</span></div><div class="in"><header><h2>The Ninefold Spire</h2><p>Nine floors. Nine tyrants. No stairs down.</p></header>
       <div class="lens">${Object.entries(LENGTH).map(([k, L], i) => { const o = openLength(k), t = rs.times[`${k}_${lvl}`]; return `<button data-a="len" data-v="${k}" data-key="${i + 1}" data-snd="ui" class="${k === len ? 'on' : ''}" ${o ? '' : 'disabled'}>${img(o ? L.icon : 'lock')}<b>${L.name}</b><small>${o ? L.d : 'Clear all nine floors to open this'}</small><em>${t ? `${img('clock')}${time(t)}` : rs.best[k] ? `Floor ${rs.best[k]}` : ''}</em></button>`; }).join('')}</div>
       <div class="nights"><b>Night</b>${Object.entries(DIFF).map(([k, D]) => `<button data-a="lvl" data-v="${k}" data-snd="ui" class="${k === lvl ? 'on' : ''}" style="--c:${css(D.c)}">${D.name}</button>`).join('')}</div>
       <div class="lair"><b>Somewhere inside</b><div>${ALL.map((id) => { const m = s.met[id] || s.bossKills[id]; return `<span title="${m ? bossInfo(id).name : 'Not met yet'}">${pic(id === 'twins' ? 'cinder' : id, m ? '' : 'un')}</span>`; }).join('')}</div><small>You will not be told the order.</small></div>
-      <footer><span class="kits">${pic(`${s.weapon}_${f.id}`)}<span>${f.name}</span>${img(rel ? rel.ic : 'relic', '', rel ? '' : 'off')}${img(nov)}${h ? `${img('vow')}<b>+${h * 10}%</b>` : ''}</span><button class="btn sm" data-a="close">Not yet</button><button class="btn big" data-a="go" autofocus>Go in</button></footer></div></div>`; };
+      <footer><span class="kits">${W.bust}<span>${W.h.name}</span>${W.arm}${img(rel ? rel.ic : 'relic', '', rel ? '' : 'off')}${img(W.nova.icon)}${h ? `${img('vow')}<b>+${h * 10}%</b>` : ''}</span><button class="btn sm" data-a="close">Not yet</button><button class="btn big" data-a="go" autofocus>Go in</button></footer></div></div>`; };
     this.open(view(), { len: (k) => { len = k; this.redraw(view()); }, lvl: (k) => { lvl = k; this.redraw(view()); }, go: () => { (s.rush ||= rs).last = len; store(); this.close(); audio.play('door', { p: 0.6 }); audio.play('roar', { v: 0.4, p: 0.7 }); go({ len, level: lvl }); } }, { cls: 'spirem' });
   },
   climbEnd(st, then) {

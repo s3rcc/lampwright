@@ -4,7 +4,7 @@ import { G } from '../core/state.js';
 import { store } from '../core/save.js';
 import { audio } from '../core/audio.js';
 import { STARS } from '../game/boons.js';
-import { WEAPONS, NOVAS } from '../game/weapons.js';
+import { heroPage, masteryPage, whoami } from './heroes.js';
 import { CARDS, RELICS, VOWS, heat } from '../game/meta.js';
 import { DIFF, RANK } from '../game/rules.js';
 import { AFF } from '../game/afflict.js';
@@ -18,35 +18,21 @@ import { errandPage } from './home.js';
 import { img, pic, purse, key, chip, chips, studs, price, bold, time } from './parts.js';
 
 export const HUB = {
-  armoury: ['Armoury', 'armoury', 'The Armoury', 'Choose the weapon you take down.'],
+  armoury: ['Heroes', 'armoury', 'Who goes down tonight?', 'Six Lampwrights, one weapon each. No two fight alike.'],
   cards: ['Orrery', 'orrery', 'The Orrery', 'Lasting powers. Each one fills sockets.'],
   vows: ['Vow Altar', 'vow', 'The Vow Altar', 'Carry one relic. Swear vows for a harder night and more Ash.'],
-  novas: ['Nova', 'brazier', 'The Nova Brazier', 'Your greatest move. Fight to fill it, then let go.'],
+  novas: ['Mastery', 'brazier', 'The Brazier', 'What your Lampwright learns here is never forgotten.'],
   ledger: ['Ledger', 'ledger', 'The Ledger', 'Everything you have met, felled and done.'],
   errands: ['Errands', 'quest', 'The Errand Board', 'What people need, and the quickest way to them.'],
 };
 export const frame = (id, p) => { const h = HUB[id]; return `<div class="panel wide hub h-${id}"><nav class="ribbon" aria-label="Lamphouse"><kbd class="k">${input.pad ? 'LB' : 'Q'}</kbd>${Object.entries(HUB).map(([k, q]) => `<button data-a="go" data-v="${k}" class="${k === id ? 'on' : ''}" ${k === id ? 'aria-current="page"' : ''}>${img(q[1])}<span>${q[0]}</span></button>`).join('')}<kbd class="k">${input.pad ? 'RB' : 'E'}</kbd></nav><header class="row"><div><h2>${h[2]}</h2><p>${h[3]}</p></div>${purse()}</header>${p.view()}<button class="shut" data-a="close" aria-label="Close"></button></div>`; };
 
 const REALM = { wood: 'Sunken Wood', brass: 'Brass Necropolis', abyss: 'Tidal Abyss', any: 'Anywhere' };
-/** how the six weapons compare, out of five: power, speed, reach, area */
-const RATE = { staff: [3, 3, 4, 3], daggers: [2, 5, 1, 2], cleaver: [5, 1, 3, 4], bow: [3, 4, 5, 2], censers: [3, 3, 3, 5], fists: [4, 5, 1, 1] }, RN = [['might', 'Power'], ['speed', 'Speed'], ['reach', 'Reach'], ['area', 'Area']];
 
 // ------------------------------------------------------------ the five stations: each returns view() and what its buttons do
 export const PAGES = {
   errands: (draw, ui) => errandPage(draw, ui),
-  armoury(draw) {
-    const s = G.save, own = (k) => s.unlockedWeapons.includes(k); let cur = s.weapon;
-    const equip = () => { const p = G.player; p.setWeapon(s.weapon, s.forms[s.weapon]); p.recalc(); p.hp = p.maxHp; p.stop(); store(); audio.play('block', { v: 0.5 }); };
-    const formOf = (k) => (own(k) && s.forms[k]) || WEAPONS[k].forms[0].id;
-    const view = () => {
-      const w = WEAPONS[cur], f0 = formOf(cur), has = own(cur), move = (a, t, d, c, hold) => `<div class="move ${hold ? 'om' : ''}"><span class="gl">${hold ? '<em>Hold</em>' : ''}${key(a)}</span><span><b>${t}</b>${c ? `<i>${img('lumen')}${c}</i>` : ''}<small>${d}</small></span></div>`;
-      return `<div class="pg arm"><nav class="racks">${Object.entries(WEAPONS).map(([k, q]) => `<button data-a="w" data-v="${k}" class="${k === cur ? 'on' : ''} ${own(k) ? '' : 'lk'}">${pic(`${k}_${formOf(k)}`)}<span><b>${q.name}</b><small>${q.role}</small></span>${k === s.weapon ? `<em class="flag">${img('check')}</em>` : own(k) ? '' : `<em class="flag">${img('lock')}</em>`}</button>`).join('')}</nav>
-        <div class="bench"><div class="stage" style="--c:${css((w.forms.find((f) => f.id === f0) || w.forms[0]).c)}">${pic(`${cur}_${f0}`)}${has ? '' : `<em class="flag">${img('lock')}</em>`}</div><div class="facts"><h3>${w.name}</h3><p>${w.blurb}</p><div class="rates">${RN.map(([ic, n], i) => `<span>${img(ic)}<b>${n}</b>${studs(RATE[cur][i])}</span>`).join('')}</div></div>
-        <div class="moves">${move('attack', 'Attack', w.a)}${move('special', 'Special', w.s)}${move('attack', 'Ω Attack', w.omA[2], w.omA[0], 1)}${move('special', 'Ω Special', w.omS[2], w.omS[0], 1)}</div></div>
-        ${has ? `<div class="forms">${w.forms.map((f, i) => { const o = !i || s.unlockedForms.includes(cur + '_' + f.id), on = cur === s.weapon && f.id === f0; return `<button class="fcard ${on ? 'on' : ''} ${o ? '' : 'lk'}" data-a="f" data-v="${f.id}" data-key="${i + 1}" ${!o && s.shards < f.cost ? 'disabled' : ''} style="--c:${css(f.c)}">${pic(`${cur}_${f.id}`)}<span class="tx"><b>${f.name}</b><span class="chs">${chips(f) || chip('star', '', 'No drawbacks')}</span></span><em>${on ? `${img('check')}In hand` : o ? 'Take up' : `Unlock ${price('shard', f.cost, s.shards)}`}</em></button>`; }).join('')}</div>` : `<div class="forms sale"><div><b>Not yet yours</b><span>Its two other forms can be unlocked with Starshards afterwards.</span></div><button class="btn big" data-a="buy" ${s.ash < w.cost ? 'disabled' : ''}>Unlock ${price('ash', w.cost, s.ash)}</button></div>`}</div>`;
-    };
-    return { view, on: { w: (v) => { cur = v; draw(); }, buy: () => { const w = WEAPONS[cur]; if (s.ash < w.cost) return; s.ash -= w.cost; s.unlockedWeapons.push(cur); s.weapon = cur; equip(); draw(); }, f: (v) => { const w = WEAPONS[cur], f = w.forms.find((q) => q.id === v), k = cur + '_' + v; if (v !== w.forms[0].id && !s.unlockedForms.includes(k)) { if (s.shards < f.cost) return; s.shards -= f.cost; s.unlockedForms.push(k); } s.weapon = cur; s.forms[cur] = v; equip(); draw(); } } };
-  },
+  armoury: heroPage, novas: masteryPage,
 
   cards(draw) {
     const s = G.save, used = () => s.equipped.reduce((a, c) => a + CARDS[c].cost, 0), upc = () => 1 + ((s.capacity - 10) >> 1); let sel = s.equipped[0] || 'hearth';
@@ -71,12 +57,6 @@ export const PAGES = {
     return { view, detail: (k) => detail((sel = k)), on: { r: (k) => { sel = k; if (!own(k)) { audio.play('uiNo', { v: 0.4 }); return; } s.relic = s.relic === k ? null : k; re(); }, up: (k) => { s.vows[k] = Math.min(VOWS[k].max, (s.vows[k] || 0) + 1); re(); }, dn: (k) => { s.vows[k] = Math.max(0, (s.vows[k] || 0) - 1); re(); } } };
   },
 
-  novas(draw) {
-    const s = G.save, cur = () => s.nova || 'flare', T = { flare: [['might', '240', 'damage'], ['area', '', 'All around you']], meteors: [['might', '14 × 80', 'damage'], ['mark', '', 'Finds foes itself']], still: [['clock', '5 s', 'nearly frozen'], ['might', '+30%', 'your damage']], lance: [['clock', '2.6 s', 'of beam'], ['reach', '', 'Aim it yourself']] };
-    const view = () => `<div class="pg nov">${Object.entries(NOVAS).map(([k, n], i) => `<button class="ncard ${cur() === k ? 'on' : ''}" data-a="n" data-v="${k}" data-key="${i + 1}">${img(k)}<h3>${n.name}</h3><span class="chs">${T[k].map((t) => chip(...t)).join('')}</span><p>${bold(n.d)}</p><em>${cur() === k ? `${img('check')}Lit` : 'Light it'}</em></button>`).join('')}</div><p class="how">${img('attack')}<span>Hit foes</span><i></i>${img('nova')}<span>The ring fills</span><i></i>${key('nova')}<span>Spend it all</span></p>`;
-    return { view, on: { n: (k) => { s.nova = k; G.player.novaId = k; store(); audio.play('ready', { v: 0.5 }); draw(); } } };
-  },
-
   ledger(draw) {
     const s = G.save, foes = Object.keys(DEF).filter((k) => DEF[k].rank).sort((a, b) => DEF[a].rank - DEF[b].rank).concat('magpie'), met = (k) => s.foes?.[k] || 0; let tab = 'foes', sel = foes.find(met) || foes[0], bsel = 'vesper';
     const bosses = ['wood', 'brass', 'abyss'].map((r) => [r, [MINIS[r], ...Object.keys(BOSSES).filter((t) => THEMES[r][t]).map((t) => BOSSES[t])]]), hall = Object.fromEntries(Object.entries(BOSSES).map(([t, b]) => [b, t])), all = bosses.flatMap((q) => q[1]), slain = (k) => s.bossKills[k] || met(k), seen = (k) => slain(k) || s.met[k]; bsel = all.find(seen) || bsel;
@@ -99,8 +79,8 @@ export const PAGES = {
 
 // ------------------------------------------------------------ how dark is the night
 export function nightView() {
-  const s = G.save, w = WEAPONS[s.weapon], f = w.forms.find((q) => q.id === s.forms[s.weapon]) || w.forms[0], h = heat(s.vows), pct = (v) => (Math.abs(v - 1) < 0.005 ? 'Normal' : `${v > 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)}%`), row = (ic, n, v, up = false) => `<div class="${Math.abs(v - 1) < 0.005 ? '' : v > 1 === up ? 'good' : 'bad'}">${img(ic)}<span>${n}</span><b>${pct(v)}</b></div>`;
-  const kit = (ic, a, b, k = '') => `<span class="kit ${k}">${ic}<span><small>${a}</small>${b}</span></span>`, rel = s.relic && RELICS[s.relic], nov = s.nova || 'flare';
+  const s = G.save, W = whoami(), h = heat(s.vows), pct = (v) => (Math.abs(v - 1) < 0.005 ? 'Normal' : `${v > 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)}%`), row = (ic, n, v, up = false) => `<div class="${Math.abs(v - 1) < 0.005 ? '' : v > 1 === up ? 'good' : 'bad'}">${img(ic)}<span>${n}</span><b>${pct(v)}</b></div>`;
+  const kit = (ic, a, b, k = '') => `<span class="kit ${k}">${ic}<span><small>${a}</small>${b}</span></span>`, rel = s.relic && RELICS[s.relic];
   return `<div class="panel wide desc"><header class="row"><div><h2>How dark is the night?</h2><p>Darker nights hurt more and pay more. You can change your mind next time.</p></div></header><div class="diffs">${Object.entries(DIFF).map(([k, D], i) => `<button class="dcard ${s.difficulty === k ? 'on' : ''}" data-a="t" data-v="${k}" data-key="${i + 1}" ${s.difficulty === k ? 'autofocus' : ''} style="--c:${css(D.c)};--i:${i}"><span class="flames">${img('ember').repeat(i + 1)}</span><h3>${D.name}</h3><p>${D.sub}</p><div class="st"><h5>Foes</h5>${row('toughness', 'Life', D.hp)}${row('claw', 'Damage', D.dmg)}${row('crowd', 'Numbers', D.count)}${row('elite', 'Rare foes', D.rare)}${row('gloom', 'Afflictions', D.aff)}</div><div class="st pay"><h5>Reward</h5>${row('ash', 'Ash', D.ash, true)}${row('gold', 'Glints', D.gold, true)}</div><em>${s.clears?.[k] ? `${img('dawn')}${s.clears[k]} dawn${s.clears[k] > 1 ? 's' : ''}${s.times?.[k] ? `, best ${time(s.times[k])}` : ''}` : s.reach?.[k] ? `${img('gate')}Chamber ${s.reach[k]} of 24` : 'Not yet tried'}</em></button>`).join('')}</div>
-  <footer class="carry"><b>You carry</b>${kit(pic(`${s.weapon}_${f.id}`), 'Weapon', f.name)}${kit(img(rel ? rel.ic : 'relic', '', rel ? '' : 'off'), 'Relic', rel ? rel.name : 'None')}${kit(img(nov), 'Nova', NOVAS[nov].name)}${h ? kit(img('vow'), 'Vows', `+${h * 10}% Ash`) : ''}<button class="btn sm" data-a="close">Not yet</button></footer></div>`;
+  <footer class="carry"><b>You carry</b>${kit(W.bust, 'Lampwright', W.h.name)}${kit(W.arm, W.h.weapon, W.a.name)}${kit(img(rel ? rel.ic : 'relic', '', rel ? '' : 'off'), 'Relic', rel ? rel.name : 'None')}${kit(img(W.nova.icon), 'Nova', W.nova.name)}${h ? kit(img('vow'), 'Vows', `+${h * 10}% Ash`) : ''}<button class="btn sm" data-a="close">Not yet</button></footer></div>`;
 }

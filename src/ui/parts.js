@@ -12,10 +12,10 @@ const PICS = byName(import.meta.glob('../assets/portraits/*/*.webp', { eager: tr
 export const $ = (s, r = document) => r.querySelector(s), el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
 /** a forged icon; names without one fall back to the flat drawing in the given colour */
 export const img = (n, c = '#ffe9c4', k = '') => `<img class="ic ${k}" alt="" draggable="false" decoding="async" src="${ICONS[n] || icon(n, c)}">`;
-/** a photograph of a real model: weapon_form, foe or boss id */
+/** a photograph of a real model: h_hero (bust), f_hero (figure), weapon_aspect, foe or boss id */
 export const pic = (id, k = '') => `<img class="pic ${k}" alt="" draggable="false" decoding="async" loading="lazy" src="${PICS[id] || ''}">`;
 /** fetch icons while nothing is happening, so no menu ever opens with holes in it */
-export const warm = () => { const l = [...Object.values(ICONS), ...Object.values(SCENES)], next = () => { for (const u of l.splice(0, 12)) new Image().src = u; if (l.length) setTimeout(next, 120); }; setTimeout(next, 400); };
+export const warm = () => { const l = [...Object.values(ICONS), ...Object.keys(PICS).filter((k) => k[1] === '_').map((k) => PICS[k]), ...Object.values(SCENES)], next = () => { for (const u of l.splice(0, 12)) new Image().src = u; if (l.length) setTimeout(next, 120); }; setTimeout(next, 400); };
 /** a star is near: fetch the cards of that suit */
 export const warmStar = (id) => { for (const k in ARCANA) if (k.startsWith(id + '-')) new Image().src = ARCANA[k]; };
 export const time = (s) => `${(s / 60) | 0}:${String((s % 60) | 0).padStart(2, '0')}`;
@@ -30,11 +30,13 @@ key.has = (a) => a in KEY;
 const pc = 1, STAT = {
   maxHp: ['heart', 'Life'], maxLumen: ['lumen', 'Lumen'], lumRegen: ['vial', 'Lumen a second'], speed: ['speed', 'Speed', pc], dashes: ['dash', 'Dash'], all: ['might', 'All damage', pc], attack: ['attack', 'Attack', pc], special: ['special', 'Special', pc], cast: ['cast', 'Cast', pc], castR: ['area', 'Cast size', pc],
   omega: ['omega', 'Ω damage', pc], omCost: ['lumen', 'Ω cost', pc, -1], nova: ['nova', 'Nova', pc], novaGain: ['nova', 'Nova charge', pc], crit: ['eye', 'Critical', pc], backstab: ['thief', 'Backstab', pc], armor: ['shield', 'Guard', pc], dodge: ['cloak', 'Dodge', pc], roomBarrier: ['bell', 'Hit blocked'], roomHeal: ['well', 'Life a chamber'], killHeal: ['drop', 'Life a kill'], lumHit: ['lumen', 'Lumen a hit'],
-  luck: ['star', 'Rare gifts', pc], rerolls: ['dice', 'Rerolls'], gold: ['gold', 'Glints', pc], reach: ['reach', 'Reach', pc], atkSpeed: ['bolt', 'Attack speed', pc], kb: ['temper', 'Knockback', pc], far: ['reach', 'Far damage', pc], near: ['might', 'Close damage', pc], f_knives: ['attack', 'Knives'], f_hail: ['frost', 'Chill arrows'], f_coil: ['storm', 'Bolt every hit', 9], f_omcrit: ['eye', 'Ω always crits', 9], f_stun: ['dizzy', 'Stuns', 9],
+  luck: ['star', 'Rare gifts', pc], rerolls: ['dice', 'Rerolls'], gold: ['gold', 'Glints', pc], reach: ['reach', 'Reach', pc], atkSpeed: ['bolt', 'Attack speed', pc], kb: ['temper', 'Knockback', pc], far: ['reach', 'Far damage', pc], near: ['might', 'Close damage', pc], f_knives: ['attack', 'Knives'], f_hail: ['frost', 'Chill arrows'], f_coil: ['storm', 'Bolt every hit', 9], f_omcrit: ['eye', 'Ω always crits', 9], f_stun: ['dizzy', 'Stuns', 9], critDmg: ['eye', 'Crit damage', pc], trMax: ['dawn', 'Trait limit'], castDur: ['clock', 'Cast lasts', pc], castHaste: ['clock', 'Cast cooldown', pc, -1], castRate: ['cast', 'Cast rate', pc], wallSlam: ['weight', 'Wall slam'], markCrit: ['mark', 'Marked: critical', pc], vsArmor: ['shield', 'To armour', pc], vsLow: ['skull', 'To the wounded', pc],
+  // the rest are things a number would not explain
+  ...Object.fromEntries(['f_ring', 'f_flame', 'f_start', 'f_last', 'f_veil', 'f_burst', 'f_begin', 'f_spite', 'f_mend', 'f_riposte', 'f_calm', 'f_heart', 'f_more', 'f_nave', 'f_hymn', 'f_hay', 'f_long'].map((k) => [k, 0])),
 };
 export const chip = (ic, v, t, k = '') => `<span class="chip ${k}">${img(ic)}${v ? `<b>${v}</b>` : ''}${t}</span>`;
 export function chips(o) {
-  if (!o.st) return ''; const s = new Proxy({}, { get: (t, k) => t[k] || 0 }); o.st(s); return Object.keys(s).map((k) => { const [ic, t, f, d = 1] = STAT[k] || ['passive', k], v = s[k], a = Math.abs(v); return f === 9 ? chip(ic, '', t, 'good') : chip(ic, (v > 0 ? '+' : '−') + (f ? Math.round(a * 100) + '%' : +a.toFixed(1)), t, v * d > 0 ? 'good' : 'bad'); }).join('');
+  if (!o.st) return ''; const s = new Proxy({}, { get: (t, k) => t[k] || 0 }); o.st(s); return Object.keys(s).map((k) => { if (STAT[k] === 0) return ''; const [ic, t, f, d = 1] = STAT[k] || ['passive', k], v = s[k], a = Math.abs(v); return f === 9 ? chip(ic, '', t, 'good') : chip(ic, (v > 0 ? '+' : '−') + (f ? Math.round(a * 100) + '%' : +a.toFixed(1)), t, v * d > 0 ? 'good' : 'bad'); }).join('');
 }
 /** five studs, some lit */
 export const studs = (n, max = 5, k = '') => `<span class="studs ${k}">${Array.from({ length: max }, (_, i) => `<i${i < n ? ' class="y"' : ''}></i>`).join('')}</span>`;

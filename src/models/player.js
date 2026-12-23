@@ -1,63 +1,91 @@
-import { Geo } from '../render/geo.js';
-import { TAU } from '../core/utils.js';
-import { arm } from './weapons.js';
+// How the six Lampwrights move. A motion set: hold (the arms at rest), idle, run, dash, cast, nova, dead, and how loud the feet are.
+// Attack poses live with the moves themselves (game/heroes/*.js) and are laid on top through p.pose.
+export { heroDef, BODY } from './heroes.js';
+const S = Math.sin, K = Math.cos, A = Math.abs, M = Math.max;
 
-export const PB = {
-  hips: [null, 0, 0.92, 0], torso: ['hips', 0, 0.1, 0], head: ['torso', 0, 0.62, 0.01], hair: ['head', 0, 0.2, -0.16],
-  armL: ['torso', 0.25, 0.5, 0], foreL: ['armL', 0.02, -0.3, 0], armR: ['torso', -0.25, 0.5, 0], foreR: ['armR', -0.02, -0.3, 0], wR: ['foreR', 0, -0.32, 0], wL: ['foreL', 0, -0.32, 0],
-  legL: ['hips', 0.12, 0, 0], shinL: ['legL', 0, -0.43, 0], legR: ['hips', -0.12, 0, 0], shinR: ['legR', 0, -0.43, 0],
-  sc1: ['torso', 0.06, 0.52, -0.16], sc2: ['sc1', 0, -0.05, -0.36], sc3: ['sc2', 0, -0.05, -0.36], skF: ['hips', 0, 0, 0.1], skB: ['hips', 0, 0, -0.1], lamp: ['hips', 0.27, 0.0, 0.02],
+/** a run cycle with a character: f steps, a stride, lift knees, bob, lean, sway of the hips, twist of the chest, arm swing */
+const stride = (o) => (r, p, t, m) => {
+  const q = p.sprint, f = o.f * (q ? 1.2 : 1), s = S(t * f), c = K(t * f), a = o.a * (q ? 1.22 : 1) * m;
+  r.set('legL', -s * a, 0, o.open || 0.03); r.set('legR', s * a, 0, -(o.open || 0.03)); r.set('shinL', (o.bend || 0.35) + M(0, c) * o.lift * m); r.set('shinR', (o.bend || 0.35) + M(0, -c) * o.lift * m); r.pos('hips', (o.side || 0) * s * m, A(c) * o.bob - o.bob * 0.7 - (o.low || 0) * m, 0);
+  r.set('hips', o.lean * (q ? 2 : 1) * m, s * o.sway, (o.roll || 0) * s * m); r.set('torso', o.chest ?? 0.08, -s * o.twist, -(o.roll || 0) * s * m); r.set('head', -o.lean * 0.75 * m, s * o.twist * 0.45, 0);
+  if (!p.pose) { r.add('armR', s * o.arm * m); r.add('armL', -s * o.arm * (o.armL ?? 1.2) * m, 0, 0.05); r.add('foreL', -(o.fore ?? 0.3)); }
+  r.set('skB', 0.55 * m + s * 0.12, 0, s * 0.08); r.set('skF', -0.5 * m * A(s)); r.set('hair', 0.75 * m + c * 0.14, 0, s * 0.18);
 };
-const SKIN = 0xf0c0a0, COAT = 0x3a4a9a, COAT2 = 0x1c2050, GOLD = 0xffc65a, LEA = 0x5a3428, SCARF = 0xe0343e, HAIR = 0xe8823a, HOT = 0xffa030;
+/** standing: weight on one leg or two, breathing */
+const stand = (o) => (r, p, t) => { const b = S(t * o.rate) * o.breath; r.set('torso', o.torso[0] + b, o.torso[1], o.torso[2]); r.pos('hips', o.hip?.[0] || 0, b - (o.low || 0.02), 0); r.set('hips', 0, o.turn || 0, o.hip?.[1] || 0); r.set('legL', ...o.legL); r.set('legR', ...o.legR); r.set('shinL', o.knee[0]); r.set('shinR', o.knee[1]); r.set('head', -b * 0.6 + (o.head?.[0] || 0), (o.head?.[1] || 0) + S(t * 0.5) * 0.1, o.head?.[2] || 0); r.set('hair', S(t * 1.7) * 0.06); };
+/** arms out behind, body thrown forward */
+const dive = (h, tor, aL, aR, lL, lR, sh = 0.8) => (r) => { r.set('hips', h); r.set('torso', tor); r.set('head', -h * 0.6); r.set('armL', aL, 0, 0.3); r.set('armR', aR, 0, -0.3); r.set('legL', lL); r.set('legR', lR); r.set('shinR', sh); };
+const kneel = (r, t) => { r.set('hips', 0.9, 0, 0); r.set('torso', 0.7); r.set('head', 0.5); r.set('legL', -1.6); r.set('shinL', 2.2); r.set('legR', -1.5); r.set('shinR', 2.2); r.pos('hips', 0, -0.45, 0); r.set('armL', -0.5); r.set('armR', -0.5); };
 
-export function playerDef(weapon, form, col) {
-  return {
-    bones: PB, outline: 0.03, geo: (I) => {
-      const g = new Geo();
-      // hips, belt, skirt panels
-      g.b(I.hips); g.cyl(0.17, 0.21, 0.2, { c: COAT2, p: [0, 0.02, 0] }); g.cyl(0.215, 0.215, 0.07, { c: LEA, p: [0, 0.08, 0] }, 12); g.box(0.09, 0.09, 0.03, { c: GOLD, glow: 0.2, p: [0, 0.08, 0.21] });
-      for (const s of [-1, 1]) g.box(0.12, 0.5, 0.3, { c: COAT, c2: COAT2, p: [s * 0.21, -0.2, 0], r: [0, 0, s * 0.14], t: [0.6, 0.8] });
-      g.b(I.skF); for (const s of [-1, 1]) { g.box(0.17, 0.5, 0.04, { c: COAT, c2: COAT2, p: [s * 0.11, -0.22, 0.08], r: [-0.12, 0, s * 0.1], t: [0.8, 1] }); g.box(0.03, 0.5, 0.05, { c: GOLD, p: [s * 0.03, -0.22, 0.09], r: [-0.12, 0, s * 0.06] }); }
-      g.b(I.skB); g.ext([[-0.2, 0], [0.2, 0], [0.3, -0.72], [0.12, -0.62], [0, -0.78], [-0.12, -0.62], [-0.3, -0.72]], 0.05, { c: COAT, c2: COAT2, p: [0, 0.03, -0.09], r: [0.16, 0, 0] }); g.ext([[-0.025, 0], [0.025, 0], [0.02, -0.7], [-0.02, -0.7]], 0.06, { c: GOLD, p: [0, 0.03, -0.1], r: [0.16, 0, 0] });
-      // torso
-      g.b(I.torso); g.lathe([[0.17, 0], [0.155, 0.14], [0.2, 0.34], [0.21, 0.46], [0.1, 0.58], [0.06, 0.62]], { c: COAT, c2: COAT2, s: [1, 1, 0.78] }, 12); g.box(0.05, 0.44, 0.03, { c: GOLD, p: [0, 0.28, 0.15], r: [-0.05, 0, 0] }); g.tor(0.13, 0.055, { c: SCARF, p: [0, 0.56, 0], r: [1.4, 0, 0] }, TAU, 14); g.tor(0.11, 0.05, { c: 0xb8202c, p: [0, 0.5, 0.03], r: [1.2, 0, 0] }, TAU, 12); g.box(0.07, 0.6, 0.38, { c: LEA, p: [0, 0.26, 0], r: [0, 0, 0.62], s: [0.9, 1, 1] });
-      for (const s of [-1, 1]) g.dome(0.13, { c: s > 0 ? GOLD : COAT, p: [s * 0.25, 0.47, 0], s: [1, 0.8, 1] });
-      // head: face, hood of hair, eyes, lamp-circlet
-      g.b(I.head); g.sph(0.17, { c: SKIN, p: [0, 0.14, 0.01], s: [0.95, 1.08, 0.98] }, 14); g.cone(0.025, 0.05, { c: SKIN, p: [0, 0.12, 0.185], r: [1.57, 0, 0] }, 4); for (const s of [-1, 1]) { g.box(0.045, 0.03, 0.02, { c: 0xffe0a0, glow: 1.2, p: [s * 0.065, 0.155, 0.165] }); g.box(0.06, 0.012, 0.02, { c: 0x7a3a1a, p: [s * 0.068, 0.195, 0.165], r: [0, 0, s * 0.12] }); }
-      g.sph(0.2, { c: HAIR, c2: 0xa84420, p: [0, 0.19, -0.035], s: [1.04, 1, 1] }, 14); g.ext([[-0.17, 0.1], [0.17, 0.1], [0.14, -0.05], [0.07, 0.02], [0.02, -0.04], [-0.05, 0.03], [-0.15, -0.07]], 0.06, { c: HAIR, p: [0, 0.27, 0.13], r: [-0.25, 0, 0] }); for (const s of [-1, 1]) g.box(0.06, 0.3, 0.09, { c: HAIR, c2: 0xa84420, p: [s * 0.165, 0.09, 0.05], t: [1.3] }); g.tor(0.19, 0.016, { c: GOLD, p: [0, 0.25, 0], r: [1.45, 0, 0] }, TAU, 16); g.oct(0.035, { c: HOT, glow: 2, p: [0, 0.27, 0.19] });
-      g.b(I.hair); g.tube([[0, 0.04, 0], [0, -0.05, -0.12], [0.02, -0.3, -0.16], [0, -0.55, -0.1]], 0.085, { c: HAIR, c2: 0x9a3a1c }, 8, 0.035); g.tor(0.05, 0.02, { c: GOLD, p: [0.01, -0.42, -0.14], r: [1.4, 0, 0] }, TAU, 8);
-      // arms (left arm is the burning lamp arm)
-      for (const [a, f, s] of [[I.armL, I.foreL, 1], [I.armR, I.foreR, -1]]) { g.b(a); g.cap(0.065, 0.22, { c: s > 0 ? COAT2 : COAT, p: [0, -0.14, 0] }); g.b(f); g.cyl(0.075, 0.06, 0.2, { c: LEA, c2: 0x3a1f1a, p: [0, -0.12, 0] }, 8); g.sph(0.062, { c: s > 0 ? HOT : SKIN, glow: s > 0 ? 0.7 : 0, p: [0, -0.3, 0] }, 8); g.cyl(0.08, 0.08, 0.03, { c: GOLD, p: [0, -0.03, 0] }, 8); if (s > 0) for (let i = 0; i < 3; i++) g.box(0.02, 0.07, 0.16, { c: HOT, glow: 1.8, p: [0, -0.07 - i * 0.07, 0], r: [0.4, 0, 0] }); }
-      // legs
-      for (const [a, f] of [[I.legL, I.shinL], [I.legR, I.shinR]]) { g.b(a); g.cap(0.085, 0.28, { c: 0x2a2440, p: [0, -0.2, 0] }); g.b(f); g.cyl(0.085, 0.065, 0.38, { c: LEA, c2: 0x3a2018, p: [0, -0.2, 0] }, 8); g.box(0.11, 0.09, 0.24, { c: 0x4a2a20, p: [0, -0.44, 0.045], t: [0.85, 0.85] }); g.cyl(0.097, 0.097, 0.04, { c: GOLD, p: [0, -0.04, 0] }, 8); }
-      // scarf tails
-      const sf = (b, w1, w2) => { g.b(b); g.ext([[-w1, 0], [w1, 0], [w2, 0.38], [-w2, 0.38]], 0.035, { c: SCARF, c2: 0xa81a2a, r: [-1.7, 0, 0] }); }; sf(I.sc1, 0.08, 0.1); sf(I.sc2, 0.1, 0.12); g.b(I.sc3); g.ext([[-0.12, 0], [0.12, 0], [0.15, 0.4], [0.03, 0.28], [-0.12, 0.44]], 0.03, { c: SCARF, c2: 0xff7a4a, r: [-1.7, 0, 0] });
-      // hip lantern
-      g.b(I.lamp); g.tor(0.05, 0.012, { c: GOLD, p: [0, -0.04, 0] }, TAU, 8); g.cone(0.095, 0.08, { c: GOLD, p: [0, -0.1, 0] }, 6); g.cyl(0.065, 0.055, 0.14, { c: 0xffc050, glow: 2.4, p: [0, -0.2, 0] }, 6); g.cyl(0.085, 0.085, 0.03, { c: GOLD, p: [0, -0.28, 0] }, 6);
-      arm(g, I.wR, I.wL, weapon, form, col); return g.build();
-    },
-  };
-}
+export const MOTION = {
+  maren: {
+    hold(r) { r.set('armR', -0.55, 0, 0.25); r.set('foreR', -0.75); r.set('wR', -0.55, 0.35, 0); },
+    idle(r, p, t) { stand({ rate: 2.4, breath: 0.02, torso: [0.05, 0, 0], legL: [-0.12, 0.2, 0.08], legR: [0.1, -0.25, -0.08], knee: [0.14, 0.12] })(r, p, t); r.set('armL', 0.1, 0, 0.18); r.set('foreL', -0.3); },
+    run: stride({ f: 12.5, a: 0.85, lift: 1.15, bob: 0.075, lean: 0.2, sway: 0.16, twist: 0.3, arm: 0.45 }),
+    dash: dive(0.7, 0.35, 0.9, 0.7, -0.9, 0.9), cast: (r) => { r.set('armL', -2.6, 0, 0.2); r.set('foreL', -0.2); r.set('torso', -0.1, -0.3, 0); }, nova: (r) => { r.set('armL', -3, 0, 0.3); r.set('armR', -0.3, 0, -0.8); r.set('torso', -0.25); }, dead: kneel, scarf: [0.9, 0.95],
+  },
+  /** always half crouched, always looking at the way out */
+  sorrel: {
+    hold(r, p, t) { r.set('armR', -0.25, 0, -0.4); r.set('foreR', -1.15); r.set('armL', -0.55, 0, 0.25); r.set('foreL', -1.3); r.set('wR', 0.2, 0.5, S(t * 1.3) > 0.93 ? 3 : 0); r.set('wL', 0.4, -0.5, 0); },
+    idle(r, p, t) { stand({ rate: 3.1, breath: 0.016, low: 0.13, torso: [0.3, 0.35, 0], turn: -0.25, legL: [-0.75, 0.25, 0.14], legR: [0.18, -0.35, -0.16], knee: [0.95, 0.62], head: [-0.22, S(t * 0.37) * 0.5, 0] })(r, p, t); },
+    run: stride({ f: 15.5, a: 1.0, lift: 1.35, bob: 0.045, lean: 0.52, low: 0.1, sway: 0.12, twist: 0.16, arm: 0.12, armL: 1, fore: 0, chest: 0.16 }),
+    after(r, p, t, m) { if (!p.pose && m > 0.1) { r.set('armR', 0.85 * m, 0, -0.45); r.set('foreR', -0.35); r.set('armL', 0.85 * m, 0, 0.45); r.set('foreL', -0.35); r.set('wR', 1.2, 0, 0); r.set('wL', 1.2, 0, 0); } },
+    dash: (r) => { r.set('hips', 1.05); r.pos('hips', 0, -0.22, 0); r.set('torso', 0.3, 0, 0); r.set('head', -0.8); r.set('armL', 1.1, 0, 0.5); r.set('armR', 1.1, 0, -0.5); r.set('legL', -1.3); r.set('shinL', 1.4); r.set('legR', 0.7); r.set('shinR', 0.4); },
+    cast: (r) => { r.set('torso', 0.45, 0, 0); r.set('armR', -1.0, 0, -1.3); r.set('armL', -1.0, 0, 1.3); r.set('foreR', -0.4); r.set('foreL', -0.4); r.set('legL', -0.8); r.set('shinL', 1); r.pos('hips', 0, -0.14, 0); }, nova: (r) => { r.set('torso', 0.5, 0.6, 0); r.set('armR', -1.3, 0, 1.0); r.set('armL', -1.3, 0, -1.0); r.set('foreR', -0.9); r.set('foreL', -0.9); r.set('head', 0.3); },
+    dead: (r, t) => { r.set('hips', 1.45 * Math.min(1, t * 2.5), 0.3, 0); r.pos('hips', 0, -0.68, 0); r.set('torso', 0.2, 0.3, 0); r.set('head', 0.2, 0.9, 0); r.set('armR', -2.2, 0, -0.4); r.set('armL', 0.3, 0, 0.6); r.set('legL', -0.2, 0, 0.15); r.set('legR', -0.7); r.set('shinR', 1.3); },
+    step: { t: 0.22, v: 0.22, p: 1.4 }, scarf: [1.0, 0.85],
+  },
+  /** he leans on it when he is not swinging it; the ground knows when he walks */
+  bram: {
+    hold(r, p, t, m) { if (m > 0.1) { r.set('armR', 0.35, 0, -0.35); r.set('foreR', -0.95); r.set('wR', 2.75, -0.15, 0); } else { r.set('armR', -1.15, 0, -0.12); r.set('foreR', -0.75); r.set('wR', 3.35, 0, 0); r.set('armL', -0.95, 0, -0.1); r.set('foreL', -0.95, 0, -0.35); } },
+    idle(r, p, t) { stand({ rate: 1.5, breath: 0.03, low: 0.03, torso: [0.12, 0, 0], legL: [-0.1, 0.3, 0.17], legR: [-0.04, -0.3, -0.17], knee: [0.16, 0.14], head: [0.06, 0, 0] })(r, p, t); },
+    run: stride({ f: 9.4, a: 0.66, lift: 0.85, bob: 0.12, lean: 0.16, sway: 0.1, twist: 0.2, roll: 0.09, side: 0.05, open: 0.1, arm: 0.3, armL: 1.6, fore: 0.6, chest: 0.12 }),
+    dash: (r) => { r.set('hips', 0.55, 0.75, 0); r.set('torso', 0.35, 0.55, 0); r.set('head', -0.3, -0.9, 0); r.set('armL', -1.0, 0, 0.5); r.set('foreL', -1.7); r.set('armR', 0.7, 0, -0.4); r.set('wR', 2.2); r.set('legL', -1.0); r.set('shinL', 0.8); r.set('legR', 0.8); r.set('shinR', 0.5); },
+    cast: (r) => { r.set('torso', 0.55, -0.2, 0); r.set('armL', -2.3, 0, 0.15); r.set('foreL', -0.2); r.set('armR', 0.3, 0, -0.5); r.set('legL', -0.9); r.set('shinL', 0.9); r.pos('hips', 0, -0.1, 0); }, nova: (r) => { r.set('armL', -2.9, 0, 0.2); r.set('armR', -2.9, 0, -0.2); r.set('torso', -0.3); r.set('head', -0.2); },
+    dead: (r, t) => { const k = Math.min(1, t * 1.4); r.set('hips', 0.35 * k, 0, 0); r.pos('hips', 0, -0.42 * k, 0); r.set('torso', 0.65 * k); r.set('head', 0.55 * k); r.set('legL', -1.5 * k, 0, 0.1); r.set('shinL', 1.75 * k); r.set('legR', -0.3 * k); r.set('shinR', 2.0 * k); r.set('armR', -1.0); r.set('foreR', -0.3); r.set('wR', 0.9); r.set('armL', -0.9, 0, -0.2); r.set('foreL', -0.5); },
+    step: { t: 0.33, v: 0.85, p: 0.62 },
+  },
+  /** stands like someone waiting for the wind to drop */
+  ilse: {
+    hold(r, p, t, m) { r.set('armL', -0.35 - m * 0.35, 0, 0.3); r.set('foreL', -0.45); r.set('wL', 0.75, 0.5, 0.5); if (m < 0.1) { r.set('armR', 0.25, 0, -0.16); r.set('foreR', -0.25); } },
+    idle(r, p, t) { stand({ rate: 1.9, breath: 0.016, torso: [-0.03, -0.35, 0], turn: 0.2, hip: [0.03, 0.05], legL: [-0.02, 0.35, 0.05], legR: [0.12, -0.4, -0.13], knee: [0.03, 0.2], head: [-0.05, 0.28 + S(t * 0.31) * 0.3, 0] })(r, p, t); },
+    run: stride({ f: 11.6, a: 1.05, lift: 1.5, bob: 0.13, lean: 0.24, sway: 0.1, twist: 0.18, arm: 0.35, armL: 0.35, fore: 0.1 }),
+    dash: (r) => { r.set('hips', -0.1, 0.4, 0); r.set('torso', 0.25, -0.5, 0); r.set('head', 0, 0.3, 0); r.set('armL', -1.5, 0, 0.9); r.set('armR', 0.9, 0, -0.7); r.set('legL', -1.5, 0.2, 0); r.set('shinL', 1.9); r.set('legR', 0.75); r.set('shinR', 1.1); },
+    cast: (r) => { r.set('armR', -2.7, 0, -0.15); r.set('foreR', -0.15); r.set('torso', -0.15, 0.35, 0); r.set('head', -0.2); }, nova: (r) => { r.set('armL', -2.9, 0, 0.3); r.set('armR', -2.9, 0, -0.3); r.set('torso', -0.3); r.set('head', -0.3); },
+    dead: (r, t) => { const k = Math.min(1, t * 1.8); r.set('hips', -0.25 * k, 0, 0.9 * k); r.pos('hips', 0, -0.72 * k, 0); r.set('torso', 0.25, 0, 0.35 * k); r.set('head', 0.3, 0, 0.3); r.set('legL', -0.9 * k); r.set('shinL', 1.1 * k); r.set('legR', -0.4 * k); r.set('shinR', 0.8 * k); r.set('armL', -0.8, 0, 0.9); r.set('armR', -0.5, 0, 0.2); },
+    step: { t: 0.29, v: 0.32, p: 1.15 }, scarf: [1.2, 0.75],
+  },
+  /** nothing touches the floor. the robe follows a moment later */
+  odo: {
+    hold(r, p, t) { r.set('armR', -0.35, 0, -0.45); r.set('foreR', -0.75); r.set('armL', -0.35, 0, 0.45); r.set('foreL', -0.75); r.set('wR', 1.05 + S(t * 2.6) * 0.3, 0, S(t * 1.9) * 0.2); r.set('wL', 1.05 - S(t * 2.6) * 0.3, 0, -S(t * 1.9) * 0.2); },
+    idle(r, p, t) { r.pos('hips', S(t * 0.8) * 0.03, 0.1 + S(t * 1.5) * 0.045, 0); r.set('hips', 0, 0, S(t * 0.8) * 0.03); r.set('torso', 0.06, S(t * 0.6) * 0.08, 0); r.set('head', 0.14 + S(t * 1.5) * 0.03, 0, 0.09); r.set('skB', 0.05 + S(t * 1.5) * 0.05); r.set('hair', S(t * 1.3) * 0.08); },
+    run(r, p, t, m) { const q = p.sprint ? 1.6 : 1, s = S(t * 3.4); r.pos('hips', s * 0.05 * m, 0.15 + S(t * 4.2) * 0.04, 0); r.set('hips', 0.3 * m * q, 0, s * 0.07 * m); r.set('torso', -0.08 * m, s * 0.1, -s * 0.06); r.set('head', -0.12 * m, 0, 0.06); r.set('skF', 0.18 * m); r.set('skB', 0.4 * m + S(t * 5) * 0.08, 0, s * 0.06); r.set('hair', 0.7 * m + S(t * 4) * 0.12); if (!p.pose) { r.set('armR', 0.15 * m - 0.1, 0, -0.6); r.set('armL', 0.15 * m - 0.1, 0, 0.6); r.set('foreR', -0.35); r.set('foreL', -0.35); r.set('wR', 1.5 + S(t * 4) * 0.3); r.set('wL', 1.5 - S(t * 4) * 0.3); } },
+    dash: (r) => { r.pos('hips', 0, 0.22, 0); r.set('hips', 0.75, 0, 0); r.set('torso', 0.1); r.set('head', -0.5); r.set('armL', 0.9, 0, 0.7); r.set('armR', 0.9, 0, -0.7); r.set('skF', 0.4); r.set('skB', 0.8); r.set('hair', 1.1); },
+    cast: (r) => { r.pos('hips', 0, 0.2, 0); r.set('armR', -2.5, 0, -0.35); r.set('armL', -2.5, 0, 0.35); r.set('torso', -0.22); r.set('head', -0.15); r.set('wR', 1.5); r.set('wL', 1.5); }, nova: (r) => { r.pos('hips', 0, 0.35, 0); r.set('armR', -1.6, 0, -1.4); r.set('armL', -1.6, 0, 1.4); r.set('torso', -0.3); r.set('head', -0.3); },
+    dead: (r, t) => { const k = Math.min(1, t * 0.9); r.pos('hips', 0, -0.5 * k, 0); r.sc('hips', 1 - 0.12 * k); r.set('torso', 0.8 * k); r.set('head', 0.7 * k, 0, 0.3 * k); r.set('armR', -0.7, 0, -0.3); r.set('armL', -0.7, 0, 0.3); r.set('skF', -0.5 * k); r.set('skB', 0.6 * k); },
+    step: { t: 0.4, v: 0 }, float: 0.05,
+  },
+  /** cannot stand still: rolls the shoulders, shifts from foot to foot */
+  tove: {
+    hold(r, p, t) { r.set('armR', -0.75, 0, -0.18); r.set('foreR', -1.55 + S(t * 4.4) * 0.12); r.set('armL', -0.95, 0, 0.18); r.set('foreL', -1.4 - S(t * 4.4) * 0.12); },
+    idle(r, p, t) { const s = S(t * 4.4); stand({ rate: 4.4, breath: 0.02, low: 0.08, torso: [0.2, s * 0.1, s * 0.03], turn: 0.18, hip: [s * 0.045, 0], legL: [-0.5, 0.2, 0.16], legR: [0.18, -0.3, -0.18], knee: [0.62 + s * 0.12, 0.42 - s * 0.12], head: [-0.12, 0, -s * 0.03] })(r, p, t); },
+    run: stride({ f: 14, a: 0.8, lift: 1.0, bob: 0.1, lean: 0.34, low: 0.05, sway: 0.2, twist: 0.42, open: 0.1, arm: 0.75, armL: 1, fore: 0, chest: 0.14 }),
+    dash: (r) => { r.set('hips', 0.95); r.set('torso', 0.2); r.set('head', -0.7); r.set('armL', 0.7, 0, 0.45); r.set('foreL', -0.2); r.set('armR', -1.6, 0, 0.1); r.set('foreR', 0); r.set('legL', 0.5); r.set('shinL', 0.5); r.set('legR', 0.7); r.set('shinR', 0.7); },
+    cast: (r) => { r.set('torso', 0.5, 0, 0); r.set('armR', -1.7, 0, 0.25); r.set('armL', -1.7, 0, -0.25); r.set('foreR', -0.3); r.set('foreL', -0.3); r.set('legL', -0.8); r.set('shinL', 0.9); r.pos('hips', 0, -0.12, 0); }, nova: (r) => { r.set('torso', -0.35); r.set('armR', -0.7, 0, -1.3); r.set('armL', -0.7, 0, 1.3); r.set('foreR', -1.4); r.set('foreL', -1.4); r.set('head', -0.4); r.set('legL', -0.5, 0, 0.25); r.set('legR', 0.2, 0, -0.25); r.set('shinL', 0.5); },
+    dead: (r, t) => { const k = Math.min(1, t * 2.2); r.set('hips', -1.35 * k, 0, 0); r.pos('hips', 0, -0.52 * k, 0); r.set('torso', 0.25); r.set('head', 0.5, 0.3, 0); r.set('armR', -0.4, 0, -1.2); r.set('armL', -0.4, 0, 1.2); r.set('legL', -0.3, 0, 0.2); r.set('shinL', 0.8 * k); r.set('legR', 0.1, 0, -0.2); r.set('shinR', 0.4 * k); },
+    step: { t: 0.25, v: 0.55, p: 0.88 },
+  },
+};
 
-/** full-body pose. s: {t, move, run, act, k} ; act poses are written by weapons via p.pose */
+/** full-body pose, every frame */
 export function posePlayer(r, p, dt) {
-  const t = p.animT, m = p.moveAmt; r.zero();
-  if (p.hold === 'staff') { r.set('armR', -0.55, 0, 0.25); r.set('foreR', -0.75, 0, 0); r.set('wR', 0.35 - 0.9, 0.35, 0); }
-  else if (p.hold === 'daggers') { r.set('armR', -0.2, 0, -0.3); r.set('foreR', -0.8); r.set('armL', -0.2, 0, 0.3); r.set('foreL', -0.8); r.set('wR', 0.5, 0.4, 0); r.set('wL', 0.5, -0.4, 0); }
-  else if (p.hold === 'cleaver') { r.set('armR', 0.45, 0, -0.35); r.set('foreR', -0.5); r.set('wR', 2.5, -0.2, 0); }
-  else if (p.hold === 'bow') { r.set('armL', -0.7, 0, 0.25); r.set('foreL', -0.5); r.set('wL', 1.0, 0.5, 0.6); }
-  else if (p.hold === 'censers') { r.set('armR', -0.15, 0, -0.35); r.set('foreR', -0.3); r.set('armL', -0.15, 0, 0.35); r.set('foreL', -0.3); r.set('wR', 1.35 + Math.sin(t * 5) * 0.15); r.set('wL', 1.35 - Math.sin(t * 5) * 0.15); }
-  else { r.set('armR', -0.65, 0, -0.15); r.set('foreR', -1.5); r.set('armL', -0.75, 0, 0.15); r.set('foreL', -1.4); }
-  const br = Math.sin(t * 2.4) * 0.02;
-  if (m > 0.1) {
-    const f = p.sprint ? 15 : 12.5, s = Math.sin(t * f), c = Math.cos(t * f), a = (p.sprint ? 1.05 : 0.85) * m;
-    r.set('legL', -s * a, 0, 0.03); r.set('legR', s * a, 0, -0.03); r.set('shinL', 0.35 + Math.max(0, c) * 1.15 * m); r.set('shinR', 0.35 + Math.max(0, -c) * 1.15 * m); r.pos('hips', 0, Math.abs(c) * 0.075 - 0.05, 0); r.set('hips', (p.sprint ? 0.42 : 0.2) * m, s * 0.16, 0); r.set('torso', 0.08, -s * 0.3, 0); r.set('head', -0.15 * m, s * 0.14, 0);
-    if (!p.pose) { r.add('armR', s * 0.45 * m); r.add('armL', -s * 0.55 * m, 0, 0.06); r.add('foreL', -0.3); }
-    r.set('skB', 0.55 * m + s * 0.12, 0, s * 0.08); r.set('skF', -0.5 * m * Math.abs(s)); r.set('hair', 0.75 * m + c * 0.14, 0, s * 0.18);
-  } else { r.set('torso', 0.05 + br, 0, 0); r.pos('hips', 0, br - 0.02, 0); r.set('legL', -0.12, 0.2, 0.08); r.set('legR', 0.1, -0.25, -0.08); r.set('shinL', 0.14); r.set('shinR', 0.12); if (p.hold !== 'bow' && p.hold !== 'daggers' && p.hold !== 'fists' && p.hold !== 'censers') { r.set('armL', 0.1, 0, 0.18 + br); r.set('foreL', -0.3); } r.set('hair', Math.sin(t * 1.7) * 0.06); }
-  const v = Math.min(1, p.speedNow / 12), w = Math.sin(t * 6), w2 = Math.sin(t * 6 - 1.1); // scarf streams behind
-  r.set('sc1', -0.9 + v * 0.95 + w * 0.09, w2 * 0.15, 0); r.set('sc2', -0.32 + v * 0.35 + w2 * 0.16, w * 0.16, 0); r.set('sc3', -0.25 + v * 0.28 - w * 0.2, w2 * 0.24, 0);
+  const t = p.animT, m = p.moveAmt, Z = MOTION[p.hid]; r.zero();
+  if (p.dead) { Z.dead(r, p.deadT || 0); r.rate = 9; return; }
+  Z.hold(r, p, t, m); if (m > 0.1) Z.run(r, p, t, m); else Z.idle(r, p, t); Z.after?.(r, p, t, m); p.float = Z.float || 0;
+  const v = Math.min(1, p.speedNow / 12), w = S(t * 6), w2 = S(t * 6 - 1.1), [hang, lift] = Z.scarf || [0.9, 0.95]; // cloth streams behind
+  r.set('sc1', -hang + v * lift + w * 0.09, w2 * 0.15, 0); r.set('sc2', -0.32 + v * 0.35 + w2 * 0.16, w * 0.16, 0); r.set('sc3', -0.25 + v * 0.28 - w * 0.2, w2 * 0.24, 0);
+  if (p.hid === 'odo') { r.set('stL', 0.25 * m + w * 0.05, 0, 0.04); r.set('stR', 0.25 * m + w2 * 0.05, 0, -0.04); }
   r.set('lamp', w * 0.12 * (0.4 + m), 0, w2 * 0.12);
-  if (p.pose) p.pose(r, p);
-  r.rate = p.pose ? p.poseRate || 26 : 16;
+  if (p.pose) p.pose(r, p); if (p.dashT > 0) Z.dash(r, p);
+  r.rate = p.dashT > 0 ? 40 : p.pose ? p.poseRate || 26 : 16;
 }

@@ -35,7 +35,7 @@ export function startClimb({ len = 'short', level } = {}) {
 }
 const base = (type, theme, kind, n) => {
   const r = G.run, p = G.player, D = diff(), v = G.save.vows; r.type = type; r.realm = Math.min(2, act(r) || 0); r.room = r.floor; r.depth = r.floor * 2 + (type === 'boss' ? 0 : 1); r.roomHurt = false; r.fightT = 0; r.wm = 0; r.omen = r.omenD = null; r.cleared = false; r.reward = { kind: 'boon' }; r.next = null; r.waves = r.wave = r.pend = r.t = 0; r.haste = (v.haste || 0) * 0.12 + D.haste;
-  const f = Math.max(1, r.floor); r.hpScale = (0.7 + f * 0.2) * (1 + (v.life || 0) * 0.15) * D.hp; r.foeDmg = (0.85 + f * 0.09) * (1 + (v.pain || 0) * 0.2) * D.dmg; const a = setArena({ realm: 'spire', theme, kind, seed: seed(), doors: 1, level: f }); place(p, a.entry.x, a.entry.z); cure(); p.barT = 0; p.barrier = p.st.roomBarrier; G.maxAtk = Math.max(2, 3 + r.realm + D.atk); r.state = 'enter'; audio.duckTo(1); store(); return a;
+  const f = Math.max(1, r.floor); r.hpScale = (0.7 + f * 0.2) * (1 + (v.life || 0) * 0.15) * D.hp; r.foeDmg = (0.85 + f * 0.09) * (1 + (v.pain || 0) * 0.2) * D.dmg; const a = setArena({ realm: 'spire', theme, kind, seed: seed(), doors: 1, level: f }); place(p, a.entry.x, a.entry.z); cure(); p.arrive(); G.maxAtk = Math.max(2, 3 + r.realm + D.atk); r.state = 'enter'; audio.duckTo(1); store(); return a;
 };
 const way = (a, t) => { G.run.doors = a.doors.map((d) => ({ d, t, open: false })); };
 

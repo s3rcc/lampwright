@@ -132,3 +132,12 @@ Development server, headless Edge, Intel UHD Graphics, 1920x1080, automatic reso
 - Isle speed on this computer (Intel UHD, medium): 60 fps at 1080p once settled (53 in the first seconds), 121 draws, 225k triangles.
 - Spire halls at 720p: 59 to 60 fps.
 - Phones: menus checked at 844x390 and 390x844 in an emulated phone, not on a real one.
+
+## Six heroes, one weapon each (23 December 2026)
+- `kits.mjs`: all 6 heroes, every Aspect, Technique, Calling step, Mastery node and second Nova one at a time, then all together, with every move. 0 errors after one crash was fixed (Maren's Keeper lesson).
+- `soak.mjs`: six full 24-chamber runs in god mode, one per hero, all reached Dawn, 0 errors. God mode refills life, so survival is unproven.
+- `power.mjs`: after tuning, bot times against a boss were 49 to 58 s (Maren) and 42 to 52 s (Odo) in the chapel. Largest gap in one hall: Bram 161 s, Odo 72 s (foundry, one seed). Bram had the fewest life refills in the full runs (9; the others 23 to 50).
+- `oldsave.mjs`: a save with the old weapons, forms, Nova and errands opens with its progress kept.
+- `heropages`, `growthui`: hero, Mastery, Nova and choice screens looked at on desktop and on emulated phones.
+- Frame rate at 1080p (Intel UHD, medium): 59 to 60 fps in ten of twelve halls, 56 and 55 in Ormgrath's and Orrhal's.
+- Not tested: balance with human players, a physical phone, a gamepad.

@@ -21,7 +21,7 @@ export const SPAWN = [2.4, 2.6], TOWER = [-47, 6], LAMPC = [0, 0];
 /** named places: shown as you walk in, and offered on the map. [x0, z0, x1, z1], where a traveller arrives, camera zoom */
 export const PLACE = {
   court: { name: 'The Lamp Court', sub: 'Everything starts here', b: [-8, -8, 8, 8], at: SPAWN, icon: 'gate' },
-  smithy: { name: 'The Smithy', sub: 'Weapons and their forms', b: [-8, -21, 12, -8], at: [4.6, -11.4], icon: 'armoury' },
+  smithy: { name: 'The Smithy', sub: 'Lampwrights and their weapons', b: [-8, -21, 12, -8], at: [4.6, -11.4], icon: 'armoury' },
   observatory: { name: 'The Observatory', sub: 'Constellations', b: [-22, -22, -8, -8], at: [-11, -11], icon: 'orrery' },
   library: { name: 'The Library', sub: 'Foes, bosses and records', b: [-21, -8, -8, 13], at: [-11.4, 2], icon: 'ledger' },
   yard: { name: 'The Yard', sub: 'Practice and the Nova', b: [12, -17, 27, -3], at: [17.6, -6.4], icon: 'brazier' },
