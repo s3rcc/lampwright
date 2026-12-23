@@ -15,6 +15,7 @@ import { applyGrowth } from './growth.js';
 import { bend, resetAff, tickAff } from './afflict.js';
 import { C, nearest, status, hitCircle, heal } from './combat.js';
 import { rnd, rgb, clamp, damp, hypot, angOf, angDiff, lerp, rand, TAU } from '../core/utils.js';
+import { tr } from '../lang/index.js';
 
 export const S0 = () => ({
   all: 0,
@@ -605,7 +606,7 @@ export class Player {
       G.slowT = 0.9;
       fx.climax(this.x, this.z, 1);
       hitCircle(this.x, this.z, 7, 80, 'nova', { heavy: true, kb: 16 });
-      G.ui?.toast('Second Wick', 'The lantern catches again.');
+      G.ui?.toast(tr('player.secondWick'), tr('player.theLanternCatchesAgain'));
       return;
     }
     this.hp = 0;
@@ -698,7 +699,7 @@ export class Player {
           input.take('nova');
           input.take('cast');
           audio.play('uiNo', { v: 0.6 });
-          fx.number(this.x, 2.5, this.z, 0, C.gold, 0.8, 'HUSHED');
+          fx.number(this.x, 2.5, this.z, 0, C.gold, 0.8, tr('player.hushed'));
         }
         if (!hush && this.nova >= 100 && input.take('nova')) {
           this.nova = 0;

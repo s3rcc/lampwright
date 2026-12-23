@@ -4,6 +4,7 @@ import { fx } from '../render/fx.js';
 import { R } from '../render/renderer.js';
 import { audio } from '../core/audio.js';
 import { rgb, rand, angDiff, angOf, angTo, hypot, TAU, clamp, chance } from '../core/utils.js';
+import { tr } from '../lang/index.js';
 
 export const C = {
   white: rgb(0xfff2dc),
@@ -949,7 +950,7 @@ export function hurtPlayer(dmg, from, o = {}) {
   if (from?.dazzle > 0) dmg *= 0.65;
   if (from?.burn > 0) dmg *= 1 - S.burnWeak;
   if (chance(S.dodge)) {
-    fx.number(p.x, 2.3, p.z, 0, C.frost, 0.9, 'DODGE');
+    fx.number(p.x, 2.3, p.z, 0, C.frost, 0.9, tr('combat.hurtPlayer.dodge'));
     p.inv = 0.35;
     return false;
   }

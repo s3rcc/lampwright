@@ -47,6 +47,16 @@ The game runs without a server; the Online page then says it is not set up. To s
 
 To try co-op without a server, open `http://localhost:5199/?debug&localnet` in two tabs of one browser.
 
+## Texts and languages
+
+Every text the player reads is in `src/lang/en/*.json`; the code asks for it by name with `tr('ui.title.settings')`. `{name}` marks what is filled in, and a text with `one` and `other` picks by number.
+
+To add a language, copy the `en` folder (for example to `src/lang/vi`), translate the values, and add its name to `LANGS` in `src/lang/index.js`. It then appears in the settings; whatever is missing stays English. `node tests/lang.mjs` finds missing or unused texts, wrong placeholders, and texts left in the code.
+
+## Full screen on phones
+
+Android: *Full screen* on the title screen or in the settings. An iPhone does not let a page hide Safari's bars; add the game to the home screen (Share > Add to Home Screen) and start it from there. That icon keeps its own save, so sign in to bring progress along.
+
 ## Tests
 
 They drive the installed Edge or Chrome and need the dev server on port 5199 (`npm run dev -- --port 5199`).
@@ -57,6 +67,8 @@ node tests/cdp.mjs tests/resume.mjs --url "http://localhost:5199/?debug"
 ```
 
 `node tests/live.mjs` checks the real server in `.env`: two guests sign in, one takes a username, they meet by code and play, and their accounts are deleted again. `tests/progress.mjs` plays a run on one account and picks it up in a second browser. `tests/comeback.mjs` breaks the line between two players in every way and looks whether they find each other again. `tests/site.mjs` checks the published site through its own pages. All of them take a url.
+
+`tests/onlineui.mjs` and `tests/account.mjs` walk through the Online window against `tests/standin.mjs`, a small server that forgets everything when it stops, so no real account is touched. `tests/phone.mjs` checks zoom and full screen on phones.
 
 `PART` is any of meet, fight, gate, quiet, late, boss, win, climb, fall, part. Each opens its own browser, so two or three can run side by side.
 

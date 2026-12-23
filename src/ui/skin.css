@@ -1373,3 +1373,22 @@ input[type='range']:focus-visible {
   margin-left: 0.7em;
   letter-spacing: 0.02em;
 }
+
+/* a saved run adds two lines to the title: make room for them on low screens */
+@media (max-height: 800px) and (min-width: 701px) {
+  .title:has(.wait) {
+    gap: 8px;
+  }
+  .title:has(.wait) h1 {
+    font-size: clamp(60px, 14vh, 110px);
+  }
+  .title:has(.wait) nav {
+    gap: 6px;
+  }
+  .title:has(.wait) nav .btn {
+    min-height: 46px;
+  }
+  .title:has(.wait) nav .btn.big {
+    min-height: 58px;
+  }
+}

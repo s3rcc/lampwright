@@ -43,6 +43,7 @@ body {
   user-select: none;
   -webkit-user-select: none;
   overscroll-behavior: none;
+  touch-action: pan-x pan-y; /* scroll, but no zoom by pinch or double tap */
   font-variant-numeric: lining-nums;
 }
 canvas#c {
@@ -1696,4 +1697,10 @@ input[type='range']:focus-visible {
   .toast {
     animation: none;
   }
+}
+.ways {
+  margin: 12px 0;
+  padding-left: 24px;
+  display: grid;
+  gap: 8px;
 }

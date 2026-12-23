@@ -3,6 +3,7 @@
 import { G } from '../core/state.js';
 import { saving, pack, unpack } from '../core/save.js';
 import { clamp } from '../core/utils.js';
+import { Fault, codeOf } from './fault.js';
 
 const env = import.meta.env;
 const URL_ = env.VITE_SUPABASE_URL;
@@ -26,6 +27,7 @@ export const cloud = {
   ready: !!(URL_ && KEY),
   user: null, // { id, name, guest, login: what they sign in with, links: ['discord', ...] }
   state: 'off', // off | saved | waiting | choose | offline
+  coming: false, // somebody who was here before is being signed in
   onChange: null,
   onChoose: null, // (theirs, take, keep)
   onTaken: null,
@@ -107,7 +109,7 @@ async function enter() {
   return true;
 }
 
-/** at start: only somebody who has signed in before costs a request. Gives back what went wrong on the way here */
+/** at start: only somebody who has signed in before costs a request. Gives back a code of what went wrong on the way */
 export async function resume() {
   if (!cloud.ready) return '';
   const back = /[?&](code|error_description)=/.test(location.search);
@@ -119,13 +121,17 @@ export async function resume() {
   }
   if (!known) return '';
   const trouble = new URLSearchParams(location.search).get('error_description');
+  cloud.coming = true;
+  tell();
   try {
-    await enter();
+    if (!(await enter())) tell('off');
   } catch {
     tell('offline');
   }
+  cloud.coming = false;
+  tell();
   if (back) history.replaceState(null, '', location.pathname);
-  return trouble ? why({ message: trouble }) : '';
+  return trouble ? codeOf({ message: trouble }) : '';
 }
 
 // ------------------------------------------------------------ signing in
@@ -141,32 +147,18 @@ const NAME = /^[a-z0-9_]{3,16}$/;
 const address = (login) => {
   const l = login.trim();
   if (l.includes('@') && ways.includes('email')) return l;
-  if (!NAME.test(l.toLowerCase())) throw new Error('bad username');
+  if (!NAME.test(l.toLowerCase())) throw new Fault('badUsername');
   return l.toLowerCase() + NOBODY;
 };
-
-const WHY = [
-  [/bad username/i, 'A username has 3 to 16 letters, numbers or underscores.'],
-  [/invalid login/i, 'That name and password do not match.'],
-  [/already registered|already been registered/i, 'That name is taken. If it is yours, sign in instead.'],
-  [/already linked/i, 'That Google or Discord account already belongs to another player here.'],
-  [/not confirmed/i, 'Open the letter we sent you and confirm your email first.'],
-  [/password/i, 'Choose a longer password, at least 8 characters.'],
-  [/rate|too many|seconds/i, 'Too many tries. Wait a minute and try again.'],
-  [/valid.*email|email.*invalid/i, 'That does not look like an email address.'],
-  [/fetch|network/i, 'No connection to the server.'],
-];
-
-const why = (e) => WHY.find(([r]) => r.test(e?.message || ''))?.[1] || 'That did not work. Try again in a moment.';
 
 const attempt = async (f) => {
   try {
     const { data, error } = await f(await client());
-    if (error) return { ok: false, why: why(error) };
+    if (error) return { ok: false, why: codeOf(error) };
     if (data?.url) return { ok: true, leaving: true };
     return { ok: true, in: await enter() };
   } catch (e) {
-    return { ok: false, why: why(e) };
+    return { ok: false, why: codeOf(e) };
   }
 };
 
@@ -209,15 +201,9 @@ export async function setName(name) {
     const r = await call('set_name', { p_name: name });
     if (r.ok) cloud.user.name = r.name;
     tell();
-    return r.ok
-      ? { ok: true }
-      : {
-          ok: false,
-          why:
-            r.why === 'wait' ? 'You can change it again in half a minute.' : 'Use 2 to 16 letters, numbers or spaces.',
-        };
+    return r.ok ? { ok: true } : { ok: false, why: r.why === 'wait' ? 'nameWait' : 'badName' };
   } catch (e) {
-    return { ok: false, why: why(e) };
+    return { ok: false, why: codeOf(e) };
   }
 }
 
@@ -225,7 +211,7 @@ export async function deleteMe() {
   try {
     await call('delete_me');
   } catch (e) {
-    return { ok: false, why: why(e) };
+    return { ok: false, why: codeOf(e) };
   }
   localStorage.removeItem(MARK);
   await (await client()).auth.signOut({ scope: 'local' }).catch(() => {});
@@ -295,7 +281,7 @@ const parting = async (fn, args) => {
     headers: { apikey: KEY, authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     body: JSON.stringify(args),
   });
-  if (!r.ok) throw new Error('not sent');
+  if (!r.ok) throw new Fault('offline');
   return r.json();
 };
 

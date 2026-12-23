@@ -1,30 +1,31 @@
 // The window over a run that stands still because somebody has lost the line (src/net/coop/comeback.js).
 import { G } from '../../core/state.js';
 import { net } from '../../net/coop/index.js';
+import { tr } from '../../lang/index.js';
 import { ui } from '../ui.js';
 import { markup } from '../parts.js';
 
 const SAY = {
   seek: (c, left) => ({
-    title: 'The line is lost',
-    text: `${c.held ? 'Your run waits where it is. ' : ''}Looking for the host, for another ${left} seconds.`,
-    no: 'Stop waiting',
+    title: tr('online.wait.lost'),
+    text: `${c.held ? `${tr('online.wait.held')} ` : ''}${tr('online.wait.seek', { n: left })}`,
+    no: tr('online.wait.stop'),
   }),
   queue: () => ({
-    title: 'Back in the room',
-    text: 'They play on. You come in at the next gate, with the hero you had at the last one.',
-    no: 'Leave the room',
+    title: tr('online.wait.back'),
+    text: tr('online.wait.queue'),
+    no: tr('online.wait.leave'),
   }),
   gather: () => ({
-    title: 'Back in the room',
-    text: 'The host waits until everybody is here. Then you go on from the last gate.',
-    no: 'Leave the room',
+    title: tr('online.wait.back'),
+    text: tr('online.wait.gather'),
+    no: tr('online.wait.leave'),
   }),
   wait: (c) => ({
-    title: 'Waiting for your friends',
-    text: `${net.friends.size} of ${c.n} here. They come back by themselves, and you all go on from the last gate.`,
-    yes: 'Go on now',
-    no: 'End the run',
+    title: tr('online.wait.friends'),
+    text: tr('online.wait.of', { n: net.friends.size, of: c.n }),
+    yes: tr('online.wait.goOn'),
+    no: tr('online.wait.end'),
   }),
 };
 
@@ -58,7 +59,7 @@ export function tick() {
   if (!win) {
     win = ui.open(html, { yes: net.goOn, no: net.giveUp }, { close: false, onClose: () => (win = null) });
   } else if (html !== shown) {
-    ui.redraw(html);
+    ui.redraw(html, { on: win });
   }
   shown = html;
 }

@@ -24,6 +24,7 @@ import {
   aspect,
   node,
 } from '../kit.js';
+import { tr } from '../../lang/index.js';
 
 /** call in every grudge at once: how much harder this blow lands */
 const settle = (p) => {
@@ -32,7 +33,7 @@ const settle = (p) => {
     heal(n * (0.8 + (p.st.f_mend || 0)), true);
     fx.wave(p.x, p.z, 2 + n * 0.2, p.col, 0.35);
     if (n >= 8) {
-      say(p, 'PAID IN FULL', p.col);
+      say(p, tr('heroes.settle.paidInFull'), p.col);
       fx.climax(p.x, p.z, 0.5);
     }
   }
@@ -42,24 +43,24 @@ const settle = (p) => {
 const SLAB = [0.24, 0.22, 0.3];
 
 export default {
-  name: 'Bram',
-  title: 'The Gravedigger',
-  weapon: 'Gloamcleaver',
+  name: tr('heroes.bram.name'),
+  title: tr('heroes.bram.title'),
+  weapon: tr('heroes.bram.weapon'),
   arm: 'cleaver',
-  role: 'Heavy',
+  role: tr('heroes.bram.role'),
   icon: 'weight',
   cost: 60,
   size: 1.16,
   rate: [5, 1, 3, 4],
-  line: 'I dug all seven. I would like to stop digging.',
-  blurb: 'Slow to swing and hard to stop. Take the hit, remember it, and give it all back in one slam.',
+  line: tr('heroes.bram.line'),
+  blurb: tr('heroes.bram.blurb'),
   base: { life: 140, lumen: 50, speed: 6.3, regen: 3.6, armor: 0.14 },
   trait: {
-    name: 'Grudge',
+    name: tr('heroes.bram.trait.name'),
     icon: 'claw',
     max: 10,
     pips: 1,
-    d: 'Being hurt adds 3 Grudge, a blocked blow 2, a kill 1. The slam and every Ω move spend it all: +6% damage and 0.8 life for each.',
+    d: tr('heroes.bram.trait.d'),
     hit: (p) => {
       if (p.unfall > 0) heal(2, true);
     },
@@ -70,19 +71,19 @@ export default {
   range: 3.4,
   castCd: 3,
   sk: {
-    attack: ['Sweep and Slam', 'The slam lands hardest and spends your Grudge.'],
-    special: ['Turning Guard', 'Spin. Blocks blows and throws shots back.'],
-    cast: ['Grave Marker', 'Plant a stone. It drags foes in, and you take 25% less damage beside it.'],
-    dash: ['Shoulder', 'A long, heavy charge that hits for 20 and knocks foes aside. Slow to come back.'],
-    omA: ['Whirlwind', 22, 0.8, 'Spin while you move.'],
-    omS: ['Rupture', 22, 0.8, 'Split the ground in a line.'],
-    omC: ['Open Grave', 25, 0.7, 'The stone bursts for 120 damage and stuns.'],
+    attack: [tr('heroes.bram.sk.attack.0'), tr('heroes.bram.sk.attack.1')],
+    special: [tr('heroes.bram.sk.special.0'), tr('heroes.bram.sk.special.1')],
+    cast: [tr('heroes.bram.sk.cast.0'), tr('heroes.bram.sk.cast.1')],
+    dash: [tr('heroes.bram.sk.dash.0'), tr('heroes.bram.sk.dash.1')],
+    omA: [tr('heroes.bram.sk.omA.0'), 22, 0.8, tr('heroes.bram.sk.omA.3')],
+    omS: [tr('heroes.bram.sk.omS.0'), 22, 0.8, tr('heroes.bram.sk.omS.3')],
+    omC: [tr('heroes.bram.sk.omC.0'), 25, 0.7, tr('heroes.bram.sk.omC.3')],
   },
   aspects: [
     aspect(
       'base',
-      'Gravewright',
-      'Heavy hits stagger almost anything.',
+      tr('heroes.bram.aspects.base.name'),
+      tr('heroes.bram.aspects.base.d'),
       (s) => {
         s.kb += 0.25;
       },
@@ -91,8 +92,8 @@ export default {
     ),
     aspect(
       'bulwark',
-      'Bulwark Edge',
-      '+25 max life, +10% Defense. Move speed -5%.',
+      tr('heroes.bram.aspects.bulwark.name'),
+      tr('heroes.bram.aspects.bulwark.d'),
       (s) => {
         s.maxHp += 25;
         s.armor += 0.1;
@@ -102,8 +103,8 @@ export default {
     ),
     aspect(
       'red',
-      'Red Harvest',
-      'Kills restore 2 life. Damage +10%, max life -20.',
+      tr('heroes.bram.aspects.red.name'),
+      tr('heroes.bram.aspects.red.d'),
       (s) => {
         s.killHeal += 2;
         s.all += 0.1;
@@ -113,14 +114,14 @@ export default {
     ),
   ],
   techs: [
-    tm('quake', 'weight', 'Aftershock', 'The slam sends out 3 shockwaves.'),
-    tm('reach', 'reach', 'Long Gloam', 'Reach +25%.'),
-    tm('spin', 'slash', 'Gyre', 'Whirlwind lasts 60% longer and pulls foes in.'),
-    tm('swift', 'bolt', 'Hollowed Blade', 'Attack speed +25%.'),
-    tm('cross', 'blade', 'Crossrupture', 'Rupture splits the ground in 3 lines.'),
-    tm('memory', 'claw', 'Long Memory', 'Grudge holds 15, and every chamber begins with 5.'),
-    tm('ram', 'shield', 'Battering Ram', 'Shoulder hits twice as hard and stuns for 0.8 s.'),
-    tm('plot', 'throne', 'Family Plot', 'Grave Marker raises 2 lesser stones that also strike.'),
+    tm('quake', 'weight', tr('heroes.bram.techs.quake.name'), tr('heroes.bram.techs.quake.d')),
+    tm('reach', 'reach', tr('heroes.bram.techs.reach.name'), tr('heroes.bram.techs.reach.d')),
+    tm('spin', 'slash', tr('heroes.bram.techs.spin.name'), tr('heroes.bram.techs.spin.d')),
+    tm('swift', 'bolt', tr('heroes.bram.techs.swift.name'), tr('heroes.bram.techs.swift.d')),
+    tm('cross', 'blade', tr('heroes.bram.techs.cross.name'), tr('heroes.bram.techs.cross.d')),
+    tm('memory', 'claw', tr('heroes.bram.techs.memory.name'), tr('heroes.bram.techs.memory.d')),
+    tm('ram', 'shield', tr('heroes.bram.techs.ram.name'), tr('heroes.bram.techs.ram.d')),
+    tm('plot', 'throne', tr('heroes.bram.techs.plot.name'), tr('heroes.bram.techs.plot.d')),
   ],
 
   tech: (p, s) => {
@@ -134,13 +135,13 @@ export default {
 
   mastery: [
     {
-      name: 'The Cleaver',
+      name: tr('heroes.bram.mastery.0.name'),
       icon: 'attack',
       nodes: [
         node(
           'a1',
-          'Honed on Stone',
-          'Attack deals +10% damage.',
+          tr('heroes.bram.mastery.0.nodes.a1.name'),
+          tr('heroes.bram.mastery.0.nodes.a1.d'),
           (s) => {
             s.attack += 0.1;
           },
@@ -148,8 +149,8 @@ export default {
         ),
         node(
           'a2',
-          'Spite',
-          'Grudge adds 9% damage each, not 6%.',
+          tr('heroes.bram.mastery.0.nodes.a2.name'),
+          tr('heroes.bram.mastery.0.nodes.a2.d'),
           (s) => {
             s.f_spite = 0.03;
           },
@@ -157,8 +158,8 @@ export default {
         ),
         node(
           'a3',
-          'Ground Down',
-          'Your sweeps hit armour for +60%.',
+          tr('heroes.bram.mastery.0.nodes.a3.name'),
+          tr('heroes.bram.mastery.0.nodes.a3.d'),
           (s) => {
             s.vsArmor += 0.6;
           },
@@ -167,13 +168,13 @@ export default {
       ],
     },
     {
-      name: 'The Digger',
+      name: tr('heroes.bram.mastery.1.name'),
       icon: 'toughness',
       nodes: [
         node(
           'b1',
-          'Broad Back',
-          '+15 max life.',
+          tr('heroes.bram.mastery.1.nodes.b1.name'),
+          tr('heroes.bram.mastery.1.nodes.b1.d'),
           (s) => {
             s.maxHp += 15;
           },
@@ -181,8 +182,8 @@ export default {
         ),
         node(
           'b2',
-          'Old Scars',
-          'Spent Grudge restores 1.6 life each.',
+          tr('heroes.bram.mastery.1.nodes.b2.name'),
+          tr('heroes.bram.mastery.1.nodes.b2.d'),
           (s) => {
             s.f_mend = 0.8;
           },
@@ -190,8 +191,8 @@ export default {
         ),
         node(
           'b3',
-          'Iron Apron',
-          'Block 1 hit in every chamber.',
+          tr('heroes.bram.mastery.1.nodes.b3.name'),
+          tr('heroes.bram.mastery.1.nodes.b3.d'),
           (s) => {
             s.roomBarrier += 1;
           },
@@ -200,13 +201,13 @@ export default {
       ],
     },
     {
-      name: 'The Stone',
+      name: tr('heroes.bram.mastery.2.name'),
       icon: 'throne',
       nodes: [
         node(
           'c1',
-          'Heavier Stone',
-          'Cast deals +15% damage and reaches 10% further.',
+          tr('heroes.bram.mastery.2.nodes.c1.name'),
+          tr('heroes.bram.mastery.2.nodes.c1.d'),
           (s) => {
             s.cast += 0.15;
             s.castR += 0.1;
@@ -215,24 +216,24 @@ export default {
         ),
         node(
           'c2',
-          'Quick to Dawn',
-          'Nova charges 15% faster.',
+          tr('heroes.bram.mastery.2.nodes.c2.name'),
+          tr('heroes.bram.mastery.2.nodes.c2.d'),
           (s) => {
             s.novaGain += 0.15;
           },
           40,
         ),
-        node('c3', 'Learn Buried Oath', 'A second Nova to choose from.', () => {}, 75),
+        node('c3', tr('heroes.bram.mastery.2.nodes.c3.name'), tr('heroes.bram.mastery.2.nodes.c3.d'), () => {}, 75),
       ],
     },
     {
-      name: 'The Hide',
+      name: tr('heroes.bram.mastery.3.name'),
       icon: 'shield',
       nodes: [
         node(
           'd1',
-          'Grave Leather',
-          '+4% Defense.',
+          tr('heroes.bram.mastery.3.nodes.d1.name'),
+          tr('heroes.bram.mastery.3.nodes.d1.d'),
           (s) => {
             s.armor += 0.04;
           },
@@ -240,8 +241,8 @@ export default {
         ),
         node(
           'd2',
-          'Thick Neck',
-          'Below 40% life, take 20% less damage.',
+          tr('heroes.bram.mastery.3.nodes.d2.name'),
+          tr('heroes.bram.mastery.3.nodes.d2.d'),
           (s) => {
             s.lowGuard = Math.max(s.lowGuard || 0, 0.2);
           },
@@ -249,8 +250,8 @@ export default {
         ),
         node(
           'd3',
-          'Buried Once Already',
-          '+6% Defense and +20 max life.',
+          tr('heroes.bram.mastery.3.nodes.d3.name'),
+          tr('heroes.bram.mastery.3.nodes.d3.d'),
           (s) => {
             s.armor += 0.06;
             s.maxHp += 20;
@@ -537,7 +538,7 @@ export default {
 
   /** not a dodge so much as a disagreement */
   dash: {
-    style: 'Charge',
+    style: tr('heroes.bram.dash.style'),
     t: 0.31,
     v: 22,
     inv: 0.33,
@@ -599,13 +600,13 @@ export default {
 
   novas: {
     graves: {
-      name: 'Tombfall',
+      name: tr('heroes.bram.novas.graves.name'),
       icon: 'weight',
       chips: [
         ['might', '3 × 95', 'damage'],
-        ['area', '', 'Three widening rings'],
+        ['area', '', tr('heroes.bram.novas.graves.chips.1.2')],
       ],
-      d: 'Three rings of headstones burst from the ground, 95 damage each. Foes are stunned for 1 s.',
+      d: tr('heroes.bram.novas.graves.d'),
 
       *run(p) {
         pose(p, both(0, -3.0, 0.4, -0.35, 0.3, -1.57), 24);
@@ -637,14 +638,14 @@ export default {
       },
     },
     oath: {
-      name: 'Buried Oath',
+      name: tr('heroes.bram.novas.oath.name'),
       icon: 'toughness',
       chips: [
-        ['clock', '6 s', 'cannot fall'],
-        ['might', '+30%', 'your damage'],
-        ['drop', '2', 'life a hit'],
+        ['clock', '6 s', tr('heroes.bram.novas.oath.chips.0.2')],
+        ['might', '+30%', tr('heroes.bram.novas.oath.chips.1.2')],
+        ['drop', '2', tr('heroes.bram.novas.oath.chips.2.2')],
       ],
-      d: 'For 6 s your life cannot run out, you deal +30% damage, and every hit restores 2 life.',
+      d: tr('heroes.bram.novas.oath.d'),
 
       *run(p) {
         pose(p, both(0, -2.6, 0.2, -0.3), 30);
@@ -663,16 +664,16 @@ export default {
   },
   callings: {
     wall: {
-      name: 'The Wall',
+      name: tr('heroes.bram.callings.wall.name'),
       icon: 'shield',
       scene: 'forge',
       c: 0xffc65a,
-      line: 'I am what is left standing. That is the whole trick.',
+      line: tr('heroes.bram.callings.wall.line'),
       steps: {
         wl0: {
           icon: 'shield',
-          name: "The Wall's Oath",
-          d: '<b>+25</b> max life. Blocked blows strike back at the attacker for <b>50</b>.',
+          name: tr('heroes.bram.callings.wall.steps.wl0.name'),
+          d: tr('heroes.bram.callings.wall.steps.wl0.d.n25MaxLifeBlocked'),
 
           st: (s) => {
             s.maxHp += 25;
@@ -681,7 +682,7 @@ export default {
         },
         wl1: {
           icon: 'throne',
-          name: 'Consecrated Ground',
+          name: tr('heroes.bram.callings.wall.steps.wl1.name'),
           d: 'Beside your Grave Marker, restore <b>1</b> life with each pulse.',
 
           castTick: (z) => {
@@ -691,8 +692,8 @@ export default {
         },
         wl2: {
           icon: 'bell',
-          name: 'Immovable',
-          d: '<b>+10%</b> Defense. Being hurt adds <b>2</b> more Grudge.',
+          name: tr('heroes.bram.callings.wall.steps.wl2.name'),
+          d: tr('heroes.bram.callings.wall.steps.wl2.d.n10DefenseBeingHurt'),
           st: (s) => {
             s.armor += 0.1;
           },
@@ -700,8 +701,8 @@ export default {
         },
         wl3: {
           icon: 'weight',
-          name: 'Heavy Weather',
-          d: 'Knockback <b>+60%</b>. Foes thrown into walls take <b>45</b> damage.',
+          name: tr('heroes.bram.callings.wall.steps.wl3.name'),
+          d: tr('heroes.bram.callings.wall.steps.wl3.d.knockback60FoesThrown'),
 
           st: (s) => {
             s.kb += 0.6;
@@ -711,8 +712,8 @@ export default {
         wlc: {
           cap: 1,
           icon: 'toughness',
-          name: 'Last Stone Standing',
-          d: 'Gain a <b>Second Wick</b> now. In a fight, block <b>1</b> hit every 12 seconds.',
+          name: tr('heroes.bram.callings.wall.steps.wlc.name'),
+          d: tr('heroes.bram.callings.wall.steps.wlc.d.gainASecondWick'),
           gain: (p) => {
             p.wicks++;
           },
@@ -730,16 +731,16 @@ export default {
       },
     },
     reaper: {
-      name: 'The Reaper',
+      name: tr('heroes.bram.callings.reaper.name'),
       icon: 'skull',
       scene: 'moth',
       c: 0xff5a7a,
-      line: 'Somebody has to finish it. I brought the tool.',
+      line: tr('heroes.bram.callings.reaper.line'),
       steps: {
         rp0: {
           icon: 'skull',
-          name: "Reaper's Oath",
-          d: 'Foes below 35% life take <b>+40%</b> damage. Kills add <b>1</b> more Grudge.',
+          name: tr('heroes.bram.callings.reaper.steps.rp0.name'),
+          d: tr('heroes.bram.callings.reaper.steps.rp0.d.foesBelow35Life'),
           st: (s) => {
             s.vsLow = Math.max(s.vsLow || 0, 0.4);
           },
@@ -747,7 +748,7 @@ export default {
         },
         rp1: {
           icon: 'drop',
-          name: 'Harvest Home',
+          name: tr('heroes.bram.callings.reaper.steps.rp1.name'),
           d: 'Each kill restores <b>1.5</b> life.',
           st: (s) => {
             s.killHeal += 1.5;
@@ -755,8 +756,8 @@ export default {
         },
         rp2: {
           icon: 'slash',
-          name: 'Long Row',
-          d: 'Reach <b>+18%</b>. Attack deals <b>+12%</b> damage.',
+          name: tr('heroes.bram.callings.reaper.steps.rp2.name'),
+          d: tr('heroes.bram.callings.reaper.steps.rp2.d.reach18AttackDeals'),
 
           st: (s) => {
             s.reach += 0.18;
@@ -765,7 +766,7 @@ export default {
         },
         rp3: {
           icon: 'haste',
-          name: 'Rolling Weight',
+          name: tr('heroes.bram.callings.reaper.steps.rp3.name'),
           d: 'A kill makes you swing <b>25%</b> faster for 3 s.',
           kill: () => {
             G.player.swift = 3;
@@ -774,7 +775,7 @@ export default {
         rpc: {
           cap: 1,
           icon: 'crown',
-          name: 'All Souls',
+          name: tr('heroes.bram.callings.reaper.steps.rpc.name'),
           d: 'A foe you kill leaves a headstone that bursts for <b>70</b> damage, and its neighbours fall into it.',
 
           kill: (e) => {

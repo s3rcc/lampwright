@@ -1,3 +1,4 @@
+import { tr } from '../lang/index.js';
 // Inside the Ninefold Spire: the gatehall, three landings between fights, and what surrounds the three boss halls.
 // A landing always climbs: you come in low at the front, the gifts are on the way, and the door to the next
 // floor is at the top.
@@ -345,8 +346,8 @@ export function spireHall(p, theme) {
 }
 
 export const ROOMS = {
-  loft: 'The Loft',
-  stair: 'The Broken Stair',
-  eye: 'The Eye',
-  gatehall: 'The Gatehall',
+  loft: tr('spire.rooms.loft'),
+  stair: tr('spire.rooms.stair'),
+  eye: tr('spire.rooms.eye'),
+  gatehall: tr('spire.rooms.gatehall'),
 };

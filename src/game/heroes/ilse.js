@@ -6,6 +6,7 @@ import { audio } from '../../core/audio.js';
 import { rnd, rand, TAU, angOf } from '../../core/utils.js';
 import { C, hitCircle, hazard, zone, nearest, alive, status, gap, shoot } from '../combat.js';
 import { T, w, col, face, bolt, pose, lamp, gain, tm, aspect, node } from '../kit.js';
+import { tr } from '../../lang/index.js';
 
 const stag = (x, z, a, c, k = 1) => {
   const s = Math.sin(a);
@@ -23,17 +24,17 @@ const stag = (x, z, a, c, k = 1) => {
 };
 
 export default {
-  name: 'Ilse',
-  title: 'The Winter Archer',
-  weapon: 'Sunstring',
+  name: tr('heroes.ilse.name'),
+  title: tr('heroes.ilse.title'),
+  weapon: tr('heroes.ilse.weapon'),
   arm: 'bow',
-  role: 'Ranged',
+  role: tr('heroes.ilse.role'),
   icon: 'reach',
   cost: 60,
   size: 1.03,
   rate: [3, 4, 5, 2],
-  line: 'Breathe out. Then let the light go.',
-  blurb: 'Little life and a very long reach. Stay far away, stay untouched, and every arrow bites deeper.',
+  line: tr('heroes.ilse.line'),
+  blurb: tr('heroes.ilse.blurb'),
   base: {
     life: 85,
     lumen: 60,
@@ -45,11 +46,11 @@ export default {
     },
   },
   trait: {
-    name: 'Focus',
+    name: tr('heroes.ilse.trait.name'),
     icon: 'eye',
     max: 6,
     pips: 1,
-    d: 'Attacks that hit a foe more than 5 paces away add Focus: +5% damage each, up to 6. Being hurt breaks it. It fades after 3 s without a hit.',
+    d: tr('heroes.ilse.trait.d'),
 
     hit: (p, e, d, src) => {
       if (src === 'attack') {
@@ -76,19 +77,19 @@ export default {
   range: 13,
   castCd: 3.2,
   sk: {
-    attack: ['Three Arrows', 'Two quick, one heavy.'],
-    special: ['Cone Volley', 'Seven arrows at close range. Pushes you back.'],
-    cast: ['Hunting Post', 'Set a post that shoots by itself and slows whoever comes near it.'],
-    dash: ['Vault', 'The longest leap of anyone. Attack in the air to loose three piercing arrows.'],
-    omA: ['Full Draw', 14, 0.65, 'One shot that pierces everything.'],
-    omS: ['Rain of Arrows', 24, 0.75, 'Arrows fall where you aim.'],
-    omC: ["Hunter's Moon", 25, 0.6, 'The post shoots three foes at once and Marks them: +20% damage taken.'],
+    attack: [tr('heroes.ilse.sk.attack.0'), tr('heroes.ilse.sk.attack.1')],
+    special: [tr('heroes.ilse.sk.special.0'), tr('heroes.ilse.sk.special.1')],
+    cast: [tr('heroes.ilse.sk.cast.0'), tr('heroes.ilse.sk.cast.1')],
+    dash: [tr('heroes.ilse.sk.dash.0'), tr('heroes.ilse.sk.dash.1')],
+    omA: [tr('heroes.ilse.sk.omA.0'), 14, 0.65, tr('heroes.ilse.sk.omA.3')],
+    omS: [tr('heroes.ilse.sk.omS.0'), 24, 0.75, 'Arrows fall where you aim.'],
+    omC: [tr('heroes.ilse.sk.omC.0'), 25, 0.6, tr('heroes.ilse.sk.omC.3')],
   },
   aspects: [
     aspect(
       'base',
-      'Dawnbender',
-      'Damage to distant foes +15%.',
+      tr('heroes.ilse.aspects.base.name'),
+      tr('heroes.ilse.aspects.base.d'),
       (s) => {
         s.far += 0.15;
       },
@@ -97,8 +98,8 @@ export default {
     ),
     aspect(
       'hunter',
-      'Hart Hunter',
-      'Full Draw always crits. Attack -10%.',
+      tr('heroes.ilse.aspects.hunter.name'),
+      tr('heroes.ilse.aspects.hunter.d'),
       (s) => {
         s.f_omcrit = 1;
         s.attack -= 0.1;
@@ -107,8 +108,8 @@ export default {
     ),
     aspect(
       'hail',
-      'Hailstring',
-      'Cone Volley fires 4 more arrows and chills.',
+      tr('heroes.ilse.aspects.hail.name'),
+      tr('heroes.ilse.aspects.hail.d'),
       (s) => {
         s.f_hail = 4;
       },
@@ -116,14 +117,14 @@ export default {
     ),
   ],
   techs: [
-    tm('double', 'twins', 'Second String', 'Attacks fire 2 arrows.'),
-    tm('pierceA', 'lance', 'Awl Tips', 'Arrows pierce 2 foes.'),
-    tm('storm', 'meteors', 'Long Rain', 'Rain of Arrows lasts twice as long.'),
-    tm('quickdraw', 'bolt', 'Quick Draw', 'Attack and charge speed +25%.'),
-    tm('blastA', 'cinder', 'Powder Tips', 'Third arrow explodes.'),
-    tm('steady', 'calm', 'Held Breath', 'Focus holds 9, and being hurt breaks only half of it.'),
-    tm('post', 'crowd', 'Second Post', 'Cast sets up a second post on your other side.'),
-    tm('spring', 'wing', 'Spring Heels', '+1 Dash, and the shot from the air looses 5 arrows.'),
+    tm('double', 'twins', tr('heroes.ilse.techs.double.name'), tr('heroes.ilse.techs.double.d')),
+    tm('pierceA', 'lance', tr('heroes.ilse.techs.pierceA.name'), 'Arrows pierce 2 foes.'),
+    tm('storm', 'meteors', tr('heroes.ilse.techs.storm.name'), tr('heroes.ilse.techs.storm.d')),
+    tm('quickdraw', 'bolt', tr('heroes.ilse.techs.quickdraw.name'), tr('heroes.ilse.techs.quickdraw.d')),
+    tm('blastA', 'cinder', tr('heroes.ilse.techs.blastA.name'), tr('heroes.ilse.techs.blastA.d')),
+    tm('steady', 'calm', tr('heroes.ilse.techs.steady.name'), tr('heroes.ilse.techs.steady.d')),
+    tm('post', 'crowd', tr('heroes.ilse.techs.post.name'), tr('heroes.ilse.techs.post.d')),
+    tm('spring', 'wing', tr('heroes.ilse.techs.spring.name'), tr('heroes.ilse.techs.spring.d')),
   ],
 
   tech: (p, s) => {
@@ -134,13 +135,13 @@ export default {
 
   mastery: [
     {
-      name: 'The Bow',
+      name: tr('heroes.ilse.mastery.0.name'),
       icon: 'attack',
       nodes: [
         node(
           'a1',
-          'New String',
-          'Attack deals +10% damage.',
+          tr('heroes.ilse.mastery.0.nodes.a1.name'),
+          tr('heroes.ilse.mastery.0.nodes.a1.d'),
           (s) => {
             s.attack += 0.1;
           },
@@ -148,8 +149,8 @@ export default {
         ),
         node(
           'a2',
-          'Broadheads',
-          'Critical chance +5%.',
+          tr('heroes.ilse.mastery.0.nodes.a2.name'),
+          tr('heroes.ilse.mastery.0.nodes.a2.d'),
           (s) => {
             s.crit += 0.05;
           },
@@ -157,8 +158,8 @@ export default {
         ),
         node(
           'a3',
-          'Deep Lungs',
-          'Full Draw and Rain of Arrows deal +25% damage.',
+          tr('heroes.ilse.mastery.0.nodes.a3.name'),
+          tr('heroes.ilse.mastery.0.nodes.a3.d'),
           (s) => {
             s.omega += 0.25;
           },
@@ -167,13 +168,13 @@ export default {
       ],
     },
     {
-      name: 'The Hunt',
+      name: tr('heroes.ilse.mastery.1.name'),
       icon: 'eye',
       nodes: [
         node(
           'b1',
-          'Long Legs',
-          'Move 6% faster.',
+          tr('heroes.ilse.mastery.1.nodes.b1.name'),
+          tr('heroes.ilse.mastery.1.nodes.b1.d'),
           (s) => {
             s.speed += 0.06;
           },
@@ -181,8 +182,8 @@ export default {
         ),
         node(
           'b2',
-          'Slow Heart',
-          'Focus lasts 2 s longer before it fades.',
+          tr('heroes.ilse.mastery.1.nodes.b2.name'),
+          tr('heroes.ilse.mastery.1.nodes.b2.d'),
           (s) => {
             s.f_calm = 2;
           },
@@ -190,8 +191,8 @@ export default {
         ),
         node(
           'b3',
-          'Lit Already',
-          'Begin every chamber with a full Focus.',
+          tr('heroes.ilse.mastery.1.nodes.b3.name'),
+          tr('heroes.ilse.mastery.1.nodes.b3.d'),
           (s) => {
             s.f_start = 1;
           },
@@ -200,13 +201,13 @@ export default {
       ],
     },
     {
-      name: 'The Post',
+      name: tr('heroes.ilse.mastery.2.name'),
       icon: 'mark',
       nodes: [
         node(
           'c1',
-          'Tight Lashings',
-          'Hunting Post lasts 1.5 s longer.',
+          tr('heroes.ilse.mastery.2.nodes.c1.name'),
+          tr('heroes.ilse.mastery.2.nodes.c1.d'),
           (s) => {
             s.castDur += 1.5;
           },
@@ -214,24 +215,24 @@ export default {
         ),
         node(
           'c2',
-          'Quick to Dawn',
-          'Nova charges 15% faster.',
+          tr('heroes.ilse.mastery.2.nodes.c2.name'),
+          tr('heroes.ilse.mastery.2.nodes.c2.d'),
           (s) => {
             s.novaGain += 0.15;
           },
           40,
         ),
-        node('c3', 'Learn White Hart', 'A second Nova to choose from.', () => {}, 75),
+        node('c3', tr('heroes.ilse.mastery.2.nodes.c3.name'), tr('heroes.ilse.mastery.2.nodes.c3.d'), () => {}, 75),
       ],
     },
     {
-      name: 'The Furs',
+      name: tr('heroes.ilse.mastery.3.name'),
       icon: 'shield',
       nodes: [
         node(
           'd1',
-          'Wolf Collar',
-          '+4% Defense.',
+          tr('heroes.ilse.mastery.3.nodes.d1.name'),
+          tr('heroes.ilse.mastery.3.nodes.d1.d'),
           (s) => {
             s.armor += 0.04;
           },
@@ -239,8 +240,8 @@ export default {
         ),
         node(
           'd2',
-          'Hard Winters',
-          '+12 max life.',
+          tr('heroes.ilse.mastery.3.nodes.d2.name'),
+          tr('heroes.ilse.mastery.3.nodes.d2.d'),
           (s) => {
             s.maxHp += 12;
           },
@@ -248,8 +249,8 @@ export default {
         ),
         node(
           'd3',
-          'Snowblind',
-          '7% chance to dodge.',
+          tr('heroes.ilse.mastery.3.nodes.d3.name'),
+          tr('heroes.ilse.mastery.3.nodes.d3.d'),
           (s) => {
             s.dodge += 0.07;
           },
@@ -495,7 +496,7 @@ export default {
   },
 
   dash: {
-    style: 'Leap',
+    style: tr('heroes.ilse.dash.style'),
     t: 0.25,
     v: 29,
     inv: 0.3,
@@ -562,13 +563,13 @@ export default {
 
   novas: {
     meteors: {
-      name: 'Falling Stars',
+      name: tr('heroes.ilse.novas.meteors.name'),
       icon: 'meteors',
       chips: [
         ['might', '14 × 80', 'damage'],
-        ['mark', '', 'Finds foes itself'],
+        ['mark', '', tr('heroes.ilse.novas.meteors.chips.1.2')],
       ],
-      d: '14 stars crash onto foes for 80 damage each.',
+      d: tr('heroes.ilse.novas.meteors.d'),
 
       *run(p) {
         audio.play('nova', { v: 0.7 });
@@ -612,13 +613,13 @@ export default {
       },
     },
     hart: {
-      name: 'White Hart',
+      name: tr('heroes.ilse.novas.hart.name'),
       icon: 'runner',
       chips: [
         ['might', '3 × 130', 'damage'],
-        ['reach', '', 'Runs where you aim'],
+        ['reach', '', tr('heroes.ilse.novas.hart.chips.1.2')],
       ],
-      d: 'A stag of light charges three times along your aim, 130 damage each time.',
+      d: tr('heroes.ilse.novas.hart.d'),
 
       *run(p) {
         audio.play('nova', { v: 0.8, p: 1.2 });
@@ -675,24 +676,24 @@ export default {
   },
   callings: {
     stalker: {
-      name: 'The Stalker',
+      name: tr('heroes.ilse.callings.stalker.name'),
       icon: 'eye',
       scene: 'thorn',
       c: 0x9ae06a,
-      line: 'The best shot is the one they never hear.',
+      line: tr('heroes.ilse.callings.stalker.line'),
       steps: {
         sk0: {
           icon: 'mark',
-          name: "Stalker's Oath",
-          d: 'Special <b>Marks</b> foes: they take <b>20%</b> more damage for 4 s.',
+          name: tr('heroes.ilse.callings.stalker.steps.sk0.name'),
+          d: tr('heroes.ilse.callings.stalker.steps.sk0.d.specialMarksFoesThey'),
           hit: (e, d, src) => {
             if (src === 'special') status.mark(e, 4);
           },
         },
         sk1: {
           icon: 'eye',
-          name: 'Between the Ribs',
-          d: 'Critical chance <b>+8%</b>, and <b>+15%</b> against Marked foes.',
+          name: tr('heroes.ilse.callings.stalker.steps.sk1.name'),
+          d: tr('heroes.ilse.callings.stalker.steps.sk1.d.criticalChance8And'),
 
           st: (s) => {
             s.crit += 0.08;
@@ -701,7 +702,7 @@ export default {
         },
         sk2: {
           icon: 'reach',
-          name: 'Downwind',
+          name: tr('heroes.ilse.callings.stalker.steps.sk2.name'),
           d: 'Foes far from you take <b>+22%</b> damage.',
           st: (s) => {
             s.far += 0.22;
@@ -709,8 +710,8 @@ export default {
         },
         sk3: {
           icon: 'lumen',
-          name: 'Clean Kill',
-          d: 'A kill restores <b>8</b> Lumen and adds <b>2</b> Focus.',
+          name: tr('heroes.ilse.callings.stalker.steps.sk3.name'),
+          d: tr('heroes.ilse.callings.stalker.steps.sk3.d.aKillRestores8'),
 
           kill: () => {
             const p = G.player;
@@ -721,7 +722,7 @@ export default {
         skc: {
           cap: 1,
           icon: 'crown',
-          name: 'Heartseeker',
+          name: tr('heroes.ilse.callings.stalker.steps.skc.name'),
           d: 'While Focus is full, critical hits deal <b>+100%</b> more and your arrows seek.',
           st: (s) => {
             s.f_heart = 1;
@@ -730,16 +731,16 @@ export default {
       },
     },
     fletcher: {
-      name: 'The Fletcher',
+      name: tr('heroes.ilse.callings.fletcher.name'),
       icon: 'meteors',
       scene: 'storm',
       c: 0xffe14a,
-      line: 'One arrow is a question. I brought the answer in bulk.',
+      line: tr('heroes.ilse.callings.fletcher.line'),
       steps: {
         fl0: {
           icon: 'meteors',
-          name: "Fletcher's Oath",
-          d: 'Every <b>6th</b> hit calls down an arrow on the foe for <b>40</b> damage.',
+          name: tr('heroes.ilse.callings.fletcher.steps.fl0.name'),
+          d: tr('heroes.ilse.callings.fletcher.steps.fl0.d.every6thHitCalls'),
 
           hit: (e) => {
             const p = G.player;
@@ -770,7 +771,7 @@ export default {
         },
         fl1: {
           icon: 'bolt',
-          name: 'Nimble Fingers',
+          name: tr('heroes.ilse.callings.fletcher.steps.fl1.name'),
           d: 'Attack speed <b>+14%</b>.',
           st: (s) => {
             s.atkSpeed += 0.14;
@@ -778,8 +779,8 @@ export default {
         },
         fl2: {
           icon: 'special',
-          name: 'Full Quiver',
-          d: 'Cone Volley fires <b>4</b> more arrows and deals <b>+15%</b>.',
+          name: tr('heroes.ilse.callings.fletcher.steps.fl2.name'),
+          d: tr('heroes.ilse.callings.fletcher.steps.fl2.d.coneVolleyFires4'),
 
           st: (s) => {
             s.f_more = 4;
@@ -788,8 +789,8 @@ export default {
         },
         fl3: {
           icon: 'mark',
-          name: 'Many Hands',
-          d: 'Hunting Post is ready <b>40%</b> sooner and shoots <b>35%</b> faster.',
+          name: tr('heroes.ilse.callings.fletcher.steps.fl3.name'),
+          d: tr('heroes.ilse.callings.fletcher.steps.fl3.d.huntingPostIsReady'),
 
           st: (s) => {
             s.castHaste = Math.max(s.castHaste || 0, 0.4);
@@ -799,8 +800,8 @@ export default {
         flc: {
           cap: 1,
           icon: 'nova',
-          name: 'Blacken the Sky',
-          d: 'Every Ω move is followed by <b>8</b> falling arrows, <b>38</b> damage each.',
+          name: tr('heroes.ilse.callings.fletcher.steps.flc.name'),
+          d: tr('heroes.ilse.callings.fletcher.steps.flc.d.everyMoveIsFollowed'),
 
           omega: (p) => {
             for (let i = 0; i < 8; i++) {

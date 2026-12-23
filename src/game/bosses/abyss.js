@@ -48,6 +48,7 @@ import {
   add,
   count,
 } from './kit.js';
+import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
 const K = Math.cos;
@@ -524,7 +525,7 @@ const ORM = [
     w: 1.5,
 
     *f(e) {
-      G.ui?.bark('Ormgrath', 'Dance. They all danced.');
+      G.ui?.bark(tr('bosses.orm.4.ormgrath'), tr('bosses.orm.4.danceTheyAllDanced'));
       go(e, 'swim');
       e.rearT = 0.4;
       const q = mid();
@@ -638,8 +639,8 @@ const ORM = [
 ];
 
 boss('ormgrath', {
-  name: 'Ormgrath',
-  title: 'the Coil Beneath the Court',
+  name: tr('bosses.ormgrath.name'),
+  title: tr('bosses.ormgrath.title'),
   place: 'reef',
   hp: 3500,
   dmg: 16,
@@ -665,7 +666,7 @@ boss('ormgrath', {
           e.hot = 0;
           if (e.y0) yield* swim(e, [[e.x, 0, e.z]], 14);
           e.rearT = 6;
-          yield* roar(e, PK, 'I held this court up. I can let it FALL.');
+          yield* roar(e, PK, tr('bosses.ormgrath.init.iHeldThisCourt'));
         },
       ],
     ),
@@ -951,7 +952,7 @@ const YGR = [
     w: 1.6,
 
     *f(e) {
-      G.ui?.bark('Ygrith', 'All hands.');
+      G.ui?.bark(tr('bosses.ygr.1.ygrith'), tr('bosses.ygr.1.allHands'));
       go(e, 'up', 7);
       snd(e, 'roar', 0.5, 0.7);
       yield* wait(e, 0.5);
@@ -1117,7 +1118,7 @@ const YGR = [
     w: 1.5,
 
     *f(e) {
-      G.ui?.bark('Ygrith', 'She still answers the bell. Fire.');
+      G.ui?.bark(tr('bosses.ygr.1.ygrith'), tr('bosses.ygr.5.sheStillAnswersThe'));
       go(e, 'roar', 8);
       snd(e, 'bell', 1, 0.5);
       const q = mid();
@@ -1183,8 +1184,8 @@ const YGR = [
 ];
 
 boss('ygrith', {
-  name: 'Ygrith',
-  title: 'Who Took the Mercy',
+  name: tr('bosses.ygrith.name'),
+  title: tr('bosses.ygrith.title'),
   place: 'wreck',
   hp: 4500,
   dmg: 16,
@@ -1213,7 +1214,7 @@ boss('ygrith', {
           for (const A of e.arms) A.g = null;
           e.hop = 0;
           e.ghost = false;
-          yield* roar(e, AQ, 'Come below. There is room.');
+          yield* roar(e, AQ, tr('bosses.ygrith.init.comeBelowThereIs'));
         },
       ],
     );
@@ -1248,7 +1249,7 @@ function rimAt(a, r) {
 
 // ================================================================ ORRHAL
 DEF.tentacle = {
-  name: 'Tentacle',
+  name: tr('bosses.name'),
   hp: 170,
   dmg: 14,
   sp: 0,
@@ -1599,7 +1600,7 @@ const ORR = [
     w: 1.3,
 
     *f(e) {
-      G.ui?.bark('Orrhal', 'Stand by my light, then. See how you like it.');
+      G.ui?.bark(tr('bosses.orr.7.orrhal'), tr('bosses.orr.7.standByMyLight'));
       go(e, 'kneel', 7);
       snd(e, 'charge', 1, 0.4);
       const q = mid();
@@ -1637,7 +1638,7 @@ const ORR = [
     *f(e) {
       const q = mid();
       yield* blink(e, q[0], q[1], 0.35);
-      G.ui?.bark('Orrhal', 'Look at it! LOOK at what you came for!');
+      G.ui?.bark(tr('bosses.orr.7.orrhal'), tr('bosses.orr.8.lookAtItLook'));
       yield* spinBeams(e, {
         n: 5,
         L: 18,
@@ -1689,7 +1690,7 @@ const ORR = [
 ];
 
 boss('orrhal', {
-  name: 'Orrhal',
+  name: tr('bosses.orrhal.name'),
   title: 'the Tide King',
   place: 'trench',
   hp: 4400,
@@ -1710,13 +1711,13 @@ boss('orrhal', {
       [0.68, 0.34],
       [
         function* (e) {
-          yield* roar(e, AQ, 'You are a candle in a flood.');
+          yield* roar(e, AQ, tr('bosses.orrhal.init.youAreACandle'));
           add('tentacle', 2, e, 4, 1.4);
         },
         function* (e) {
           G.darkT = 0.85;
           music.target = 1;
-          yield* roar(e, C.gold, 'Then let there be no light at all!');
+          yield* roar(e, C.gold, tr('bosses.orrhal.init.thenLetThereBe'));
         },
       ],
     ),

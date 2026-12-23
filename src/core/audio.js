@@ -128,7 +128,8 @@ export const audio = {
     this.sfxBus = gain(this.master);
     this.airBus = gain(this.master);
     this.duck = gain(this.master);
-    this.push = gain(this.duck);
+    this.talk = gain(this.duck);
+    this.push = gain(this.talk);
     this.musLP = ctx.createBiquadFilter();
     this.musLP.type = 'lowpass';
     this.musLP.Q.value = 0.4;
@@ -231,6 +232,11 @@ export const audio = {
     g.cancelScheduledValues(t);
     g.setTargetAtTime(to, t, 0.015);
     g.setTargetAtTime(1, t + sec * 0.45, sec * 0.35);
+  },
+
+  /** the music steps back while a friend is speaking */
+  hushFor(speaking) {
+    this.talk?.gain.setTargetAtTime(speaking ? 0.35 : 1, ctx.currentTime, speaking ? 0.08 : 0.5);
   },
 
   duckTo(v, f = 18000, tc = 0.3) {

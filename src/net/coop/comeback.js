@@ -6,6 +6,7 @@ import { link, create, join, leave, named } from '../link.js';
 import { session, hosting, on } from './session.js';
 import { hear, tell, tellAll } from './messages.js';
 import * as journey from './journey.js';
+import { tr } from '../../lang/index.js';
 
 const ROOM = 'lampwright.room'; // this tab's room: { code, host, closed: when the page was closed }
 const PATIENCE = 120e3; // ms a friend goes on knocking
@@ -87,7 +88,7 @@ async function seek(code, held, until = Date.now() + PATIENCE) {
   }
   if (now === me) {
     giveUp();
-    G.ui.toast('Nobody answered', 'The host has not come back.');
+    G.ui.toast(tr('coop.seek.nobodyAnswered'), tr('coop.seek.theHostHasNot'));
   }
   return false;
 }
@@ -112,7 +113,7 @@ export function ended(reason) {
 hear('where', { from: 'host', when: 'always' }, (m) => {
   if (m.v === 'below') {
     if (now) now.kind = 'queue';
-    else G.ui.toast('They are already below', 'You join them at the next gate.');
+    else G.ui.toast(tr('coop.where.theyAreAlreadyBelow'), tr('coop.where.youJoinThemAt'));
   } else if (m.v === 'gather') {
     now = { kind: 'gather', held: !!now?.held };
   } else {

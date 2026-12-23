@@ -5,6 +5,7 @@ import { audio } from '../../core/audio.js';
 import { rand, lerp } from '../../core/utils.js';
 import { C, hitArc, hitCircle, hazard, eachIn, heal, alive, damageEnemy, status, gap } from '../combat.js';
 import { T, w, col, face, bolt, pose, duo, low, lamp, gain, stun, say, tm, aspect, node } from '../kit.js';
+import { tr } from '../../lang/index.js';
 
 const steam = (x, z, n = 6, k = 1) =>
   fx.burst({
@@ -26,7 +27,7 @@ const over = (p) => {
   p.hot = 3.5 + (p.st.f_long || 0);
   audio.play('ready', { v: 0.8, p: 0.7 });
   audio.play('fire', { v: 0.8 });
-  say(p, 'OVERHEAT', C.ember);
+  say(p, tr('heroes.over.overheat'), C.ember);
   fx.wave(p.x, p.z, 3.4, C.ember, 0.35);
   steam(p.x, p.z, 14, 1.4);
   if (T(p).has('valve')) {
@@ -36,23 +37,23 @@ const over = (p) => {
 };
 
 export default {
-  name: 'Tove',
-  title: 'The Stoker',
-  weapon: 'Furnace Fists',
+  name: tr('heroes.tove.name'),
+  title: tr('heroes.tove.title'),
+  weapon: tr('heroes.tove.weapon'),
   arm: 'fists',
-  role: 'Brawler',
+  role: tr('heroes.tove.role'),
   icon: 'cinder',
   cost: 90,
   size: 0.98,
   rate: [4, 5, 1, 2],
-  line: 'You are standing in the engine room. Mind your eyebrows.',
-  blurb: 'Stay close and never stop. Every hit builds Heat, Heat builds speed, and past the red line everything burns.',
+  line: tr('heroes.tove.line'),
+  blurb: tr('heroes.tove.blurb'),
   base: { life: 115, lumen: 50, speed: 7.2, regen: 3.8, armor: 0.1 },
   trait: {
-    name: 'Heat',
+    name: tr('heroes.tove.trait.name'),
     icon: 'cinder',
     max: 30,
-    d: 'Every hit builds Heat, and Heat makes you strike up to 30% faster. At the top you overheat for 3.5 s: every blow sets foes burning. It cools when you stop.',
+    d: tr('heroes.tove.trait.d'),
 
     hit: (p, e, d, src, o) => {
       if (p.hot > 0) {
@@ -105,19 +106,19 @@ export default {
   range: 1.9,
   castCd: 3,
   sk: {
-    attack: ['Relentless', 'Four jabs and a hook that throws them back.'],
-    special: ['Uppercut', 'Rise into it. Staggers almost anything.'],
-    cast: ['Pressure Boiler', 'Set it down. It shoves foes away with every beat, then pops.'],
-    dash: ['Boiler Kick', 'Very short, ready again almost at once, and it leaves a blast where you stood.'],
-    omA: ['Hundred Blows', 16, 0.5, 'Exactly as many as it sounds.'],
-    omS: ['Rocket Fists', 20, 0.55, 'Fire both fists. They come back.'],
-    omC: ['Blowout', 24, 0.55, 'The boiler bursts at once for 120 damage and fills your Heat.'],
+    attack: [tr('heroes.tove.sk.attack.0'), tr('heroes.tove.sk.attack.1')],
+    special: [tr('heroes.tove.sk.special.0'), tr('heroes.tove.sk.special.1')],
+    cast: [tr('heroes.tove.sk.cast.0'), tr('heroes.tove.sk.cast.1')],
+    dash: [tr('heroes.tove.sk.dash.0'), tr('heroes.tove.sk.dash.1')],
+    omA: [tr('heroes.tove.sk.omA.0'), 16, 0.5, tr('heroes.tove.sk.omA.3')],
+    omS: [tr('heroes.tove.sk.omS.0'), 20, 0.55, tr('heroes.tove.sk.omS.3')],
+    omC: [tr('heroes.tove.sk.omC.0'), 24, 0.55, tr('heroes.tove.sk.omC.3')],
   },
   aspects: [
     aspect(
       'base',
-      'Bellows',
-      'Close-range damage +12%.',
+      tr('heroes.tove.aspects.base.name'),
+      tr('heroes.tove.aspects.base.d'),
       (s) => {
         s.near += 0.12;
       },
@@ -126,8 +127,8 @@ export default {
     ),
     aspect(
       'titan',
-      'Titan Knuckle',
-      'Uppercut deals +50% and stuns. Attack speed -10%.',
+      tr('heroes.tove.aspects.titan.name'),
+      tr('heroes.tove.aspects.titan.d'),
       (s) => {
         s.special += 0.5;
         s.atkSpeed -= 0.1;
@@ -137,8 +138,8 @@ export default {
     ),
     aspect(
       'spark',
-      'Sparkplugs',
-      'Each hit restores Lumen.',
+      tr('heroes.tove.aspects.spark.name'),
+      tr('heroes.tove.aspects.spark.d'),
       (s) => {
         s.lumHit += 0.9;
       },
@@ -146,14 +147,14 @@ export default {
     ),
   ],
   techs: [
-    tm('jab', 'haste', 'Overpressure', 'Attack speed +25%.'),
-    tm('wavep', 'area', 'Shock Jabs', 'Punches send out short shockwaves.'),
-    tm('double', 'twins', 'Double Rise', 'Uppercut hits twice.'),
-    tm('more', 'claw', 'Two Hundred Blows', 'Hundred Blows lasts twice as long.'),
-    tm('rocketb', 'meteors', 'Warheads', 'Rocket Fists explode wider and come in fours.'),
-    tm('stoke', 'ember', 'Banked Fire', 'Heat never cools until you overheat.'),
-    tm('kick', 'dash', 'Second Boiler', '+1 Dash, and the blast it leaves is 60% stronger.'),
-    tm('valve', 'flare', 'Open Valve', 'Overheating bursts for 75 damage around you.'),
+    tm('jab', 'haste', tr('heroes.tove.techs.jab.name'), tr('heroes.tove.techs.jab.d')),
+    tm('wavep', 'area', tr('heroes.tove.techs.wavep.name'), tr('heroes.tove.techs.wavep.d')),
+    tm('double', 'twins', tr('heroes.tove.techs.double.name'), tr('heroes.tove.techs.double.d')),
+    tm('more', 'claw', tr('heroes.tove.techs.more.name'), tr('heroes.tove.techs.more.d')),
+    tm('rocketb', 'meteors', tr('heroes.tove.techs.rocketb.name'), tr('heroes.tove.techs.rocketb.d')),
+    tm('stoke', 'ember', tr('heroes.tove.techs.stoke.name'), tr('heroes.tove.techs.stoke.d')),
+    tm('kick', 'dash', tr('heroes.tove.techs.kick.name'), tr('heroes.tove.techs.kick.d')),
+    tm('valve', 'flare', tr('heroes.tove.techs.valve.name'), tr('heroes.tove.techs.valve.d')),
   ],
 
   tech: (p, s) => {
@@ -163,13 +164,13 @@ export default {
 
   mastery: [
     {
-      name: 'The Fists',
+      name: tr('heroes.tove.mastery.0.name'),
       icon: 'attack',
       nodes: [
         node(
           'a1',
-          'New Rivets',
-          'Attack deals +10% damage.',
+          tr('heroes.tove.mastery.0.nodes.a1.name'),
+          tr('heroes.tove.mastery.0.nodes.a1.d'),
           (s) => {
             s.attack += 0.1;
           },
@@ -177,8 +178,8 @@ export default {
         ),
         node(
           'a2',
-          'Shoulder In',
-          'Uppercut deals +25% damage.',
+          tr('heroes.tove.mastery.0.nodes.a2.name'),
+          tr('heroes.tove.mastery.0.nodes.a2.d'),
           (s) => {
             s.special += 0.25;
           },
@@ -186,8 +187,8 @@ export default {
         ),
         node(
           'a3',
-          'Haymaker',
-          'The fifth blow hits twice as hard.',
+          tr('heroes.tove.mastery.0.nodes.a3.name'),
+          tr('heroes.tove.mastery.0.nodes.a3.d'),
           (s) => {
             s.f_hay = 1;
           },
@@ -196,13 +197,13 @@ export default {
       ],
     },
     {
-      name: 'The Boiler',
+      name: tr('heroes.tove.mastery.1.name'),
       icon: 'cinder',
       nodes: [
         node(
           'b1',
-          'Leather Apron',
-          '+12 max life.',
+          tr('heroes.tove.mastery.1.nodes.b1.name'),
+          tr('heroes.tove.mastery.1.nodes.b1.d'),
           (s) => {
             s.maxHp += 12;
           },
@@ -210,8 +211,8 @@ export default {
         ),
         node(
           'b2',
-          'Shorter Fuse',
-          'You overheat at 24 Heat, not 30.',
+          tr('heroes.tove.mastery.1.nodes.b2.name'),
+          tr('heroes.tove.mastery.1.nodes.b2.d'),
           (s) => {
             s.trMax -= 6;
           },
@@ -219,8 +220,8 @@ export default {
         ),
         node(
           'b3',
-          'Past the Red',
-          'Overheat lasts 1.5 s longer.',
+          tr('heroes.tove.mastery.1.nodes.b3.name'),
+          tr('heroes.tove.mastery.1.nodes.b3.d'),
           (s) => {
             s.f_long = 1.5;
           },
@@ -229,13 +230,13 @@ export default {
       ],
     },
     {
-      name: 'The Pressure',
+      name: tr('heroes.tove.mastery.2.name'),
       icon: 'cast',
       nodes: [
         node(
           'c1',
-          'Thick Plate',
-          'Cast deals +15% damage and reaches 10% further.',
+          tr('heroes.tove.mastery.2.nodes.c1.name'),
+          tr('heroes.tove.mastery.2.nodes.c1.d'),
           (s) => {
             s.cast += 0.15;
             s.castR += 0.1;
@@ -244,24 +245,24 @@ export default {
         ),
         node(
           'c2',
-          'Quick to Dawn',
-          'Nova charges 15% faster.',
+          tr('heroes.tove.mastery.2.nodes.c2.name'),
+          tr('heroes.tove.mastery.2.nodes.c2.d'),
           (s) => {
             s.novaGain += 0.15;
           },
           40,
         ),
-        node('c3', 'Learn Falling Hammer', 'A second Nova to choose from.', () => {}, 75),
+        node('c3', tr('heroes.tove.mastery.2.nodes.c3.name'), tr('heroes.tove.mastery.2.nodes.c3.d'), () => {}, 75),
       ],
     },
     {
-      name: 'The Apron',
+      name: tr('heroes.tove.mastery.3.name'),
       icon: 'shield',
       nodes: [
         node(
           'd1',
-          'Double Stitching',
-          '+4% Defense.',
+          tr('heroes.tove.mastery.3.nodes.d1.name'),
+          tr('heroes.tove.mastery.3.nodes.d1.d'),
           (s) => {
             s.armor += 0.04;
           },
@@ -269,8 +270,8 @@ export default {
         ),
         node(
           'd2',
-          'Fire Brick',
-          '+5% Defense.',
+          tr('heroes.tove.mastery.3.nodes.d2.name'),
+          tr('heroes.tove.mastery.3.nodes.d2.d'),
           (s) => {
             s.armor += 0.05;
           },
@@ -278,8 +279,8 @@ export default {
         ),
         node(
           'd3',
-          'Scar Tissue',
-          'Every 10 kills restore 6 life.',
+          tr('heroes.tove.mastery.3.nodes.d3.name'),
+          tr('heroes.tove.mastery.3.nodes.d3.d'),
           (s) => {
             s.killHeal += 0.6;
           },
@@ -526,7 +527,7 @@ export default {
   },
 
   dash: {
-    style: 'Kick',
+    style: tr('heroes.tove.dash.style'),
     t: 0.11,
     v: 34,
     inv: 0.2,
@@ -579,13 +580,13 @@ export default {
 
   novas: {
     melt: {
-      name: 'Meltdown',
+      name: tr('heroes.tove.novas.melt.name'),
       icon: 'cinder',
       chips: [
         ['clock', '6 s', 'overheated'],
-        ['might', '34', 'blast on every hit'],
+        ['might', '34', tr('heroes.tove.novas.melt.chips.1.2')],
       ],
-      d: 'For 6 s you stay overheated and every blow explodes for 34 damage.',
+      d: tr('heroes.tove.novas.melt.d'),
 
       *run(p) {
         audio.play('nova', { v: 0.8, p: 0.9 });
@@ -599,13 +600,13 @@ export default {
       },
     },
     hammer: {
-      name: 'Falling Hammer',
+      name: tr('heroes.tove.novas.hammer.name'),
       icon: 'temper',
       chips: [
         ['might', '300', 'damage'],
-        ['weight', '', 'Leap where you aim'],
+        ['weight', '', tr('heroes.tove.novas.hammer.chips.1.2')],
       ],
-      d: 'Leap out of reach and come down where you aim for 300 damage. Foes nearby are stunned for 1 s.',
+      d: tr('heroes.tove.novas.hammer.d'),
 
       *run(p) {
         const t = p.aimPoint(10);
@@ -648,16 +649,16 @@ export default {
   },
   callings: {
     reaver: {
-      name: 'The Reaver',
+      name: tr('heroes.tove.callings.reaver.name'),
       icon: 'attack',
       scene: 'ember',
       c: 0xff5a4a,
-      line: 'Never stop. Stopping is how the others died.',
+      line: tr('heroes.tove.callings.reaver.line'),
       steps: {
         r0: {
           icon: 'teeth',
-          name: "Reaver's Hunger",
-          d: 'Your Blaze lasts <b>60%</b> longer, and each kill in it adds <b>1%</b> damage, up to 30%.',
+          name: tr('heroes.tove.callings.reaver.steps.r0.name'),
+          d: tr('heroes.tove.callings.reaver.steps.r0.d.yourBlazeLasts60'),
 
           st: (s) => {
             s.blazeHold = 0.6;
@@ -666,7 +667,7 @@ export default {
         },
         r1: {
           icon: 'dash',
-          name: 'Red Harvest',
+          name: tr('heroes.tove.callings.reaver.steps.r1.name'),
           d: 'A kill readies your Dash and makes you <b>25%</b> faster for 2 s.',
 
           kill: () => {
@@ -678,7 +679,7 @@ export default {
         },
         r2: {
           icon: 'skull',
-          name: 'Headsman',
+          name: tr('heroes.tove.callings.reaver.steps.r2.name'),
           d: 'Foes below 35% life take <b>+50%</b> damage.',
           st: (s) => {
             s.vsLow = 0.5;
@@ -686,8 +687,8 @@ export default {
         },
         r3: {
           icon: 'slash',
-          name: 'Echo Strike',
-          d: 'Every <b>5th</b> hit lands again for 70% of its damage.',
+          name: tr('heroes.tove.callings.reaver.steps.r3.name'),
+          d: tr('heroes.tove.callings.reaver.steps.r3.d.every5thHitLands'),
 
           hit: (e, d) => {
             const p = G.player;
@@ -705,8 +706,8 @@ export default {
         },
         r4: {
           icon: 'eye',
-          name: 'Twin Hunger',
-          d: '<b>+10%</b> critical chance. Critical hits deal <b>+30%</b> more.',
+          name: tr('heroes.tove.callings.reaver.steps.r4.name'),
+          d: tr('heroes.tove.callings.reaver.steps.r4.d.n10CriticalChanceCritical'),
 
           st: (s) => {
             s.crit += 0.1;
@@ -716,7 +717,7 @@ export default {
         rc: {
           cap: 1,
           icon: 'ember',
-          name: 'Wildfire',
+          name: tr('heroes.tove.callings.reaver.steps.rc.name'),
           d: 'Every foe you kill explodes for <b>60</b> damage, plus 2 for each kill in your Blaze.',
 
           kill: (e) => {
@@ -733,16 +734,16 @@ export default {
       },
     },
     engine: {
-      name: 'The Engine',
+      name: tr('heroes.tove.callings.engine.name'),
       icon: 'cinder',
       scene: 'forge',
       c: 0xffa04a,
-      line: 'It is not anger. It is pressure. I can measure it.',
+      line: tr('heroes.tove.callings.engine.line'),
       steps: {
         en0: {
           icon: 'cinder',
-          name: "Engineer's Oath",
-          d: 'While overheated, take <b>25%</b> less damage and each hit restores <b>0.5</b> life.',
+          name: tr('heroes.tove.callings.engine.steps.en0.name'),
+          d: tr('heroes.tove.callings.engine.steps.en0.d.whileOverheatedTake25'),
           tick: (p) => {
             if (p.hot > 0) p.ward = Math.max(p.ward, 0.1);
           },
@@ -752,8 +753,8 @@ export default {
         },
         en1: {
           icon: 'haste',
-          name: 'High Gear',
-          d: 'Overheat lasts <b>1.5 s</b> longer. Attack speed <b>+8%</b>.',
+          name: tr('heroes.tove.callings.engine.steps.en1.name'),
+          d: tr('heroes.tove.callings.engine.steps.en1.d.overheatLasts15'),
 
           st: (s) => {
             s.f_long = (s.f_long || 0) + 1.5;
@@ -762,8 +763,8 @@ export default {
         },
         en2: {
           icon: 'toughness',
-          name: 'Boiler Plate',
-          d: '<b>+25</b> max life. <b>+6%</b> Defense.',
+          name: tr('heroes.tove.callings.engine.steps.en2.name'),
+          d: tr('heroes.tove.callings.engine.steps.en2.d.n25MaxLife6'),
 
           st: (s) => {
             s.maxHp += 25;
@@ -772,8 +773,8 @@ export default {
         },
         en3: {
           icon: 'cast',
-          name: 'Pressure Cooker',
-          d: 'Pressure Boiler beats <b>40%</b> faster and deals <b>+25%</b> damage.',
+          name: tr('heroes.tove.callings.engine.steps.en3.name'),
+          d: tr('heroes.tove.callings.engine.steps.en3.d.pressureBoilerBeats40'),
 
           st: (s) => {
             s.castRate += 0.4;
@@ -783,8 +784,8 @@ export default {
         enc: {
           cap: 1,
           icon: 'nova',
-          name: 'Perpetual Motion',
-          d: 'A kill while overheated adds <b>1 s</b> of Overheat. You deal <b>+20%</b> damage until it ends.',
+          name: tr('heroes.tove.callings.engine.steps.enc.name'),
+          d: tr('heroes.tove.callings.engine.steps.enc.d.aKillWhileOverheated'),
 
           kill: () => {
             const p = G.player;

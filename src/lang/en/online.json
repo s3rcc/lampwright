@@ -1,0 +1,281 @@
+{
+  "coop": {
+    "readHero": {
+      "isDown": "{name} is down",
+      "stayBesideThemTo": "Stay beside them to raise them."
+    },
+    "start": {
+      "theHostLeadsThe": "The host leads the way",
+      "whoeverOpenedTheRoom": "Whoever opened the room starts the run."
+    },
+    "state": {
+      "guardianOfTheWay": "Guardian of the way"
+    },
+    "end": {
+      "theHostHasGone": "The host has gone home",
+      "whatYouFoundIs": "What you found is yours to keep."
+    },
+    "vote": {
+      "notYet": "Not yet",
+      "youAreNoLonger": "You are no longer waiting at this gate.",
+      "ready": "Ready",
+      "theGateOpensWhen": "The gate opens when everybody has chosen. Use it again to take it back."
+    },
+    "seek": {
+      "nobodyAnswered": "Nobody answered",
+      "theHostHasNot": "The host has not come back."
+    },
+    "where": {
+      "theyAreAlreadyBelow": "They are already below",
+      "youJoinThemAt": "You join them at the next gate."
+    }
+  },
+  "errors": {
+    "unknown": "That did not work. Try again in a moment.",
+    "offline": "You seem to be offline. Check your connection and try again.",
+    "serverSilent": "The server did not answer. Check your connection and try again.",
+    "roomRefused": "The room could not be opened. Try again in a moment.",
+    "roomFull": "That room already has four players.",
+    "roomNone": "No room has that code. Check it with your friend, and that their room is still open.",
+    "roomCode": "A room code has six letters and numbers.",
+    "badUsername": "A username has 3 to 16 letters, numbers or underscores.",
+    "wrongPassword": "That name and password do not match.",
+    "nameTaken": "That name is taken. If it is yours, sign in instead.",
+    "alreadyLinked": "That Google or Discord account already belongs to another player here.",
+    "notConfirmed": "Open the letter we sent you and confirm your email first.",
+    "shortPassword": "Choose a longer password, at least 8 characters.",
+    "tooMany": "Too many tries. Wait a minute and try again.",
+    "badEmail": "That does not look like an email address.",
+    "nameWait": "You can change it again in half a minute.",
+    "badName": "Use 2 to 16 letters, numbers or spaces."
+  },
+  "online": {
+    "title": "Online",
+    "close": "Close",
+    "friend": "Friend",
+    "guestName": "Lamp",
+    "notSetUp": "Online play is not set up in this copy of the game.",
+    "tab": {
+      "room": "Play together",
+      "board": "Leaderboard",
+      "me": "Account"
+    },
+    "doing": {
+      "in": "Signing in",
+      "up": "Creating your account",
+      "lost": "Sending",
+      "new": "Saving",
+      "name": "Changing",
+      "guest": "Signing in",
+      "create": "Opening the room",
+      "join": "Joining",
+      "leave": "Leaving",
+      "out": "Signing out",
+      "erase": "Deleting",
+      "retry": "Trying",
+      "away": "Leaving"
+    },
+    "who": {
+      "coming": "Signing you in",
+      "comingSub": "One moment",
+      "nobody": "Sign in",
+      "nobodySub": "Not signed in",
+      "offline": "Not connected",
+      "offlineSub": "Playing from this browser",
+      "guest": "Guest",
+      "saved": "Progress saved",
+      "waiting": "Saving soon",
+      "choose": "Two saves",
+      "off": "Not saved"
+    },
+    "notice": {
+      "run": {
+        "title": "You are in the middle of a run",
+        "text": "Rooms and signing in wait until you are out of it. Save it and leave: it stays where it is, and you can go on with it later.",
+        "textOver": "Rooms and signing in wait until this run is over.",
+        "way": "Save and leave the run"
+      },
+      "offline": {
+        "title": "You are offline",
+        "text": "Playing together needs the internet. This page notices by itself when you are back."
+      },
+      "server": {
+        "title": "The server cannot be reached",
+        "text": "You can play alone in the meantime. Your progress is kept in this browser.",
+        "way": "Try again"
+      },
+      "browser": {
+        "title": "This browser cannot join rooms",
+        "text": "It has no direct links between players. A current Chrome, Edge, Firefox or Safari has them."
+      }
+    },
+    "door": {
+      "in": "Sign in",
+      "up": "Create account",
+      "lost": "Forgotten password",
+      "name": "Username",
+      "email": "Email",
+      "nameOrEmail": "Username or email",
+      "password": "Password",
+      "sendLetter": "Send me a letter",
+      "back": "Back to signing in",
+      "forgot": "Forgot password",
+      "keepSafe": "There is no email to send a forgotten password to, so keep it safe.",
+      "linkLater": "Link Google or Discord later as a second way in.",
+      "weStore": "We store only your sign-in name, the name others see, your save and your best scores.",
+      "quick": "No account?",
+      "guestIs": "Play as a guest right away. A guest lives in this browser only, and can become a full account later with everything kept.",
+      "guest": "Play as a guest",
+      "with": "Continue with {place}",
+      "invited": "A friend has asked you into room {code}. Sign in or play as a guest, then join.",
+      "for": {
+        "room": "Sign in to open a room or join one.",
+        "board": "Sign in to see the boards and to be on them.",
+        "me": "Sign in and your progress follows you to any computer or phone."
+      }
+    },
+    "room": {
+      "host": "Host",
+      "you": "You",
+      "connecting": "Connecting",
+      "remove": "Remove",
+      "code": "Room code",
+      "copy": "Copy invite",
+      "copied": "Copied",
+      "here": "Here now: {n} of {max}",
+      "youLead": "Start a Descent or a Climb when everybody is here, and they come with you. There are more foes for every friend, and they have more life and hit harder. Bosses most of all.",
+      "hostLeads": "The host starts the run. You will be taken along.",
+      "raising": "A fallen friend is raised by staying beside them, and faster by striking at them.",
+      "leave": "Leave the room",
+      "open": "Open a room",
+      "openIs": "You get a code to send to up to {n} friends.",
+      "create": "Create room",
+      "join": "Join a room",
+      "joinIt": "Join",
+      "cancel": "Cancel",
+      "address": "You play over a direct link between your computers, so friends in a room could learn each other's internet address. Only share the code with people you know."
+    },
+    "board": {
+      "none": "The boards need the server, which is not set up here.",
+      "kind": {
+        "run": "The Descent",
+        "climb_short": "Three Floors",
+        "climb_full": "All Nine",
+        "endless": "No Roof",
+        "wins": "Dawns",
+        "kills": "Foes felled"
+      },
+      "alone": "Alone",
+      "together": "With friends",
+      "youAre": "You are number {place} with {value}.",
+      "failed": "The board could not be read",
+      "again": "Try again",
+      "empty": "Nobody is on this board yet.",
+      "reading": "Reading the board"
+    },
+    "me": {
+      "none": "Accounts need the server, which is not set up here.",
+      "newPassword": "Choose a new password",
+      "newPasswordIs": "New password",
+      "savePassword": "Save password",
+      "back": "Back",
+      "guest": "Guest account, kept in this browser",
+      "signInAs": "You sign in as {login}",
+      "state": {
+        "off": "",
+        "saved": "Your progress is saved to your account.",
+        "waiting": "Saving to your account shortly.",
+        "choose": "This browser and your account hold different saves.",
+        "offline": "The server cannot be reached. Your progress is kept in this browser until it can."
+      },
+      "out": "Sign out",
+      "keep": "Keep this account",
+      "keepIs": "Give it a name and password, and you can sign in anywhere. Nothing is lost.",
+      "name": "Your name, as others see it",
+      "change": "Change",
+      "dawns": "Dawns",
+      "descents": "Descents",
+      "foes": "Foes",
+      "bestTime": "Best time",
+      "bestFloor": "Best floor",
+      "crowned": "Crowned foes",
+      "alsoWith": "Also sign in with",
+      "linked": "{place} is linked",
+      "link": "Link {place}",
+      "changePassword": "Change password",
+      "erase": "Delete account",
+      "reallyErase": "Delete it all for good?"
+    },
+    "said": {
+      "welcome": "Your account is ready.",
+      "letterSent": "Nearly there: open the letter we sent to your email to confirm it.",
+      "letterComing": "If there is an account with that email, a letter is on its way.",
+      "passwordSet": "Your new password is set.",
+      "named": "Your name is changed.",
+      "copied": "The invite link is copied. Paste it to a friend.",
+      "erased": "Your account is deleted. The save in this browser stays.",
+      "runKept": "Your run is saved. To go on with it, press “Continue” on the title screen."
+    },
+    "two": {
+      "title": "Two saves",
+      "which": "Your account and this browser hold different progress. Which one do you want to go on with? The other is replaced.",
+      "take": "Use my account's save",
+      "keep": "Use this browser's save",
+      "ash": "{n} Ash",
+      "lastAt": "Last played {when}.",
+      "lastLongAgo": "Last played some time ago."
+    },
+    "event": {
+      "closed": "The room is closed",
+      "bye": "The host has closed it. What you found is yours to keep.",
+      "far": "A direct link to the host could not be made. A phone hotspot or another network often helps.",
+      "isHere": "{name} is here.",
+      "hasLeft": "{name} has left.",
+      "noLink": "No direct link to {name} could be made.",
+      "removed": "Removed",
+      "removedIs": "The host has closed the door on you.",
+      "trouble": "That did not work"
+    },
+    "hud": {
+      "say": "Say something",
+      "chat": "Chat",
+      "point": "Point",
+      "voiceOn": "Voice on",
+      "voiceOff": "Voice off",
+      "voiceAsk": "Allow the microphone",
+      "down": "Down",
+      "onTheWay": "On the way",
+      "elsewhere": "Elsewhere",
+      "ready": "Ready",
+      "choosing": "Choosing",
+      "readyOf": "{n} of {of} ready to go on",
+      "leavingIn": "{n} of {of} ready to go on. Leaving in {left}",
+      "connecting": "Connecting to {name}",
+      "raisedBy": "They are raising you",
+      "youAreDown": "You are down",
+      "raising": "Raising {name}",
+      "canRaise": "A friend beside you can raise you. So can winning this fight.",
+      "stayClose": "Stay close. Striking at them is faster.",
+      "tooFast": "You are writing too fast. Wait a moment.",
+      "micBlocked": "The microphone is blocked. Allow it for this page to talk.",
+      "micNone": "No microphone was found."
+    },
+    "wait": {
+      "lost": "The line is lost",
+      "held": "Your run waits where it is.",
+      "seek": {
+        "one": "Looking for the host, for another second.",
+        "other": "Looking for the host, for another {n} seconds."
+      },
+      "stop": "Stop waiting",
+      "back": "Back in the room",
+      "queue": "They play on. You come in at the next gate, with the hero you had at the last one.",
+      "leave": "Leave the room",
+      "gather": "The host waits until everybody is here. Then you go on from the last gate.",
+      "friends": "Waiting for your friends",
+      "of": "{n} of {of} here. They come back by themselves, and you all go on from the last gate.",
+      "goOn": "Go on now",
+      "end": "End the run"
+    }
+  }
+}

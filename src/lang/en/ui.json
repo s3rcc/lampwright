@@ -1,0 +1,787 @@
+{
+  "ui": {
+    "ctrl": {
+      "0": {
+        "1": "Move",
+        "3": "Left stick"
+      },
+      "1": {
+        "1": "Aim",
+        "2": "Mouse",
+        "3": "Right stick"
+      },
+      "2": {
+        "1": "Attack",
+        "2": "Left click"
+      },
+      "3": {
+        "1": "Special",
+        "2": "Right click"
+      },
+      "4": {
+        "1": "Cast lantern"
+      },
+      "5": {
+        "1": "Dash, hold to sprint",
+        "2": "Space"
+      },
+      "6": {
+        "1": "Nova, when the ring is full"
+      },
+      "7": {
+        "1": "Interact"
+      },
+      "8": {
+        "1": "Your Kindlings",
+        "2": "Tab",
+        "3": "Back"
+      },
+      "9": {
+        "1": "Pause",
+        "2": "Esc",
+        "3": "Start"
+      }
+    },
+    "word": {
+      "ember": {
+        "0": "Scorch",
+        "1": "burns a foe, a little at a time"
+      },
+      "tide": {
+        "0": "Surge",
+        "1": "a splash that hits and pushes everyone near"
+      },
+      "storm": {
+        "0": "Lightning",
+        "1": "jumps from foe to foe"
+      },
+      "frost": {
+        "0": "Chill",
+        "1": "builds up until the foe freezes solid"
+      },
+      "moth": {
+        "0": "Hex",
+        "1": "a curse that bursts after one second"
+      },
+      "thorn": {
+        "0": "Critical",
+        "1": "a hit that lands far harder"
+      },
+      "dawn": {
+        "0": "Dazzle",
+        "1": "a foe that can barely see hits 35% softer"
+      }
+    },
+    "boonCard": {
+      "level": "· level {lvl}"
+    },
+    "where": {
+      "chamberOf24": "Chamber {k} of 24, {name}",
+      "theNinefoldSpireAt": "The Ninefold Spire, at the gate",
+      "theNinefoldSpireAbove": "The Ninefold Spire, above floor {floor}",
+      "theNinefoldSpireFloor": "The Ninefold Spire, floor {floor}"
+    },
+    "ago": {
+      "justNow": "just now",
+      "minute": {
+        "one": "{n} minute ago",
+        "other": "{n} minutes ago"
+      },
+      "hour": {
+        "one": "{n} hour ago",
+        "other": "{n} hours ago"
+      },
+      "day": {
+        "one": "{n} day ago",
+        "other": "{n} days ago"
+      }
+    },
+    "srar": {
+      "0": "Common",
+      "1": "Rare",
+      "2": "Epic",
+      "3": "Radiant"
+    },
+    "init": {
+      "glints": "Glints",
+      "ash": "Ash",
+      "shards": "Shards",
+      "pause": "Pause",
+      "nova": "Nova",
+      "saved": "Saved"
+    },
+    "boons": {
+      "replaces": "Replaces {name}",
+      "changesYour": "Changes your {SLOTS}",
+      "alwaysOn": "Always on",
+      "rerollLeft": "Reroll, {rerolls} left"
+    },
+    "temper": {
+      "aNewTechnique": "A new Technique",
+      "stillHotWhatDoes": "{weapon}, still hot. What does {name} learn?"
+    },
+    "dust": {
+      "stardust": "Stardust",
+      "chooseAKindlingTo": "Choose a Kindling to raise by one level.",
+      "level": "Level {lvl} → {lvl2}"
+    },
+    "trade": {
+      "leave": "Leave"
+    },
+    "sparks": {
+      "yourWickBurnsLonger": "Your wick burns longer",
+      "somebodyBottledThis": "Somebody bottled this",
+      "chooseASparkIt": "Choose a Spark. It lasts until the end of this descent.",
+      "youHave": "You have {n}"
+    },
+    "paths": {
+      "whatDoesBecome": "What does {name} become?",
+      "wickChooseACalling": "Wick {lvl}. Choose a Calling. It decides which lessons you are offered at Wicks 6, 9, 12 and 15.",
+      "atWick12": "<b>At Wick 12: {name}</b><br>{d}"
+    },
+    "steps": {
+      "wickTheCallingEnds": "Wick {lvl}. The Calling ends here, and so do most of the things in your way.",
+      "wickLearnOne": "Wick {lvl}. Learn one.",
+      "aLessonFrom": "A lesson from {name}"
+    },
+    "still": {
+      "theStairRemembersYou": "The stair remembers you",
+      "somebodyIsStillDown": "Somebody is still down there",
+      "inWickLifeGlints": "<b>{WHERE}.</b> {time} in, Wick {lvl}, {hp} life, {gold} Glints. Saved {ago}.",
+      "notYet": "Not yet",
+      "startAnother": "Start another",
+      "goBackIn": "Go back in",
+      "startingClimb": "Starting another climb or descent gives this one up.",
+      "startingDescent": "Starting another descent or climb gives this one up."
+    },
+    "title": {
+      "theSunIsAt": "The Sun is at the bottom of the sea. Someone has to go and get it.",
+      "continue": "Continue",
+      "saved": "Saved {ago}",
+      "returnToTheLamphouse": "Return to the Lamphouse",
+      "lightTheLantern": "Light the lantern",
+      "playOnline": "Play online",
+      "settings": "Settings",
+      "controls": "Controls",
+      "bestWithHeadphonesKeyboard": "Best with headphones. Keyboard and mouse, gamepad or touch.",
+      "descents": {
+        "one": "{n} descent",
+        "other": "{n} descents"
+      },
+      "dawns": {
+        "one": "{n} dawn",
+        "other": "{n} dawns"
+      }
+    },
+    "hubEnter": {
+      "theLamphouse": "The Lamphouse",
+      "theLampIsStill": "The lamp is still warm",
+      "theKettleRemembersYou": "The kettle remembers you",
+      "somewhereBelowABell": "Somewhere below, a bell",
+      "theDescentIsIn": "The Descent is in the Lamp Court. Look around first, if you like"
+    },
+    "controls": {
+      "gamepad": "Gamepad",
+      "holdAttackSpecialOr": "<b>Hold</b> Attack, Special or Cast for its Ω form. It spends Lumen, the blue bar.",
+      "strikingFromBehindDeals": "Striking from <b>behind</b> deals 20% more.",
+      "youCanDashThrough": "You can <b>Dash through</b> rings and shots.",
+      "close": "Close",
+      "keyboard": "Keyboard"
+    },
+    "pause": {
+      "technique": "<b>{name}</b> <em>Technique</em>",
+      "theLanternGutters": "The lantern gutters",
+      "floor": "floor {floor}",
+      "chamberOf24": "chamber {depth} of 24",
+      "wick": "{time} · {what} · Wick {lvl} ·",
+      "resume": "Resume",
+      "saveAndLeave": "Save and leave",
+      "errandsAndMap": "Errands and map",
+      "yourFriendsPlayOn": "Your friends play on while this is open.",
+      "life": "Life",
+      "defense": "Defense",
+      "dodge": "Dodge",
+      "lumen": "Lumen",
+      "speed": "Speed",
+      "critical": "Critical",
+      "noKindling": "No Kindling",
+      "noKindlingsYetClear": "No Kindlings yet. Clear this chamber for your first.",
+      "kindlingsYouGatherOn": "Kindlings you gather on a run are listed here.",
+      "reallyAbandon": "Really abandon?",
+      "abandonClimb": "Abandon climb",
+      "abandonRun": "Abandon run",
+      "savedAt": {
+        "floor": "Saved at the start of this floor. You can leave and come back to it.",
+        "landing": "Saved at the start of this landing. You can leave and come back to it.",
+        "chamber": "Saved at the start of this chamber. You can leave and come back to it."
+      },
+      "floorOf": "floor {floor} of {n}",
+      "yourRoom": "Your room"
+    },
+    "settings": {
+      "masterVolume": "Master volume",
+      "music": "Music",
+      "effects": "Effects",
+      "screenShake": "Screen shake",
+      "touchButtons": "Touch buttons",
+      "quality": "Quality",
+      "reducedMotion": "Reduced motion",
+      "noShakeFlashesOr": "No shake, flashes or freeze frames",
+      "holdToCharge": "Hold to charge Ω",
+      "holdingAButtonCharges": "Holding a button charges its Ω form",
+      "aimAssist": "Aim assist",
+      "nudgesAttacksTowardClose": "Nudges attacks toward close foes",
+      "pixelEffects": "Pixel effects",
+      "pixelArtBurstsOn": "Pixel-art bursts on hits and blasts",
+      "damageNumbers": "Damage numbers",
+      "showDamageDealt": "Show damage dealt",
+      "frameRate": "Frame rate",
+      "showFpsAndDraw": "Show FPS and draw calls",
+      "yourSave": "Your save",
+      "itLivesInThis": "It lives in this browser. Keep a copy, or carry it to another one",
+      "saveToAFile": "Save to a file",
+      "loadAFile": "Load a file",
+      "eraseSave": "Erase save",
+      "done": "Done",
+      "replaceThisSave": "Replace this save?",
+      "notALampwrightSave": "Not a Lampwright save",
+      "eraseEverything": "Erase everything?",
+      "friendsVoices": "Friends' voices",
+      "language": "Language",
+      "qualities": {
+        "auto": "Auto",
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      }
+    },
+    "summary": {
+      "newBestTime": "New best time",
+      "time": "Time",
+      "chambers": "Chambers",
+      "foesFelled": "Foes felled",
+      "damageDealt": "Damage dealt",
+      "damageTaken": "Damage taken",
+      "wicksGained": "Wicks gained",
+      "longestBlaze": "Longest Blaze",
+      "chambersUnhurt": "Chambers unhurt",
+      "glintsFound": "Glints found",
+      "dawn": "Dawn",
+      "theLanternGoesOut": "The lantern goes out",
+      "youCarryTheSun": "You carry the Sun up twenty-four flights of dark, and set it back where it belongs. It will not stay. It never does. But look.",
+      "someoneRelightsTheLamp": "Someone relights the lamp. It is you.",
+      "theTideCarriesYou": "The tide carries you home, as it always has.",
+      "theStarsSawThey": "The stars saw. They will remember.",
+      "youFellInChamber": "You fell in {realm}, chamber {room}.",
+      "ash": "<b>+{ash}</b> Ash",
+      "starshard": {
+        "one": "<b>+{n}</b> Starshard",
+        "other": "<b>+{n}</b> Starshards"
+      },
+      "goHome": "Go home",
+      "wakeInTheLamphouse": "Wake in the Lamphouse",
+      "youFellTo": "You fell in {realm}, chamber {room}, to {by}."
+    },
+    "levelUp": {
+      "wick": "Wick {l}",
+      "aSparkWaitsAt": "A Spark waits at the end of this chamber"
+    },
+    "grade": {
+      "chamberQuiet": "Chamber quiet"
+    },
+    "hint": {
+      "move": "Move",
+      "useWhatYouStand": "Use what you stand beside",
+      "click": "Click",
+      "swingAtTheStraw": "Swing at the straw partners",
+      "leftClick": "Left click",
+      "attack": "Attack",
+      "rightClick": "Right click",
+      "special": "Special",
+      "space": "Space",
+      "dashThroughDanger": "Dash through danger",
+      "castYourLantern": "Cast your lantern",
+      "hold": "Hold",
+      "anyOfThemFor": "Any of them for its Ω form"
+    },
+    "tick": {
+      "floor": "Floor {floor}.",
+      "glints": "{cost} Glints.",
+      "blaze": "Blaze",
+      "glints2": "Glints ×{goldMul}",
+      "fpsDraws": "{fps} fps · {calls} draws · {scale}%",
+      "omen": "Omen: {name}."
+    },
+    "promises": {
+      "tell": "Tell {castName}"
+    },
+    "screen": {
+      "full": "Full screen",
+      "hides": "Hides the browser's bars",
+      "why": "On an iPhone a page cannot hide Safari's bars by itself. Opened from an icon on your home screen, the game has the whole screen.",
+      "share": "Press Share in Safari. If you do not see it, turn the phone on its side.",
+      "add": "Choose “Add to Home Screen”. If it asks, keep “Open as Web App” on.",
+      "open": "Start Lampwright from the new icon.",
+      "save": "The icon keeps a save of its own. To bring your progress along, sign in to your account here first, then sign in again there."
+    }
+  },
+  "menus": {
+    "hub": {
+      "armoury": {
+        "0": "Heroes",
+        "2": "Who goes down tonight?",
+        "3": "Seven Lampwrights, one weapon each. No two fight alike."
+      },
+      "cards": {
+        "0": "Orrery",
+        "2": "The Orrery",
+        "3": "Lasting powers. Each one fills sockets."
+      },
+      "vows": {
+        "0": "Vow Altar",
+        "2": "The Vow Altar",
+        "3": "Carry one relic. Swear vows for a harder night and more Ash."
+      },
+      "novas": {
+        "0": "Mastery",
+        "2": "The Brazier",
+        "3": "What your Lampwright learns here is never forgotten."
+      },
+      "ledger": {
+        "0": "Ledger",
+        "2": "The Ledger",
+        "3": "Everything you have met, felled and done."
+      },
+      "errands": {
+        "0": "Errands",
+        "2": "The Errand Board",
+        "3": "What people need, and the quickest way to them."
+      }
+    },
+    "frame": {
+      "lamphouse": "Lamphouse",
+      "close": "Close"
+    },
+    "realm": {
+      "wood": "Sunken Wood",
+      "brass": "Brass Necropolis",
+      "abyss": "Tidal Abyss",
+      "any": "Anywhere"
+    },
+    "cards": {
+      "revive": "Revive",
+      "toStart": "to start",
+      "setChooseItAgain": "Set. Choose it again to take it down.",
+      "yoursChooseItTo": "Yours. Choose it to set it.",
+      "yoursButThereAre": "Yours, but there are not enough free sockets.",
+      "chooseItToUnlock": "Choose it to unlock it for good.",
+      "fallAndBringHome": "Fall, and bring home more Ash.",
+      "widenTheOrrery": "Widen the Orrery",
+      "oneMoreSocketFor": "One more socket, for good. The Orrery holds up to 24.",
+      "ofSockets": "of {capacity} sockets",
+      "set": "Set",
+      "setIt": "Set it",
+      "noRoom": "No room",
+      "fullyWidened": "Fully widened",
+      "oneMoreSocket": "One more socket"
+    },
+    "vows": {
+      "notFoundYet": "Not found yet",
+      "defeatAnyBossOf": "Defeat any boss of the {REALM} to earn this.",
+      "relic": "Relic",
+      "noneCarried": "none carried",
+      "lockedRelic": "Locked relic",
+      "vows": "Vows",
+      "stackAsManyAs": "stack as many as you dare",
+      "danger": "<b>{h}</b> danger",
+      "ash": "<b>+{h}%</b> Ash",
+      "raise": "Raise {name}",
+      "lower": "Lower {name}"
+    },
+    "ledger": {
+      "treasure": "Treasure",
+      "notMetYet": "Not met yet",
+      "anywhere": "Anywhere",
+      "life": "Life",
+      "damage": "Damage",
+      "speed": "Speed",
+      "felled": "<b>{n}</b> felled",
+      "itIsWaitingFor": "It is waiting for you somewhere below.",
+      "guardsTheWayDown": "Guards the way down",
+      "someoneWaitsHere": "Someone waits here",
+      "youHaveNotCome": "You have not come this far yet.",
+      "fourthChamber": "Fourth chamber",
+      "timeDefeated": {
+        "one": "<b>{n}</b> time defeated",
+        "other": "<b>{n}</b> times defeated"
+      },
+      "notBeatenYet": "Not beaten yet",
+      "unknown": "Unknown",
+      "rareSights": "Rare sights",
+      "anyFoeMayWear": "Any foe may wear a crown. You have felled {crowns} of those.",
+      "descents": "Descents",
+      "dawns": "Dawns",
+      "foesFelled": "Foes felled",
+      "longestBlaze": "Longest Blaze",
+      "chambersUnhurt": "Chambers unhurt",
+      "crownedFelled": "Crowned felled",
+      "chamberOf24": "Chamber {d} of 24",
+      "notYetTried": "Not yet tried",
+      "foes": "Foes",
+      "bosses": "Bosses",
+      "deeds": "Deeds",
+      "records": "Records"
+    },
+    "nightView": {
+      "normal": "Normal",
+      "howDarkIsThe": "How dark is the night?",
+      "darkerNightsHurtMore": "Darker nights hurt more and pay more. You can change your mind next time.",
+      "numbers": "Numbers",
+      "rareFoes": "Rare foes",
+      "afflictions": "Afflictions",
+      "reward": "Reward",
+      "ash": "Ash",
+      "glints": "Glints",
+      "dawn": {
+        "one": "{n} dawn",
+        "other": "{n} dawns"
+      },
+      "chamberOf24": "Chamber {reach} of 24",
+      "lampwright": "Lampwright",
+      "youCarry": "<b>You carry</b>{kit}{kit2}",
+      "none": "None",
+      "nova": "Nova",
+      "ash2": "+{h}% Ash",
+      "notYet": "Not yet",
+      "dawnBest": {
+        "one": "{n} dawn, best {time}",
+        "other": "{n} dawns, best {time}"
+      }
+    }
+  },
+  "home": {
+    "work": {
+      "armoury": {
+        "1": "The Armoury",
+        "2": "Choose who goes down tonight"
+      },
+      "cards": {
+        "1": "The Orrery",
+        "2": "Set constellations with Ash"
+      },
+      "vows": {
+        "1": "The Vow Altar",
+        "2": "Relics, and harder nights"
+      },
+      "novas": {
+        "1": "The Brazier",
+        "2": "Mastery and Novas"
+      },
+      "ledger": {
+        "1": "The Ledger",
+        "2": "Foes, Deeds and records"
+      },
+      "spire": {
+        "1": "Go up",
+        "2": "Choose how far to climb"
+      }
+    },
+    "folk": {
+      "givesYouSomethingTo": "{name} gives you something to keep",
+      "itStaysWithYou": "It stays with you for good.",
+      "everyErrandDone": "{dots}Every errand done",
+      "theirThanks": "Their thanks: <b>{d}</b>",
+      "iWillDoIt": "I will do it",
+      "handItIn": "Hand it in",
+      "notFinishedYet": "Not finished yet",
+      "talkSomeMore": "Talk some more",
+      "leave": "Leave",
+      "goodIShallBe": "Good. I shall be here.",
+      "iKnewYouWould": "I knew you would.",
+      "offYouGoThen": "Off you go, then.",
+      "ohYouHaveDone": "Oh. You have done it already. Show me.",
+      "whenAllAreDone": "When all {many} are done: {d}",
+      "many": {
+        "2": "two",
+        "3": "three"
+      }
+    },
+    "floorTag": {
+      "floorOf": "Floor {n} of {of}",
+      "floor": "Floor {n}"
+    },
+    "climb": {
+      "nobodyHasGoneIn": "Nobody has gone in yet",
+      "theNinefoldSpire": "The Ninefold Spire",
+      "nineFloorsNineTyrants": "Nine floors. Nine tyrants. No stairs down.",
+      "clearAllNineFloors": "Clear all nine floors to open this",
+      "floor": "Floor {best}",
+      "night": "Night",
+      "somewhereInside": "Somewhere inside",
+      "notMetYet": "Not met yet",
+      "youWillNotBe": "You will not be told the order.",
+      "notYet": "Not yet",
+      "goIn": "Go in"
+    },
+    "climbEnd": {
+      "newBestTime": "New best time",
+      "time": "Time",
+      "floorsCleared": "Floors cleared",
+      "damageDealt": "Damage dealt",
+      "damageTaken": "Damage taken",
+      "wicksGained": "Wicks gained",
+      "floorsUnhurt": "Floors unhurt",
+      "theRoof": "The roof",
+      "youCameBackOut": "You came back out",
+      "theStairGoesDark": "The stair goes dark",
+      "thereIsAHole": "There is a hole in the sky the size of the Sun. You put your hand in it. It is warm.",
+      "threeFloorsAndThe": "Three floors, and the door opened by itself. It would like you to try again.",
+      "theSpireSetsYou": "The Spire sets you down on the doorstep, almost gently.",
+      "somethingUpstairsIsLaughing": "Something upstairs is laughing.",
+      "cressetHasKeptThe": "Cresset has kept the fire in.",
+      "youFellOnFloor": "You fell on floor {floor}.",
+      "ash": "<b>+{ash}</b> Ash",
+      "starshard": {
+        "one": "<b>+{n}</b> Starshard",
+        "other": "<b>+{n}</b> Starshards"
+      },
+      "walkDown": "Walk down",
+      "wakeOnTheDoorstep": "Wake on the doorstep",
+      "youFellTo": "You fell on floor {floor}, to {by}."
+    },
+    "errandPage": {
+      "ofErrandsDone": "<b>{doneCount}</b> of {total} errands done",
+      "goAndAskAbout": "Go and ask about it",
+      "doneGoAndTell": "Done. Go and tell them",
+      "wouldLiveHereIf": {
+        "one": "One more person would live here, if you met them below.",
+        "other": "{n} more people would live here, if you met them below."
+      },
+      "mapOfTheIsle": "Map of the isle",
+      "goTo": "Go to {name}",
+      "theIsle": "The isle",
+      "chooseAPlaceTo": "Choose a place to step through the lamp and be there."
+    }
+  },
+  "heroPages": {
+    "rn": {
+      "0": {
+        "1": "Power"
+      },
+      "1": {
+        "1": "Speed"
+      },
+      "2": {
+        "1": "Reach"
+      },
+      "3": {
+        "1": "Area"
+      }
+    },
+    "dashChips": {
+      "paces": "paces",
+      "toComeBack": "to come back",
+      "untouchable": "untouchable"
+    },
+    "heroPage": {
+      "trait": "Trait",
+      "aspect": "Aspect",
+      "holdFor": "<b>Hold for {o}</b><i>{img}{o2}</i> {o3}",
+      "life": "<b>{life}</b>Life",
+      "defense": "<b>{armor}</b>Defense",
+      "lumen": "<b>{lumen}</b>Lumen",
+      "speed": "<b>{speed}</b>Speed",
+      "attack": "Attack",
+      "special": "Special",
+      "cast": "Cast",
+      "dash": "Dash",
+      "youAre": "You are {name}",
+      "playAs": "Play as {name}",
+      "inHand": "In hand",
+      "takeUp": "Take up",
+      "unlock": "Unlock",
+      "asleepUnderTheStairs": "Asleep under the stairs. Light a lamp for them and they join you for good.",
+      "wake": "Wake {name}"
+    },
+    "masteryPage": {
+      "learnedForGood": "Learned for good.",
+      "chooseItToLearn": "Choose it to learn it for good.",
+      "fallAndBringHome": "Fall, and bring home more Ash.",
+      "learnTheOneBefore": "Learn the one before it first.",
+      "newNova": "New Nova",
+      "lit": "Lit",
+      "lightIt": "Light it",
+      "learnItUnder": "Learn it under {name}",
+      "hitFoes": "Hit foes",
+      "theRingFills": "The ring fills",
+      "spendItAll": "Spend it all",
+      "callings": "Callings",
+      "chooseOneAtWick": "choose one at Wick 3",
+      "atWick12": "<b>At Wick 12:</b> {d}",
+      "techniques": "Techniques",
+      "upToThreeA": "up to three a descent, from a forge",
+      "mastery": "Mastery",
+      "nova": "Nova",
+      "onADescent": "On a descent"
+    }
+  },
+  "parts": {
+    "purse": {
+      "ash": "<b>{ash}</b>Ash",
+      "starshards": "<b>{shards}</b>Starshards"
+    },
+    "key": {
+      "dash": {
+        "0": "Space"
+      }
+    },
+    "stat": {
+      "maxHp": {
+        "1": "Life"
+      },
+      "maxLumen": {
+        "1": "Lumen"
+      },
+      "lumRegen": {
+        "1": "Lumen a second"
+      },
+      "speed": {
+        "1": "Speed"
+      },
+      "dashes": {
+        "1": "Dash"
+      },
+      "all": {
+        "1": "All damage"
+      },
+      "attack": {
+        "1": "Attack"
+      },
+      "special": {
+        "1": "Special"
+      },
+      "cast": {
+        "1": "Cast"
+      },
+      "castR": {
+        "1": "Cast size"
+      },
+      "nova": {
+        "1": "Nova"
+      },
+      "novaGain": {
+        "1": "Nova charge"
+      },
+      "crit": {
+        "1": "Critical"
+      },
+      "backstab": {
+        "1": "Backstab"
+      },
+      "armor": {
+        "1": "Defense"
+      },
+      "dodge": {
+        "1": "Dodge"
+      },
+      "roomBarrier": {
+        "1": "Hit blocked"
+      },
+      "roomHeal": {
+        "1": "Life a chamber"
+      },
+      "killHeal": {
+        "1": "Life a kill"
+      },
+      "lumHit": {
+        "1": "Lumen a hit"
+      },
+      "luck": {
+        "1": "Rare gifts"
+      },
+      "rerolls": {
+        "1": "Rerolls"
+      },
+      "gold": {
+        "1": "Glints"
+      },
+      "reach": {
+        "1": "Reach"
+      },
+      "atkSpeed": {
+        "1": "Attack speed"
+      },
+      "kb": {
+        "1": "Knockback"
+      },
+      "far": {
+        "1": "Far damage"
+      },
+      "near": {
+        "1": "Close damage"
+      },
+      "f_knives": {
+        "1": "Knives"
+      },
+      "f_cold": {
+        "1": "The wave chills"
+      },
+      "f_hail": {
+        "1": "Chill arrows"
+      },
+      "f_coil": {
+        "1": "Bolt every hit"
+      },
+      "f_omcrit": {
+        "1": "Ω always crits"
+      },
+      "f_stun": {
+        "1": "Stuns"
+      },
+      "critDmg": {
+        "1": "Crit damage"
+      },
+      "trMax": {
+        "1": "Trait limit"
+      },
+      "castDur": {
+        "1": "Cast lasts"
+      },
+      "castHaste": {
+        "1": "Cast cooldown"
+      },
+      "castRate": {
+        "1": "Cast rate"
+      },
+      "wallSlam": {
+        "1": "Wall slam"
+      },
+      "vsArmor": {
+        "1": "To armour"
+      },
+      "vsLow": {
+        "1": "To the wounded"
+      }
+    },
+    "chips": {
+      "full": "Full",
+      "sooner": "sooner"
+    },
+    "seconds": "{n} s"
+  },
+  "main": {
+    "boot": {
+      "nothingIsBeingKept": "Nothing is being kept",
+      "thisBrowserWillNot": "This browser will not store the save. Private window, or no room left?",
+      "trimmingTheWick": "Trimming the wick",
+      "thisBrowserCouldNot": "This browser could not start WebGL 2. Try updating it, or turn on hardware acceleration.",
+      "namingTheStars": "Naming the stars",
+      "layingTheFloor": "Laying the floor",
+      "wakingTheLamphouse": "Waking the Lamphouse",
+      "warmingTheGlass": "Warming the glass",
+      "lit": "Lit",
+      "graphicsPaused": "Graphics paused",
+      "theGraphicsDriverReset": "The graphics driver reset. Reload the page to continue."
+    }
+  }
+}

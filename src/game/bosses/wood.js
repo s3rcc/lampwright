@@ -48,6 +48,7 @@ import {
   add,
   count,
 } from './kit.js';
+import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
 const K = Math.cos;
@@ -313,7 +314,7 @@ const VESPER = [
 
     *f(e) {
       go(e, 'pray', 8);
-      G.ui?.bark('Vesper', 'Kneel. The water is only prayer.');
+      G.ui?.bark(tr('bosses.vesper.2.vesper'), tr('bosses.vesper.2.kneelTheWaterIs'));
       yield* wait(e, 0.45);
       const q = mid();
       const a = e.yaw + (chance(0.5) ? Math.PI / 2 : 0);
@@ -442,7 +443,7 @@ const VESPER = [
     *f(e) {
       const q = mid();
       yield* blink(e, q[0], q[1], 0.35);
-      G.ui?.bark('Vesper', 'Look through the window, child.');
+      G.ui?.bark(tr('bosses.vesper.2.vesper'), tr('bosses.vesper.6.lookThroughTheWindow'));
       yield* spinBeams(e, {
         n: 6,
         L: 17,
@@ -462,8 +463,8 @@ const VESPER = [
 ];
 
 boss('vesper', {
-  name: 'Vesper',
-  title: 'Abbess of the Drowned Choir',
+  name: tr('bosses.vesper.name'),
+  title: tr('bosses.vesper.title'),
   place: 'chapel',
   hp: 3100,
   dmg: 15,
@@ -484,7 +485,7 @@ boss('vesper', {
       [0.52],
       [
         function* (e) {
-          yield* roar(e, GO, 'Sing. SING. The water is listening!');
+          yield* roar(e, GO, tr('bosses.vesper.init.singSingTheWater'));
           G.darkT = 0.45;
           add('husk', 2, e);
         },
@@ -786,7 +787,7 @@ const GROTH = [
     w: 1.5,
 
     *f(e) {
-      G.ui?.bark('Groth', 'HUNGRY.');
+      G.ui?.bark(tr('bosses.groth.6.groth'), tr('bosses.groth.6.hungry'));
       go(e, 'inhale', 8);
       snd(e, 'charge', 1, 0.5);
       yield* wait(e, 0.5, () => turn(e));
@@ -845,7 +846,7 @@ const GROTH = [
 ];
 
 boss('groth', {
-  name: 'Groth',
+  name: tr('bosses.groth.name'),
   title: 'the Hill That Hungers',
   place: 'hollow',
   hp: 3700,
@@ -870,7 +871,7 @@ boss('groth', {
       [0.5],
       [
         function* (e) {
-          yield* roar(e, PK, 'The hill is awake.');
+          yield* roar(e, PK, tr('bosses.groth.init.theHillIsAwake'));
           add('sporecap', 2, e);
         },
       ],
@@ -1263,7 +1264,7 @@ const HESK = [
     w: 1.6,
 
     *f(e) {
-      G.ui?.bark('Hesk', 'The garden closes at dusk.');
+      G.ui?.bark(tr('bosses.hesk.6.hesk'), tr('bosses.hesk.6.theGardenClosesAt'));
       go(e, 'up', 8);
       snd(e, 'roar', 0.7, 0.7);
       yield* wait(e, 0.8);
@@ -1319,7 +1320,7 @@ const HESK = [
 ];
 
 boss('hesk', {
-  name: 'Hesk',
+  name: tr('bosses.hesk.name'),
   title: 'the Drowned Huntsman',
   place: 'briar',
   hp: 4300,
@@ -1349,7 +1350,7 @@ boss('hesk', {
       [0.52],
       [
         function* (e) {
-          yield* roar(e, T, 'The wood remembers its teeth!');
+          yield* roar(e, T, tr('bosses.hesk.init.theWoodRemembersIts'));
           add('wisp', 3, e);
         },
       ],

@@ -23,6 +23,7 @@ import {
   aspect,
   node,
 } from '../kit.js';
+import { tr } from '../../lang/index.js';
 
 const blaze = (z, r, c, a) => {
   fx.pool(z.x, z.z, r * 1.2, c, 0.45 * a);
@@ -55,7 +56,7 @@ const rite = (p) => {
   if (p.riteZ) p.riteZ.kill = true;
   audio.play('bell', { v: 0.55, p: 1.2 });
   audio.play('fire', { v: 0.6 });
-  say(p, 'RITE', c);
+  say(p, tr('heroes.rite.rite'), c);
   fx.wave(p.x, p.z, R + 1, c, 0.5);
   const z = (p.riteZ = zone({
     x: p.x,
@@ -93,23 +94,23 @@ const rite = (p) => {
 };
 
 export default {
-  name: 'Odo',
-  title: 'The Drowned Cantor',
-  weapon: 'Chain Censers',
+  name: tr('heroes.odo.name'),
+  title: tr('heroes.odo.title'),
+  weapon: tr('heroes.odo.weapon'),
   arm: 'censers',
-  role: 'Area',
+  role: tr('heroes.odo.role'),
   icon: 'bell',
   cost: 90,
   size: 1.07,
   rate: [3, 3, 3, 5],
-  line: 'The choir drowned. I kept the time.',
-  blurb: 'More Lumen than anyone. Drifts slowly through the crowd while the whole floor catches fire.',
+  line: tr('heroes.odo.line'),
+  blurb: tr('heroes.odo.blurb'),
   base: { life: 105, lumen: 80, speed: 6.5, regen: 5.2, armor: 0.08 },
   trait: {
-    name: 'Incense',
+    name: tr('heroes.odo.trait.name'),
     icon: 'haze',
     max: 14,
-    d: 'Every hit thickens the Incense. When it is full the Rite begins: for 4 s everything around you burns for 11 each pulse, and you regain Lumen.',
+    d: tr('heroes.odo.trait.d'),
     hit: (p) => {
       if (!p.riteZ && gain(p, 1)) rite(p);
     },
@@ -118,19 +119,19 @@ export default {
   range: 3.6,
   castCd: 3,
   sk: {
-    attack: ['Four Wide Arcs', 'The fourth swings nearly all the way round.'],
-    special: ['Boomerang Censer', 'Out, and back through everything again.'],
-    cast: ['Hanging Censer', 'A wide bed of coals. Standing in it restores Lumen.'],
-    dash: ['Drift', 'A slow glide as smoke, untouchable all the way, leaving embers behind you.'],
-    omA: ['Procession', 18, 0.6, 'Three censers circle you for 4 s.'],
-    omS: ['Row of Pillars', 22, 0.7, 'Five pillars of fire.'],
-    omC: ['Vespers', 28, 0.7, 'Three rings of flame roll outward, 48 damage each.'],
+    attack: [tr('heroes.odo.sk.attack.0'), tr('heroes.odo.sk.attack.1')],
+    special: [tr('heroes.odo.sk.special.0'), tr('heroes.odo.sk.special.1')],
+    cast: [tr('heroes.odo.sk.cast.0'), tr('heroes.odo.sk.cast.1')],
+    dash: [tr('heroes.odo.sk.dash.0'), tr('heroes.odo.sk.dash.1')],
+    omA: [tr('heroes.odo.sk.omA.0'), 18, 0.6, tr('heroes.odo.sk.omA.3')],
+    omS: [tr('heroes.odo.sk.omS.0'), 22, 0.7, tr('heroes.odo.sk.omS.3')],
+    omC: [tr('heroes.odo.sk.omC.0'), 28, 0.7, tr('heroes.odo.sk.omC.3')],
   },
   aspects: [
     aspect(
       'base',
-      'Votive Pair',
-      'Cast damage +25%.',
+      tr('heroes.odo.aspects.base.name'),
+      tr('heroes.odo.aspects.base.d'),
       (s) => {
         s.cast += 0.25;
       },
@@ -139,8 +140,8 @@ export default {
     ),
     aspect(
       'incense',
-      'Sweet Smoke',
-      'Lumen regenerates 40% faster. Ω damage +10%.',
+      tr('heroes.odo.aspects.incense.name'),
+      tr('heroes.odo.aspects.incense.d'),
       (s) => {
         s.lumRegen += 2.2;
         s.omega += 0.1;
@@ -149,8 +150,8 @@ export default {
     ),
     aspect(
       'drown',
-      'Drowned Bells',
-      'Reach +20%, knockback +40%. Attack speed -8%.',
+      tr('heroes.odo.aspects.drown.name'),
+      tr('heroes.odo.aspects.drown.d'),
       (s) => {
         s.reach += 0.2;
         s.kb += 0.4;
@@ -160,27 +161,27 @@ export default {
     ),
   ],
   techs: [
-    tm('trail', 'ember', 'Spilled Oil', 'Attacks leave burning ground.'),
-    tm('twinb', 'twins', 'Both Hands', 'Special throws two censers.'),
-    tm('orbit', 'orrery', 'Long Procession', 'Procession lasts 3 s longer.'),
-    tm('whirl', 'haste', 'Quickened Rite', 'Attack speed +22%.'),
-    tm('pillar', 'flare', 'High Altar', 'Pillars are 40% larger.'),
-    tm('rite', 'haze', 'Long Service', 'The Rite lasts twice as long.'),
-    tm('toll', 'bell', 'Passing Bell', 'When Hanging Censer ends it tolls for 70 damage.'),
-    tm('under', 'tide', 'Undertow', 'Drift drags nearby foes along and burns for twice as much.'),
+    tm('trail', 'ember', tr('heroes.odo.techs.trail.name'), tr('heroes.odo.techs.trail.d')),
+    tm('twinb', 'twins', tr('heroes.odo.techs.twinb.name'), tr('heroes.odo.techs.twinb.d')),
+    tm('orbit', 'orrery', tr('heroes.odo.techs.orbit.name'), tr('heroes.odo.techs.orbit.d')),
+    tm('whirl', 'haste', tr('heroes.odo.techs.whirl.name'), tr('heroes.odo.techs.whirl.d')),
+    tm('pillar', 'flare', tr('heroes.odo.techs.pillar.name'), tr('heroes.odo.techs.pillar.d')),
+    tm('rite', 'haze', tr('heroes.odo.techs.rite.name'), tr('heroes.odo.techs.rite.d')),
+    tm('toll', 'bell', tr('heroes.odo.techs.toll.name'), tr('heroes.odo.techs.toll.d')),
+    tm('under', 'tide', tr('heroes.odo.techs.under.name'), tr('heroes.odo.techs.under.d')),
   ],
   tech: (p, s) => {
     if (T(p).has('whirl')) s.atkSpeed += 0.22;
   },
   mastery: [
     {
-      name: 'The Chains',
+      name: tr('heroes.odo.mastery.0.name'),
       icon: 'attack',
       nodes: [
         node(
           'a1',
-          'Heavier Coals',
-          'Attack deals +10% damage.',
+          tr('heroes.odo.mastery.0.nodes.a1.name'),
+          tr('heroes.odo.mastery.0.nodes.a1.d'),
           (s) => {
             s.attack += 0.1;
           },
@@ -188,8 +189,8 @@ export default {
         ),
         node(
           'a2',
-          'Longer Chain',
-          'Reach +10%.',
+          tr('heroes.odo.mastery.0.nodes.a2.name'),
+          tr('heroes.odo.mastery.0.nodes.a2.d'),
           (s) => {
             s.reach += 0.1;
           },
@@ -197,8 +198,8 @@ export default {
         ),
         node(
           'a3',
-          'Double Peal',
-          'Boomerang Censer deals +40% damage.',
+          tr('heroes.odo.mastery.0.nodes.a3.name'),
+          tr('heroes.odo.mastery.0.nodes.a3.d'),
           (s) => {
             s.special += 0.4;
           },
@@ -207,12 +208,12 @@ export default {
       ],
     },
     {
-      name: 'The Rite',
+      name: tr('heroes.odo.mastery.1.name'),
       icon: 'haze',
       nodes: [
         node(
           'b1',
-          'Deep Font',
+          tr('heroes.odo.mastery.1.nodes.b1.name'),
           '+20 max Lumen.',
           (s) => {
             s.maxLumen += 20;
@@ -221,8 +222,8 @@ export default {
         ),
         node(
           'b2',
-          'Wide Nave',
-          'The Rite reaches 0.9 paces further.',
+          tr('heroes.odo.mastery.1.nodes.b2.name'),
+          tr('heroes.odo.mastery.1.nodes.b2.d'),
           (s) => {
             s.f_nave = 0.9;
           },
@@ -230,8 +231,8 @@ export default {
         ),
         node(
           'b3',
-          'Quick Kindling',
-          'The Rite needs 10 hits, not 14.',
+          tr('heroes.odo.mastery.1.nodes.b3.name'),
+          tr('heroes.odo.mastery.1.nodes.b3.d'),
           (s) => {
             s.trMax -= 4;
           },
@@ -240,13 +241,13 @@ export default {
       ],
     },
     {
-      name: 'The Bells',
+      name: tr('heroes.odo.mastery.2.name'),
       icon: 'bell',
       nodes: [
         node(
           'c1',
-          'Banked Coals',
-          'Cast deals +15% damage and reaches 10% further.',
+          tr('heroes.odo.mastery.2.nodes.c1.name'),
+          tr('heroes.odo.mastery.2.nodes.c1.d'),
           (s) => {
             s.cast += 0.15;
             s.castR += 0.1;
@@ -255,24 +256,24 @@ export default {
         ),
         node(
           'c2',
-          'Quick to Dawn',
-          'Nova charges 15% faster.',
+          tr('heroes.odo.mastery.2.nodes.c2.name'),
+          tr('heroes.odo.mastery.2.nodes.c2.d'),
           (s) => {
             s.novaGain += 0.15;
           },
           40,
         ),
-        node('c3', 'Learn Requiem', 'A second Nova to choose from.', () => {}, 75),
+        node('c3', tr('heroes.odo.mastery.2.nodes.c3.name'), tr('heroes.odo.mastery.2.nodes.c3.d'), () => {}, 75),
       ],
     },
     {
-      name: 'The Vestments',
+      name: tr('heroes.odo.mastery.3.name'),
       icon: 'shield',
       nodes: [
         node(
           'd1',
-          'Lead Hem',
-          '+4% Defense.',
+          tr('heroes.odo.mastery.3.nodes.d1.name'),
+          tr('heroes.odo.mastery.3.nodes.d1.d'),
           (s) => {
             s.armor += 0.04;
           },
@@ -280,8 +281,8 @@ export default {
         ),
         node(
           'd2',
-          'Evensong',
-          'Restore 4 life after every chamber.',
+          tr('heroes.odo.mastery.3.nodes.d2.name'),
+          tr('heroes.odo.mastery.3.nodes.d2.d'),
           (s) => {
             s.roomHeal += 4;
           },
@@ -289,8 +290,8 @@ export default {
         ),
         node(
           'd3',
-          'Already Drowned',
-          'Below 40% life, take 25% less damage.',
+          tr('heroes.odo.mastery.3.nodes.d3.name'),
+          tr('heroes.odo.mastery.3.nodes.d3.d'),
           (s) => {
             s.lowGuard = Math.max(s.lowGuard || 0, 0.25);
           },
@@ -521,7 +522,7 @@ export default {
 
   /** he does not run. he is simply further along */
   dash: {
-    style: 'Glide',
+    style: tr('heroes.odo.dash.style'),
     t: 0.42,
     v: 14,
     inv: 0.47,
@@ -600,13 +601,13 @@ export default {
 
   novas: {
     wreck: {
-      name: 'Great Censer',
+      name: tr('heroes.odo.novas.wreck.name'),
       icon: 'brazier',
       chips: [
-        ['clock', '4.5 s', 'of swinging'],
-        ['might', '65', 'damage a hit'],
+        ['clock', '4.5 s', tr('heroes.odo.novas.wreck.chips.0.2')],
+        ['might', '65', tr('heroes.odo.novas.wreck.chips.1.2')],
       ],
-      d: 'A censer as big as a cart swings around you for 4.5 s, 65 damage each time it passes.',
+      d: tr('heroes.odo.novas.wreck.d'),
 
       *run(p) {
         audio.play('nova', { v: 0.8, p: 0.7 });
@@ -671,13 +672,13 @@ export default {
       },
     },
     requiem: {
-      name: 'Requiem',
+      name: tr('heroes.odo.novas.requiem.name'),
       icon: 'bell',
       chips: [
         ['might', '4 × 65', 'damage'],
-        ['dizzy', '', 'Stuns every time'],
+        ['dizzy', '', tr('heroes.odo.novas.requiem.chips.1.2')],
       ],
-      d: 'Four slow tolls. Each deals 65 damage within 10 paces and stuns foes for 0.6 s.',
+      d: tr('heroes.odo.novas.requiem.d'),
 
       *run(p) {
         pose(p, duo([-2.8, 0.3], [-2.8, -0.3], 0, -0.25));
@@ -704,16 +705,16 @@ export default {
   },
   callings: {
     cantor: {
-      name: 'The Cantor',
+      name: tr('heroes.odo.callings.cantor.name'),
       icon: 'bell',
       scene: 'ember',
       c: 0xff9a4a,
-      line: 'One more verse. It is a long hymn.',
+      line: tr('heroes.odo.callings.cantor.line'),
       steps: {
         ct0: {
           icon: 'haze',
-          name: "Cantor's Oath",
-          d: 'The Rite restores <b>1</b> life with each pulse. Cast deals <b>+20%</b> damage.',
+          name: tr('heroes.odo.callings.cantor.steps.ct0.name'),
+          d: tr('heroes.odo.callings.cantor.steps.ct0.d.theRiteRestores1'),
 
           st: (s) => {
             s.f_hymn = 1;
@@ -722,15 +723,15 @@ export default {
         },
         ct1: {
           icon: 'ember',
-          name: 'Holy Smoke',
-          d: 'Attack and Special set foes <b>burning</b> for 9 damage a hit.',
+          name: tr('heroes.odo.callings.cantor.steps.ct1.name'),
+          d: tr('heroes.odo.callings.cantor.steps.ct1.d.attackAndSpecialSet'),
           hit: (e, d, src) => {
             if (src === 'attack' || src === 'special') status.burn(e, 9);
           },
         },
         ct2: {
           icon: 'area',
-          name: 'Bigger Church',
+          name: tr('heroes.odo.callings.cantor.steps.ct2.name'),
           d: 'Cast and the Rite are <b>25%</b> wider.',
 
           st: (s) => {
@@ -740,7 +741,7 @@ export default {
         },
         ct3: {
           icon: 'cast',
-          name: 'Response',
+          name: tr('heroes.odo.callings.cantor.steps.ct3.name'),
           d: 'Cast is ready <b>45%</b> sooner and lasts 1.5 s longer.',
 
           st: (s) => {
@@ -751,7 +752,7 @@ export default {
         ctc: {
           cap: 1,
           icon: 'flare',
-          name: 'Everyone, Now',
+          name: tr('heroes.odo.callings.cantor.steps.ctc.name'),
           d: "While the Rite burns, every hit you land strikes the foe's neighbours for <b>32</b>.",
 
           hit: (e) => {
@@ -765,16 +766,16 @@ export default {
       },
     },
     drowned: {
-      name: 'The Drowned',
+      name: tr('heroes.odo.callings.drowned.name'),
       icon: 'tide',
       scene: 'tide',
       c: 0x4fb0ff,
-      line: 'It is quiet at the bottom. Come and hear.',
+      line: tr('heroes.odo.callings.drowned.line'),
       steps: {
         dr0: {
           icon: 'tide',
-          name: "Drowned Man's Oath",
-          d: '<b>+25</b> max Lumen. Every <b>5th</b> hit is a surge of water for <b>34</b> damage.',
+          name: tr('heroes.odo.callings.drowned.steps.dr0.name'),
+          d: tr('heroes.odo.callings.drowned.steps.dr0.d.n25MaxLumenEvery'),
           st: (s) => {
             s.maxLumen += 25;
           },
@@ -789,8 +790,8 @@ export default {
         },
         dr1: {
           icon: 'vial',
-          name: 'Breathing Water',
-          d: '<b>+3</b> Lumen each second. Ω moves cost <b>12%</b> less.',
+          name: tr('heroes.odo.callings.drowned.steps.dr1.name'),
+          d: tr('heroes.odo.callings.drowned.steps.dr1.d.n3LumenEachSecond'),
 
           st: (s) => {
             s.lumRegen += 3;
@@ -799,7 +800,7 @@ export default {
         },
         dr2: {
           icon: 'well',
-          name: 'The Pull',
+          name: tr('heroes.odo.callings.drowned.steps.dr2.name'),
           d: 'Foes near you are dragged closer, and close foes take <b>+15%</b> damage.',
           st: (s) => {
             s.near += 0.15;
@@ -810,8 +811,8 @@ export default {
         },
         dr3: {
           icon: 'drop',
-          name: 'Cold Blood',
-          d: '<b>+8%</b> Defense. Every <b>30</b> Lumen spent on Ω restores <b>3</b> life.',
+          name: tr('heroes.odo.callings.drowned.steps.dr3.name'),
+          d: tr('heroes.odo.callings.drowned.steps.dr3.d.n8DefenseEvery30'),
           st: (s) => {
             s.armor += 0.08;
           },
@@ -827,7 +828,7 @@ export default {
         drc: {
           cap: 1,
           icon: 'eclipse',
-          name: 'High Tide',
+          name: tr('heroes.odo.callings.drowned.steps.drc.name'),
           d: 'Every Ω move sends out a wave: <b>85</b> damage within 6 paces.',
 
           omega: (p) => {

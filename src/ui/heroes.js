@@ -6,12 +6,13 @@ import { audio } from '../core/audio.js';
 import { HEROES, mine, awake, aspectOf, ownsAspect, novasOf, novaOf, nodeState, NODES } from '../game/heroes.js';
 import { css } from '../core/utils.js';
 import { img, pic, key, chip, chips, studs, price, bold, markup } from './parts.js';
+import { tr } from '../lang/index.js';
 
 const RN = [
-  ['might', 'Power'],
-  ['speed', 'Speed'],
-  ['reach', 'Reach'],
-  ['area', 'Area'],
+  ['might', tr('heroPages.rn.0.1')],
+  ['speed', tr('heroPages.rn.1.1')],
+  ['reach', tr('heroPages.rn.2.1')],
+  ['area', tr('heroPages.rn.3.1')],
 ];
 
 const pct = (v) => Math.round((v || 0) * 100) + '%';
@@ -42,10 +43,10 @@ export const whoami = (s = G.save) => {
 const dashChips = (D) =>
   markup`
     <span class="chs">
-      ${chip('reach', (D.t * D.v).toFixed(1), 'paces')}${chip('clock', D.cd.toFixed(2) + ' s', 'to come back')}${chip(
+      ${chip('reach', (D.t * D.v).toFixed(1), tr('heroPages.dashChips.paces'))}${chip('clock', tr('parts.seconds', { n: D.cd.toFixed(2) }), tr('heroPages.dashChips.toComeBack'))}${chip(
         'cloak',
-        D.inv.toFixed(2) + ' s',
-        'untouchable',
+        tr('parts.seconds', { n: D.inv.toFixed(2) }),
+        tr('heroPages.dashChips.untouchable'),
       )}
     </span>
   `;
@@ -60,12 +61,12 @@ export function heroPage(draw) {
     if (k === 'trait') {
       return markup`
         ${img(h.trait.icon, '', 'xl')}
-        <div><small>Trait</small><h3>${h.trait.name}</h3><p>${bold(h.trait.d)}</p></div>
+        <div><small>${tr('heroPages.heroPage.trait')}</small><h3>${h.trait.name}</h3><p>${bold(h.trait.d)}</p></div>
       `;
     }
     if (k[0] === '@') {
       const a = h.aspects.find((q) => q.id === k.slice(1));
-      return `${pic(`${h.arm}_${a.id}`, 'xl')}<div><small>Aspect</small><h3>${a.name}</h3><p>${bold(a.d)}</p></div>`;
+      return `${pic(`${h.arm}_${a.id}`, 'xl')}<div><small>${tr('heroPages.heroPage.aspect')}</small><h3>${a.name}</h3><p>${bold(a.d)}</p></div>`;
     }
     const o = T[k] && h.sk[T[k]];
     return markup`
@@ -73,9 +74,7 @@ export function heroPage(draw) {
       <div>
         <h3>${h.sk[k][0]}</h3>
         <p>${bold(h.sk[k][1])}</p>
-        ${k === 'dash' ? dashChips(h.dash) : ''}${
-          o ? `<p class="om"><b>Hold for ${o[0]}</b><i>${img('lumen')}${o[1]}</i> ${bold(o[3])}</p>` : ''
-        }
+        ${k === 'dash' ? dashChips(h.dash) : ''}${o ? `<p class="om">${tr('heroPages.heroPage.holdFor', { o: o[0], img: img('lumen'), o2: o[1], o3: bold(o[3]) })}</p>` : ''}
       </div>
     `;
   };
@@ -133,10 +132,10 @@ export function heroPage(draw) {
             <b>${h.weapon}</b>
             <span>${h.role}</span>
             <div class="nums">
-              <span>${img('heart')}<b>${B.life}</b>Life</span>
-              <span>${img('shield')}<b>${pct(B.armor)}</b>Defense</span>
-              <span>${img('lumen')}<b>${B.lumen}</b>Lumen</span>
-              <span>${img('speed')}<b>${B.speed.toFixed(1)}</b>Speed</span>
+              <span>${img('heart')}${tr('heroPages.heroPage.life', { life: B.life })}</span>
+              <span>${img('shield')}${tr('heroPages.heroPage.defense', { armor: pct(B.armor) })}</span>
+              <span>${img('lumen')}${tr('heroPages.heroPage.lumen', { lumen: B.lumen })}</span>
+              <span>${img('speed')}${tr('heroPages.heroPage.speed', { speed: B.speed.toFixed(1) })}</span>
             </div>
           </div>
           <p>${h.blurb}</p>
@@ -144,7 +143,7 @@ export function heroPage(draw) {
             ${RN.map(([ic, n], i) => `<span>${img(ic)}<b>${n}</b>${studs(h.rate[i])}</span>`).join('')}
           </div>
           <div class="mvs">
-            ${tile('trait', 'Trait')}${tile('attack', 'Attack')}${tile('special', 'Special')}${tile('cast', 'Cast')}${tile('dash', 'Dash')}
+            ${tile('trait', tr('heroPages.heroPage.trait'))}${tile('attack', tr('heroPages.heroPage.attack'))}${tile('special', tr('heroPages.heroPage.special'))}${tile('cast', tr('heroPages.heroPage.cast'))}${tile('dash', tr('heroPages.heroPage.dash'))}
           </div>
           <div class="go">
             <div class="detail">${detail(sel)}</div>
@@ -152,7 +151,7 @@ export function heroPage(draw) {
               has
                 ? markup`
                   <button class="btn big" data-a="play" ${on ? 'disabled' : 'autofocus'}>
-                    ${on ? `You are ${h.name}` : `Play as ${h.name}`}
+                    ${on ? tr('heroPages.heroPage.youAre', { name: h.name }) : tr('heroPages.heroPage.playAs', { name: h.name })}
                   </button>
                 `
                 : ''
@@ -168,15 +167,11 @@ export function heroPage(draw) {
                     const o = ownsAspect(cur, f.id);
                     const eq = f.id === a.id;
                     return markup`
-                      <button class="fcard ${eq ? 'on' : ''} ${o ? '' : 'lk'}" data-a="f" data-v="${f.id}" data-d="@${f.id}" ${
-                        !o && s.shards < f.cost ? 'aria-disabled="true"' : ''
-                      } style="--c:${css(f.c)}">
+                      <button class="fcard ${eq ? 'on' : ''} ${o ? '' : 'lk'}" data-a="f" data-v="${f.id}" data-d="@${f.id}" ${!o && s.shards < f.cost ? 'aria-disabled="true"' : ''} style="--c:${css(f.c)}">
                         ${pic(`${h.arm}_${f.id}`)}
                         <span class="tx"><b>${f.name}</b><span class="chs">${chips(f)}</span></span>
                         <em>
-                          ${
-                            eq ? `${img('check')}In hand` : o ? 'Take up' : `Unlock ${price('shard', f.cost, s.shards)}`
-                          }
+                          ${eq ? `${img('check')}${tr('heroPages.heroPage.inHand')}` : o ? tr('heroPages.heroPage.takeUp') : `${tr('heroPages.heroPage.unlock')} ${price('shard', f.cost, s.shards)}`}
                         </em>
                       </button>
                     `;
@@ -188,10 +183,10 @@ export function heroPage(draw) {
               <div class="forms sale">
                 <div>
                   <b>“${h.line}”</b>
-                  <span>Asleep under the stairs. Light a lamp for them and they join you for good.</span>
+                  <span>${tr('heroPages.heroPage.asleepUnderTheStairs')}</span>
                 </div>
                 <button class="btn big" data-a="buy" ${s.ash < h.cost ? 'disabled' : ''}>
-                  Wake ${h.name} ${price('ash', h.cost, s.ash)}
+                  ${tr('heroPages.heroPage.wake', { name: h.name })} ${price('ash', h.cost, s.ash)}
                 </button>
               </div>
             `
@@ -266,10 +261,10 @@ export function masteryPage(draw) {
   let sel = (all.find((n) => nodeState(id, n) === 'next') || all[0]).id;
   let tab = 'learn';
   const SAY = {
-    have: 'Learned for good.',
-    next: 'Choose it to learn it for good.',
-    poor: 'Fall, and bring home more Ash.',
-    far: 'Learn the one before it first.',
+    have: tr('heroPages.masteryPage.learnedForGood'),
+    next: tr('heroPages.masteryPage.chooseItToLearn'),
+    poor: tr('heroPages.masteryPage.fallAndBringHome'),
+    far: tr('heroPages.masteryPage.learnTheOneBefore'),
   };
   const st = (n) => {
     const q = nodeState(id, n);
@@ -298,15 +293,13 @@ export function masteryPage(draw) {
                       .map((n) => {
                         const q = st(n);
                         return markup`
-                          <button class="nd s-${q}" data-a="n" data-v="${n.id}" data-d="${n.id}" ${
-                            q === 'far' || q === 'poor' ? 'aria-disabled="true"' : ''
-                          }>
+                          <button class="nd s-${q}" data-a="n" data-v="${n.id}" data-d="${n.id}" ${q === 'far' || q === 'poor' ? 'aria-disabled="true"' : ''}>
                             <i>${img(q === 'far' ? 'lock' : n.icon)}</i>
                             <span>
                               <b>${n.name}</b>
                               ${
                                 n.id === 'c3'
-                                  ? '<small>New Nova</small>'
+                                  ? `<small>${tr('heroPages.masteryPage.newNova')}</small>`
                                   : chips(n)
                                     ? `<span class="chs">${chips(n)}</span>`
                                     : `<small class="dd">${bold(n.d)}</small>`
@@ -343,10 +336,10 @@ export function masteryPage(draw) {
                   <em>
                     ${
                       cur === n.id
-                        ? `${img('check')}Lit`
+                        ? `${img('check')}${tr('heroPages.masteryPage.lit')}`
                         : o
-                          ? 'Light it'
-                          : `${img('lock')}Learn it under ${h.mastery[2].name}`
+                          ? tr('heroPages.masteryPage.lightIt')
+                          : `${img('lock')}${tr('heroPages.masteryPage.learnItUnder', { name: h.mastery[2].name })}`
                     }
                   </em>
                 </div>
@@ -357,13 +350,13 @@ export function masteryPage(draw) {
       </div>
       <p class="how">
         ${img('attack')}
-        <span>Hit foes</span>
+        <span>${tr('heroPages.masteryPage.hitFoes')}</span>
         <i></i>
         ${img('nova')}
-        <span>The ring fills</span>
+        <span>${tr('heroPages.masteryPage.theRingFills')}</span>
         <i></i>
         ${key('nova')}
-        <span>Spend it all</span>
+        <span>${tr('heroPages.masteryPage.spendItAll')}</span>
       </p>
     `;
   };
@@ -371,7 +364,7 @@ export function masteryPage(draw) {
     markup`
       <div class="below scroll">
         <section>
-          <h4>${img('wick')}Callings <small>choose one at Wick 3</small></h4>
+          <h4>${img('wick')}${tr('heroPages.masteryPage.callings')} <small>${tr('heroPages.masteryPage.chooseOneAtWick')}</small></h4>
           <div class="calls">
             ${Object.values(h.callings)
               .map((c) => {
@@ -384,7 +377,7 @@ export function masteryPage(draw) {
                       <b>${c.name}</b>
                       <small>“${c.line}”</small>
                       <p>${l[0].d}</p>
-                      <p><b>At Wick 12:</b> ${cap.d}</p>
+                      <p>${tr('heroPages.masteryPage.atWick12', { d: cap.d })}</p>
                     </span>
                   </div>
                 `;
@@ -393,7 +386,7 @@ export function masteryPage(draw) {
           </div>
         </section>
         <section>
-          <h4>${img('temper')}Techniques <small>up to three a descent, from a forge</small></h4>
+          <h4>${img('temper')}${tr('heroPages.masteryPage.techniques')} <small>${tr('heroPages.masteryPage.upToThreeA')}</small></h4>
           <div class="techs">
             ${h.techs
               .map((t) => `<div>${img(t.icon)}<span><b>${t.name}</b><small>${bold(t.d)}</small></span></div>`)
@@ -403,9 +396,9 @@ export function masteryPage(draw) {
       </div>
     `;
   const TAB = {
-    learn: ['dawn', 'Mastery', () => `${M.learned.length}/${NODES}`, learn],
-    nova: ['nova', 'Nova', null, nova],
-    below: ['gate', 'On a descent', null, below],
+    learn: ['dawn', tr('heroPages.masteryPage.mastery'), () => `${M.learned.length}/${NODES}`, learn],
+    nova: ['nova', tr('heroPages.masteryPage.nova'), null, nova],
+    below: ['gate', tr('heroPages.masteryPage.onADescent'), null, below],
   };
   const view = () =>
     markup`

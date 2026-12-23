@@ -1,0 +1,431 @@
+{
+  "folk": {
+    "wherry": {
+      "name": "Old Wherry",
+      "title": "Ferryman",
+      "story": {
+        "0": "Coin first. Then the river.",
+        "1": "Sit, if you like. The dark is not going anywhere.",
+        "2": "Two hundred went down on the Mercy. I was late that night. I have been on time since.",
+        "3": "The King paid me once, in salt water. I kept the bucket.",
+        "4": "When the Sun comes back I shall need a hat.",
+        "5": "I have a hat."
+      },
+      "idle": {
+        "0": "Mm.",
+        "1": "Mind the edge.",
+        "2": "You again. Good.",
+        "3": "The river asked after you.",
+        "4": "Still burning, then."
+      },
+      "when": {
+        "0": {
+          "1": {
+            "0": "You are leaking light. The well is free. I am not.",
+            "1": "Broth. Before you go out."
+          }
+        },
+        "1": {
+          "1": {
+            "0": "That purse is loud. Let us quieten it."
+          }
+        },
+        "2": {
+          "1": {
+            "0": "Look all you like. Looking is free."
+          }
+        }
+      },
+      "buy": {
+        "0": "Done.",
+        "1": "Good coin.",
+        "2": "Mm. Yours.",
+        "3": "Carry it well."
+      },
+      "poor": {
+        "0": "Short.",
+        "1": "Count again.",
+        "2": "No."
+      },
+      "bye": {
+        "0": "Go on, then.",
+        "1": "Mind the edge."
+      }
+    },
+    "hobb": {
+      "name": "Hobb",
+      "title": "Smith",
+      "story": {
+        "0": "Hah? I was not asleep. I was listening to the metal.",
+        "1": "Nice and dry here. I shall have you sharp in no time.",
+        "2": "My anvil hums when you fight. Drives me mad. Keep at it.",
+        "3": "I made the King a crown once. Too heavy, he said. For him!",
+        "4": "Bring that edge back chipped. A clean blade tells me nothing."
+      },
+      "idle": {
+        "0": "Swing from the hip.",
+        "1": "Mind the sparks.",
+        "2": "That will hold. Probably.",
+        "3": "Dash, then hit. Not the other way about."
+      },
+      "bye": {
+        "0": "Do not tell anyone I was asleep."
+      }
+    },
+    "selka": {
+      "name": "Selka",
+      "title": "Astronomer",
+      "story": {
+        "0": "Shh. If I stand very still I can see last summer.",
+        "1": "You have a roof! With a hole in it! Perfect.",
+        "2": "I counted the stars that fell. Seven. Then I counted who came looking. One.",
+        "3": "The helmet? I drowned once. I did not care for it.",
+        "4": "Orrhal was in my charts, you know. He used to be a tide like any other."
+      },
+      "idle": {
+        "0": "The sky is that way. Under us.",
+        "1": "Set the cards, not the odds.",
+        "2": "You twinkle less when you are tired."
+      },
+      "bye": {
+        "0": "Write to me if you see a sunrise."
+      }
+    },
+    "pip": {
+      "name": "Pip",
+      "title": "A moth. In a jar.",
+      "story": {
+        "0": "You! Lamp person! You took your TIME.",
+        "1": "You put me next to the FIRE. I love it. I hate you.",
+        "2": "I was a prince. No I was not. Shut up.",
+        "3": "Everyone says do not fly at the light. Nobody asks the light.",
+        "4": "You are my least worst visitor."
+      },
+      "idle": {
+        "0": "What are YOU looking at?",
+        "1": "Your lamp is crooked.",
+        "2": "Die less. It is embarrassing.",
+        "3": "Ugh. Heroes."
+      },
+      "bye": {
+        "0": "Finally. Go away. Come back."
+      }
+    },
+    "elder": {
+      "name": "The Other Lampwright",
+      "title": "You, if you had stopped",
+      "story": {
+        "0": "I got this far. I sat down to rest. Do not do that.",
+        "1": "I know this floor. I know this draught. Hello, house.",
+        "2": "You hold your lamp too high. So did I.",
+        "3": "I forget the word for morning. You will tell me when you see it.",
+        "4": "Swear small vows. The big ones notice."
+      },
+      "idle": {
+        "0": "Up you get.",
+        "1": "It hurts less if you hum.",
+        "2": "I remember that scar."
+      },
+      "bye": {
+        "0": "Do not sit down. Not even here."
+      }
+    },
+    "quill": {
+      "name": "Quill",
+      "title": "Archivist",
+      "story": {
+        "0": "Welcome back. I had just written “the end”. I shall cross it out.",
+        "1": "I write down all of it. Even the falling over.",
+        "2": "Know a foe and it is half beaten. The other half is hitting it.",
+        "3": "There is a blank page at the back. It is for the Sun."
+      },
+      "idle": {
+        "0": "Spell your last words for me?",
+        "1": "Page four hundred. You, again.",
+        "2": "New monsters? Go on, describe the teeth.",
+        "3": "Ink is low. Try to be brief."
+      },
+      "when": {
+        "0": {
+          "1": {
+            "0": "I wrote “Dawn” yesterday. My hand shook."
+          }
+        }
+      }
+    },
+    "tamsin": {
+      "name": "Tamsin",
+      "title": "Knight of one door",
+      "story": {
+        "0": "Feet apart. Wider. There. Now you look like somebody who intends to stay.",
+        "1": "This was the gate of a city. The city is gone. The gate is very good, though.",
+        "2": "I held it for nine days. Nobody told me they had left by the other side.",
+        "3": "I am not sad about it. It was an excellent nine days.",
+        "4": "Bring the Sun back and I will hang this door on something."
+      },
+      "idle": {
+        "0": "Elbow in.",
+        "1": "Again.",
+        "2": "The straw is winning.",
+        "3": "Hit from behind. It is not rude, it is arithmetic.",
+        "4": "You drop your guard when you are pleased."
+      },
+      "bye": {
+        "0": "Dismissed. Eat something."
+      }
+    },
+    "fen": {
+      "name": "Fen",
+      "title": "Gardener, mostly garden",
+      "story": {
+        "0": "Mind the — no, you are all right. That one likes being stepped on.",
+        "1": "I came here to be buried. Then I noticed the soil.",
+        "2": "Nothing has flowered since the Sun went. I water them anyway. It is polite.",
+        "3": "I am not wearing a hat. I used to be wearing a hat.",
+        "4": "Lamps grow from seed, you know. How did you think you started?"
+      },
+      "idle": {
+        "0": "Lovely bit of damp.",
+        "1": "Shh. Roots.",
+        "2": "You have got a leaf. No, leave it.",
+        "3": "It will come up when it is ready. So will you."
+      },
+      "when": {
+        "0": {
+          "1": {
+            "0": "The whole isle smells of green. That is you, that is."
+          }
+        }
+      },
+      "bye": {
+        "0": "Wipe your feet on the way out. On the grass. It likes it."
+      }
+    },
+    "cresset": {
+      "name": "Cresset",
+      "title": "Doorward of the Spire",
+      "story": {
+        "0": "Nine floors. Nine tyrants. No stairs down.",
+        "1": "You felled them below. Below is not the only place they live.",
+        "2": "It grew here the night the Sun went out. Out of the hole it left.",
+        "3": "I do not guard the door from you. I guard the isle from the door.",
+        "4": "Somebody built it from the inside. I have never met them. I knock sometimes."
+      },
+      "idle": {
+        "0": "It is awake.",
+        "1": "The door is not locked. It has never needed to be.",
+        "2": "You smell of lamp oil. They will like that.",
+        "3": "Mind the horns."
+      },
+      "when": {
+        "0": {
+          "1": {
+            "0": "Nine. And you walked back out. I have nothing prepared for this."
+          }
+        }
+      },
+      "bye": {
+        "0": "Up, then."
+      }
+    },
+    "settleFolk": {
+      "ahYouLitThe": "Ah. You lit. The Descent is down in the court. The rest of us can wait.",
+      "handInTheErrand": "Hand in the errand",
+      "hasAnErrandFor": "Has an errand for you",
+      "talk": "Talk"
+    }
+  },
+  "quests": {
+    "rounds": {
+      "name": "The Evening Round",
+      "goal": "Light the five house lamps",
+      "where": "All over the isle",
+      "ask": "Five lamps on this isle and nobody has lit them since the Sun went out. Walk the house for me. You ought to know where things are.",
+      "done": "All five. I could read my own handwriting for the first time in years. It was a disappointment."
+    },
+    "names": {
+      "name": "Names for the Ledger",
+      "goal": "Fell 10 different kinds of foe",
+      "where": "Anywhere below",
+      "ask": "Half these pages say “something with teeth”. That will not do. Ten kinds, please, and pay attention to the elbows.",
+      "done": "Oh, these are good. This one has your bootprint on it."
+    },
+    "blank": {
+      "name": "The Blank Page",
+      "goal": "Bring the Sun home",
+      "where": "The bottom of the sea",
+      "ask": "The last page is still blank. I left room for one word. You know which.",
+      "done": "I wrote it. I had to sit down afterwards. Look, the ink is still wet."
+    },
+    "edge": {
+      "name": "A Proper Edge",
+      "goal": "Learn 3 Techniques",
+      "where": "On any descent",
+      "ask": "You bring that thing back blunt every time. Let the heat at it. Three Techniques, then we will talk.",
+      "done": "There. Hear it? It hums. That is a tool that likes its work."
+    },
+    "scrap": {
+      "name": "Crown Scrap",
+      "goal": "Fell 6 Crowned foes",
+      "where": "Doors marked with a crown",
+      "ask": "Those crowned things down there. Lovely metal in a crown. Bring me six and do not mind the dents.",
+      "done": "Six crowns and not one king worth the gold. Same as ever."
+    },
+    "furnace": {
+      "name": "Old Fires",
+      "goal": "Defeat a boss of the Brass Necropolis",
+      "where": "Brass Necropolis, last chamber",
+      "ask": "I learned my trade in the Necropolis. Good fires. Bad masters. Go and tell one of them I quit.",
+      "done": "What did they say? Nothing? Ha! That is the best thing they ever said."
+    },
+    "seven": {
+      "name": "Seven Went Out",
+      "goal": "Take a Kindling from each of the seven stars",
+      "where": "On any descents",
+      "ask": "Seven stars fell and I have only ever spoken to four. Would you introduce yourself to all of them? Take a Kindling from each. They like to be asked.",
+      "done": "All seven, in one lamp! Hold it up. Higher. Oh, there is the old sky."
+    },
+    "omens": {
+      "name": "Bad Weather",
+      "goal": "Clear 4 chambers under an Omen",
+      "where": "Doors with an Omen over them",
+      "ask": "Omens are only weather that has been told it is important. Stand in four of them and tell me what it was like.",
+      "done": "Wet, you say. And hateful. Yes, that agrees with my instruments."
+    },
+    "jars": {
+      "name": "Break Something",
+      "goal": "Break 25 jars",
+      "where": "Anywhere below",
+      "ask": "I am in a JAR. Do you know how that makes me feel about JARS? Break twenty-five. Do it loudly.",
+      "done": "Yes. YES. I heard every one. Not this one though. This one is home."
+    },
+    "bright": {
+      "name": "Brighter Than That",
+      "goal": "Reach a Blaze of 20",
+      "where": "Kill after kill, without pause",
+      "ask": "Call that a flame? My GRANDMOTHER was brighter than that and she was a leaf. Get a Blaze of twenty.",
+      "done": "Fine. It was warm. I may have cried. Moths do not cry. Shut up."
+    },
+    "unhurt": {
+      "name": "Do Not Sit Down",
+      "goal": "Clear 5 chambers without being hurt",
+      "where": "Anywhere below",
+      "ask": "I was good, you know. Then I got tired and called it careful. Five chambers without a scratch. Show me it can still be done.",
+      "done": "You move the way I meant to. Good. Keep that."
+    },
+    "small": {
+      "name": "A Small Vow",
+      "goal": "Defeat a boss with a Vow sworn",
+      "where": "Swear one at the altar first",
+      "ask": "Swear something small at the altar. Then keep it in front of something large. That is all a vow is.",
+      "done": "You kept it. I heard. The altar rings very quietly when somebody does."
+    },
+    "cargo": {
+      "name": "Lost Overboard",
+      "goal": "Find 3 crates washed up on the isle",
+      "where": "Look near the pier, the garden and the smithy",
+      "ask": "Three crates went over in the last swell. They will have come ashore. Things do, here.",
+      "done": "Mm. All three. Biscuits, rope, and I do not open the other one."
+    },
+    "fare": {
+      "name": "Fair Passage",
+      "goal": "Spend 400 Glints with a trader",
+      "where": "The Ferry Stall, or the Spire",
+      "ask": "A boat floats on water and trade. I have the water. Spend four hundred. Anything. The hat is not for sale.",
+      "done": "Good custom. I shall remember your weight."
+    },
+    "straw": {
+      "name": "Straw First",
+      "goal": "Deal 800 damage to the straw partners",
+      "where": "The Yard, right here",
+      "ask": "You hold that like a soup ladle. The straw does not mind. Eight hundred, and mean it.",
+      "done": "Better. You stopped apologising to it about halfway through."
+    },
+    "arms": {
+      "name": "More Than One Way",
+      "goal": "Clear 3 chambers with each of 2 Lampwrights",
+      "where": "Change over at the Armoury",
+      "ask": "One pair of hands is a habit. Two is a trade. Three chambers as one of you, three as another, and you will see what I mean.",
+      "done": "There it is. You looked at the room first and your hands second."
+    },
+    "guard": {
+      "name": "The Fourth Door",
+      "goal": "Defeat 3 guardians",
+      "where": "Fourth chamber, the door marked Guardian",
+      "ask": "There is always a big one behind the fourth door. I held a door once. Go through three of theirs.",
+      "done": "Three. I only ever managed the one, and I had a wall behind me."
+    },
+    "thorns": {
+      "name": "Cuttings",
+      "goal": "Fell 30 foes of the Sunken Wood",
+      "where": "The Sunken Wood",
+      "ask": "Everything in that Wood was somebody's garden once. Knock thirty of them down for me and bring back what falls off. It will root. Things want to.",
+      "done": "Look at the bed by the bench. Go on. Those are lamps, my dear, and they grew."
+    },
+    "spores": {
+      "name": "The Right Sort of Rot",
+      "goal": "Fell 12 Sporecaps, Hazecaps or Thornlings",
+      "where": "The Sunken Wood",
+      "ask": "The second bed wants spores. Twelve of the ones with the hats. Or the prickly ones, they are not fussy about company.",
+      "done": "Oh, it stinks beautifully. Give it a night. There, you see, it did not need a night."
+    },
+    "water": {
+      "name": "Water From the Bottom",
+      "goal": "Reach the Tidal Abyss",
+      "where": "Third realm of the Descent",
+      "ask": "Rain is what they really want, and we have not had any since the sky went. Go down until it is wet and bring me a bootful.",
+      "done": "Salt, dark, and a little bit drowned. Perfect. Mind where you step now, it is all coming up."
+    },
+    "first": {
+      "name": "The First Stair",
+      "goal": "Clear one floor of the Ninefold Spire",
+      "where": "Through the door behind me",
+      "ask": "Everybody you have ever beaten left a shadow. The shadows climb. Go up one floor and see who is waiting.",
+      "done": "One floor. Most people stop to ask what the smell is."
+    },
+    "half": {
+      "name": "No Landing at Five",
+      "goal": "Clear 5 floors in one climb",
+      "where": "The Ninefold Spire",
+      "ask": "I have carried this fire to the fifth floor. My knees would not go further. Yours are younger. Five, without coming down.",
+      "done": "Then you saw the window on the fifth. It is the only one that looks up."
+    },
+    "nine": {
+      "name": "Ninefold",
+      "goal": "Clear all nine floors in one climb",
+      "where": "The Ninefold Spire",
+      "ask": "Nine floors. Nine of them. At the top there is a hole in the sky the size of the Sun. I should like to know if it is cold.",
+      "done": "Warm. You are sure? … Thank you. I shall keep the door a little longer, then."
+    },
+    "thanks": {
+      "quill": {
+        "d": "You gain 10% more Wick experience."
+      },
+      "selka": {
+        "d": "+1 reroll on every run."
+      },
+      "pip": {
+        "d": "Nova charges 12% faster."
+      },
+      "elder": {
+        "d": "+20 max life."
+      },
+      "wherry": {
+        "d": "Start every run with 60 Glints."
+      },
+      "tamsin": {
+        "d": "Move 5% faster."
+      },
+      "fen": {
+        "d": "Heal 2 life after each chamber."
+      },
+      "cresset": {
+        "d": "+8% critical chance."
+      }
+    },
+    "track": {
+      "errandDone": "Errand done: {name}",
+      "goAndSee": "Go and see {castName}"
+    }
+  }
+}

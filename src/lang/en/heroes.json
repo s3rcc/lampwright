@@ -1,0 +1,1765 @@
+{
+  "heroes": {
+    "settle": {
+      "paidInFull": "PAID IN FULL"
+    },
+    "bram": {
+      "name": "Bram",
+      "title": "The Gravedigger",
+      "weapon": "Gloamcleaver",
+      "role": "Heavy",
+      "line": "I dug all seven. I would like to stop digging.",
+      "blurb": "Slow to swing and hard to stop. Take the hit, remember it, and give it all back in one slam.",
+      "trait": {
+        "name": "Grudge",
+        "d": "Being hurt adds 3 Grudge, a blocked blow 2, a kill 1. The slam and every Ω move spend it all: +6% damage and 0.8 life for each."
+      },
+      "sk": {
+        "attack": {
+          "0": "Sweep and Slam",
+          "1": "The slam lands hardest and spends your Grudge."
+        },
+        "special": {
+          "0": "Turning Guard",
+          "1": "Spin. Blocks blows and throws shots back."
+        },
+        "cast": {
+          "0": "Grave Marker",
+          "1": "Plant a stone. It drags foes in, and you take 25% less damage beside it."
+        },
+        "dash": {
+          "0": "Shoulder",
+          "1": "A long, heavy charge that hits for 20 and knocks foes aside. Slow to come back."
+        },
+        "omA": {
+          "0": "Whirlwind",
+          "3": "Spin while you move."
+        },
+        "omS": {
+          "0": "Rupture",
+          "3": "Split the ground in a line."
+        },
+        "omC": {
+          "0": "Open Grave",
+          "3": "The stone bursts for 120 damage and stuns."
+        }
+      },
+      "aspects": {
+        "base": {
+          "name": "Gravewright",
+          "d": "Heavy hits stagger almost anything."
+        },
+        "bulwark": {
+          "name": "Bulwark Edge",
+          "d": "+25 max life, +10% Defense. Move speed -5%."
+        },
+        "red": {
+          "name": "Red Harvest",
+          "d": "Kills restore 2 life. Damage +10%, max life -20."
+        }
+      },
+      "techs": {
+        "quake": {
+          "name": "Aftershock",
+          "d": "The slam sends out 3 shockwaves."
+        },
+        "reach": {
+          "name": "Long Gloam",
+          "d": "Reach +25%."
+        },
+        "spin": {
+          "name": "Gyre",
+          "d": "Whirlwind lasts 60% longer and pulls foes in."
+        },
+        "swift": {
+          "name": "Hollowed Blade",
+          "d": "Attack speed +25%."
+        },
+        "cross": {
+          "name": "Crossrupture",
+          "d": "Rupture splits the ground in 3 lines."
+        },
+        "memory": {
+          "name": "Long Memory",
+          "d": "Grudge holds 15, and every chamber begins with 5."
+        },
+        "ram": {
+          "name": "Battering Ram",
+          "d": "Shoulder hits twice as hard and stuns for 0.8 s."
+        },
+        "plot": {
+          "name": "Family Plot",
+          "d": "Grave Marker raises 2 lesser stones that also strike."
+        }
+      },
+      "mastery": {
+        "0": {
+          "name": "The Cleaver",
+          "nodes": {
+            "a1": {
+              "name": "Honed on Stone",
+              "d": "Attack deals +10% damage."
+            },
+            "a2": {
+              "name": "Spite",
+              "d": "Grudge adds 9% damage each, not 6%."
+            },
+            "a3": {
+              "name": "Ground Down",
+              "d": "Your sweeps hit armour for +60%."
+            }
+          }
+        },
+        "1": {
+          "name": "The Digger",
+          "nodes": {
+            "b1": {
+              "name": "Broad Back",
+              "d": "+15 max life."
+            },
+            "b2": {
+              "name": "Old Scars",
+              "d": "Spent Grudge restores 1.6 life each."
+            },
+            "b3": {
+              "name": "Iron Apron",
+              "d": "Block 1 hit in every chamber."
+            }
+          }
+        },
+        "2": {
+          "name": "The Stone",
+          "nodes": {
+            "c1": {
+              "name": "Heavier Stone",
+              "d": "Cast deals +15% damage and reaches 10% further."
+            },
+            "c2": {
+              "name": "Quick to Dawn",
+              "d": "Nova charges 15% faster."
+            },
+            "c3": {
+              "name": "Learn Buried Oath",
+              "d": "A second Nova to choose from."
+            }
+          }
+        },
+        "3": {
+          "name": "The Hide",
+          "nodes": {
+            "d1": {
+              "name": "Grave Leather",
+              "d": "+4% Defense."
+            },
+            "d2": {
+              "name": "Thick Neck",
+              "d": "Below 40% life, take 20% less damage."
+            },
+            "d3": {
+              "name": "Buried Once Already",
+              "d": "+6% Defense and +20 max life."
+            }
+          }
+        }
+      },
+      "novas": {
+        "graves": {
+          "name": "Tombfall",
+          "chips": {
+            "1": {
+              "2": "Three widening rings"
+            }
+          },
+          "d": "Three rings of headstones burst from the ground, 95 damage each. Foes are stunned for 1 s."
+        },
+        "oath": {
+          "name": "Buried Oath",
+          "chips": {
+            "0": {
+              "2": "cannot fall"
+            },
+            "1": {
+              "2": "your damage"
+            },
+            "2": {
+              "2": "life a hit"
+            }
+          },
+          "d": "For 6 s your life cannot run out, you deal +30% damage, and every hit restores 2 life."
+        }
+      },
+      "callings": {
+        "wall": {
+          "name": "The Wall",
+          "line": "I am what is left standing. That is the whole trick.",
+          "steps": {
+            "wl0": {
+              "name": "The Wall's Oath",
+              "d": {
+                "n25MaxLifeBlocked": "<b>+25</b> max life. Blocked blows strike back at the attacker for <b>50</b>."
+              }
+            },
+            "wl1": {
+              "name": "Consecrated Ground"
+            },
+            "wl2": {
+              "name": "Immovable",
+              "d": {
+                "n10DefenseBeingHurt": "<b>+10%</b> Defense. Being hurt adds <b>2</b> more Grudge."
+              }
+            },
+            "wl3": {
+              "name": "Heavy Weather",
+              "d": {
+                "knockback60FoesThrown": "Knockback <b>+60%</b>. Foes thrown into walls take <b>45</b> damage."
+              }
+            },
+            "wlc": {
+              "name": "Last Stone Standing",
+              "d": {
+                "gainASecondWick": "Gain a <b>Second Wick</b> now. In a fight, block <b>1</b> hit every 12 seconds."
+              }
+            }
+          }
+        },
+        "reaper": {
+          "name": "The Reaper",
+          "line": "Somebody has to finish it. I brought the tool.",
+          "steps": {
+            "rp0": {
+              "name": "Reaper's Oath",
+              "d": {
+                "foesBelow35Life": "Foes below 35% life take <b>+40%</b> damage. Kills add <b>1</b> more Grudge."
+              }
+            },
+            "rp1": {
+              "name": "Harvest Home"
+            },
+            "rp2": {
+              "name": "Long Row",
+              "d": {
+                "reach18AttackDeals": "Reach <b>+18%</b>. Attack deals <b>+12%</b> damage."
+              }
+            },
+            "rp3": {
+              "name": "Rolling Weight"
+            },
+            "rpc": {
+              "name": "All Souls"
+            }
+          }
+        }
+      },
+      "dash": {
+        "style": "Charge"
+      }
+    },
+    "ilse": {
+      "name": "Ilse",
+      "title": "The Winter Archer",
+      "weapon": "Sunstring",
+      "role": "Ranged",
+      "line": "Breathe out. Then let the light go.",
+      "blurb": "Little life and a very long reach. Stay far away, stay untouched, and every arrow bites deeper.",
+      "trait": {
+        "name": "Focus",
+        "d": "Attacks that hit a foe more than 5 paces away add Focus: +5% damage each, up to 6. Being hurt breaks it. It fades after 3 s without a hit."
+      },
+      "sk": {
+        "attack": {
+          "0": "Three Arrows",
+          "1": "Two quick, one heavy."
+        },
+        "special": {
+          "0": "Cone Volley",
+          "1": "Seven arrows at close range. Pushes you back."
+        },
+        "cast": {
+          "0": "Hunting Post",
+          "1": "Set a post that shoots by itself and slows whoever comes near it."
+        },
+        "dash": {
+          "0": "Vault",
+          "1": "The longest leap of anyone. Attack in the air to loose three piercing arrows."
+        },
+        "omA": {
+          "0": "Full Draw",
+          "3": "One shot that pierces everything."
+        },
+        "omS": {
+          "0": "Rain of Arrows"
+        },
+        "omC": {
+          "0": "Hunter's Moon",
+          "3": "The post shoots three foes at once and Marks them: +20% damage taken."
+        }
+      },
+      "aspects": {
+        "base": {
+          "name": "Dawnbender",
+          "d": "Damage to distant foes +15%."
+        },
+        "hunter": {
+          "name": "Hart Hunter",
+          "d": "Full Draw always crits. Attack -10%."
+        },
+        "hail": {
+          "name": "Hailstring",
+          "d": "Cone Volley fires 4 more arrows and chills."
+        }
+      },
+      "techs": {
+        "double": {
+          "name": "Second String",
+          "d": "Attacks fire 2 arrows."
+        },
+        "pierceA": {
+          "name": "Awl Tips"
+        },
+        "storm": {
+          "name": "Long Rain",
+          "d": "Rain of Arrows lasts twice as long."
+        },
+        "quickdraw": {
+          "name": "Quick Draw",
+          "d": "Attack and charge speed +25%."
+        },
+        "blastA": {
+          "name": "Powder Tips",
+          "d": "Third arrow explodes."
+        },
+        "steady": {
+          "name": "Held Breath",
+          "d": "Focus holds 9, and being hurt breaks only half of it."
+        },
+        "post": {
+          "name": "Second Post",
+          "d": "Cast sets up a second post on your other side."
+        },
+        "spring": {
+          "name": "Spring Heels",
+          "d": "+1 Dash, and the shot from the air looses 5 arrows."
+        }
+      },
+      "mastery": {
+        "0": {
+          "name": "The Bow",
+          "nodes": {
+            "a1": {
+              "name": "New String",
+              "d": "Attack deals +10% damage."
+            },
+            "a2": {
+              "name": "Broadheads",
+              "d": "Critical chance +5%."
+            },
+            "a3": {
+              "name": "Deep Lungs",
+              "d": "Full Draw and Rain of Arrows deal +25% damage."
+            }
+          }
+        },
+        "1": {
+          "name": "The Hunt",
+          "nodes": {
+            "b1": {
+              "name": "Long Legs",
+              "d": "Move 6% faster."
+            },
+            "b2": {
+              "name": "Slow Heart",
+              "d": "Focus lasts 2 s longer before it fades."
+            },
+            "b3": {
+              "name": "Lit Already",
+              "d": "Begin every chamber with a full Focus."
+            }
+          }
+        },
+        "2": {
+          "name": "The Post",
+          "nodes": {
+            "c1": {
+              "name": "Tight Lashings",
+              "d": "Hunting Post lasts 1.5 s longer."
+            },
+            "c2": {
+              "name": "Quick to Dawn",
+              "d": "Nova charges 15% faster."
+            },
+            "c3": {
+              "name": "Learn White Hart",
+              "d": "A second Nova to choose from."
+            }
+          }
+        },
+        "3": {
+          "name": "The Furs",
+          "nodes": {
+            "d1": {
+              "name": "Wolf Collar",
+              "d": "+4% Defense."
+            },
+            "d2": {
+              "name": "Hard Winters",
+              "d": "+12 max life."
+            },
+            "d3": {
+              "name": "Snowblind",
+              "d": "7% chance to dodge."
+            }
+          }
+        }
+      },
+      "novas": {
+        "meteors": {
+          "name": "Falling Stars",
+          "chips": {
+            "1": {
+              "2": "Finds foes itself"
+            }
+          },
+          "d": "14 stars crash onto foes for 80 damage each."
+        },
+        "hart": {
+          "name": "White Hart",
+          "chips": {
+            "1": {
+              "2": "Runs where you aim"
+            }
+          },
+          "d": "A stag of light charges three times along your aim, 130 damage each time."
+        }
+      },
+      "callings": {
+        "stalker": {
+          "name": "The Stalker",
+          "line": "The best shot is the one they never hear.",
+          "steps": {
+            "sk0": {
+              "name": "Stalker's Oath",
+              "d": {
+                "specialMarksFoesThey": "Special <b>Marks</b> foes: they take <b>20%</b> more damage for 4 s."
+              }
+            },
+            "sk1": {
+              "name": "Between the Ribs",
+              "d": {
+                "criticalChance8And": "Critical chance <b>+8%</b>, and <b>+15%</b> against Marked foes."
+              }
+            },
+            "sk2": {
+              "name": "Downwind"
+            },
+            "sk3": {
+              "name": "Clean Kill",
+              "d": {
+                "aKillRestores8": "A kill restores <b>8</b> Lumen and adds <b>2</b> Focus."
+              }
+            },
+            "skc": {
+              "name": "Heartseeker"
+            }
+          }
+        },
+        "fletcher": {
+          "name": "The Fletcher",
+          "line": "One arrow is a question. I brought the answer in bulk.",
+          "steps": {
+            "fl0": {
+              "name": "Fletcher's Oath",
+              "d": {
+                "every6thHitCalls": "Every <b>6th</b> hit calls down an arrow on the foe for <b>40</b> damage."
+              }
+            },
+            "fl1": {
+              "name": "Nimble Fingers"
+            },
+            "fl2": {
+              "name": "Full Quiver",
+              "d": {
+                "coneVolleyFires4": "Cone Volley fires <b>4</b> more arrows and deals <b>+15%</b>."
+              }
+            },
+            "fl3": {
+              "name": "Many Hands",
+              "d": {
+                "huntingPostIsReady": "Hunting Post is ready <b>40%</b> sooner and shoots <b>35%</b> faster."
+              }
+            },
+            "flc": {
+              "name": "Blacken the Sky",
+              "d": {
+                "everyMoveIsFollowed": "Every Ω move is followed by <b>8</b> falling arrows, <b>38</b> damage each."
+              }
+            }
+          }
+        }
+      },
+      "dash": {
+        "style": "Leap"
+      }
+    },
+    "maren": {
+      "name": "Maren",
+      "title": "The Last Lampwright",
+      "weapon": "Wickstaff",
+      "role": "Balanced",
+      "line": "Seven went down. I am the one who came to look for them.",
+      "blurb": "Sweeps up close, bolts at range, and always has a flame to spare. A good first lamp.",
+      "trait": {
+        "name": "Pilot Light",
+        "d": "Special, Cast and every Ω move light a flame, up to 3. Your third Attack looses them all as seeking bolts, 22 damage each."
+      },
+      "sk": {
+        "attack": {
+          "0": "Sweep and Bolt",
+          "1": "Two wide sweeps, then a thrust that fires a bolt."
+        },
+        "special": {
+          "0": "Lantern Orb",
+          "1": "Lob an orb that bursts on impact."
+        },
+        "cast": {
+          "0": "Thrown Lantern",
+          "1": "A ring of light that slows and burns."
+        },
+        "dash": {
+          "0": "Lamp-step",
+          "1": "Quick and even. Passing through a foe restores 6 Lumen."
+        },
+        "omA": {
+          "0": "Sunbeam",
+          "3": "A beam through everything in line."
+        },
+        "omS": {
+          "0": "Small Sun",
+          "3": "A slow sun that drags foes in, then bursts."
+        },
+        "omC": {
+          "0": "Shatterglass",
+          "3": "The lantern bursts for 95 damage."
+        }
+      },
+      "aspects": {
+        "base": {
+          "name": "First Wick",
+          "d": "The staff every Lampwright is given. All damage +12%."
+        },
+        "moon": {
+          "name": "Moonlit Taper",
+          "d": "Ω moves cost 30% less and deal +20% damage. Attacks -10%."
+        },
+        "coil": {
+          "name": "Storm Coil",
+          "d": "Every attack fires a bolt, not just the last. Special -15%."
+        }
+      },
+      "techs": {
+        "split": {
+          "name": "Split Flame",
+          "d": "Bolts split into 3."
+        },
+        "wideorb": {
+          "name": "Swollen Orb",
+          "d": "Orb blast radius +45% and it burns the ground."
+        },
+        "twinbeam": {
+          "name": "Prism Lens",
+          "d": "Sunbeam fires three beams."
+        },
+        "quickwick": {
+          "name": "Quick Wick",
+          "d": "Attack speed +22%."
+        },
+        "orbs3": {
+          "name": "Orbit Orbs",
+          "d": "Lantern Orb throws 2 extra small orbs."
+        },
+        "flames": {
+          "name": "Crowded Wick",
+          "d": "Pilot Light holds 5 flames, and each one pierces a foe."
+        },
+        "echo": {
+          "name": "After-image",
+          "d": "Lamp-step leaves a light behind that bursts for 34 damage."
+        },
+        "twinlamp": {
+          "name": "Second Lantern",
+          "d": "Cast drops another, smaller lantern at your feet."
+        }
+      },
+      "mastery": {
+        "0": {
+          "name": "The Staff",
+          "nodes": {
+            "a1": {
+              "name": "Worn Grip",
+              "d": "Attack deals +10% damage."
+            },
+            "a2": {
+              "name": "Bright Lens",
+              "d": "Ω moves deal +12% damage."
+            },
+            "a3": {
+              "name": "Full Circle",
+              "d": "Your third hit sweeps all the way round."
+            }
+          }
+        },
+        "1": {
+          "name": "The Flame",
+          "nodes": {
+            "b1": {
+              "name": "Good Oil",
+              "d": "+10 max life and +10 max Lumen."
+            },
+            "b2": {
+              "name": "Hungry Flames",
+              "d": "Pilot Light bolts deal +60% damage."
+            },
+            "b3": {
+              "name": "Lit Already",
+              "d": "Begin every chamber with a full Pilot Light."
+            }
+          }
+        },
+        "2": {
+          "name": "The Lamp",
+          "nodes": {
+            "c1": {
+              "name": "Clean Glass",
+              "d": "Cast deals +15% damage and reaches 10% further."
+            },
+            "c2": {
+              "name": "Quick to Dawn",
+              "d": "Nova charges 15% faster."
+            },
+            "c3": {
+              "name": "Learn Sunlance",
+              "d": "A second Nova to choose from."
+            }
+          }
+        },
+        "3": {
+          "name": "The Coat",
+          "nodes": {
+            "d1": {
+              "name": "Waxed Wool",
+              "d": "+4% Defense."
+            },
+            "d2": {
+              "name": "Stout Boots",
+              "d": "+15 max life."
+            },
+            "d3": {
+              "name": "Not Tonight",
+              "d": "Below 40% life, take 20% less damage."
+            }
+          }
+        }
+      },
+      "novas": {
+        "flare": {
+          "name": "Solar Flare",
+          "chips": {
+            "1": {
+              "2": "All around you"
+            }
+          },
+          "d": "Burst outward for 240 damage, clearing enemy shots."
+        },
+        "lance": {
+          "name": "Sunlance",
+          "chips": {
+            "0": {
+              "2": "of beam"
+            },
+            "1": {
+              "2": "Aim it yourself"
+            }
+          },
+          "d": "A beam follows your aim for 2.6 s, burning all it touches."
+        }
+      },
+      "callings": {
+        "keeper": {
+          "name": "The Keeper",
+          "line": "Hold the light. Let them break on it.",
+          "steps": {
+            "k0": {
+              "name": "Keeper's Oath",
+              "d": {
+                "block1HitIn": "Block <b>1</b> hit in each chamber. <b>+20</b> max life. When something hurts you, a ring of light strikes back for <b>45</b>."
+              }
+            },
+            "k1": {
+              "name": "Banked Fire"
+            },
+            "k2": {
+              "name": "Long Burning"
+            },
+            "k3": {
+              "name": "Returned Blow"
+            },
+            "k4": {
+              "name": "Stone Lamp",
+              "d": {
+                "n12DefenseEvery10": "<b>+12%</b> Defense. Every <b>10</b> kills restore 5 life."
+              }
+            },
+            "kc": {
+              "name": "Undying Flame",
+              "d": {
+                "gainASecondWick": "Gain a <b>Second Wick</b> now. <b>+30</b> max life. Your barrier returns every 20 seconds."
+              }
+            }
+          }
+        },
+        "star": {
+          "name": "The Stargazer",
+          "line": "Seven stars fell. You remember how it is done.",
+          "steps": {
+            "s0": {
+              "name": "Stargazer's Chart",
+              "d": {
+                "movesCost25Less": "Ω moves cost <b>25%</b> less. Nova charges <b>30%</b> faster. <b>+15</b> max Lumen."
+              }
+            },
+            "s1": {
+              "name": "Falling Stars",
+              "d": {
+                "eachMoveCalls3": "Each Ω move calls <b>3</b> stars onto nearby foes for <b>55</b> damage each."
+              }
+            },
+            "s2": {
+              "name": "Open Sky",
+              "d": {
+                "criticalHitsRestore3": "Critical hits restore <b>3</b> Lumen. <b>+6%</b> critical chance."
+              }
+            },
+            "s3": {
+              "name": "Second Lamp",
+              "d": {
+                "castIsReady45": "Cast is ready <b>45%</b> sooner and its ring is <b>25%</b> wider."
+              }
+            },
+            "s4": {
+              "name": "Far Light",
+              "d": {
+                "foesFarFromYou": "Foes far from you take <b>+25%</b> damage. <b>+2</b> Lumen each second."
+              }
+            },
+            "sc": {
+              "name": "Zenith",
+              "d": {
+                "for7SAfter": "For <b>7 s</b> after a Nova, Lumen never runs out and you deal <b>+40%</b> damage."
+              }
+            }
+          }
+        }
+      },
+      "dash": {
+        "style": "Step"
+      }
+    },
+    "nerys": {
+      "name": "Nerys",
+      "title": "The Ferrykeeper",
+      "weapon": "Tidepike",
+      "role": "Lancer",
+      "line": "Everyone pays the ferry. I am still waiting on a few.",
+      "blurb": "Fights at the far end of a long pole. Keep them on the point, and the tide does the rest.",
+      "trait": {
+        "name": "Tide",
+        "d": "Attacks that strike with the point, more than 2 paces away, add Tide. At 8, your next Attack breaks as a wave: 110 damage to everything it rolls over.",
+        "highTide": "HIGH TIDE"
+      },
+      "sk": {
+        "attack": {
+          "0": "Stab, Stab, Sweep",
+          "1": "Two long stabs and a wide sweep."
+        },
+        "special": {
+          "0": "Harpoon",
+          "1": "Throw it on a rope. Small foes are hauled to you. You are hauled to big ones."
+        },
+        "cast": {
+          "0": "Ferry Lamp",
+          "1": "A lantern on a raft. It drifts the way you aim, and burns whatever it floats over."
+        },
+        "dash": {
+          "0": "Slack Line",
+          "1": "Dash again at once and the rope hauls you back to where you began, through anything in the way."
+        },
+        "omA": {
+          "0": "Run Through",
+          "3": "Charge the whole length of the room behind the point."
+        },
+        "omS": {
+          "0": "Whale Line",
+          "3": "Pierce everything in a long line, then haul it all to your feet."
+        },
+        "omC": {
+          "0": "Spring Flood",
+          "3": "A great raft that carries foes along with it, and breaks at the end."
+        }
+      },
+      "aspects": {
+        "base": {
+          "name": "Landing Pike",
+          "d": "Reach +10%."
+        },
+        "whaler": {
+          "name": "Whaler's Iron",
+          "d": "Harpoon and the wave deal +35% damage. Move speed -4%."
+        },
+        "moon": {
+          "name": "Moon Gaff",
+          "d": "Tide is full at 6, and the wave chills."
+        }
+      },
+      "techs": {
+        "barbs": {
+          "name": "Three Barbs",
+          "d": "Harpoon throws two smaller ones beside it."
+        },
+        "foam": {
+          "name": "Breakers",
+          "d": "The sweep sends out a low wave for 34 damage."
+        },
+        "gaff": {
+          "name": "Gaff",
+          "d": "What you reel in takes 40 damage, and is stunned for 1 s."
+        },
+        "raft": {
+          "name": "Two Rafts",
+          "d": "Cast sends a second raft the other way."
+        },
+        "haul": {
+          "name": "Hard Haul",
+          "d": "Being hauled back deals 65 damage and restores 10 Lumen."
+        },
+        "through": {
+          "name": "Right Through",
+          "d": "Run Through deals +40% and ends in a breaking wave."
+        },
+        "cold": {
+          "name": "Cold Current",
+          "d": "The wave chills everything it strikes."
+        },
+        "quickp": {
+          "name": "Loose Wrists",
+          "d": "Attack and charge speed +22%."
+        }
+      },
+      "mastery": {
+        "0": {
+          "name": "The Pike",
+          "nodes": {
+            "a1": {
+              "name": "New Edge",
+              "d": "Attack deals +10% damage."
+            },
+            "a2": {
+              "name": "Ash Pole",
+              "d": "Reach +10%."
+            },
+            "a3": {
+              "name": "Heavy Iron",
+              "d": "Harpoon and the wave deal +30% damage."
+            }
+          }
+        },
+        "1": {
+          "name": "The Tide",
+          "nodes": {
+            "b1": {
+              "name": "Ship's Biscuit",
+              "d": "+10 max life and +10 max Lumen."
+            },
+            "b2": {
+              "name": "Sea Legs",
+              "d": "Move 6% faster."
+            },
+            "b3": {
+              "name": "High Water",
+              "d": "Begin every chamber with a full Tide."
+            }
+          }
+        },
+        "2": {
+          "name": "The Ferry",
+          "nodes": {
+            "c1": {
+              "name": "Dry Timber",
+              "d": "Cast deals +15% damage and reaches 10% further."
+            },
+            "c2": {
+              "name": "Quick to Dawn",
+              "d": "Nova charges 15% faster."
+            },
+            "c3": {
+              "name": "Learn The Old Whale",
+              "d": "A second Nova to choose from."
+            }
+          }
+        },
+        "3": {
+          "name": "The Oilskin",
+          "nodes": {
+            "d1": {
+              "name": "Tarred Seams",
+              "d": "+4% Defense."
+            },
+            "d2": {
+              "name": "Salt Beef",
+              "d": "+15 max life."
+            },
+            "d3": {
+              "name": "Paid Passage",
+              "d": "Block 1 hit in every chamber."
+            }
+          }
+        }
+      },
+      "novas": {
+        "spring": {
+          "name": "Spring Tide",
+          "chips": {
+            "1": {
+              "2": "As wide as a street"
+            }
+          },
+          "d": "Three great waves roll out one behind the other, 105 damage each."
+        },
+        "whale": {
+          "name": "The Old Whale",
+          "chips": {
+            "1": {
+              "2": "Where you aim"
+            }
+          },
+          "d": "Something very old comes up under the place you aim at for 130 damage, and lands again for 250."
+        }
+      },
+      "callings": {
+        "whaler": {
+          "name": "The Whaler",
+          "line": "Once the line is in, there is only the one way it ends.",
+          "steps": {
+            "wh0": {
+              "name": "Whaler's Oath",
+              "d": {
+                "aFoeStruckBy": "A foe struck by your Harpoon stays on the line for <b>4</b> s. Your Attacks deal it <b>+30%</b> damage."
+              }
+            },
+            "wh1": {
+              "name": "Barbed",
+              "d": {
+                "criticalChance7Critical": "Critical chance <b>+7%</b>. Critical hits deal <b>+30%</b> more."
+              }
+            },
+            "wh2": {
+              "name": "Boarding Party"
+            },
+            "wh3": {
+              "name": "Blubber",
+              "d": {
+                "n20MaxLife6": "<b>+20</b> max life. <b>+6%</b> Defense."
+              }
+            },
+            "whc": {
+              "name": "There She Falls",
+              "d": {
+                "harpoonFinishesAnyFoe": "Harpoon finishes any foe below <b>30%</b> life. Giants take <b>220</b> instead."
+              }
+            }
+          }
+        },
+        "tidewife": {
+          "name": "The Tidewife",
+          "line": "It comes in. It always comes in. I just say when.",
+          "steps": {
+            "td0": {
+              "name": "Tidewife's Oath",
+              "d": {
+                "whenTheWaveBreaks": "When the wave breaks, a <b>second</b> one follows it."
+              }
+            },
+            "td1": {
+              "name": "Neap and Spring"
+            },
+            "td2": {
+              "name": "Salt Water",
+              "d": {
+                "eachFoeTheWave": "Each foe the wave strikes restores <b>3</b> Lumen and <b>0.5</b> life."
+              }
+            },
+            "td3": {
+              "name": "Undertow"
+            },
+            "tdc": {
+              "name": "The Sea Comes In",
+              "d": {
+                "theWaveIsTwice": "The wave is <b>twice</b> as wide and deals <b>+60%</b> damage."
+              }
+            }
+          }
+        }
+      },
+      "dash": {
+        "style": "There and back"
+      }
+    },
+    "rite": {
+      "rite": "RITE"
+    },
+    "odo": {
+      "name": "Odo",
+      "title": "The Drowned Cantor",
+      "weapon": "Chain Censers",
+      "role": "Area",
+      "line": "The choir drowned. I kept the time.",
+      "blurb": "More Lumen than anyone. Drifts slowly through the crowd while the whole floor catches fire.",
+      "trait": {
+        "name": "Incense",
+        "d": "Every hit thickens the Incense. When it is full the Rite begins: for 4 s everything around you burns for 11 each pulse, and you regain Lumen."
+      },
+      "sk": {
+        "attack": {
+          "0": "Four Wide Arcs",
+          "1": "The fourth swings nearly all the way round."
+        },
+        "special": {
+          "0": "Boomerang Censer",
+          "1": "Out, and back through everything again."
+        },
+        "cast": {
+          "0": "Hanging Censer",
+          "1": "A wide bed of coals. Standing in it restores Lumen."
+        },
+        "dash": {
+          "0": "Drift",
+          "1": "A slow glide as smoke, untouchable all the way, leaving embers behind you."
+        },
+        "omA": {
+          "0": "Procession",
+          "3": "Three censers circle you for 4 s."
+        },
+        "omS": {
+          "0": "Row of Pillars",
+          "3": "Five pillars of fire."
+        },
+        "omC": {
+          "0": "Vespers",
+          "3": "Three rings of flame roll outward, 48 damage each."
+        }
+      },
+      "aspects": {
+        "base": {
+          "name": "Votive Pair",
+          "d": "Cast damage +25%."
+        },
+        "incense": {
+          "name": "Sweet Smoke",
+          "d": "Lumen regenerates 40% faster. Ω damage +10%."
+        },
+        "drown": {
+          "name": "Drowned Bells",
+          "d": "Reach +20%, knockback +40%. Attack speed -8%."
+        }
+      },
+      "techs": {
+        "trail": {
+          "name": "Spilled Oil",
+          "d": "Attacks leave burning ground."
+        },
+        "twinb": {
+          "name": "Both Hands",
+          "d": "Special throws two censers."
+        },
+        "orbit": {
+          "name": "Long Procession",
+          "d": "Procession lasts 3 s longer."
+        },
+        "whirl": {
+          "name": "Quickened Rite",
+          "d": "Attack speed +22%."
+        },
+        "pillar": {
+          "name": "High Altar",
+          "d": "Pillars are 40% larger."
+        },
+        "rite": {
+          "name": "Long Service",
+          "d": "The Rite lasts twice as long."
+        },
+        "toll": {
+          "name": "Passing Bell",
+          "d": "When Hanging Censer ends it tolls for 70 damage."
+        },
+        "under": {
+          "name": "Undertow",
+          "d": "Drift drags nearby foes along and burns for twice as much."
+        }
+      },
+      "mastery": {
+        "0": {
+          "name": "The Chains",
+          "nodes": {
+            "a1": {
+              "name": "Heavier Coals",
+              "d": "Attack deals +10% damage."
+            },
+            "a2": {
+              "name": "Longer Chain",
+              "d": "Reach +10%."
+            },
+            "a3": {
+              "name": "Double Peal",
+              "d": "Boomerang Censer deals +40% damage."
+            }
+          }
+        },
+        "1": {
+          "name": "The Rite",
+          "nodes": {
+            "b1": {
+              "name": "Deep Font"
+            },
+            "b2": {
+              "name": "Wide Nave",
+              "d": "The Rite reaches 0.9 paces further."
+            },
+            "b3": {
+              "name": "Quick Kindling",
+              "d": "The Rite needs 10 hits, not 14."
+            }
+          }
+        },
+        "2": {
+          "name": "The Bells",
+          "nodes": {
+            "c1": {
+              "name": "Banked Coals",
+              "d": "Cast deals +15% damage and reaches 10% further."
+            },
+            "c2": {
+              "name": "Quick to Dawn",
+              "d": "Nova charges 15% faster."
+            },
+            "c3": {
+              "name": "Learn Requiem",
+              "d": "A second Nova to choose from."
+            }
+          }
+        },
+        "3": {
+          "name": "The Vestments",
+          "nodes": {
+            "d1": {
+              "name": "Lead Hem",
+              "d": "+4% Defense."
+            },
+            "d2": {
+              "name": "Evensong",
+              "d": "Restore 4 life after every chamber."
+            },
+            "d3": {
+              "name": "Already Drowned",
+              "d": "Below 40% life, take 25% less damage."
+            }
+          }
+        }
+      },
+      "novas": {
+        "wreck": {
+          "name": "Great Censer",
+          "chips": {
+            "0": {
+              "2": "of swinging"
+            },
+            "1": {
+              "2": "damage a hit"
+            }
+          },
+          "d": "A censer as big as a cart swings around you for 4.5 s, 65 damage each time it passes."
+        },
+        "requiem": {
+          "name": "Requiem",
+          "chips": {
+            "1": {
+              "2": "Stuns every time"
+            }
+          },
+          "d": "Four slow tolls. Each deals 65 damage within 10 paces and stuns foes for 0.6 s."
+        }
+      },
+      "callings": {
+        "cantor": {
+          "name": "The Cantor",
+          "line": "One more verse. It is a long hymn.",
+          "steps": {
+            "ct0": {
+              "name": "Cantor's Oath",
+              "d": {
+                "theRiteRestores1": "The Rite restores <b>1</b> life with each pulse. Cast deals <b>+20%</b> damage."
+              }
+            },
+            "ct1": {
+              "name": "Holy Smoke",
+              "d": {
+                "attackAndSpecialSet": "Attack and Special set foes <b>burning</b> for 9 damage a hit."
+              }
+            },
+            "ct2": {
+              "name": "Bigger Church"
+            },
+            "ct3": {
+              "name": "Response"
+            },
+            "ctc": {
+              "name": "Everyone, Now"
+            }
+          }
+        },
+        "drowned": {
+          "name": "The Drowned",
+          "line": "It is quiet at the bottom. Come and hear.",
+          "steps": {
+            "dr0": {
+              "name": "Drowned Man's Oath",
+              "d": {
+                "n25MaxLumenEvery": "<b>+25</b> max Lumen. Every <b>5th</b> hit is a surge of water for <b>34</b> damage."
+              }
+            },
+            "dr1": {
+              "name": "Breathing Water",
+              "d": {
+                "n3LumenEachSecond": "<b>+3</b> Lumen each second. Ω moves cost <b>12%</b> less."
+              }
+            },
+            "dr2": {
+              "name": "The Pull"
+            },
+            "dr3": {
+              "name": "Cold Blood",
+              "d": {
+                "n8DefenseEvery30": "<b>+8%</b> Defense. Every <b>30</b> Lumen spent on Ω restores <b>3</b> life."
+              }
+            },
+            "drc": {
+              "name": "High Tide"
+            }
+          }
+        }
+      },
+      "dash": {
+        "style": "Glide"
+      }
+    },
+    "unseen": {
+      "unseen": "UNSEEN"
+    },
+    "sorrel": {
+      "name": "Sorrel",
+      "title": "The Candle Thief",
+      "weapon": "Twin Snuffers",
+      "role": "Fast",
+      "line": "I never stole a light that was being used.",
+      "blurb": "Little life, two dashes, and knives in the back. Never stand where they are looking.",
+      "trait": {
+        "name": "Shade",
+        "d": "Critical hits and hits from behind gather Shade. At 8 you go unseen: every hit is critical for 1.5 s."
+      },
+      "sk": {
+        "attack": {
+          "0": "Flurry",
+          "1": "Four quick cuts and a double stab."
+        },
+        "special": {
+          "0": "Fan of Knives",
+          "1": "Five knives in a spread."
+        },
+        "cast": {
+          "0": "Smoke Lantern",
+          "1": "Smoke around you. Inside it, every hit counts as from behind."
+        },
+        "dash": {
+          "0": "Slip",
+          "1": "Two short blinks, straight through anything."
+        },
+        "omA": {
+          "0": "Cut the Room",
+          "3": "Blink through foes, cutting all in your path."
+        },
+        "omS": {
+          "0": "Ring of Steel",
+          "3": "24 homing knives in every direction."
+        },
+        "omC": {
+          "0": "Knives in the Fog",
+          "3": "Ten knives fly out of the smoke, each finding a foe."
+        }
+      },
+      "aspects": {
+        "base": {
+          "name": "Night Shears",
+          "d": "Backstabs deal +25% more damage."
+        },
+        "viper": {
+          "name": "Viper Pair",
+          "d": "+12% critical chance. -10 max life."
+        },
+        "mist": {
+          "name": "Mist Cutters",
+          "d": "+10% dodge, +10% move speed. Fan of Knives throws 2 more."
+        }
+      },
+      "techs": {
+        "flurry": {
+          "name": "Endless Flurry",
+          "d": "Attack speed +25%."
+        },
+        "pierce": {
+          "name": "Needle Points",
+          "d": "Knives pierce 2 foes and deal +25%."
+        },
+        "blinkx": {
+          "name": "Double Blink",
+          "d": "Cut the Room strikes twice."
+        },
+        "finisher": {
+          "name": "Final Snuff",
+          "d": "Fifth hit deals double damage in a circle."
+        },
+        "homing": {
+          "name": "Hungry Steel",
+          "d": "All knives home in on foes."
+        },
+        "shade": {
+          "name": "Deep Shade",
+          "d": "Unseen lasts 1.2 s longer, and 0.4 s more for each kill."
+        },
+        "smokebomb": {
+          "name": "Smoke Bomb",
+          "d": "Slip leaves a burst of smoke for 26 damage that Dazzles."
+        },
+        "turned": {
+          "name": "Turned Around",
+          "d": "Throat Cut always strikes from behind and gathers 3 Shade."
+        }
+      },
+      "mastery": {
+        "0": {
+          "name": "The Knives",
+          "nodes": {
+            "a1": {
+              "name": "Whetstone",
+              "d": "Attack deals +10% damage."
+            },
+            "a2": {
+              "name": "Full Sleeves",
+              "d": "Fan of Knives throws 2 more."
+            },
+            "a3": {
+              "name": "Bleeding Edge",
+              "d": "Critical hits deal +35% more."
+            }
+          }
+        },
+        "1": {
+          "name": "The Thief",
+          "nodes": {
+            "b1": {
+              "name": "Soft Boots",
+              "d": "Move 6% faster."
+            },
+            "b2": {
+              "name": "Practised",
+              "d": "Unseen needs 6 Shade, not 8."
+            },
+            "b3": {
+              "name": "Third Slip",
+              "d": "+1 Dash."
+            }
+          }
+        },
+        "2": {
+          "name": "The Smoke",
+          "nodes": {
+            "c1": {
+              "name": "Greasy Wick",
+              "d": "Smoke Lantern lasts 1.5 s longer."
+            },
+            "c2": {
+              "name": "Quick to Dawn",
+              "d": "Nova charges 15% faster."
+            },
+            "c3": {
+              "name": "Learn Stopped Clock",
+              "d": "A second Nova to choose from."
+            }
+          }
+        },
+        "3": {
+          "name": "The Shadow",
+          "nodes": {
+            "d1": {
+              "name": "Quilted Vest",
+              "d": "+4% Defense."
+            },
+            "d2": {
+              "name": "Hard to Hold",
+              "d": "5% more chance to dodge."
+            },
+            "d3": {
+              "name": "Lucky Candle",
+              "d": "Block 1 hit in every chamber."
+            }
+          }
+        }
+      },
+      "novas": {
+        "cuts": {
+          "name": "Thousand Cuts",
+          "chips": {
+            "1": {
+              "2": "Nothing can touch you"
+            }
+          },
+          "d": "Vanish, and strike foes within 10 paces 14 times for 32 damage each."
+        },
+        "still": {
+          "name": "Stopped Clock",
+          "chips": {
+            "0": {
+              "2": "nearly frozen"
+            },
+            "1": {
+              "2": "your damage"
+            }
+          },
+          "d": "Foes move at 15% speed for 5 s. You deal +30%."
+        }
+      },
+      "callings": {
+        "shadow": {
+          "name": "The Shadow",
+          "line": "They will tell each other it was the wind.",
+          "steps": {
+            "sh0": {
+              "name": "Shadow's Oath",
+              "d": {
+                "hitsFromBehindDeal": "Hits from behind deal <b>+20%</b> more and restore <b>2</b> Lumen."
+              }
+            },
+            "sh1": {
+              "name": "Gone Already"
+            },
+            "sh2": {
+              "name": "Blind Corner"
+            },
+            "sh3": {
+              "name": "Open Wound"
+            },
+            "shc": {
+              "name": "Lights Out"
+            }
+          }
+        },
+        "magpie": {
+          "name": "The Magpie",
+          "line": "If it shines, it was always mine.",
+          "steps": {
+            "mg0": {
+              "name": "Magpie's Oath",
+              "d": {
+                "n25GlintsEvery12th": "<b>+25%</b> Glints. Every <b>12th</b> hit knocks 2 Glints loose."
+              }
+            },
+            "mg1": {
+              "name": "Heavy Purse"
+            },
+            "mg2": {
+              "name": "An Eye for It",
+              "d": {
+                "rareGiftsAre12": "Rare gifts are <b>12%</b> more likely. <b>+1</b> Reroll now."
+              }
+            },
+            "mg3": {
+              "name": "Loose Change"
+            },
+            "mgc": {
+              "name": "Golden Handful",
+              "d": {
+                "every10thHitThrows": "Every <b>10th</b> hit throws <b>5</b> golden knives that seek for 26 damage."
+              }
+            }
+          }
+        }
+      },
+      "dash": {
+        "style": "Blink"
+      }
+    },
+    "over": {
+      "overheat": "OVERHEAT"
+    },
+    "tove": {
+      "name": "Tove",
+      "title": "The Stoker",
+      "weapon": "Furnace Fists",
+      "role": "Brawler",
+      "line": "You are standing in the engine room. Mind your eyebrows.",
+      "blurb": "Stay close and never stop. Every hit builds Heat, Heat builds speed, and past the red line everything burns.",
+      "trait": {
+        "name": "Heat",
+        "d": "Every hit builds Heat, and Heat makes you strike up to 30% faster. At the top you overheat for 3.5 s: every blow sets foes burning. It cools when you stop."
+      },
+      "sk": {
+        "attack": {
+          "0": "Relentless",
+          "1": "Four jabs and a hook that throws them back."
+        },
+        "special": {
+          "0": "Uppercut",
+          "1": "Rise into it. Staggers almost anything."
+        },
+        "cast": {
+          "0": "Pressure Boiler",
+          "1": "Set it down. It shoves foes away with every beat, then pops."
+        },
+        "dash": {
+          "0": "Boiler Kick",
+          "1": "Very short, ready again almost at once, and it leaves a blast where you stood."
+        },
+        "omA": {
+          "0": "Hundred Blows",
+          "3": "Exactly as many as it sounds."
+        },
+        "omS": {
+          "0": "Rocket Fists",
+          "3": "Fire both fists. They come back."
+        },
+        "omC": {
+          "0": "Blowout",
+          "3": "The boiler bursts at once for 120 damage and fills your Heat."
+        }
+      },
+      "aspects": {
+        "base": {
+          "name": "Bellows",
+          "d": "Close-range damage +12%."
+        },
+        "titan": {
+          "name": "Titan Knuckle",
+          "d": "Uppercut deals +50% and stuns. Attack speed -10%."
+        },
+        "spark": {
+          "name": "Sparkplugs",
+          "d": "Each hit restores Lumen."
+        }
+      },
+      "techs": {
+        "jab": {
+          "name": "Overpressure",
+          "d": "Attack speed +25%."
+        },
+        "wavep": {
+          "name": "Shock Jabs",
+          "d": "Punches send out short shockwaves."
+        },
+        "double": {
+          "name": "Double Rise",
+          "d": "Uppercut hits twice."
+        },
+        "more": {
+          "name": "Two Hundred Blows",
+          "d": "Hundred Blows lasts twice as long."
+        },
+        "rocketb": {
+          "name": "Warheads",
+          "d": "Rocket Fists explode wider and come in fours."
+        },
+        "stoke": {
+          "name": "Banked Fire",
+          "d": "Heat never cools until you overheat."
+        },
+        "kick": {
+          "name": "Second Boiler",
+          "d": "+1 Dash, and the blast it leaves is 60% stronger."
+        },
+        "valve": {
+          "name": "Open Valve",
+          "d": "Overheating bursts for 75 damage around you."
+        }
+      },
+      "mastery": {
+        "0": {
+          "name": "The Fists",
+          "nodes": {
+            "a1": {
+              "name": "New Rivets",
+              "d": "Attack deals +10% damage."
+            },
+            "a2": {
+              "name": "Shoulder In",
+              "d": "Uppercut deals +25% damage."
+            },
+            "a3": {
+              "name": "Haymaker",
+              "d": "The fifth blow hits twice as hard."
+            }
+          }
+        },
+        "1": {
+          "name": "The Boiler",
+          "nodes": {
+            "b1": {
+              "name": "Leather Apron",
+              "d": "+12 max life."
+            },
+            "b2": {
+              "name": "Shorter Fuse",
+              "d": "You overheat at 24 Heat, not 30."
+            },
+            "b3": {
+              "name": "Past the Red",
+              "d": "Overheat lasts 1.5 s longer."
+            }
+          }
+        },
+        "2": {
+          "name": "The Pressure",
+          "nodes": {
+            "c1": {
+              "name": "Thick Plate",
+              "d": "Cast deals +15% damage and reaches 10% further."
+            },
+            "c2": {
+              "name": "Quick to Dawn",
+              "d": "Nova charges 15% faster."
+            },
+            "c3": {
+              "name": "Learn Falling Hammer",
+              "d": "A second Nova to choose from."
+            }
+          }
+        },
+        "3": {
+          "name": "The Apron",
+          "nodes": {
+            "d1": {
+              "name": "Double Stitching",
+              "d": "+4% Defense."
+            },
+            "d2": {
+              "name": "Fire Brick",
+              "d": "+5% Defense."
+            },
+            "d3": {
+              "name": "Scar Tissue",
+              "d": "Every 10 kills restore 6 life."
+            }
+          }
+        }
+      },
+      "novas": {
+        "melt": {
+          "name": "Meltdown",
+          "chips": {
+            "1": {
+              "2": "blast on every hit"
+            }
+          },
+          "d": "For 6 s you stay overheated and every blow explodes for 34 damage."
+        },
+        "hammer": {
+          "name": "Falling Hammer",
+          "chips": {
+            "1": {
+              "2": "Leap where you aim"
+            }
+          },
+          "d": "Leap out of reach and come down where you aim for 300 damage. Foes nearby are stunned for 1 s."
+        }
+      },
+      "callings": {
+        "reaver": {
+          "name": "The Reaver",
+          "line": "Never stop. Stopping is how the others died.",
+          "steps": {
+            "r0": {
+              "name": "Reaver's Hunger",
+              "d": {
+                "yourBlazeLasts60": "Your Blaze lasts <b>60%</b> longer, and each kill in it adds <b>1%</b> damage, up to 30%."
+              }
+            },
+            "r1": {
+              "name": "Red Harvest"
+            },
+            "r2": {
+              "name": "Headsman"
+            },
+            "r3": {
+              "name": "Echo Strike",
+              "d": {
+                "every5thHitLands": "Every <b>5th</b> hit lands again for 70% of its damage."
+              }
+            },
+            "r4": {
+              "name": "Twin Hunger",
+              "d": {
+                "n10CriticalChanceCritical": "<b>+10%</b> critical chance. Critical hits deal <b>+30%</b> more."
+              }
+            },
+            "rc": {
+              "name": "Wildfire"
+            }
+          }
+        },
+        "engine": {
+          "name": "The Engine",
+          "line": "It is not anger. It is pressure. I can measure it.",
+          "steps": {
+            "en0": {
+              "name": "Engineer's Oath",
+              "d": {
+                "whileOverheatedTake25": "While overheated, take <b>25%</b> less damage and each hit restores <b>0.5</b> life."
+              }
+            },
+            "en1": {
+              "name": "High Gear",
+              "d": {
+                "overheatLasts15": "Overheat lasts <b>1.5 s</b> longer. Attack speed <b>+8%</b>."
+              }
+            },
+            "en2": {
+              "name": "Boiler Plate",
+              "d": {
+                "n25MaxLife6": "<b>+25</b> max life. <b>+6%</b> Defense."
+              }
+            },
+            "en3": {
+              "name": "Pressure Cooker",
+              "d": {
+                "pressureBoilerBeats40": "Pressure Boiler beats <b>40%</b> faster and deals <b>+25%</b> damage."
+              }
+            },
+            "enc": {
+              "name": "Perpetual Motion",
+              "d": {
+                "aKillWhileOverheated": "A kill while overheated adds <b>1 s</b> of Overheat. You deal <b>+20%</b> damage until it ends."
+              }
+            }
+          }
+        }
+      },
+      "dash": {
+        "style": "Kick"
+      }
+    }
+  }
+}

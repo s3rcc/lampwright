@@ -58,6 +58,7 @@ import { net, init as initNet } from './net/coop/index.js';
 import * as account from './net/cloud.js';
 import * as line from './net/link.js';
 import { initOnline, tickOnline } from './ui/online/index.js';
+import { tr } from './lang/index.js';
 
 const bar = document.querySelector('#load i');
 const msg = document.querySelector('#load p');
@@ -138,15 +139,14 @@ function frame(t) {
 }
 
 async function boot() {
-  saving.onLost = () =>
-    ui.toast('Nothing is being kept', 'This browser will not store the save. Private window, or no room left?');
+  saving.onLost = () => ui.toast(tr('main.boot.nothingIsBeingKept'), tr('main.boot.thisBrowserWillNot'));
   await loadSave(migrate);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches && !G.save.runs) G.settings.reduced = true;
-  await step(8, 'Trimming the wick');
+  await step(8, tr('main.boot.trimmingTheWick'));
   try {
     R.init(document.querySelector('#c'));
   } catch (e) {
-    msg.textContent = 'This browser could not start WebGL 2. Try updating it, or turn on hardware acceleration.';
+    msg.textContent = tr('main.boot.thisBrowserCouldNot');
     console.error(e);
     return;
   }
@@ -154,14 +154,14 @@ async function boot() {
   setArenaRoot(R.scene);
   fx.init(R.scene);
   pfx.init(R.scene);
-  await step(30, 'Naming the stars');
+  await step(30, tr('main.boot.namingTheStars'));
   await Promise.all([
     document.fonts.load('800 60px "Alegreya Sans"'),
     document.fonts.load('600 60px "Grenze Gotisch"'),
     document.fonts.load('500 20px "Alegreya Sans"'),
   ]).catch(() => {});
   buildAtlas(ICONS);
-  await step(50, 'Laying the floor');
+  await step(50, tr('main.boot.layingTheFloor'));
   R.onTier = () => {
     for (const o of G.arena?.outs || []) o.visible = R.t.outline;
   };
@@ -169,9 +169,9 @@ async function boot() {
   const keepUp = initNet();
   initOnline();
   initInput(document.querySelector('#c'));
-  await step(66, 'Waking the Lamphouse');
+  await step(66, tr('main.boot.wakingTheLamphouse'));
   enterHub(true);
-  await step(84, 'Warming the glass');
+  await step(84, tr('main.boot.warmingTheGlass'));
   sim(0.016);
   fx.warm(true);
   R.r.compile(R.scene, R.cam);
@@ -179,7 +179,7 @@ async function boot() {
   fx.warm(false);
   R.r.compile(R.scene, R.cam);
   R.render(0.016);
-  await step(100, 'Lit');
+  await step(100, tr('main.boot.lit'));
   // whatever closes the page, the last word is written
   const last = () => {
     if (G.save) store();
@@ -200,7 +200,7 @@ async function boot() {
   addEventListener('keydown', wake);
   document.querySelector('#c').addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
-    ui.toast('Graphics paused', 'The graphics driver reset. Reload the page to continue.');
+    ui.toast(tr('main.boot.graphicsPaused'), tr('main.boot.theGraphicsDriverReset'));
   });
   document.querySelector('#load').classList.add('done');
   setTimeout(() => document.querySelector('#load')?.remove(), 600);

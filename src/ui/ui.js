@@ -17,29 +17,32 @@ import { DIFF } from '../game/rules.js';
 import { AFF } from '../game/afflict.js';
 import { CALLINGS, STEP, HEROES } from '../game/heroes.js';
 import { suits, SPARK, sparkText, TIER, tier, blazeT, goldMul, need } from '../game/growth.js';
+import { tr, num, short, someone, lang, LANGS, speakLanguage } from '../lang/index.js';
+import { patch } from './patch.js';
+import { screenWay, toggleScreen, onScreenChange, holdStill } from './device.js';
 
 const CTRL = [
-  ['speed', 'Move', 'W A S D', 'Left stick'],
-  ['mark', 'Aim', 'Mouse', 'Right stick'],
-  ['attack', 'Attack', 'Left click', 'X'],
-  ['special', 'Special', 'Right click', 'Y'],
-  ['cast', 'Cast lantern', 'Q', 'B'],
-  ['dash', 'Dash, hold to sprint', 'Space', 'A'],
-  ['nova', 'Nova, when the ring is full', 'F', 'RT'],
-  ['gate', 'Interact', 'E', 'RB'],
-  ['dust', 'Your Kindlings', 'Tab', 'Back'],
-  ['settings', 'Pause', 'Esc', 'Start'],
+  ['speed', tr('ui.ctrl.0.1'), 'W A S D', tr('ui.ctrl.0.3')],
+  ['mark', tr('ui.ctrl.1.1'), tr('ui.ctrl.1.2'), tr('ui.ctrl.1.3')],
+  ['attack', tr('ui.ctrl.2.1'), tr('ui.ctrl.2.2'), 'X'],
+  ['special', tr('ui.ctrl.3.1'), tr('ui.ctrl.3.2'), 'Y'],
+  ['cast', tr('ui.ctrl.4.1'), 'Q', 'B'],
+  ['dash', tr('ui.ctrl.5.1'), tr('ui.ctrl.5.2'), 'A'],
+  ['nova', tr('ui.ctrl.6.1'), 'F', 'RT'],
+  ['gate', tr('ui.ctrl.7.1'), 'E', 'RB'],
+  ['dust', tr('ui.ctrl.8.1'), tr('ui.ctrl.8.2'), tr('ui.ctrl.8.3')],
+  ['settings', tr('ui.ctrl.9.1'), tr('ui.ctrl.9.2'), tr('ui.ctrl.9.3')],
 ];
 
 /** one line for each star's trick, shown with its gifts */
 const WORD = {
-  ember: ['Scorch', 'burns a foe, a little at a time'],
-  tide: ['Surge', 'a splash that hits and pushes everyone near'],
-  storm: ['Lightning', 'jumps from foe to foe'],
-  frost: ['Chill', 'builds up until the foe freezes solid'],
-  moth: ['Hex', 'a curse that bursts after one second'],
-  thorn: ['Critical', 'a hit that lands far harder'],
-  dawn: ['Dazzle', 'a foe that can barely see hits 35% softer'],
+  ember: [tr('ui.word.ember.0'), tr('ui.word.ember.1')],
+  tide: [tr('ui.word.tide.0'), tr('ui.word.tide.1')],
+  storm: [tr('ui.word.storm.0'), tr('ui.word.storm.1')],
+  frost: [tr('ui.word.frost.0'), tr('ui.word.frost.1')],
+  moth: [tr('ui.word.moth.0'), tr('ui.word.moth.1')],
+  thorn: [tr('ui.word.thorn.0'), tr('ui.word.thorn.1')],
+  dawn: [tr('ui.word.dawn.0'), tr('ui.word.dawn.1')],
 };
 
 /** each Kindling keeps its own number in its star's suit */
@@ -62,7 +65,7 @@ const boonCard = (b, o = {}) => {
     name: d.name,
     c: RCOL[b.rar],
     r: b.rar,
-    rank: `${RAR[b.rar]}${b.lvl > 1 ? ` · level ${b.lvl}` : ''}`,
+    rank: `${RAR[b.rar]}${b.lvl > 1 ? ` ${tr('ui.boonCard.level', { lvl: b.lvl })}` : ''}`,
     d: boonText(b),
     seal: 1,
     ...o,
@@ -75,24 +78,23 @@ const WHERE = (q) => {
   const on = q.d?.type === 'realm';
   const k = r.realm + (on ? 1 : 0);
   return q.place === 'room'
-    ? `Chamber ${k * 8 + (on ? 1 : r.room + 1)} of 24, ${REALMS[ORDER[k]].name}`
+    ? tr('ui.where.chamberOf24', { k: k * 8 + (on ? 1 : r.room + 1), name: REALMS[ORDER[k]].name })
     : q.place === 'gatehall'
-      ? 'The Ninefold Spire, at the gate'
+      ? tr('ui.where.theNinefoldSpireAt')
       : q.place === 'landing'
-        ? `The Ninefold Spire, above floor ${r.floor}`
-        : `The Ninefold Spire, floor ${r.floor + 1}`;
+        ? tr('ui.where.theNinefoldSpireAbove', { floor: r.floor })
+        : tr('ui.where.theNinefoldSpireFloor', { floor: r.floor + 1 });
 };
 
 const ago = (t) => {
   const m = Math.round((Date.now() - t) / 6e4);
-  const n = (v, w) => `${v} ${w}${v === 1 ? '' : 's'} ago`;
   return m < 2
-    ? 'just now'
+    ? tr('ui.ago.justNow')
     : m < 60
-      ? n(m, 'minute')
+      ? tr('ui.ago.minute', { n: m })
       : m < 1440
-        ? n(Math.round(m / 60), 'hour')
-        : n(Math.round(m / 1440), 'day');
+        ? tr('ui.ago.hour', { n: Math.round(m / 60) })
+        : tr('ui.ago.day', { n: Math.round(m / 1440) });
 };
 
 let root;
@@ -100,7 +102,7 @@ let hud;
 let H = {};
 let stack = [];
 let last = {};
-const SRAR = ['Common', 'Rare', 'Epic', 'Radiant'];
+const SRAR = [tr('ui.srar.0'), tr('ui.srar.1'), tr('ui.srar.2'), tr('ui.srar.3')];
 const SCOL = ['#d8d4cc', '#5fb4ff', '#c07aff', '#ffb03a'];
 
 const set = (k, v, f) => {
@@ -128,11 +130,12 @@ export const ui = (G.ui = {
         </div>
         <div class="tr">
           <div class="till">
-            <span class="purse gold">${img('gold', '#ffd060')}<b>0</b><small>Glints</small></span>
-            <span class="purse ash">${img('ash', '#cbbbe0')}<b>0</b><small>Ash</small></span>
-            <span class="purse shard">${img('shard', '#8affe0')}<b>0</b><small>Shards</small></span>
+            <span class="purse gold">${img('gold', '#ffd060')}<b>0</b><small>${tr('ui.init.glints')}</small></span>
+            <span class="purse ash">${img('ash', '#cbbbe0')}<b>0</b><small>${tr('ui.init.ash')}</small></span>
+            <span class="purse shard">${img('shard', '#8affe0')}<b>0</b><small>${tr('ui.init.shards')}</small></span>
           </div>
-          <button class="ibtn" data-a="pause" aria-label="Pause"><i></i><i></i></button>
+          <button class="ibtn net0" data-a="net" aria-label="${tr('ui.title.playOnline')}">${img('twins')}</button>
+          <button class="ibtn" data-a="pause" aria-label="${tr('ui.init.pause')}"><i></i><i></i></button>
         </div>
         <div class="boss"></div>
         <div class="marks"></div>
@@ -162,7 +165,7 @@ export const ui = (G.ui = {
             </svg>
             ${img('nova')}
             <u data-key-of="nova"></u>
-            <em>Nova</em>
+            <em>${tr('ui.init.nova')}</em>
           </div>
           <div class="bars">
             <div class="wicks"></div>
@@ -191,7 +194,7 @@ export const ui = (G.ui = {
             <div class="call"></div>
             <div class="lvl"></div>
             <div class="hints"></div>
-            <div class="saved"><i></i>Saved</div>
+            <div class="saved"><i></i>${tr('ui.init.saved')}</div>
           </div>
         `,
       ),
@@ -247,11 +250,21 @@ export const ui = (G.ui = {
       H[k] = $(s, hud);
     }
     warm();
+    holdStill();
+    onScreenChange(() => {
+      $('.titlem [data-a=full]')?.toggleAttribute('hidden', screenWay() === 'on');
+      this.sets?.();
+    });
     root.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b || b.disabled) return;
       if (b.dataset.a === 'pause') {
         this.pause();
+        return;
+      }
+      if (b.dataset.a === 'net' && !stack.length) {
+        audio.play('uiOk', { v: 0.5 });
+        this.online();
         return;
       }
       const m = stack[stack.length - 1];
@@ -357,16 +370,22 @@ export const ui = (G.ui = {
     return stack.length > 0;
   },
 
-  redraw(html) {
-    const m = stack[stack.length - 1];
+  /**
+   * only what is different changes on the page (patch.js). fresh: a selector for what should come in anew, such as
+   * cards dealt again. on: the window, if it may not be the topmost
+   */
+  redraw(html, { fresh, on } = {}) {
+    const m = on || stack[stack.length - 1];
     const sc = [...m.e.querySelectorAll('.scroll,.pg')].map((q) => q.scrollTop);
     const a = document.activeElement?.dataset;
     const key = a && a.a ? `[data-a="${a.a}"]${a.v ? `[data-v="${a.v}"]` : ''}` : null;
-    m.e.innerHTML = html;
+    if (fresh) m.e.querySelectorAll(fresh).forEach((q) => q.remove());
+    patch(m.e, html);
+    m.told = null;
     m.e.querySelectorAll('.scroll,.pg').forEach((q, i) => {
       if (sc[i]) q.scrollTop = sc[i];
     });
-    if (key) $(key, m.e)?.focus({ preventScroll: true });
+    if (key && !m.e.contains(document.activeElement)) $(key, m.e)?.focus({ preventScroll: true });
   },
 
   nav(d) {
@@ -418,10 +437,10 @@ export const ui = (G.ui = {
             cls: up ? 'flare' : '',
             ...(up ? { rank: `<s>${RAR[b.flare]}</s> ${RAR[b.rar]}` } : {}),
             foot: sw
-              ? `<span class="swap">Replaces ${BOONS[sw.id].name}</span>`
+              ? `<span class="swap">${tr('ui.boons.replaces', { name: BOONS[sw.id].name })}</span>`
               : d.slot
-                ? `${key.has(d.slot) ? key(d.slot) : ''}Changes your ${SLOTS[d.slot]}`
-                : 'Always on',
+                ? `${key.has(d.slot) ? key(d.slot) : ''}${tr('ui.boons.changesYour', { SLOTS: SLOTS[d.slot] })}`
+                : tr('ui.boons.alwaysOn'),
           });
         }),
       );
@@ -434,7 +453,7 @@ export const ui = (G.ui = {
             <p class="word">${img(star)}<span><b>${WORD[star][0]}</b>: ${WORD[star][1]}.</span></p>
             ${
               reroll && G.run?.rerolls > 0
-                ? `<button class="btn sm" data-a="re">${img('dice')}Reroll, ${G.run.rerolls} left</button>`
+                ? `<button class="btn sm" data-a="re">${img('dice')}${tr('ui.boons.rerollLeft', { rerolls: G.run.rerolls })}</button>`
                 : ''
             }
           </footer>
@@ -461,7 +480,7 @@ export const ui = (G.ui = {
           if (n) {
             list = n;
             hot(n);
-            this.redraw(view(list));
+            this.redraw(view(list), { fresh: '.hand' });
           }
         },
       },
@@ -491,8 +510,8 @@ export const ui = (G.ui = {
 
   temper(h, l, cb) {
     this.choose({
-      title: 'A new Technique',
-      sub: `${h.weapon}, still hot. What does ${h.name} learn?`,
+      title: tr('ui.temper.aNewTechnique'),
+      sub: tr('ui.temper.stillHotWhatDoes', { weapon: h.weapon, name: h.name }),
       icon: 'temper',
       items: l.map((t) => ({
         scene: 'forge',
@@ -510,12 +529,12 @@ export const ui = (G.ui = {
   dust(l, cb) {
     const next = (b) => BOONS[b.id].d(boonValue({ ...b, lvl: b.lvl + 1 }));
     this.choose({
-      title: 'Stardust',
-      sub: 'Choose a Kindling to raise by one level.',
+      title: tr('ui.dust.stardust'),
+      sub: tr('ui.dust.chooseAKindlingTo'),
       icon: 'dust',
       items: l.map((b) =>
         boonCard(b, {
-          rank: `Level ${b.lvl} → ${b.lvl + 1}`,
+          rank: tr('ui.dust.level', { lvl: b.lvl, lvl2: b.lvl + 1 }),
           d: `<s>${boonText(b)}</s>${next(b)}`,
           seal: 0,
           act: () => cb(b),
@@ -580,7 +599,7 @@ export const ui = (G.ui = {
           </div>
           <footer>
             <span class="have">${img('gold')}<b>${G.run.gold}</b></span>
-            <button class="btn sm" data-a="close">Leave</button>
+            <button class="btn sm" data-a="close">${tr('ui.trade.leave')}</button>
           </footer>
         </div>
       `;
@@ -643,8 +662,8 @@ export const ui = (G.ui = {
         <div class="panel pick grow">
           <header>
             <div class="wick">${lvl || img('ember', '#5a2a10')}</div>
-            <h2>${lvl ? 'Your wick burns longer' : 'Somebody bottled this'}</h2>
-            <p>Choose a Spark. It lasts until the end of this descent.</p>
+            <h2>${lvl ? tr('ui.sparks.yourWickBurnsLonger') : tr('ui.sparks.somebodyBottledThis')}</h2>
+            <p>${tr('ui.sparks.chooseASparkIt')}</p>
           </header>
           ${hand(
             l.map((k) => {
@@ -659,14 +678,14 @@ export const ui = (G.ui = {
                 r: k.rar,
                 rank: SRAR[k.rar],
                 d: sparkText(k),
-                foot: suits(k.id, p.path) ? CALLINGS[p.path].name : n ? `You have ${n}` : '',
+                foot: suits(k.id, p.path) ? CALLINGS[p.path].name : n ? tr('ui.sparks.youHave', { n }) : '',
                 seal: 1,
               };
             }),
           )}
           ${
             r.rerolls > 0
-              ? `<footer><button class="btn sm" data-a="re">${img('dice')}Reroll, ${r.rerolls} left</button></footer>`
+              ? `<footer><button class="btn sm" data-a="re">${img('dice')}${tr('ui.boons.rerollLeft', { rerolls: r.rerolls })}</button></footer>`
               : ''
           }
         </div>
@@ -689,7 +708,7 @@ export const ui = (G.ui = {
           r.rerolls--;
           l = roll();
           ring();
-          this.redraw(view());
+          this.redraw(view(), { fresh: '.hand' });
         },
       },
       { close: false, cls: 'growm' },
@@ -702,8 +721,8 @@ export const ui = (G.ui = {
       markup`
         <div class="panel wide path">
           <header>
-            <h2>What does ${h.name} become?</h2>
-            <p>Wick ${lvl}. Choose a Calling. It decides which lessons you are offered at Wicks 6, 9, 12 and 15.</p>
+            <h2>${tr('ui.paths.whatDoesBecome', { name: h.name })}</h2>
+            <p>${tr('ui.paths.wickChooseACalling', { lvl })}</p>
           </header>
           ${hand(
             Object.entries(h.callings).map(([k, q], i) => {
@@ -719,7 +738,7 @@ export const ui = (G.ui = {
                 c: css(q.c),
                 r: 4,
                 rank: `“${q.line}”`,
-                d: `<b>${f.name}</b><br>${f.d}<span class="capd"><b>At Wick 12: ${c.name}</b><br>${c.d}</span>`,
+                d: `<b>${f.name}</b><br>${f.d}<span class="capd">${tr('ui.paths.atWick12', { name: c.name, d: c.d })}</span>`,
               };
             }),
           )}
@@ -748,8 +767,8 @@ export const ui = (G.ui = {
             <p>
               ${
                 list.some((k) => STEP[k].cap)
-                  ? `Wick ${lvl}. The Calling ends here, and so do most of the things in your way.`
-                  : `Wick ${lvl}. Learn one.`
+                  ? tr('ui.steps.wickTheCallingEnds', { lvl })
+                  : tr('ui.steps.wickLearnOne', { lvl })
               }
             </p>
           </header>
@@ -761,7 +780,7 @@ export const ui = (G.ui = {
               no: S.includes(k) ? S.indexOf(k) : 9,
               name: STEP[k].name,
               c: css(CALLINGS[STEP[k].path].c),
-              rank: S.includes(k) ? '' : `A lesson from ${CALLINGS[STEP[k].path].name}`,
+              rank: S.includes(k) ? '' : tr('ui.steps.aLessonFrom', { name: CALLINGS[STEP[k].path].name }),
               r: STEP[k].cap ? 4 : 2,
               d: STEP[k].d,
             })),
@@ -787,21 +806,21 @@ export const ui = (G.ui = {
     this.open(
       markup`
         <div class="panel left">
-          <header><h2>${up ? 'The stair remembers you' : 'Somebody is still down there'}</h2></header>
+          <header><h2>${up ? tr('ui.still.theStairRemembersYou') : tr('ui.still.somebodyIsStillDown')}</h2></header>
           <div class="held">
             ${pic('h_' + h.id)}
             <div>
               <h3>${h.name}, ${h.title}</h3>
               <p class="d">
-                <b>${WHERE(q)}.</b> ${time(q.stats.time)} in, Wick ${q.run.lvl}, ${Math.ceil(q.me.hp)} life, ${q.run.gold} Glints. Saved ${ago(q.at)}.
+                ${tr('ui.still.inWickLifeGlints', { WHERE: WHERE(q), time: time(q.stats.time), lvl: q.run.lvl, hp: Math.ceil(q.me.hp), gold: q.run.gold, ago: ago(q.at) })}
               </p>
             </div>
           </div>
-          <p class="d">Starting another ${up ? 'climb or descent' : 'descent or climb'} gives this one up.</p>
+          <p class="d">${up ? tr('ui.still.startingClimb') : tr('ui.still.startingDescent')}</p>
           <footer>
-            <button class="btn sm" data-a="close">Not yet</button>
-            <button class="btn sm warn" data-a="new">Start another</button>
-            <button class="btn big" data-a="back" autofocus>Go back in</button>
+            <button class="btn sm" data-a="close">${tr('ui.still.notYet')}</button>
+            <button class="btn sm warn" data-a="new">${tr('ui.still.startAnother')}</button>
+            <button class="btn big" data-a="back" autofocus>${tr('ui.still.goBackIn')}</button>
           </footer>
         </div>
       `,
@@ -883,36 +902,42 @@ export const ui = (G.ui = {
     const w = waiting();
     this.open(
       markup`
+        ${this.chip?.() || ''}
         <div class="title">
           <h1 aria-label="Lampwright"><i></i><span>ampwright</span></h1>
-          <p>The Sun is at the bottom of the sea. Someone has to go and get it.</p>
+          <p>${tr('ui.title.theSunIsAt')}</p>
           <nav>
             ${
               w
                 ? markup`
-                  <button class="btn big" data-a="back" autofocus>Continue</button>
+                  <button class="btn big" data-a="back" autofocus>${tr('ui.title.continue')}</button>
                   <p class="wait">
                     ${pic('h_' + w.set.hero)}
-                    <span><b>${HEROES[w.set.hero].name}.</b> ${WHERE(w)}<small>Saved ${ago(w.at)}</small></span>
+                    <span><b>${HEROES[w.set.hero].name}.</b> ${WHERE(w)}<small>${tr('ui.title.saved', { ago: ago(w.at) })}</small></span>
                   </p>
                 `
                 : ''
             }
             <button class="btn ${w ? '' : 'big'}" data-a="go" ${w ? '' : 'autofocus'}>
-              ${G.save.runs ? 'Return to the Lamphouse' : 'Light the lantern'}
+              ${G.save.runs ? tr('ui.title.returnToTheLamphouse') : tr('ui.title.lightTheLantern')}
             </button>
-            <button class="btn" data-a="net">Play online</button>
-            <button class="btn" data-a="set">Settings</button>
-            <button class="btn" data-a="how">Controls</button>
+            <button class="btn" data-a="net">${tr('ui.title.playOnline')}</button>
+            <button class="btn" data-a="set">${tr('ui.title.settings')}</button>
+            <button class="btn" data-a="how">${tr('ui.title.controls')}</button>
+            ${
+              matchMedia('(pointer: coarse)').matches && /off|icon/.test(screenWay())
+                ? `<button class="btn" data-a="full">${tr('ui.screen.full')}</button>`
+                : ''
+            }
           </nav>
           ${
             G.save.runs
               ? markup`
                 <small>
-                  ${G.save.runs} descent${G.save.runs > 1 ? 's' : ''}, ${G.save.wins} dawn${G.save.wins === 1 ? '' : 's'}
+                  ${tr('ui.title.descents', { n: G.save.runs })}, ${tr('ui.title.dawns', { n: G.save.wins })}
                 </small>
               `
-              : '<small>Best with headphones. Keyboard and mouse, gamepad or touch.</small>'
+              : `<small>${tr('ui.title.bestWithHeadphonesKeyboard')}</small>`
           }
         </div>
       `,
@@ -933,21 +958,52 @@ export const ui = (G.ui = {
           this.hubEnter();
         },
 
-        net: () => this.online(),
+        net: () => this.online('room'),
+        me: () => this.online('me'),
         set: () => this.settings(),
         how: () => this.controls(),
+        full: () => this.fullScreen(),
       },
       { close: false, cls: 'titlem' },
+    );
+  },
+
+  /** hides the browser's bars, or says how to where a page may not */
+  fullScreen() {
+    if (screenWay() !== 'icon') {
+      toggleScreen();
+      return;
+    }
+    this.open(
+      markup`
+        <div class="panel mid">
+          <header><h2>${tr('ui.screen.full')}</h2></header>
+          <div class="body scroll">
+            <p>${tr('ui.screen.why')}</p>
+            <ol class="ways">
+              <li>${tr('ui.screen.share')}</li>
+              <li>${tr('ui.screen.add')}</li>
+              <li>${tr('ui.screen.open')}</li>
+            </ol>
+            <p>${tr('ui.screen.save')}</p>
+          </div>
+          <footer><button class="btn sm" data-a="close">${tr('ui.controls.close')}</button></footer>
+        </div>
+      `,
     );
   },
 
   hubEnter() {
     R.zoomT = 1.1;
     this.realmCard(
-      'The Lamphouse',
+      tr('ui.hubEnter.theLamphouse'),
       G.save.runs
-        ? pick(['The lamp is still warm', 'The kettle remembers you', 'Somewhere below, a bell'])
-        : 'The Descent is in the Lamp Court. Look around first, if you like',
+        ? pick([
+            tr('ui.hubEnter.theLampIsStill'),
+            tr('ui.hubEnter.theKettleRemembersYou'),
+            tr('ui.hubEnter.somewhereBelowABell'),
+          ])
+        : tr('ui.hubEnter.theDescentIsIn'),
     );
     if (!G.save.runs) this.hint('hub');
   },
@@ -956,10 +1012,10 @@ export const ui = (G.ui = {
     this.open(
       markup`
         <div class="panel">
-          <header><h2>Controls</h2></header>
+          <header><h2>${tr('ui.title.controls')}</h2></header>
           <div class="body scroll">
             <table class="ctl keys">
-              <thead><tr><th></th><th>Keyboard</th><th>Gamepad</th></tr></thead>
+              <thead><tr><th></th><th>${tr('ui.controls.keyboard')}</th><th>${tr('ui.controls.gamepad')}</th></tr></thead>
               <tbody>
                 ${CTRL.map(
                   (c) => `<tr><td>${img(c[0])}${c[1]}</td><td><kbd>${c[2]}</kbd></td><td><kbd>${c[3]}</kbd></td></tr>`,
@@ -969,13 +1025,13 @@ export const ui = (G.ui = {
             <div class="tips">
               <p>
                 ${img('omega')}
-                <span><b>Hold</b> Attack, Special or Cast for its Ω form. It spends Lumen, the blue bar.</span>
+                <span>${tr('ui.controls.holdAttackSpecialOr')}</span>
               </p>
-              <p>${img('thief')}<span>Striking from <b>behind</b> deals 20% more.</span></p>
-              <p>${img('dash')}<span>You can <b>Dash through</b> rings and shots.</span></p>
+              <p>${img('thief')}<span>${tr('ui.controls.strikingFromBehindDeals')}</span></p>
+              <p>${img('dash')}<span>${tr('ui.controls.youCanDashThrough')}</span></p>
             </div>
           </div>
-          <footer><button class="btn sm" data-a="close">Close</button></footer>
+          <footer><button class="btn sm" data-a="close">${tr('ui.controls.close')}</button></footer>
         </div>
       `,
     );
@@ -993,7 +1049,7 @@ export const ui = (G.ui = {
             <li style="--c:${RCOL[b.rar]}">
               ${img(d.slot || d.star || 'dust', css(S.hex))}
               <span>
-                <b>${d.name}</b> <em>${RAR[b.rar]}${b.lvl > 1 ? ` · level ${b.lvl}` : ''}</em>
+                <b>${d.name}</b> <em>${RAR[b.rar]}${b.lvl > 1 ? ` ${tr('ui.boonCard.level', { lvl: b.lvl })}` : ''}</em>
                 <span class="d">${boonText(b)}</span>
               </span>
             </li>
@@ -1008,7 +1064,7 @@ export const ui = (G.ui = {
             markup`
               <li style="--c:#ff9a5a">
                 ${img(t.icon, '#ff9a5a')}
-                <span><b>${t.name}</b> <em>Technique</em><span class="d">${t.d}</span></span>
+                <span>${tr('ui.pause.technique', { name: t.name })}<span class="d">${t.d}</span></span>
               </li>
             `,
         )
@@ -1041,14 +1097,12 @@ export const ui = (G.ui = {
       markup`
         <div class="panel wide">
           <header class="row">
-            <h2>${r ? 'The lantern gutters' : 'The Lamphouse'}</h2>
+            <h2>${r ? tr('ui.pause.theLanternGutters') : tr('ui.hubEnter.theLamphouse')}</h2>
             ${
               r
                 ? markup`
                   <p>
-                    ${time(G.runStats.time)} · ${
-                      r.rush ? `floor ${r.floor}${r.rush.n > 9 ? '' : ` of ${r.rush.n}`}` : `chamber ${r.depth} of 24`
-                    } · Wick ${r.lvl} · <b style="color:${css(DIFF[r.diff].c)}">${DIFF[r.diff].name}</b>
+                    ${tr('ui.pause.wick', { time: time(G.runStats.time), what: r.rush ? (r.rush.n > 9 ? tr('ui.pause.floor', { floor: r.floor }) : tr('ui.pause.floorOf', { floor: r.floor, n: r.rush.n })) : tr('ui.pause.chamberOf24', { depth: r.depth }), lvl: r.lvl })} <b style="color:${css(DIFF[r.diff].c)}">${DIFF[r.diff].name}</b>
                   </p>
                 `
                 : purse()
@@ -1056,28 +1110,26 @@ export const ui = (G.ui = {
           </header>
           <div class="cols">
             <nav class="menu">
-              <button class="btn" data-a="close" autofocus>${img('play')}Resume</button>
-              <button class="btn" data-a="net">${img('moth')}Online</button>
-              <button class="btn" data-a="set">${img('settings')}Settings</button>
-              <button class="btn" data-a="how">${img('controls')}Controls</button>
+              <button class="btn" data-a="close" autofocus>${img('play')}${tr('ui.pause.resume')}</button>
+              <button class="btn" data-a="net">${img('twins')}${G.net.on ? tr('ui.pause.yourRoom') : tr('ui.title.playOnline')}</button>
+              <button class="btn" data-a="set">${img('settings')}${tr('ui.title.settings')}</button>
+              <button class="btn" data-a="how">${img('controls')}${tr('ui.title.controls')}</button>
               ${
                 r && r.state !== 'won' && G.save.run && !G.net.live
-                  ? `<button class="btn" data-a="leave">${img('gate')}Save and leave</button>`
+                  ? `<button class="btn" data-a="leave">${img('gate')}${tr('ui.pause.saveAndLeave')}</button>`
                   : ''
               }
               ${
                 r
-                  ? `<button class="btn warn" data-a="quit">${img('quit')}Abandon ${r.rush ? 'climb' : 'run'}</button>`
-                  : `<button class="btn" data-a="err">${img('quest')}Errands and map</button>`
+                  ? `<button class="btn warn" data-a="quit">${img('quit')}${r.rush ? tr('ui.pause.abandonClimb') : tr('ui.pause.abandonRun')}</button>`
+                  : `<button class="btn" data-a="err">${img('quest')}${tr('ui.pause.errandsAndMap')}</button>`
               }
-              ${G.net.shared ? '<p class="d note">Your friends play on while this is open.</p>' : ''}
+              ${G.net.shared ? `<p class="d note">${tr('ui.pause.yourFriendsPlayOn')}</p>` : ''}
               ${
                 r && G.save.run && !G.net.live
                   ? markup`
                     <p class="d note">
-                      Saved at the start of this ${
-                        r.rush ? (r.type === 'boss' ? 'floor' : 'landing') : 'chamber'
-                      }. You can leave and come back to it.
+                      ${tr(`ui.pause.savedAt.${r.rush ? (r.type === 'boss' ? 'floor' : 'landing') : 'chamber'}`)}
                     </p>
                   `
                   : ''
@@ -1094,12 +1146,12 @@ export const ui = (G.ui = {
               </div>
               <div class="nums you">
                 ${[
-                  ['heart', p.maxHp, 'Life'],
-                  ['shield', Math.round(clamp(p.st.armor, 0, 0.6) * 100) + '%', 'Defense'],
-                  ['cloak', Math.round(p.st.dodge * 100) + '%', 'Dodge'],
-                  ['lumen', p.maxLumen, 'Lumen'],
-                  ['speed', (p.hero.base.speed * (1 + p.st.speed)).toFixed(1), 'Speed'],
-                  ['eye', Math.round(p.st.crit * 100) + '%', 'Critical'],
+                  ['heart', p.maxHp, tr('ui.pause.life')],
+                  ['shield', Math.round(clamp(p.st.armor, 0, 0.6) * 100) + '%', tr('ui.pause.defense')],
+                  ['cloak', Math.round(p.st.dodge * 100) + '%', tr('ui.pause.dodge')],
+                  ['lumen', p.maxLumen, tr('ui.pause.lumen')],
+                  ['speed', (p.hero.base.speed * (1 + p.st.speed)).toFixed(1), tr('ui.pause.speed')],
+                  ['eye', Math.round(p.st.crit * 100) + '%', tr('ui.pause.critical')],
                 ]
                   .map(([i, v, n]) => `<span>${img(i)}<b>${v}</b>${n}</span>`)
                   .join('')}
@@ -1116,7 +1168,7 @@ export const ui = (G.ui = {
                             <span class="${b ? 'on' : ''}" style="--c:${S ? css(S.hex) : '#6b5a4c'}">
                               <i class="medal">${img(k)}${S ? `<i class="bdg">${img(S.id)}</i>` : ''}</i>
                               <b>${SLOTS[k]}</b>
-                              <small>${b ? BOONS[b.id].name : 'No Kindling'}</small>
+                              <small>${b ? BOONS[b.id].name : tr('ui.pause.noKindling')}</small>
                             </span>
                           `;
                         })
@@ -1130,11 +1182,7 @@ export const ui = (G.ui = {
                   ? `<ul class="build">${bl}</ul>`
                   : markup`
                     <p class="d">
-                      ${
-                        r
-                          ? 'No Kindlings yet. Clear this chamber for your first.'
-                          : 'Kindlings you gather on a run are listed here.'
-                      }
+                      ${r ? tr('ui.pause.noKindlingsYetClear') : tr('ui.pause.kindlingsYouGatherOn')}
                     </p>
                   `
               }
@@ -1145,7 +1193,7 @@ export const ui = (G.ui = {
       {
         set: () => this.settings(),
         how: () => this.controls(),
-        net: () => this.online(),
+        net: () => this.online('room'),
 
         err: () => {
           this.close();
@@ -1160,7 +1208,7 @@ export const ui = (G.ui = {
         quit: (v, b) => {
           if (!b.dataset.sure) {
             b.dataset.sure = 1;
-            b.textContent = 'Really abandon?';
+            b.textContent = tr('ui.pause.reallyAbandon');
             return;
           }
           this.close(true);
@@ -1190,50 +1238,75 @@ export const ui = (G.ui = {
     const view = () =>
       markup`
         <div class="panel">
-          <header><h2>Settings</h2></header>
+          <header><h2>${tr('ui.title.settings')}</h2></header>
           <div class="body scroll sets">
-            ${sl('master', 'Master volume')}${sl('music', 'Music')}${sl('sfx', 'Effects')}${sl('shake', 'Screen shake')}${
-              input.touch ? sl('pads', 'Touch buttons') : ''
-            }
+            ${sl('master', tr('ui.settings.masterVolume'))}${sl('music', tr('ui.settings.music'))}${sl('sfx', tr('ui.settings.effects'))}${sl('voice', tr('ui.settings.friendsVoices'))}${sl('shake', tr('ui.settings.screenShake'))}${input.touch ? sl('pads', tr('ui.settings.touchButtons')) : ''}
             <div class="set">
-              <span>Quality</span>
+              <span>${tr('ui.settings.quality')}</span>
               <span class="seg">
                 ${['auto', 'low', 'medium', 'high']
                   .map(
                     (q) =>
                       markup`
                         <button data-a="q" data-v="${q}" class="${S.quality === q ? 'on' : ''}">
-                          ${q[0].toUpperCase() + q.slice(1)}
+                          ${tr(`ui.settings.qualities.${q}`)}
                         </button>
                       `,
                   )
                   .join('')}
               </span>
             </div>
-            ${tg('reduced', 'Reduced motion', 'No shake, flashes or freeze frames')}${tg(
+            ${
+              Object.keys(LANGS).length > 1
+                ? markup`
+                  <div class="set">
+                    <span>${tr('ui.settings.language')}</span>
+                    <span class="seg">
+                      ${Object.entries(LANGS)
+                        .map(
+                          ([k, n]) =>
+                            `<button data-a="l" data-v="${k}" class="${k === lang ? 'on' : ''}">${n}</button>`,
+                        )
+                        .join('')}
+                    </span>
+                  </div>
+                `
+                : ''
+            }
+            ${
+              screenWay()
+                ? markup`
+                  <button class="set tog ${screenWay() === 'on' ? 'on' : ''}" data-a="full" role="switch" aria-checked="${screenWay() === 'on'}">
+                    <span>${tr('ui.screen.full')}<small>${tr('ui.screen.hides')}</small></span>
+                    <i></i>
+                  </button>
+                `
+                : ''
+            }
+            ${tg('reduced', tr('ui.settings.reducedMotion'), tr('ui.settings.noShakeFlashesOr'))}${tg(
               'holdOmega',
-              'Hold to charge Ω',
-              'Holding a button charges its Ω form',
-            )}${tg('aimAssist', 'Aim assist', 'Nudges attacks toward close foes')}${tg(
+              tr('ui.settings.holdToCharge'),
+              tr('ui.settings.holdingAButtonCharges'),
+            )}${tg('aimAssist', tr('ui.settings.aimAssist'), tr('ui.settings.nudgesAttacksTowardClose'))}${tg(
               'pixelfx',
-              'Pixel effects',
-              'Pixel-art bursts on hits and blasts',
-            )}${tg('numbers', 'Damage numbers', 'Show damage dealt')}${tg(
+              tr('ui.settings.pixelEffects'),
+              tr('ui.settings.pixelArtBurstsOn'),
+            )}${tg('numbers', tr('ui.settings.damageNumbers'), tr('ui.settings.showDamageDealt'))}${tg(
               'fps',
-              'Frame rate',
-              'Show FPS and draw calls',
+              tr('ui.settings.frameRate'),
+              tr('ui.settings.showFpsAndDraw'),
             )}
             ${
               G.mode !== 'run'
                 ? markup`
                   <div class="set">
                     <span>
-                      Your save
-                      <small>It lives in this browser. Keep a copy, or carry it to another one</small>
+                      ${tr('ui.settings.yourSave')}
+                      <small>${tr('ui.settings.itLivesInThis')}</small>
                     </span>
                     <span class="seg">
-                      <button data-a="out">Save to a file</button>
-                      <button data-a="in">Load a file</button>
+                      <button data-a="out">${tr('ui.settings.saveToAFile')}</button>
+                      <button data-a="in">${tr('ui.settings.loadAFile')}</button>
                     </span>
                   </div>
                 `
@@ -1241,8 +1314,8 @@ export const ui = (G.ui = {
             }
           </div>
           <footer>
-            ${G.mode !== 'run' ? '<button class="btn sm warn" data-a="wipe">Erase save</button>' : ''}
-            <button class="btn sm" data-a="close">Done</button>
+            ${G.mode !== 'run' ? `<button class="btn sm warn" data-a="wipe">${tr('ui.settings.eraseSave')}</button>` : ''}
+            <button class="btn sm" data-a="close">${tr('ui.settings.done')}</button>
           </footer>
         </div>
       `;
@@ -1262,6 +1335,9 @@ export const ui = (G.ui = {
           this.redraw(view());
         },
 
+        l: speakLanguage,
+        full: () => this.fullScreen(),
+
         out: () => {
           const a = document.createElement('a');
           a.href = URL.createObjectURL(new Blob([pack()], { type: 'application/json' }));
@@ -1273,7 +1349,7 @@ export const ui = (G.ui = {
         in: (v, b) => {
           if (!b.dataset.sure) {
             b.dataset.sure = 1;
-            b.textContent = 'Replace this save?';
+            b.textContent = tr('ui.settings.replaceThisSave');
             return;
           }
           const f = document.createElement('input');
@@ -1282,7 +1358,7 @@ export const ui = (G.ui = {
           f.onchange = async () => {
             const ok = f.files[0]?.size < 2e6 && unpack(await f.files[0].text());
             if (!ok) {
-              b.textContent = 'Not a Lampwright save';
+              b.textContent = tr('ui.settings.notALampwrightSave');
               delete b.dataset.sure;
               return;
             }
@@ -1297,7 +1373,7 @@ export const ui = (G.ui = {
         wipe: (v, b) => {
           if (!b.dataset.sure) {
             b.dataset.sure = 1;
-            b.textContent = 'Erase everything?';
+            b.textContent = tr('ui.settings.eraseEverything');
             return;
           }
           wipe();
@@ -1307,6 +1383,7 @@ export const ui = (G.ui = {
       },
       { onClose: store },
     );
+    this.sets = () => m.e.isConnected && this.redraw(view(), { on: m });
     m.e.addEventListener('input', (e) => {
       const k = e.target.dataset.k;
       if (!k) return;
@@ -1319,26 +1396,26 @@ export const ui = (G.ui = {
   summary(st, then) {
     const s = G.save;
     const rows = [
-      ['clock', st.best ? 'New best time' : 'Time', time(st.time)],
-      ['chamber', 'Chambers', st.rooms],
-      ['skull', 'Foes felled', st.kills],
-      ['might', 'Damage dealt', Math.round(st.dmg).toLocaleString('en-GB')],
-      ['claw', 'Damage taken', Math.round(st.taken)],
-      ['wick', 'Wicks gained', st.lvl || 1],
-      ['ember', 'Longest Blaze', st.streak || 0],
-      ['shield', 'Chambers unhurt', st.flawless || 0],
-      ['gold', 'Glints found', st.gold],
+      ['clock', st.best ? tr('ui.summary.newBestTime') : tr('ui.summary.time'), time(st.time)],
+      ['chamber', tr('ui.summary.chambers'), st.rooms],
+      ['skull', tr('ui.summary.foesFelled'), st.kills],
+      ['might', tr('ui.summary.damageDealt'), num(Math.round(st.dmg))],
+      ['claw', tr('ui.summary.damageTaken'), Math.round(st.taken)],
+      ['wick', tr('ui.summary.wicksGained'), st.lvl || 1],
+      ['ember', tr('ui.summary.longestBlaze'), st.streak || 0],
+      ['shield', tr('ui.summary.chambersUnhurt'), st.flawless || 0],
+      ['gold', tr('ui.summary.glintsFound'), st.gold],
     ];
     this.open(
       markup`
         <div class="panel end ${st.won ? 'won' : ''}">
           <header>
-            <h1>${st.won ? 'Dawn' : 'The lantern goes out'}</h1>
+            <h1>${st.won ? tr('ui.summary.dawn') : tr('ui.summary.theLanternGoesOut')}</h1>
             <p>
               ${
                 st.won
-                  ? 'You carry the Sun up twenty-four flights of dark, and set it back where it belongs. It will not stay. It never does. But look.'
-                  : `You fell in ${st.realm}, chamber ${st.room}${st.by ? `, to ${/^(The|Vesper|Groth|Hesk|Ossuar|Vharok|Cinder|Rime|Ormgrath|Ygrith|Orrhal)/.test(st.by) ? st.by.replace('The ', 'the ') : `${/^[AEIOU]/.test(st.by) ? 'an' : 'a'} ${st.by}`}` : ''}. ${pick(['Someone relights the lamp. It is you.', 'The tide carries you home, as it always has.', 'The stars saw. They will remember.'])}`
+                  ? tr('ui.summary.youCarryTheSun')
+                  : `${st.by ? tr('ui.summary.youFellTo', { realm: st.realm, room: st.room, by: someone(st.by) }) : tr('ui.summary.youFellInChamber', { realm: st.realm, room: st.room })} ${pick([tr('ui.summary.someoneRelightsTheLamp'), tr('ui.summary.theTideCarriesYou'), tr('ui.summary.theStarsSawThey')])}`
               }
             </p>
             <p class="night" style="color:${css(DIFF[st.diff || 'med'].c)}">${DIFF[st.diff || 'med'].name}</p>
@@ -1347,11 +1424,11 @@ export const ui = (G.ui = {
             ${rows.map((r) => `<div>${img(r[0])}<b>${r[2]}</b><span>${r[1]}</span></div>`).join('')}
           </div>
           <div class="gain">
-            <span>${img('ash', '#cbbbe0')}<b>+${st.ash}</b> Ash</span>
-            <span>${img('shard', '#8affe0')}<b>+${st.shards}</b> Starshard${st.shards === 1 ? '' : 's'}</span>
+            <span>${img('ash', '#cbbbe0')}${tr('ui.summary.ash', { ash: st.ash })}</span>
+            <span>${img('shard', '#8affe0')}${tr('ui.summary.starshard', { n: st.shards })}</span>
           </div>
           <footer>
-            <button class="btn big" data-a="ok" autofocus>${st.won ? 'Go home' : 'Wake in the Lamphouse'}</button>
+            <button class="btn big" data-a="ok" autofocus>${st.won ? tr('ui.summary.goHome') : tr('ui.summary.wakeInTheLamphouse')}</button>
           </footer>
         </div>
       `,
@@ -1470,15 +1547,15 @@ export const ui = (G.ui = {
 
   levelUp(l) {
     this.show('#fx .lvl', 1700, (e) => {
-      e.innerHTML = `<b>Wick ${l}</b><small>A Spark waits at the end of this chamber</small>`;
+      e.innerHTML = `<b>${tr('ui.levelUp.wick', { l })}</b><small>${tr('ui.levelUp.aSparkWaitsAt')}</small>`;
     });
   },
 
   grade(g) {
     this.show('#fx .tag', 2300, (e) => {
       e.innerHTML = g.length
-        ? `Chamber quiet<span class="gr">${g.map((q) => `<i>${q}</i>`).join('')}</span>`
-        : 'Chamber quiet';
+        ? `${tr('ui.grade.chamberQuiet')}<span class="gr">${g.map((q) => `<i>${q}</i>`).join('')}</span>`
+        : tr('ui.grade.chamberQuiet');
     });
   },
 
@@ -1488,16 +1565,16 @@ export const ui = (G.ui = {
     const l =
       k === 'hub'
         ? [
-            ['W A S D', 'Move'],
-            ['E', 'Use what you stand beside'],
-            ['Click', 'Swing at the straw partners'],
+            ['W A S D', tr('ui.hint.move')],
+            ['E', tr('ui.hint.useWhatYouStand')],
+            [tr('ui.hint.click'), tr('ui.hint.swingAtTheStraw')],
           ]
         : [
-            ['Left click', 'Attack'],
-            ['Right click', 'Special'],
-            ['Space', 'Dash through danger'],
-            ['Q', 'Cast your lantern'],
-            ['Hold', 'Any of them for its Ω form'],
+            [tr('ui.hint.leftClick'), tr('ui.hint.attack')],
+            [tr('ui.hint.rightClick'), tr('ui.hint.special')],
+            [tr('ui.hint.space'), tr('ui.hint.dashThroughDanger')],
+            ['Q', tr('ui.hint.castYourLantern')],
+            [tr('ui.hint.hold'), tr('ui.hint.anyOfThemFor')],
           ];
     h.innerHTML = l.map((q) => `<div><kbd>${q[0]}</kbd>${q[1]}</div>`).join('');
     this.show('#fx .hints', 13000);
@@ -1611,7 +1688,7 @@ export const ui = (G.ui = {
       H.depth.classList.toggle('climb', !!r?.rush);
       H.place.innerHTML = r
         ? markup`
-          ${r.rush && r.floor ? `Floor ${r.floor}. ` : ''}${G.arena.theme?.name || ''}
+          ${r.rush && r.floor ? `${tr('ui.tick.floor', { floor: r.floor })} ` : ''}${G.arena.theme?.name || ''}
           <i style="color:${css(DIFF[r.diff].c)}">${DIFF[r.diff].name}</i>
           ${
             r.omenD
@@ -1641,9 +1718,7 @@ export const ui = (G.ui = {
               { length: 8 },
               (_, i) =>
                 markup`
-                  <i class="${
-                    i + 1 < r.room ? 'd' : i + 1 === r.room ? 'n' : ''
-                  } ${i === 7 ? 'b' : ''} ${WAY[i] ? 'w' : ''}">
+                  <i class="${i + 1 < r.room ? 'd' : i + 1 === r.room ? 'n' : ''} ${i === 7 ? 'b' : ''} ${WAY[i] ? 'w' : ''}">
                     ${WAY[i] ? img(WAY[i]) : ''}
                   </i>
                 `,
@@ -1672,14 +1747,14 @@ export const ui = (G.ui = {
       document.body.classList.toggle('canuse', !!v);
       if (v) {
         H.pB.textContent = it.label;
-        H.pS.textContent = (it.cost ? `${it.cost} Glints. ` : '') + (it.sub || '');
+        H.pS.textContent = (it.cost ? `${tr('ui.tick.glints', { cost: it.cost })} ` : '') + (it.sub || '');
         if (it.omen) {
           H.pS.append(
             el(
               markup`
                 <span class="omen" style="color:${css(it.omen.c)}">
                   ${img(it.omen.icon, css(it.omen.c))}
-                  <b>Omen: ${it.omen.name}.</b> ${it.omen.d}
+                  <b>${tr('ui.tick.omen', { name: it.omen.name })}</b> ${it.omen.d}
                 </span>
               `,
             ),
@@ -1698,8 +1773,8 @@ export const ui = (G.ui = {
         H.blaze.hidden = !v;
         if (v) {
           H.blB.textContent = r.streak;
-          H.blN.textContent = TIER[t].name || 'Blaze';
-          H.blG.textContent = `Glints ×${goldMul(r).toFixed(1)}`;
+          H.blN.textContent = TIER[t].name || tr('ui.tick.blaze');
+          H.blG.textContent = tr('ui.tick.glints2', { goldMul: goldMul(r).toFixed(1) });
           H.blaze.dataset.t = t;
           this.pop(H.blB);
         }
@@ -1771,7 +1846,9 @@ export const ui = (G.ui = {
       this.ft = 20;
       set(
         'fps',
-        G.settings.fps ? `${Math.round(R.fps)} fps · ${G.calls || 0} draws · ${Math.round(R.scale * 100)}%` : '',
+        G.settings.fps
+          ? tr('ui.tick.fpsDraws', { fps: Math.round(R.fps), calls: G.calls || 0, scale: Math.round(R.scale * 100) })
+          : '',
         (v) => {
           H.fps.textContent = v;
         },
@@ -1799,9 +1876,7 @@ export const ui = (G.ui = {
                   i.ware
                     ? `${img('gold')}<b class="${i.poor ? 'poor' : ''}">${i.cost}</b>`
                     : markup`
-                      ${img(i.def ? (i.boss ? 'boss' : 'skull') : i.mark)}${
-                        i.own || i.def ? '' : `<b>${i.label.replace('The ', '')}</b>`
-                      }${i.warn ? img(i.warn, '#ff8a6a', 'wn') : ''}
+                      ${img(i.def ? (i.boss ? 'boss' : 'skull') : i.mark)}${i.own || i.def ? '' : `<b>${short(i.label)}</b>`}${i.warn ? img(i.warn, '#ff8a6a', 'wn') : ''}
                       <i></i>
                     `
                 }
@@ -1903,7 +1978,7 @@ export const ui = (G.ui = {
         const ok = n >= q.n;
         return markup`
           <span class="${ok ? 'ready' : ''} ${old[k] !== undefined && old[k] !== n ? 'tick' : ''}">
-            ${img(ok ? 'ready' : 'quest')}${ok ? `Tell ${G.castName(q.who)}` : q.goal}
+            ${img(ok ? 'ready' : 'quest')}${ok ? tr('ui.promises.tell', { castName: G.castName(q.who) }) : q.goal}
             <b>${ok ? '' : `${n}/${q.n}`}</b>
           </span>
         `;

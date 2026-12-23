@@ -32,6 +32,7 @@ import {
   spawnFoe,
   v3,
 } from './foekit.js';
+import { tr } from '../lang/index.js';
 
 export const D = (id, o) => {
   DEF[id] = Object.assign({ mass: 1, r: 0.5, h: 1.7, cost: 1, soul: 0xffa050 }, o);
@@ -77,8 +78,8 @@ export function lob(e, x, z, o) {
 // ================================================================ SUNKEN WOOD
 D('husk', {
   rank: 1,
-  note: 'Two swipes, then a breath. Take the breath.',
-  name: 'Husk',
+  note: tr('foes.husk.note'),
+  name: tr('foes.husk.name'),
   realm: 'wood',
   hp: 92,
   dmg: 9,
@@ -122,8 +123,8 @@ D('husk', {
 D('sporecap', {
   rank: 1,
   from: 1,
-  note: 'Lobs spores where you are going.',
-  name: 'Sporecap',
+  note: tr('foes.sporecap.note'),
+  name: tr('foes.sporecap.name'),
   realm: 'wood',
   hp: 72,
   dmg: 10,
@@ -180,8 +181,8 @@ D('wisp', {
   rank: 2,
   from: 2,
   fly: true,
-  note: 'Lines up, then crosses the room.',
-  name: 'Skull Wisp',
+  note: tr('foes.wisp.note'),
+  name: tr('foes.wisp.name'),
   realm: 'wood',
   hp: 60,
   dmg: 8,
@@ -231,8 +232,8 @@ D('wisp', {
 });
 D('thornling', {
   rank: 1,
-  note: 'Runs at you and bursts. Let it catch its friends.',
-  name: 'Thornling',
+  note: tr('foes.thornling.note'),
+  name: tr('foes.thornling.name'),
   realm: 'wood',
   hp: 36,
   dmg: 12,
@@ -285,8 +286,8 @@ D('thornling', {
 });
 D('brute', {
   rank: 3,
-  note: 'The slam sends a ring. Dash through it.',
-  name: 'Rootbound Brute',
+  note: tr('foes.brute.note'),
+  name: tr('foes.brute.name'),
   realm: 'wood',
   hp: 250,
   dmg: 17,
@@ -342,8 +343,8 @@ D('moth', {
   rank: 2,
   from: 3,
   fly: true,
-  note: 'Shields the others. Fell it first.',
-  name: 'Veil Moth',
+  note: tr('foes.moth.note'),
+  name: tr('foes.moth.name'),
   realm: 'wood',
   hp: 85,
   dmg: 7,
@@ -409,8 +410,8 @@ D('moth', {
 // ================================================================ BRASS NECROPOLIS
 D('sentinel', {
   rank: 2,
-  note: 'Its shield faces you. Be somewhere else.',
-  name: 'Brass Sentinel',
+  note: tr('foes.sentinel.note'),
+  name: tr('foes.sentinel.name'),
   realm: 'brass',
   hp: 170,
   dmg: 13,
@@ -460,8 +461,8 @@ D('sentinel', {
 });
 D('bombard', {
   rank: 2,
-  note: 'Three shots along the red line.',
-  name: 'Bombard',
+  note: tr('foes.bombard.note'),
+  name: tr('foes.bombard.name'),
   realm: 'brass',
   hp: 140,
   dmg: 12,
@@ -515,8 +516,8 @@ D('bombard', {
 D('hound', {
   rank: 1,
   from: 2,
-  note: 'Charges into walls. Let it.',
-  name: 'Sawhound',
+  note: tr('foes.hound.note'),
+  name: tr('foes.hound.name'),
   realm: 'brass',
   hp: 110,
   dmg: 12,
@@ -588,8 +589,8 @@ D('hound', {
 D('priest', {
   rank: 3,
   fly: true,
-  note: 'Winds up cogwheels and rings the hour.',
-  name: 'Hour Priest',
+  note: tr('foes.priest.note'),
+  name: tr('foes.priest.name'),
   realm: 'brass',
   hp: 120,
   dmg: 11,
@@ -657,8 +658,8 @@ D('priest', {
 D('duelist', {
   rank: 2,
   from: 3,
-  note: 'Appears behind you. Three thrusts, the last one long.',
-  name: 'Glass Duelist',
+  note: tr('foes.duelist.note'),
+  name: tr('foes.duelist.name'),
   realm: 'brass',
   hp: 130,
   dmg: 12,
@@ -714,8 +715,8 @@ D('duelist', {
 });
 D('cogwheel', {
   rank: 1,
-  note: 'Bounces. Count the walls.',
-  name: 'Cogwheel',
+  note: tr('foes.cogwheel.note'),
+  name: tr('foes.cogwheel.name'),
   realm: 'brass',
   hp: 60,
   dmg: 10,
@@ -780,8 +781,8 @@ D('cogwheel', {
 // ================================================================ TIDAL ABYSS
 D('knight', {
   rank: 3,
-  note: 'Spins, or splits the floor in front of it.',
-  name: 'Drowned Knight',
+  note: tr('foes.knight.note'),
+  name: tr('foes.knight.name'),
   realm: 'abyss',
   hp: 260,
   dmg: 18,
@@ -869,8 +870,8 @@ D('knight', {
 D('eelcaster', {
   rank: 1,
   fly: true,
-  note: 'Three sparks that follow you.',
-  name: 'Eelcaster',
+  note: tr('foes.eelcaster.note'),
+  name: tr('foes.eelcaster.name'),
   realm: 'abyss',
   hp: 130,
   dmg: 12,
@@ -929,8 +930,8 @@ D('eelcaster', {
 D('jelly', {
   rank: 1,
   fly: true,
-  note: 'Drifts close and shocks the ring around it.',
-  name: 'Lantern Jelly',
+  note: tr('foes.jelly.note'),
+  name: tr('foes.jelly.name'),
   realm: 'abyss',
   hp: 105,
   dmg: 11,
@@ -984,8 +985,8 @@ D('jelly', {
 });
 D('harpooner', {
   rank: 2,
-  note: 'The hook drags you to it.',
-  name: 'Harpooner',
+  note: tr('foes.harpooner.note'),
+  name: tr('foes.harpooner.name'),
   realm: 'abyss',
   hp: 140,
   dmg: 13,
@@ -1060,8 +1061,8 @@ D('harpooner', {
 D('watcher', {
   rank: 3,
   fly: true,
-  note: 'Sweeps a beam. Go the other way.',
-  name: 'Deep Watcher',
+  note: tr('foes.watcher.note'),
+  name: tr('foes.watcher.name'),
   realm: 'abyss',
   hp: 150,
   dmg: 14,
@@ -1132,8 +1133,8 @@ D('watcher', {
 D('crab', {
   rank: 2,
   from: 2,
-  note: 'Digs in here, comes up there.',
-  name: 'Reef Crab',
+  note: tr('foes.crab.note'),
+  name: tr('foes.crab.name'),
   realm: 'abyss',
   hp: 160,
   dmg: 14,

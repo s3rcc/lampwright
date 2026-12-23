@@ -339,7 +339,14 @@ Bosses gain more than others because four heroes can all strike one body, and th
 
 What was taken from where: striking a fallen friend to raise them, and each fall costing more until a rest, from Nightreign; standing beside them, and safety after getting up, from Soul Knight.
 
-**Chat and voice** go straight between the players and are stored nowhere. Voices are at full strength within 5 metres and gone at 22.
+**Chat and voice** go straight between the players and are stored nowhere. Voices are at full strength within 16 metres, fade until 70 and never fall below half, so friends are always heard. They are lifted and held to one level, the music steps back while somebody speaks, and "Friends' voices" in the settings sets how loud they are (`src/ui/online/voice.js`).
+
+**The Online window** (`src/ui/online/panel.js`) follows four rules:
+
+- Whatever takes time shows it on the button that started it, and the rest waits. Joining can be cancelled.
+- A window is never built again to show a change: `src/ui/patch.js` alters only what differs, so nothing jumps, and what was typed stays.
+- What cannot be done now is switched off and says why, with the way out beside it: in a run, "Save and leave the run".
+- A message stands beside what it is about. Reasons travel as codes (`src/net/fault.js`) and become words in `src/lang/<language>/online.json`.
 
 **What the server does** (`supabase/schema.sql`): accounts, one save for each player, best results, and helping players find each other by code. It never sees a fight, a chat line or a voice. Tables are closed; everything goes through a few functions that check and limit what they are given.
 
@@ -534,6 +541,7 @@ render them again.
 
 ```
 src/core    state, utils, input, audio (mixer, music director), save (and where it is kept)
+src/lang    every text the player reads, one folder for each language, and tr() that looks them up
 src/audio   the list of tracks and effect takes (the sound itself is in public/audio)
 src/render  renderer + post, materials, geometry builder, rig, effects
 src/models  player, enemies, bosses, props
@@ -550,7 +558,7 @@ tools       ui-forge.js draws the interface art; `npm run bake:ui` writes src/as
 
 ## 12. Not in this version
 
-Voice acting, localisation, matchmaking with strangers, passing a run to another host, branching dialogue.
+Voice acting, languages other than English (the texts are ready for them: `src/lang`), matchmaking with strangers, passing a run to another host, branching dialogue.
 
 ---
 

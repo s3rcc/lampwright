@@ -2,6 +2,8 @@
 // find one another; after that nothing passes through a server.
 // Each pair has two lanes: 'r' (every message, in order) and 'u' (newest wins, may be lost), and one voice line.
 import { client, cloud } from './cloud.js';
+import { Fault } from './fault.js';
+import { tr } from '../lang/index.js';
 
 export const MAX = 4;
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -20,7 +22,7 @@ export const isCode = (s) => /^[A-HJ-NP-Z2-9]{6}$/.test(s);
 const cleanName = (s) =>
   String(s || '')
     .replace(/[^\p{L}\p{N}_ -]/gu, '')
-    .slice(0, 16) || 'Friend';
+    .slice(0, 16) || tr('online.friend');
 
 const ice = () => {
   const l = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
@@ -65,14 +67,14 @@ async function openChannel(code, hear) {
   const c = sb.channel('room:' + code, { config: { private: true, broadcast: { self: false, ack: false } } });
   c.on('broadcast', { event: 's' }, (m) => hear(m.payload));
   await new Promise((yes, no) => {
-    const t = setTimeout(() => no(new Error('The server did not answer.')), 9000);
+    const t = setTimeout(() => no(new Fault('serverSilent')), 9000);
     c.subscribe((s) => {
       if (s === 'SUBSCRIBED') {
         clearTimeout(t);
         yes();
       } else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') {
         clearTimeout(t);
-        no(new Error('The room could not be opened.'));
+        no(new Fault('roomRefused'));
       }
     });
   });
@@ -116,12 +118,13 @@ function hear(m) {
       const all = Array.isArray(m.all) ? m.all.slice(0, MAX - 2) : [];
       for (const k of all) if (typeof k === 'string' && k.length === 16) wanted.add(k);
       joining.yes();
-      for (const k of [m.from, ...all]) if (wanted.has(k)) call(peer(k, k === m.from ? cleanName(m.name) : 'Friend'));
+      for (const k of [m.from, ...all])
+        if (wanted.has(k)) call(peer(k, k === m.from ? cleanName(m.name) : tr('online.friend')));
     } else if (typeof m.to === 'string') {
       wanted.add(m.to); // the newcomer will call us
     }
   } else if (m.t === 'full' && m.to === link.me) {
-    joining?.no(new Error('That room already has four players.'));
+    joining?.no(new Fault('roomFull'));
   } else if (m.to === link.me && wanted.has(m.from)) {
     if (m.t === 'sdp') sdp(m).catch(() => drop(m.from));
     else if (m.t === 'ice') ice1(m).catch(() => {});
@@ -239,7 +242,7 @@ async function sdp(m) {
 }
 
 async function ice1(m) {
-  const p = link.peers.get(m.from) || peer(m.from, 'Friend');
+  const p = link.peers.get(m.from) || peer(m.from, tr('online.friend'));
   if (p.pc.remoteDescription) await p.pc.addIceCandidate(m.c);
   else if (p.wait.length < 40) p.wait.push(m.c);
 }
@@ -281,20 +284,18 @@ export async function join(code, name) {
   got.catch(() => {});
   let knock = 0;
   let t = 0;
+  const door = openChannel(code, hear);
   try {
-    const c = await openChannel(code, hear);
-    if (joining !== mine) {
-      c.close();
-      await got;
-    }
-    chan = c;
+    // whoever stops joining does not wait for the server
+    chan = await Promise.race([door, got.then(() => door)]);
     const hi = () => chan?.send({ t: 'hi', from: link.me, name: myName });
     hi();
     knock = setInterval(hi, 2000);
-    t = setTimeout(() => mine.no(new Error('No room answers to that code.')), 7000);
+    t = setTimeout(() => mine.no(new Fault('roomNone')), 7000);
     await got;
     link.code = code;
   } catch (e) {
+    door.then((c) => c.close()).catch(() => {});
     if (joining === mine) {
       chan?.close();
       chan = null;
@@ -308,7 +309,7 @@ export async function join(code, name) {
 }
 
 export function leave(reason) {
-  joining?.no(new Error('Left.'));
+  joining?.no(new Fault('left'));
   joining = null;
   if (!chan && !link.on) return;
   const was = link.on;
@@ -365,5 +366,5 @@ function hush() {
   link.mic = null;
 }
 
-export const named = () => cloud.user?.name || 'Lamp';
+export const named = () => cloud.user?.name || tr('online.guestName');
 export { LOCAL };

@@ -1,5 +1,5 @@
 // Runs the production build in the installed Edge or Chrome over the DevTools protocol. No dependencies.
-// node tests/cdp.mjs <scenario> [--url http://localhost:5198/?debug] [--size 1920x1080] [--mobile] [--headed]
+// node tests/cdp.mjs <scenario> [--url http://localhost:5198/?debug] [--size 1920x1080] [--mobile] [--iphone] [--headed]
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -175,6 +175,16 @@ try {
     mobile,
   });
   if (mobile) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  // Safari's name, and no full screen for pages, as on an iPhone. It is still Chrome that draws
+  if (arg('iphone', false)) {
+    await send('Emulation.setUserAgentOverride', {
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
+    });
+    await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: "Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get: () => false })",
+    });
+  }
   await page.goto(url);
   const res = await (await import(pathToFileURL(process.argv[2]).href)).default(page);
   console.log(JSON.stringify(res, null, 1));

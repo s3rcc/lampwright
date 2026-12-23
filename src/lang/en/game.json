@@ -1,0 +1,724 @@
+{
+  "run": {
+    "reward": {
+      "boon": {
+        "name": "Kindling",
+        "d": "A gift from a fallen star"
+      },
+      "temper": {
+        "name": "Technique",
+        "d": "Teach your weapon something new"
+      },
+      "dust": {
+        "name": "Stardust",
+        "d": "Raise a Kindling by one level"
+      },
+      "heart": {
+        "name": "Heartwick",
+        "d": "+25 max life"
+      },
+      "vial": {
+        "name": "Lumen Vial"
+      },
+      "gold": {
+        "name": "Glints",
+        "d": "Coin for the ferry stall"
+      },
+      "ash": {
+        "name": "Ash",
+        "d": "Kept after death"
+      },
+      "shard": {
+        "name": "Starshard",
+        "d": "Kept after death"
+      }
+    },
+    "nameOf": {
+      "kindlingOf": "Kindling of {name}"
+    },
+    "enterRoom": {
+      "somethingLargeIsBreathing": "Something large is breathing",
+      "crownedFoes": "Crowned foes",
+      "omen": "Omen: {name}",
+      "guardian": "Guardian: {name}"
+    },
+    "updateRun": {
+      "guardianOfTheWay": "Guardian of the way"
+    },
+    "give": {
+      "heartwick": "Heartwick",
+      "maxLifeRisesBy": "Max life rises by 25.",
+      "lumenVial": "Lumen Vial",
+      "maxLumenRisesBy": "Max Lumen rises by 20.",
+      "ash": "Ash",
+      "itStaysWithYou": "+{v}. It stays with you after death.",
+      "starshard": "Starshard",
+      "n1ItStaysWith": "+1. It stays with you after death."
+    },
+    "buildDoors": {
+      "aGreatShapeWaiting": "A great shape, waiting",
+      "theFerryStall": "The Ferry Stall",
+      "aWanderer": "A Wanderer",
+      "guardian": "Guardian"
+    },
+    "openDoors": {
+      "crownedFoes": "Crowned foes:",
+      "aStrongerFoeA": "A stronger foe, a better gift",
+      "harderFightBetterOdds": "Harder fight, better odds of a rare gift",
+      "harderFightAnd60": "Harder fight, and 60 more Glints",
+      "noFightingHere": "No fighting here"
+    },
+    "buildShop": {
+      "bright": "Bright",
+      "muchBetterOddsOf": "Much better odds of a rare gift",
+      "warmBroth": "Warm broth",
+      "restore35Life": "Restore 35% life",
+      "bottledSpark": "Bottled Spark",
+      "chooseOneOfThree": "Choose one of three",
+      "newStock": "New stock",
+      "changeWhatStandsOn": "Change what stands on the shelf",
+      "talkAndTrade": "Talk and trade"
+    },
+    "spring": {
+      "lightwell": "Lightwell",
+      "drinkOnceRestore30": "Drink once: restore 30% life"
+    },
+    "events": {
+      "0": {
+        "d": "Your coat. Your lamp, gone cold. Your face, years from now. They hold out what they have left. “Take one. I am not using them.”",
+        "c": {
+          "0": {
+            "name": "Take the oil",
+            "d": "+20 max life and heal 20."
+          },
+          "1": {
+            "name": "Take the coin",
+            "d": "+140 Glints."
+          },
+          "2": {
+            "name": "Light their lantern",
+            "d": "Lose 15 life. Gain 1 Starshard and 20 Ash."
+          }
+        }
+      },
+      "1": {
+        "d": "“I know your name and I think it is a silly one. Let me OUT and I will eat something you do not need.”",
+        "openTheJar": "Open the jar",
+        "yourRisesOneRarity": "Your <b>{name}</b> rises one rarity. Lose 10 max life.",
+        "shakeTheJar": "Shake the jar",
+        "n90GlintsFallOut": "+90 Glints fall out. The moth is furious.",
+        "leaveItBe": "Leave it be",
+        "heal30Life": "Heal 30% life."
+      },
+      "2": {
+        "d": "Selka hands you the telescope. In it there is a warm afternoon, with you in it. “Easy to keep looking,” they say. “That is the trouble.”",
+        "c": {
+          "0": {
+            "name": "Keep looking",
+            "d": "Lose 25% of your current life. Choose an improved Kindling."
+          },
+          "1": {
+            "name": "Look away",
+            "d": "Your Nova fills completely. Heal 15."
+          }
+        }
+      },
+      "3": {
+        "d": "“Fire is still warm. I have got one good blow left in me before I nod off again. What shall it be?”",
+        "c": {
+          "0": {
+            "name": "Lay your weapon down",
+            "d": "Learn a Technique."
+          },
+          "1": {
+            "0": {
+              "name": "Lay your Kindlings down",
+              "d": "Raise one Kindling by a level."
+            }
+          },
+          "2": {
+            "name": "Sleep by the forge",
+            "d": "Heal 40% life."
+          }
+        }
+      }
+    },
+    "buildEvent": {
+      "talk": "Talk"
+    },
+    "taunt": {
+      "hesk": "A lantern in my wood. Run, little light. I like it better when they run.",
+      "vesper": "You are late for the service. Kneel anywhere. The water will find you.",
+      "groth": "Something lit itself. On my back. In MY dark.",
+      "ossuar": "I have carved every name but one. Hold still. How is it spelled?",
+      "vharok": "They fed me coal for a hundred years. You smell of better fires.",
+      "cinder": "You are late. — You are early. — You are, in any case, out of time.",
+      "ormgrath": "They built a ballroom on my back, and danced until the Sun went out. Dance.",
+      "ygrith": "The Mercy went down singing. Two hundred voices. I kept them all.",
+      "orrhal": "You climbed all this way down to ask for it back? I drowned it so it would stop leaving."
+    },
+    "last": {
+      "hesk": "The wood goes quiet",
+      "vesper": "The last hymn ends",
+      "groth": "The hill lies down",
+      "ossuar": "One stone stays blank",
+      "vharok": "The furnace goes cold",
+      "twins": "The clock stops",
+      "ormgrath": "The court is still",
+      "ygrith": "The Mercy is let go",
+      "orrhal": "The tide lets go"
+    },
+    "bossDown": {
+      "vanquished": "Vanquished"
+    },
+    "name": "Straw Sparring Partner"
+  },
+  "rush": {
+    "length": {
+      "short": {
+        "name": "Three Floors",
+        "d": "Three bosses. About ten minutes."
+      },
+      "full": {
+        "name": "All Nine",
+        "d": "Every boss there is, once each."
+      },
+      "endless": {
+        "name": "No Roof",
+        "d": "It keeps going. So do you."
+      }
+    },
+    "gatehall": {
+      "theNinefoldSpire": "The Ninefold Spire",
+      "theDoorShutsBy": "The door shuts by itself",
+      "warmStoneSomethingBreathing": "Warm stone. Something breathing",
+      "takeWhatTheLast": "Take what the last one dropped",
+      "takeAllThreeYou": "Take all three. You will want them. The first floor is awake."
+    },
+    "toFloor": {
+      "somethingLarge": "something large",
+      "floor": "Floor {floor}: {name}",
+      "itIsWaiting": "It is waiting",
+      "youHaveNotMet": "You have not met this one"
+    },
+    "cresset": {
+      "talk": "Talk"
+    },
+    "landing": {
+      "takeOneOfThe": "Take one of the three. {sub}",
+      "twoMoreBreathsThen": "Two more breaths. Then go.",
+      "youAreBleedingOn": "You are bleeding on my stairs. Good. They were dusty.",
+      "iHaveCarriedThis": "I have carried this fire to the fifth floor. My knees would not go further.",
+      "theyCanHearYou": "They can hear you resting."
+    },
+    "stall": {
+      "warmBroth": "Warm broth",
+      "restore35Life": "Restore 35% life",
+      "kindlingOf": "Kindling of {name}",
+      "bottledSpark": "Bottled Spark",
+      "chooseOneOfThree": "Choose one of three",
+      "heartwick": "Heartwick",
+      "n25MaxLife": "+25 max life",
+      "talkAndTrade": "Talk and trade"
+    },
+    "floorDown": {
+      "theLanding": "The landing",
+      "aPlaceToBreathe": "A place to breathe"
+    }
+  },
+  "rules": {
+    "rank": {
+      "1": {
+        "name": "Stray",
+        "d": "Common. Comes in packs."
+      },
+      "2": {
+        "name": "Fell",
+        "d": "Uncommon. Brings an affliction or a trick."
+      },
+      "3": {
+        "name": "Dread",
+        "d": "Rare. One can decide a fight."
+      },
+      "4": {
+        "name": "Crowned",
+        "d": "Very rare. Any foe, grown, armoured and given a twist."
+      }
+    },
+    "diff": {
+      "easy": {
+        "name": "Easy",
+        "sub": "A still night. Learn the way down."
+      },
+      "med": {
+        "name": "Medium",
+        "sub": "The descent as it was meant to be."
+      },
+      "hard": {
+        "name": "Hard",
+        "sub": "They have been waiting for you."
+      },
+      "hell": {
+        "name": "Hell",
+        "sub": "No one has come back to say."
+      }
+    },
+    "omen": {
+      "eclipse": {
+        "name": "Eclipse",
+        "d": "You see only a few steps. Better gifts, 50% more Glints."
+      },
+      "swarm": {
+        "name": "Swarm",
+        "d": "Half again as many Strays. 60% more experience."
+      },
+      "gilded": {
+        "name": "Gilded",
+        "d": "Foes act 15% faster and drop double Glints."
+      },
+      "blood": {
+        "name": "Blood Moon",
+        "d": "Foes deal 35% more damage. A far better gift."
+      },
+      "hunt": {
+        "name": "The Hunt",
+        "d": "A Crowned foe and a Gilt Magpie are inside."
+      },
+      "brittle": {
+        "name": "Brittle",
+        "d": "Everyone deals 50% more damage, you included."
+      }
+    }
+  },
+  "growth": {
+    "spark": {
+      "might": {
+        "name": "Hot Hands",
+        "d": "<b>+{v}</b> damage from everything."
+      },
+      "edge": {
+        "name": "Whetted",
+        "d": "Attack deals <b>+{v}</b> damage."
+      },
+      "flourish": {
+        "name": "Practised Wrist",
+        "d": "Special deals <b>+{v}</b> damage."
+      },
+      "ring": {
+        "name": "Wider Glass",
+        "d": "Cast deals <b>+{v}</b> damage and reaches {v2} further."
+      },
+      "keen": {
+        "name": "Keen Eye",
+        "d": "<b>+{v}</b> critical chance."
+      },
+      "cruel": {
+        "name": "Deep Cut",
+        "d": "Critical hits deal <b>+{v}</b> more."
+      },
+      "quick": {
+        "name": "Quick Fuse",
+        "d": "<b>+{v}</b> attack speed."
+      },
+      "fleet": {
+        "name": "Light Feet",
+        "d": "Move <b>{v}</b> faster."
+      },
+      "stout": {
+        "name": "Thick Wax",
+        "d": "<b>+{v}</b> max life."
+      },
+      "skin": {
+        "name": "Tin Coat",
+        "d": "<b>+{v}</b> Defense."
+      },
+      "slip": {
+        "name": "Slippery",
+        "d": "<b>{v}</b> chance to dodge."
+      },
+      "calm": {
+        "name": "Clear Head",
+        "d": "Afflictions end <b>{v}</b> sooner."
+      },
+      "deep": {
+        "name": "Deep Reservoir",
+        "d": "<b>+{v}</b> max Lumen and +{v2} each second."
+      },
+      "omega": {
+        "name": "Last Word",
+        "d": "Ω moves deal <b>+{v}</b> damage."
+      },
+      "glare": {
+        "name": "Glare",
+        "d": "Nova charges <b>{v}</b> faster."
+      },
+      "reach": {
+        "name": "Long Arm",
+        "d": "Swings reach <b>{v}</b> further."
+      },
+      "purse": {
+        "name": "Magpie Eye",
+        "d": "<b>+{v}</b> Glints, and coins fly to you from further away."
+      },
+      "mend": {
+        "name": "Fresh Oil",
+        "d": "Restore <b>{v}</b> life now, and 1 after each chamber."
+      }
+    },
+    "tier": {
+      "1": {
+        "name": "Kindled"
+      },
+      "2": {
+        "name": "Ablaze"
+      },
+      "3": {
+        "name": "Inferno"
+      },
+      "4": {
+        "name": "Supernova"
+      }
+    },
+    "triple": "Triple",
+    "quadruple": "Quadruple",
+    "fiveAtOnce": "Five at once",
+    "sixAtOnce": "Six at once",
+    "atOnce": "{mk} at once",
+    "grade": {
+      "flawless": "Flawless",
+      "swift": "Swift"
+    },
+    "deeds": {
+      "first": {
+        "name": "First Light",
+        "d": "Quiet your first chamber."
+      },
+      "flaw": {
+        "name": "Not a Scratch",
+        "d": "Clear 5 chambers without being hurt."
+      },
+      "flaw2": {
+        "name": "Untouched",
+        "d": "Clear 40 chambers without being hurt."
+      },
+      "blaze": {
+        "name": "Ablaze",
+        "d": "Reach a Blaze of 14."
+      },
+      "nova": {
+        "name": "Supernova",
+        "d": "Reach a Blaze of 45."
+      },
+      "five": {
+        "name": "Crowd Work",
+        "d": "Fell 5 foes at once."
+      },
+      "jars": {
+        "name": "Somebody Will Miss Those",
+        "d": "Break 15 jars in one run."
+      },
+      "boom": {
+        "name": "Mind the Barrels",
+        "d": "Set off 8 volatile casks in one run."
+      },
+      "crown": {
+        "name": "Kingbreaker",
+        "d": "Fell 20 Crowned foes."
+      },
+      "magpie": {
+        "name": "Finders Keepers",
+        "d": "Catch a Gilt Magpie."
+      },
+      "path": {
+        "name": "Who You Become",
+        "d": "Reach the last step of any Calling."
+      },
+      "rich": {
+        "name": "Heavy Pockets",
+        "d": "Hold 400 Glints."
+      },
+      "hesk": {
+        "name": "The Wood Goes Quiet",
+        "d": "Defeat a boss of the Sunken Wood."
+      },
+      "twins": {
+        "name": "The Clock Stops",
+        "d": "Defeat a boss of the Necropolis."
+      },
+      "dawn": {
+        "name": "Dawn",
+        "d": "Bring the Sun home."
+      },
+      "stair": {
+        "name": "No Stairs Down",
+        "d": "Clear a floor of the Ninefold Spire."
+      },
+      "nine": {
+        "name": "Ninefold",
+        "d": "Clear all nine floors in one climb."
+      },
+      "roofless": {
+        "name": "There Is No Roof",
+        "d": "Reach floor 15 of the endless climb."
+      },
+      "helper": {
+        "name": "Good Neighbour",
+        "d": "Finish 12 errands."
+      },
+      "hard": {
+        "name": "They Were Waiting",
+        "d": "Bring the Sun home on Hard."
+      },
+      "hell": {
+        "name": "Someone Came Back",
+        "d": "Bring the Sun home on Hell."
+      },
+      "book": {
+        "name": "The Whole Ledger",
+        "d": "Meet 30 kinds of foe."
+      }
+    },
+    "check": {
+      "ash": "{d} +{ash} Ash",
+      "deed": "Deed: {name}"
+    }
+  },
+  "meta": {
+    "cards": {
+      "hearth": {
+        "name": "The Hearth",
+        "d": "+15 max life."
+      },
+      "wick": {
+        "name": "The Second Wick",
+        "d": "Revive once per run with 50% life."
+      },
+      "vial": {
+        "name": "The Vial",
+        "d": "+20 max Lumen and +1 Lumen per second."
+      },
+      "runner": {
+        "name": "The Runner",
+        "d": "Move 8% faster."
+      },
+      "twins": {
+        "name": "The Twins",
+        "d": "+1 Dash."
+      },
+      "blade": {
+        "name": "The Blade",
+        "d": "+10% Attack and Special damage."
+      },
+      "lantern": {
+        "name": "The Lantern",
+        "d": "+40% Cast damage and +20% Cast radius."
+      },
+      "omega": {
+        "name": "The Closed Door",
+        "d": "+20% Ω damage. Ω moves cost 10% less."
+      },
+      "purse": {
+        "name": "The Purse",
+        "d": "Start with 80 Glints. Earn 15% more."
+      },
+      "thief": {
+        "name": "The Thief",
+        "d": "+5% critical chance and +20% backstab damage."
+      },
+      "well": {
+        "name": "The Well",
+        "d": "Heal 2 life after each chamber."
+      },
+      "crown": {
+        "name": "The Crown",
+        "d": "Kindlings are 12% more likely to be Rare or better."
+      },
+      "dice": {
+        "name": "The Dice",
+        "d": "Reroll offered Kindlings twice per run."
+      },
+      "eclipse": {
+        "name": "The Eclipse",
+        "d": "Nova charges 30% faster. +25% Nova damage."
+      }
+    },
+    "relics": {
+      "t_ember": {
+        "name": "Pyrrha's Cinder",
+        "d": "Your first Kindling comes from Pyrrha."
+      },
+      "t_tide": {
+        "name": "Thalos' Shell",
+        "d": "Your first Kindling comes from Thalos."
+      },
+      "t_storm": {
+        "name": "Voltane's Spark",
+        "d": "Your first Kindling comes from Voltane."
+      },
+      "t_frost": {
+        "name": "Nivara's Flake",
+        "d": "Your first Kindling comes from Nivara."
+      },
+      "t_moth": {
+        "name": "Morwen's Wing",
+        "d": "Your first Kindling comes from Morwen."
+      },
+      "t_thorn": {
+        "name": "Briar's Barb",
+        "d": "Your first Kindling comes from Briar."
+      },
+      "t_dawn": {
+        "name": "Aurelin's Ribbon",
+        "d": "Your first Kindling comes from Aurelin."
+      },
+      "tooth": {
+        "name": "Hesk's Tooth",
+        "d": "+30 max life."
+      },
+      "glass": {
+        "name": "Clockglass",
+        "d": "+15% damage. Take 15% more damage."
+      },
+      "barrier": {
+        "name": "Bell Clapper",
+        "d": "Block 1 hit in each chamber."
+      }
+    },
+    "vows": {
+      "life": {
+        "name": "Vow of Weight",
+        "d": "Foes have +{n}% life."
+      },
+      "pain": {
+        "name": "Vow of Teeth",
+        "d": "Foes deal +{n}% damage."
+      },
+      "haste": {
+        "name": "Vow of Haste",
+        "d": "Foes act {n}% faster."
+      },
+      "crowd": {
+        "name": "Vow of Company",
+        "d": "Chambers hold {n}% more foes."
+      },
+      "elite": {
+        "name": "Vow of Crowns",
+        "d": "Elites are {n}% more common."
+      },
+      "thirst": {
+        "name": "Vow of Thirst",
+        "d": "Healing is {n}% weaker."
+      },
+      "choice": {
+        "name": "Vow of Silence",
+        "d": "Stars offer 1 fewer Kindling."
+      },
+      "boss": {
+        "name": "Vow of Kings",
+        "d": "Bosses start in their second phase."
+      }
+    }
+  },
+  "hub": {
+    "do": {
+      "gate": {
+        "0": "The Descent",
+        "1": "Choose how dark the night is"
+      },
+      "armoury": {
+        "0": "The Armoury",
+        "1": "Choose who goes down tonight"
+      },
+      "cards": {
+        "0": "The Orrery",
+        "1": "Set constellations with Ash"
+      },
+      "vows": {
+        "0": "The Vow Altar",
+        "1": "Relics, and harder nights"
+      },
+      "novas": {
+        "0": "The Brazier",
+        "1": "Mastery and Novas"
+      },
+      "ledger": {
+        "0": "The Ledger",
+        "1": "Foes by rank, Deeds and records"
+      },
+      "errands": {
+        "0": "The Errand Board",
+        "1": "What people need, and a map of the isle"
+      },
+      "spire": {
+        "0": "The Ninefold Spire",
+        "1": "Climb it. Every floor is a boss"
+      }
+    },
+    "enterHub": {
+      "isHere": "{name} is here",
+      "in": "In {home}"
+    },
+    "lamps": {
+      "houseLamp": "House lamp",
+      "coldForYears": "Cold for years"
+    },
+    "crates": {
+      "aCrateWashedUp": "A crate, washed up",
+      "wherrysMarkIsOn": "Wherry's mark is on it"
+    }
+  },
+  "afflict": {
+    "aff": {
+      "gloom": {
+        "name": "Gloom",
+        "d": "You see only a few steps. Attack marks still glow."
+      },
+      "blur": {
+        "name": "Haze",
+        "d": "Everything far from you is out of focus."
+      },
+      "slow": {
+        "name": "Mired",
+        "d": "You move 40% slower. Dash is unchanged."
+      },
+      "chill": {
+        "name": "Chilled",
+        "d": "You move 25% slower and Dash recovers later."
+      },
+      "hush": {
+        "name": "Hushed",
+        "d": "No Cast, Ω or Nova."
+      },
+      "dizzy": {
+        "name": "Dizzy",
+        "d": "Your steps drift from side to side."
+      },
+      "root": {
+        "name": "Rooted",
+        "d": "You cannot walk. Dash to tear free."
+      },
+      "scald": {
+        "name": "Scalded",
+        "d": "You lose life every half second."
+      },
+      "bleed": {
+        "name": "Bleeding",
+        "d": "Moving costs life. Stand still to close it sooner."
+      },
+      "marked": {
+        "name": "Marked",
+        "d": "You take 25% more damage."
+      }
+    }
+  },
+  "player": {
+    "secondWick": "Second Wick",
+    "theLanternCatchesAgain": "The lantern catches again.",
+    "hushed": "HUSHED"
+  },
+  "combat": {
+    "hurtPlayer": {
+      "dodge": "DODGE"
+    }
+  }
+}

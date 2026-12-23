@@ -25,6 +25,7 @@ import {
   aspect,
   node,
 } from '../kit.js';
+import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
 const K = Math.cos;
@@ -245,30 +246,30 @@ function reel(p, e, c) {
 }
 
 export default {
-  name: 'Nerys',
-  title: 'The Ferrykeeper',
-  weapon: 'Tidepike',
+  name: tr('heroes.nerys.name'),
+  title: tr('heroes.nerys.title'),
+  weapon: tr('heroes.nerys.weapon'),
   arm: 'pike',
-  role: 'Lancer',
+  role: tr('heroes.nerys.role'),
   icon: 'lance',
   cost: 90,
   size: 1.02,
   rate: [3, 3, 5, 3],
-  line: 'Everyone pays the ferry. I am still waiting on a few.',
-  blurb: 'Fights at the far end of a long pole. Keep them on the point, and the tide does the rest.',
+  line: tr('heroes.nerys.line'),
+  blurb: tr('heroes.nerys.blurb'),
   base: { life: 110, lumen: 55, speed: 6.9, regen: 4, armor: 0.1 },
   trait: {
-    name: 'Tide',
+    name: tr('heroes.nerys.trait.name'),
     icon: 'tide',
     max: 8,
     pips: 1,
-    d: 'Attacks that strike with the point, more than 2 paces away, add Tide. At 8, your next Attack breaks as a wave: 110 damage to everything it rolls over.',
+    d: tr('heroes.nerys.trait.d'),
 
     hit: (p, e, d, src) => {
       if (src === 'attack' && !p.tideF && gap(e, p.x, p.z) > 1.55) {
         p.tideF = 1;
         if (gain(p, 1)) {
-          say(p, 'HIGH TIDE', C.tide);
+          say(p, tr('heroes.nerys.trait.highTide'), C.tide);
           audio.play('ready', { v: 0.5, p: 0.8 });
           splash(p.x, p.z, C.tide);
         }
@@ -312,22 +313,19 @@ export default {
   range: 4.4,
   castCd: 3.2,
   sk: {
-    attack: ['Stab, Stab, Sweep', 'Two long stabs and a wide sweep.'],
-    special: ['Harpoon', 'Throw it on a rope. Small foes are hauled to you. You are hauled to big ones.'],
-    cast: ['Ferry Lamp', 'A lantern on a raft. It drifts the way you aim, and burns whatever it floats over.'],
-    dash: [
-      'Slack Line',
-      'Dash again at once and the rope hauls you back to where you began, through anything in the way.',
-    ],
-    omA: ['Run Through', 14, 0.6, 'Charge the whole length of the room behind the point.'],
-    omS: ['Whale Line', 22, 0.75, 'Pierce everything in a long line, then haul it all to your feet.'],
-    omC: ['Spring Flood', 25, 0.6, 'A great raft that carries foes along with it, and breaks at the end.'],
+    attack: [tr('heroes.nerys.sk.attack.0'), tr('heroes.nerys.sk.attack.1')],
+    special: [tr('heroes.nerys.sk.special.0'), tr('heroes.nerys.sk.special.1')],
+    cast: [tr('heroes.nerys.sk.cast.0'), tr('heroes.nerys.sk.cast.1')],
+    dash: [tr('heroes.nerys.sk.dash.0'), tr('heroes.nerys.sk.dash.1')],
+    omA: [tr('heroes.nerys.sk.omA.0'), 14, 0.6, tr('heroes.nerys.sk.omA.3')],
+    omS: [tr('heroes.nerys.sk.omS.0'), 22, 0.75, tr('heroes.nerys.sk.omS.3')],
+    omC: [tr('heroes.nerys.sk.omC.0'), 25, 0.6, tr('heroes.nerys.sk.omC.3')],
   },
   aspects: [
     aspect(
       'base',
-      'Landing Pike',
-      'Reach +10%.',
+      tr('heroes.nerys.aspects.base.name'),
+      tr('heroes.nerys.aspects.base.d'),
       (s) => {
         s.reach += 0.1;
       },
@@ -336,8 +334,8 @@ export default {
     ),
     aspect(
       'whaler',
-      "Whaler's Iron",
-      'Harpoon and the wave deal +35% damage. Move speed -4%.',
+      tr('heroes.nerys.aspects.whaler.name'),
+      tr('heroes.nerys.aspects.whaler.d'),
       (s) => {
         s.special += 0.35;
         s.speed -= 0.04;
@@ -346,8 +344,8 @@ export default {
     ),
     aspect(
       'moon',
-      'Moon Gaff',
-      'Tide is full at 6, and the wave chills.',
+      tr('heroes.nerys.aspects.moon.name'),
+      tr('heroes.nerys.aspects.moon.d'),
       (s) => {
         s.trMax -= 2;
         s.f_cold = 1;
@@ -356,27 +354,27 @@ export default {
     ),
   ],
   techs: [
-    tm('barbs', 'crowd', 'Three Barbs', 'Harpoon throws two smaller ones beside it.'),
-    tm('foam', 'tide', 'Breakers', 'The sweep sends out a low wave for 34 damage.'),
-    tm('gaff', 'dizzy', 'Gaff', 'What you reel in takes 40 damage, and is stunned for 1 s.'),
-    tm('raft', 'cast', 'Two Rafts', 'Cast sends a second raft the other way.'),
-    tm('haul', 'dash', 'Hard Haul', 'Being hauled back deals 65 damage and restores 10 Lumen.'),
-    tm('through', 'lance', 'Right Through', 'Run Through deals +40% and ends in a breaking wave.'),
-    tm('cold', 'frost', 'Cold Current', 'The wave chills everything it strikes.'),
-    tm('quickp', 'bolt', 'Loose Wrists', 'Attack and charge speed +22%.'),
+    tm('barbs', 'crowd', tr('heroes.nerys.techs.barbs.name'), tr('heroes.nerys.techs.barbs.d')),
+    tm('foam', 'tide', tr('heroes.nerys.techs.foam.name'), tr('heroes.nerys.techs.foam.d')),
+    tm('gaff', 'dizzy', tr('heroes.nerys.techs.gaff.name'), tr('heroes.nerys.techs.gaff.d')),
+    tm('raft', 'cast', tr('heroes.nerys.techs.raft.name'), tr('heroes.nerys.techs.raft.d')),
+    tm('haul', 'dash', tr('heroes.nerys.techs.haul.name'), tr('heroes.nerys.techs.haul.d')),
+    tm('through', 'lance', tr('heroes.nerys.techs.through.name'), tr('heroes.nerys.techs.through.d')),
+    tm('cold', 'frost', tr('heroes.nerys.techs.cold.name'), tr('heroes.nerys.techs.cold.d')),
+    tm('quickp', 'bolt', tr('heroes.nerys.techs.quickp.name'), tr('heroes.nerys.techs.quickp.d')),
   ],
   tech: (p, s) => {
     if (T(p).has('quickp')) s.atkSpeed += 0.22;
   },
   mastery: [
     {
-      name: 'The Pike',
+      name: tr('heroes.nerys.mastery.0.name'),
       icon: 'attack',
       nodes: [
         node(
           'a1',
-          'New Edge',
-          'Attack deals +10% damage.',
+          tr('heroes.nerys.mastery.0.nodes.a1.name'),
+          tr('heroes.nerys.mastery.0.nodes.a1.d'),
           (s) => {
             s.attack += 0.1;
           },
@@ -384,8 +382,8 @@ export default {
         ),
         node(
           'a2',
-          'Ash Pole',
-          'Reach +10%.',
+          tr('heroes.nerys.mastery.0.nodes.a2.name'),
+          tr('heroes.nerys.mastery.0.nodes.a2.d'),
           (s) => {
             s.reach += 0.1;
           },
@@ -393,8 +391,8 @@ export default {
         ),
         node(
           'a3',
-          'Heavy Iron',
-          'Harpoon and the wave deal +30% damage.',
+          tr('heroes.nerys.mastery.0.nodes.a3.name'),
+          tr('heroes.nerys.mastery.0.nodes.a3.d'),
           (s) => {
             s.special += 0.3;
           },
@@ -403,13 +401,13 @@ export default {
       ],
     },
     {
-      name: 'The Tide',
+      name: tr('heroes.nerys.mastery.1.name'),
       icon: 'tide',
       nodes: [
         node(
           'b1',
-          "Ship's Biscuit",
-          '+10 max life and +10 max Lumen.',
+          tr('heroes.nerys.mastery.1.nodes.b1.name'),
+          tr('heroes.nerys.mastery.1.nodes.b1.d'),
           (s) => {
             s.maxHp += 10;
             s.maxLumen += 10;
@@ -418,8 +416,8 @@ export default {
         ),
         node(
           'b2',
-          'Sea Legs',
-          'Move 6% faster.',
+          tr('heroes.nerys.mastery.1.nodes.b2.name'),
+          tr('heroes.nerys.mastery.1.nodes.b2.d'),
           (s) => {
             s.speed += 0.06;
           },
@@ -427,8 +425,8 @@ export default {
         ),
         node(
           'b3',
-          'High Water',
-          'Begin every chamber with a full Tide.',
+          tr('heroes.nerys.mastery.1.nodes.b3.name'),
+          tr('heroes.nerys.mastery.1.nodes.b3.d'),
           (s) => {
             s.f_start = 1;
           },
@@ -437,13 +435,13 @@ export default {
       ],
     },
     {
-      name: 'The Ferry',
+      name: tr('heroes.nerys.mastery.2.name'),
       icon: 'cast',
       nodes: [
         node(
           'c1',
-          'Dry Timber',
-          'Cast deals +15% damage and reaches 10% further.',
+          tr('heroes.nerys.mastery.2.nodes.c1.name'),
+          tr('heroes.nerys.mastery.2.nodes.c1.d'),
           (s) => {
             s.cast += 0.15;
             s.castR += 0.1;
@@ -452,24 +450,24 @@ export default {
         ),
         node(
           'c2',
-          'Quick to Dawn',
-          'Nova charges 15% faster.',
+          tr('heroes.nerys.mastery.2.nodes.c2.name'),
+          tr('heroes.nerys.mastery.2.nodes.c2.d'),
           (s) => {
             s.novaGain += 0.15;
           },
           40,
         ),
-        node('c3', 'Learn The Old Whale', 'A second Nova to choose from.', () => {}, 75),
+        node('c3', tr('heroes.nerys.mastery.2.nodes.c3.name'), tr('heroes.nerys.mastery.2.nodes.c3.d'), () => {}, 75),
       ],
     },
     {
-      name: 'The Oilskin',
+      name: tr('heroes.nerys.mastery.3.name'),
       icon: 'shield',
       nodes: [
         node(
           'd1',
-          'Tarred Seams',
-          '+4% Defense.',
+          tr('heroes.nerys.mastery.3.nodes.d1.name'),
+          tr('heroes.nerys.mastery.3.nodes.d1.d'),
           (s) => {
             s.armor += 0.04;
           },
@@ -477,8 +475,8 @@ export default {
         ),
         node(
           'd2',
-          'Salt Beef',
-          '+15 max life.',
+          tr('heroes.nerys.mastery.3.nodes.d2.name'),
+          tr('heroes.nerys.mastery.3.nodes.d2.d'),
           (s) => {
             s.maxHp += 15;
           },
@@ -486,8 +484,8 @@ export default {
         ),
         node(
           'd3',
-          'Paid Passage',
-          'Block 1 hit in every chamber.',
+          tr('heroes.nerys.mastery.3.nodes.d3.name'),
+          tr('heroes.nerys.mastery.3.nodes.d3.d'),
           (s) => {
             s.roomBarrier += 1;
           },
@@ -807,7 +805,7 @@ export default {
 
   /** out, and home again: the second dash is the rope's idea, not hers */
   dash: {
-    style: 'There and back',
+    style: tr('heroes.nerys.dash.style'),
     t: 0.17,
     v: 30,
     inv: 0.25,
@@ -857,13 +855,13 @@ export default {
 
   novas: {
     spring: {
-      name: 'Spring Tide',
+      name: tr('heroes.nerys.novas.spring.name'),
       icon: 'tide',
       chips: [
         ['might', '3 × 105', 'damage'],
-        ['area', '', 'As wide as a street'],
+        ['area', '', tr('heroes.nerys.novas.spring.chips.1.2')],
       ],
-      d: 'Three great waves roll out one behind the other, 105 damage each.',
+      d: tr('heroes.nerys.novas.spring.d'),
 
       *run(p) {
         audio.play('nova', { v: 0.8, p: 0.9 });
@@ -892,13 +890,13 @@ export default {
       },
     },
     whale: {
-      name: 'The Old Whale',
+      name: tr('heroes.nerys.novas.whale.name'),
       icon: 'well',
       chips: [
         ['might', '130 + 250', 'damage'],
-        ['area', '', 'Where you aim'],
+        ['area', '', tr('heroes.nerys.novas.whale.chips.1.2')],
       ],
-      d: 'Something very old comes up under the place you aim at for 130 damage, and lands again for 250.',
+      d: tr('heroes.nerys.novas.whale.d'),
 
       *run(p) {
         const t = p.aimPoint(9);
@@ -1007,16 +1005,16 @@ export default {
   },
   callings: {
     whaler: {
-      name: 'The Whaler',
+      name: tr('heroes.nerys.callings.whaler.name'),
       icon: 'lance',
       scene: 'tide',
       c: 0xff8a5a,
-      line: 'Once the line is in, there is only the one way it ends.',
+      line: tr('heroes.nerys.callings.whaler.line'),
       steps: {
         wh0: {
           icon: 'lance',
-          name: "Whaler's Oath",
-          d: 'A foe struck by your Harpoon stays on the line for <b>4</b> s. Your Attacks deal it <b>+30%</b> damage.',
+          name: tr('heroes.nerys.callings.whaler.steps.wh0.name'),
+          d: tr('heroes.nerys.callings.whaler.steps.wh0.d.aFoeStruckBy'),
           st: (s) => {
             s.f_chain = 1;
           },
@@ -1037,8 +1035,8 @@ export default {
         },
         wh1: {
           icon: 'claw',
-          name: 'Barbed',
-          d: 'Critical chance <b>+7%</b>. Critical hits deal <b>+30%</b> more.',
+          name: tr('heroes.nerys.callings.whaler.steps.wh1.name'),
+          d: tr('heroes.nerys.callings.whaler.steps.wh1.d.criticalChance7Critical'),
 
           st: (s) => {
             s.crit += 0.07;
@@ -1047,7 +1045,7 @@ export default {
         },
         wh2: {
           icon: 'might',
-          name: 'Boarding Party',
+          name: tr('heroes.nerys.callings.whaler.steps.wh2.name'),
           d: 'Foes close to you take <b>+20%</b> damage.',
           st: (s) => {
             s.near += 0.2;
@@ -1055,8 +1053,8 @@ export default {
         },
         wh3: {
           icon: 'toughness',
-          name: 'Blubber',
-          d: '<b>+20</b> max life. <b>+6%</b> Defense.',
+          name: tr('heroes.nerys.callings.whaler.steps.wh3.name'),
+          d: tr('heroes.nerys.callings.whaler.steps.wh3.d.n20MaxLife6'),
 
           st: (s) => {
             s.maxHp += 20;
@@ -1066,8 +1064,8 @@ export default {
         whc: {
           cap: 1,
           icon: 'skull',
-          name: 'There She Falls',
-          d: 'Harpoon finishes any foe below <b>30%</b> life. Giants take <b>220</b> instead.',
+          name: tr('heroes.nerys.callings.whaler.steps.whc.name'),
+          d: tr('heroes.nerys.callings.whaler.steps.whc.d.harpoonFinishesAnyFoe'),
           st: (s) => {
             s.f_fell = 1;
           },
@@ -1075,23 +1073,23 @@ export default {
       },
     },
     tidewife: {
-      name: 'The Tidewife',
+      name: tr('heroes.nerys.callings.tidewife.name'),
       icon: 'tide',
       scene: 'tide',
       c: 0x4ab8ff,
-      line: 'It comes in. It always comes in. I just say when.',
+      line: tr('heroes.nerys.callings.tidewife.line'),
       steps: {
         td0: {
           icon: 'tide',
-          name: "Tidewife's Oath",
-          d: 'When the wave breaks, a <b>second</b> one follows it.',
+          name: tr('heroes.nerys.callings.tidewife.steps.td0.name'),
+          d: tr('heroes.nerys.callings.tidewife.steps.td0.d.whenTheWaveBreaks'),
           st: (s) => {
             s.f_second = 1;
           },
         },
         td1: {
           icon: 'moth',
-          name: 'Neap and Spring',
+          name: tr('heroes.nerys.callings.tidewife.steps.td1.name'),
           d: 'Tide is full <b>2</b> hits sooner.',
           st: (s) => {
             s.trMax = Math.max(3, s.trMax - 2);
@@ -1099,15 +1097,15 @@ export default {
         },
         td2: {
           icon: 'lumen',
-          name: 'Salt Water',
-          d: 'Each foe the wave strikes restores <b>3</b> Lumen and <b>0.5</b> life.',
+          name: tr('heroes.nerys.callings.tidewife.steps.td2.name'),
+          d: tr('heroes.nerys.callings.tidewife.steps.td2.d.eachFoeTheWave'),
           st: (s) => {
             s.f_salt = 1;
           },
         },
         td3: {
           icon: 'cast',
-          name: 'Undertow',
+          name: tr('heroes.nerys.callings.tidewife.steps.td3.name'),
           d: 'Ferry Lamp drags foes along with it and deals <b>+25%</b> damage.',
 
           st: (s) => {
@@ -1118,8 +1116,8 @@ export default {
         tdc: {
           cap: 1,
           icon: 'crown',
-          name: 'The Sea Comes In',
-          d: 'The wave is <b>twice</b> as wide and deals <b>+60%</b> damage.',
+          name: tr('heroes.nerys.callings.tidewife.steps.tdc.name'),
+          d: tr('heroes.nerys.callings.tidewife.steps.tdc.d.theWaveIsTwice'),
           st: (s) => {
             s.f_sea = 1;
           },

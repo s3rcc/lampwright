@@ -19,6 +19,7 @@ import {
 } from './combat.js';
 import { party } from './party.js';
 import { rgb, rand, chance, clamp, damp, hypot, angOf, angTo, angDiff, pick, TAU } from '../core/utils.js';
+import { tr } from '../lang/index.js';
 
 /** Enemy registry, filled by foes.js and bosses.js. */
 export const DEF = {};
@@ -523,14 +524,14 @@ export const wob = (r, names, t, amp = 0.35, f = 3) => {
 
 // ------------------------------------------------------------ spawning
 export const AFFIX = {
-  Volatile: { c: 0xff6a20, d: 'explodes on death' },
-  Swift: { c: 0xffe14a, d: 'moves and acts 35% faster' },
-  Vampiric: { c: 0xff3a6a, d: 'heals when it hits you' },
-  Warded: { c: 0xb060ff, d: 'takes 25% less damage' },
-  Splitting: { c: 0x7ce04a, d: 'splits into thornlings' },
-  Dimming: { c: 0x9a7ad8, d: 'its hits dim your light', aff: 'gloom' },
-  Biting: { c: 0x7fe8ff, d: 'its hits chill you', aff: 'chill' },
-  Hushing: { c: 0xffd060, d: 'its hits silence Cast and Nova', aff: 'hush' },
+  Volatile: { c: 0xff6a20, d: tr('foes.affix.Volatile.d') },
+  Swift: { c: 0xffe14a, d: tr('foes.affix.Swift.d') },
+  Vampiric: { c: 0xff3a6a, d: tr('foes.affix.Vampiric.d') },
+  Warded: { c: 0xb060ff, d: tr('foes.affix.Warded.d') },
+  Splitting: { c: 0x7ce04a, d: tr('foes.affix.Splitting.d') },
+  Dimming: { c: 0x9a7ad8, d: tr('foes.affix.Dimming.d'), aff: 'gloom' },
+  Biting: { c: 0x7fe8ff, d: tr('foes.affix.Biting.d'), aff: 'chill' },
+  Hushing: { c: 0xffd060, d: tr('foes.affix.Hushing.d'), aff: 'hush' },
 };
 
 export function spawnFoe(id, x, z, o = {}) {

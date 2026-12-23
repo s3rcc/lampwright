@@ -35,25 +35,27 @@ import { floorDown, over } from './rush.js';
 import { thanked } from './quests.js';
 import { addFolk, clearFolk, tickFolk, react, speak, lineOf, meet } from './folk.js';
 import { rgb, rand, irand, pick, chance, shuffle, weighted, hypot, angOf, TAU } from '../core/utils.js';
+import { tr } from '../lang/index.js';
 
 export const ORDER = ['wood', 'brass', 'abyss'];
 export const ROOMS = 8;
 
 export const REWARD = {
-  boon: { name: 'Kindling', icon: 'passive', c: 0xffe0a0, d: 'A gift from a fallen star' },
-  temper: { name: 'Technique', icon: 'temper', c: 0xff9a5a, d: 'Teach your weapon something new' },
-  dust: { name: 'Stardust', icon: 'dust', c: 0xd8b0ff, d: 'Raise a Kindling by one level' },
-  heart: { name: 'Heartwick', icon: 'heart', c: 0xff5a6a, d: '+25 max life' },
-  vial: { name: 'Lumen Vial', icon: 'vial', c: 0x7fd4ff, d: '+20 max Lumen' },
-  gold: { name: 'Glints', icon: 'gold', c: 0xffd060, d: 'Coin for the ferry stall' },
-  ash: { name: 'Ash', icon: 'ash', c: 0xc8b8d8, d: 'Kept after death' },
-  shard: { name: 'Starshard', icon: 'shard', c: 0x8affe0, d: 'Kept after death' },
+  boon: { name: tr('run.reward.boon.name'), icon: 'passive', c: 0xffe0a0, d: tr('run.reward.boon.d') },
+  temper: { name: tr('run.reward.temper.name'), icon: 'temper', c: 0xff9a5a, d: tr('run.reward.temper.d') },
+  dust: { name: tr('run.reward.dust.name'), icon: 'dust', c: 0xd8b0ff, d: tr('run.reward.dust.d') },
+  heart: { name: tr('run.reward.heart.name'), icon: 'heart', c: 0xff5a6a, d: tr('run.reward.heart.d') },
+  vial: { name: tr('run.reward.vial.name'), icon: 'vial', c: 0x7fd4ff, d: '+20 max Lumen' },
+  gold: { name: tr('run.reward.gold.name'), icon: 'gold', c: 0xffd060, d: tr('run.reward.gold.d') },
+  ash: { name: tr('run.reward.ash.name'), icon: 'ash', c: 0xc8b8d8, d: tr('run.reward.ash.d') },
+  shard: { name: tr('run.reward.shard.name'), icon: 'shard', c: 0x8affe0, d: tr('run.reward.shard.d') },
 };
 
 export const starOf = (r) => STARS[r.star];
 export const colOf = (r) => rgb(r.kind === 'boon' ? starOf(r).hex : REWARD[r.kind].c);
 export const markOf = (r) => (r.kind === 'boon' ? r.star : REWARD[r.kind].icon);
-export const nameOf = (r) => (r.kind === 'boon' ? `Kindling of ${starOf(r).name}` : REWARD[r.kind].name);
+export const nameOf = (r) =>
+  r.kind === 'boon' ? tr('run.nameOf.kindlingOf', { name: starOf(r).name }) : REWARD[r.kind].name;
 
 // ------------------------------------------------------------ shared scene helpers
 export function setArena(opt) {
@@ -288,11 +290,11 @@ export function enterRoom(d) {
       boss
         ? ''
         : om
-          ? `Omen: ${om.name}`
+          ? tr('run.enterRoom.omen', { name: om.name })
           : r.type === 'mini'
-            ? 'Something large is breathing'
+            ? tr('run.enterRoom.somethingLargeIsBreathing')
             : r.type === 'elite'
-              ? 'Crowned foes'
+              ? tr('run.enterRoom.crownedFoes')
               : '',
     );
   }
@@ -412,7 +414,7 @@ export function updateRun(dt) {
       music.target = 1;
       const f = spawnFoe(MINIS[ORDER[r.realm]], 0, -2);
       G.bosses = [f];
-      G.ui.bossCard(f.def.name, 'Guardian of the way');
+      G.ui.bossCard(f.def.name, tr('run.updateRun.guardianOfTheWay'));
       audio.play('roar', { v: 0.7 });
     } else if (r.type === 'boss') {
       bossIntro();
@@ -649,14 +651,14 @@ export function give(rw, done, o = {}) {
       p.recalc();
       audio.play('heal');
       fx.number(p.x, 2.5, p.z, 0, C.heal, 1.1, '+25');
-      G.ui.toast('Heartwick', 'Max life rises by 25.');
+      G.ui.toast(tr('run.give.heartwick'), tr('run.give.maxLifeRisesBy'));
       then();
       break;
     case 'vial':
       p.bonusLumen += 20;
       p.recalc();
       audio.play('heal', { p: 1.3 });
-      G.ui.toast('Lumen Vial', 'Max Lumen rises by 20.');
+      G.ui.toast(tr('run.give.lumenVial'), tr('run.give.maxLumenRisesBy'));
       then();
       break;
     case 'gold':
@@ -667,14 +669,14 @@ export function give(rw, done, o = {}) {
       const v = irand(14, 20) + r.realm * 6;
       addAsh(v);
       audio.play('pickup');
-      G.ui.toast('Ash', `+${v}. It stays with you after death.`);
+      G.ui.toast(tr('run.give.ash'), tr('run.give.itStaysWithYou', { v }));
       then();
       break;
     }
     case 'shard':
       addShard(1);
       audio.play('pickup', { p: 1.3 });
-      G.ui.toast('Starshard', '+1. It stays with you after death.');
+      G.ui.toast(tr('run.give.starshard'), tr('run.give.n1ItStaysWith'));
       then();
       break;
   }
@@ -744,18 +746,18 @@ function buildDoors() {
         reward: { kind: 'boon' },
         icon: 'skull',
         c: 0xff3a50,
-        label: G.save.met[bossOf(r)] ? bossInfo(bossOf(r)).name : 'A great shape, waiting',
+        label: G.save.met[bossOf(r)] ? bossInfo(bossOf(r)).name : tr('run.buildDoors.aGreatShapeWaiting'),
       };
     } else if (n === ROOMS - 2) {
-      t = { type: 'shop', reward: null, icon: 'shop', c: 0x8affc0, label: 'The Ferry Stall' };
+      t = { type: 'shop', reward: null, icon: 'shop', c: 0x8affc0, label: tr('run.buildDoors.theFerryStall') };
     } else if (n === 3) {
       t =
         i % 2
-          ? { type: 'event', reward: null, icon: 'event', c: 0xc8b0ff, label: 'A Wanderer' }
+          ? { type: 'event', reward: null, icon: 'event', c: 0xc8b0ff, label: tr('run.buildDoors.aWanderer') }
           : {
               type: 'mini',
               reward: { ...rollReward([{ kind: 'gold' }, { kind: 'ash' }, { kind: 'vial' }]), bonus: 0.3 },
-              label: 'Guardian',
+              label: tr('run.buildDoors.guardian'),
             };
     } else {
       const rw = i === 0 && n % 2 ? { kind: 'boon', star: null } : rollReward(taken);
@@ -809,19 +811,19 @@ export function openDoors() {
         t.label && !rw?.kind
           ? t.label
           : t.type === 'mini'
-            ? `Guardian: ${nameOf(rw)}`
+            ? tr('run.enterRoom.guardian', { name: nameOf(rw) })
             : t.type === 'realm' || t.type === 'boss'
               ? t.label
-              : `${t.type === 'elite' ? 'Crowned foes: ' : ''}${nameOf(rw)}`,
+              : `${t.type === 'elite' ? `${tr('run.openDoors.crownedFoes')} ` : ''}${nameOf(rw)}`,
       sub:
         t.sub || t.type === 'mini'
-          ? t.sub || 'A stronger foe, a better gift'
+          ? t.sub || tr('run.openDoors.aStrongerFoeA')
           : t.type === 'elite'
             ? rw?.kind === 'boon'
-              ? 'Harder fight, better odds of a rare gift'
-              : 'Harder fight, and 60 more Glints'
+              ? tr('run.openDoors.harderFightBetterOdds')
+              : tr('run.openDoors.harderFightAnd60')
             : t.type === 'event'
-              ? 'No fighting here'
+              ? tr('run.openDoors.noFightingHere')
               : rw && t.type === 'combat'
                 ? rw.kind === 'boon'
                   ? starOf(rw).title
@@ -915,13 +917,13 @@ function buildShop() {
     const { x, z } = across((i - 1) * 2.9, 2.6);
     const c = colOf(g);
     const ic = markOf(g);
-    const name = `${g.bonus ? 'Bright ' : ''}${nameOf(g)}`;
+    const name = `${g.bonus ? `${tr('run.buildShop.bright')} ` : ''}${nameOf(g)}`;
     const it = {
       x,
       z,
       r: 1.6,
       label: name,
-      sub: g.bonus ? 'Much better odds of a rare gift' : g.kind === 'boon' ? starOf(g).title : REWARD[g.kind].d,
+      sub: g.bonus ? tr('run.buildShop.muchBetterOddsOf') : g.kind === 'boon' ? starOf(g).title : REWARD[g.kind].d,
       own: 1,
       mark: ic,
       top: 0,
@@ -973,16 +975,16 @@ function buildShop() {
   const trade = () => [
     {
       ic: 'spring',
-      name: 'Warm broth',
-      d: 'Restore 35% life',
+      name: tr('run.buildShop.warmBroth'),
+      d: tr('run.buildShop.restore35Life'),
       cost: D1(45),
       off: G.player.hp >= G.player.maxHp,
       act: () => heal(G.player.maxHp * 0.35),
     },
     {
       ic: 'cinder',
-      name: 'Bottled Spark',
-      d: 'Choose one of three',
+      name: tr('run.buildShop.bottledSpark'),
+      d: tr('run.buildShop.chooseOneOfThree'),
       cost: D1(spark),
       shut: 1,
 
@@ -993,8 +995,8 @@ function buildShop() {
     },
     {
       ic: 'dice',
-      name: 'New stock',
-      d: 'Change what stands on the shelf',
+      name: tr('run.buildShop.newStock'),
+      d: tr('run.buildShop.changeWhatStandsOn'),
       cost: D1(restock),
 
       act: () => {
@@ -1010,7 +1012,7 @@ function buildShop() {
     z: by.z,
     r: 2.1,
     label: W.c.name,
-    sub: 'Talk and trade',
+    sub: tr('run.buildShop.talkAndTrade'),
     mark: 'shop',
     own: 1,
     act: () => G.ui.trade(W, lineOf('wherry'), trade, pay),
@@ -1024,10 +1026,10 @@ export function spring(x, z) {
     x,
     z,
     r: 2.8,
-    label: 'Lightwell',
+    label: tr('run.spring.lightwell'),
     mark: 'spring',
     own: 1,
-    sub: 'Drink once: restore 30% life',
+    sub: tr('run.spring.drinkOnceRestore30'),
 
     draw() {
       fx.pool(x, z, 3, c, 0.6);
@@ -1051,12 +1053,12 @@ const EVENTS = [
   {
     who: 'elder',
     icon: 'cast',
-    d: 'Your coat. Your lamp, gone cold. Your face, years from now. They hold out what they have left. “Take one. I am not using them.”',
+    d: tr('run.events.0.d'),
 
     c: () => [
       {
-        name: 'Take the oil',
-        d: '+20 max life and heal 20.',
+        name: tr('run.events.0.c.0.name'),
+        d: tr('run.events.0.c.0.d'),
         icon: 'heart',
 
         act: () => {
@@ -1065,10 +1067,10 @@ const EVENTS = [
           heal(20);
         },
       },
-      { name: 'Take the coin', d: '+140 Glints.', icon: 'gold', act: () => addGold(140) },
+      { name: tr('run.events.0.c.1.name'), d: tr('run.events.0.c.1.d'), icon: 'gold', act: () => addGold(140) },
       {
-        name: 'Light their lantern',
-        d: 'Lose 15 life. Gain 1 Starshard and 20 Ash.',
+        name: tr('run.events.0.c.2.name'),
+        d: tr('run.events.0.c.2.d'),
         icon: 'shard',
 
         act: () => {
@@ -1083,7 +1085,7 @@ const EVENTS = [
   {
     who: 'pip',
     icon: 'moth',
-    d: '“I know your name and I think it is a silly one. Let me OUT and I will eat something you do not need.”',
+    d: tr('run.events.1.d'),
 
     c: () => {
       const p = G.player;
@@ -1091,8 +1093,8 @@ const EVENTS = [
       return [
         l.length
           ? {
-              name: 'Open the jar',
-              d: `Your <b>${BOONS[l[0].id].name}</b> rises one rarity. Lose 10 max life.`,
+              name: tr('run.events.1.openTheJar'),
+              d: tr('run.events.1.yourRisesOneRarity', { name: BOONS[l[0].id].name }),
               icon: 'moth',
 
               act: () => {
@@ -1102,7 +1104,7 @@ const EVENTS = [
               },
             }
           : {
-              name: 'Open the jar',
+              name: tr('run.events.1.openTheJar'),
               d: '+20 max Lumen.',
               icon: 'vial',
 
@@ -1112,24 +1114,29 @@ const EVENTS = [
               },
             },
         {
-          name: 'Shake the jar',
-          d: '+90 Glints fall out. The moth is furious.',
+          name: tr('run.events.1.shakeTheJar'),
+          d: tr('run.events.1.n90GlintsFallOut'),
           icon: 'gold',
           act: () => addGold(90),
         },
-        { name: 'Leave it be', d: 'Heal 30% life.', icon: 'spring', act: () => heal(p.maxHp * 0.3) },
+        {
+          name: tr('run.events.1.leaveItBe'),
+          d: tr('run.events.1.heal30Life'),
+          icon: 'spring',
+          act: () => heal(p.maxHp * 0.3),
+        },
       ];
     },
   },
   {
     who: 'selka',
     icon: 'nova',
-    d: 'Selka hands you the telescope. In it there is a warm afternoon, with you in it. “Easy to keep looking,” they say. “That is the trouble.”',
+    d: tr('run.events.2.d'),
 
     c: () => [
       {
-        name: 'Keep looking',
-        d: 'Lose 25% of your current life. Choose an improved Kindling.',
+        name: tr('run.events.2.c.0.name'),
+        d: tr('run.events.2.c.0.d'),
         icon: 'dawn',
 
         act: (then) => {
@@ -1140,8 +1147,8 @@ const EVENTS = [
         },
       },
       {
-        name: 'Look away',
-        d: 'Your Nova fills completely. Heal 15.',
+        name: tr('run.events.2.c.1.name'),
+        d: tr('run.events.2.c.1.d'),
         icon: 'nova',
 
         act: () => {
@@ -1154,12 +1161,12 @@ const EVENTS = [
   {
     who: 'hobb',
     icon: 'temper',
-    d: '“Fire is still warm. I have got one good blow left in me before I nod off again. What shall it be?”',
+    d: tr('run.events.3.d'),
 
     c: () => [
       {
-        name: 'Lay your weapon down',
-        d: 'Learn a Technique.',
+        name: tr('run.events.3.c.0.name'),
+        d: tr('run.events.3.c.0.d'),
         icon: 'temper',
 
         act: (then) => {
@@ -1170,8 +1177,8 @@ const EVENTS = [
       ...(canRaise()
         ? [
             {
-              name: 'Lay your Kindlings down',
-              d: 'Raise one Kindling by a level.',
+              name: tr('run.events.3.c.1.0.name'),
+              d: tr('run.events.3.c.1.0.d'),
               icon: 'dust',
 
               act: (then) => {
@@ -1182,8 +1189,8 @@ const EVENTS = [
           ]
         : []),
       {
-        name: 'Sleep by the forge',
-        d: 'Heal 40% life.',
+        name: tr('run.events.3.c.2.name'),
+        d: tr('run.events.3.c.2.d'),
         icon: 'spring',
         act: () => heal(G.player.maxHp * 0.4),
       },
@@ -1202,7 +1209,7 @@ function buildEvent() {
     z: -1.5,
     r: 2.7,
     label: n.c.name,
-    sub: 'Talk',
+    sub: tr('run.buildEvent.talk'),
     mark: 'event',
     own: 1,
 
@@ -1220,27 +1227,27 @@ function buildEvent() {
 
 // ------------------------------------------------------------ bosses
 const TAUNT = {
-  hesk: 'A lantern in my wood. Run, little light. I like it better when they run.',
-  vesper: 'You are late for the service. Kneel anywhere. The water will find you.',
-  groth: 'Something lit itself. On my back. In MY dark.',
-  ossuar: 'I have carved every name but one. Hold still. How is it spelled?',
-  vharok: 'They fed me coal for a hundred years. You smell of better fires.',
-  cinder: 'You are late. — You are early. — You are, in any case, out of time.',
-  ormgrath: 'They built a ballroom on my back, and danced until the Sun went out. Dance.',
-  ygrith: 'The Mercy went down singing. Two hundred voices. I kept them all.',
-  orrhal: 'You climbed all this way down to ask for it back? I drowned it so it would stop leaving.',
+  hesk: tr('run.taunt.hesk'),
+  vesper: tr('run.taunt.vesper'),
+  groth: tr('run.taunt.groth'),
+  ossuar: tr('run.taunt.ossuar'),
+  vharok: tr('run.taunt.vharok'),
+  cinder: tr('run.taunt.cinder'),
+  ormgrath: tr('run.taunt.ormgrath'),
+  ygrith: tr('run.taunt.ygrith'),
+  orrhal: tr('run.taunt.orrhal'),
 };
 
 const LAST = {
-  hesk: 'The wood goes quiet',
-  vesper: 'The last hymn ends',
-  groth: 'The hill lies down',
-  ossuar: 'One stone stays blank',
-  vharok: 'The furnace goes cold',
-  twins: 'The clock stops',
-  ormgrath: 'The court is still',
-  ygrith: 'The Mercy is let go',
-  orrhal: 'The tide lets go',
+  hesk: tr('run.last.hesk'),
+  vesper: tr('run.last.vesper'),
+  groth: tr('run.last.groth'),
+  ossuar: tr('run.last.ossuar'),
+  vharok: tr('run.last.vharok'),
+  twins: tr('run.last.twins'),
+  ormgrath: tr('run.last.ormgrath'),
+  ygrith: tr('run.last.ygrith'),
+  orrhal: tr('run.last.orrhal'),
 };
 
 /** the hall's theme decides who is in it, so every run meets three of nine */
@@ -1338,7 +1345,7 @@ export function bossDown() {
     addAsh(30 + r.realm * 20);
   }
   later(1.1, () => {
-    G.ui.bossCard('Vanquished', LAST[id]);
+    G.ui.bossCard(tr('run.bossDown.vanquished'), LAST[id]);
     G.bosses = null;
   });
   cure();
@@ -1450,10 +1457,13 @@ export function resumeRun() {
 }
 
 /** out to the title; the run waits at the start of this chamber */
-export function leaveRun() {
+export function leaveRun(then) {
   settle();
   R.satT = 1;
-  transition(() => enterHub(true));
+  transition(() => {
+    enterHub(true);
+    then?.();
+  });
 }
 
 export function quitRun() {
@@ -1468,7 +1478,7 @@ export function quitRun() {
 // ------------------------------------------------------------ the Lamphouse
 FOES.dummy = { bones: { body: [null, 0, 0, 0] }, outline: 0.035, geo: () => PROPS.dummy() };
 DEF.dummy = {
-  name: 'Straw Sparring Partner',
+  name: tr('run.name'),
   hp: 9999,
   dmg: 0,
   sp: 0,

@@ -1,11 +1,14 @@
 // The Online panel: rooms, boards and the account.
+// Whatever takes time goes through act(): the button that was pressed says what it is doing, the rest waits, and what
+// came of it is said right beside it.
 import { G } from '../../core/state.js';
-import { transition, enterHub } from '../../game/run.js';
+import { transition, enterHub, leaveRun } from '../../game/run.js';
 import { HEROES } from '../../game/heroes.js';
 import { DIFF } from '../../game/rules.js';
 import {
   cloud,
   ways,
+  resume,
   signIn,
   signUp,
   guest,
@@ -17,280 +20,456 @@ import {
   deleteMe,
   board,
 } from '../../net/cloud.js';
-import { link, kick, named, tidyCode, isCode, MAX, LOCAL } from '../../net/link.js';
+import { link, kick, leave, named, tidyCode, isCode, MAX, LOCAL } from '../../net/link.js';
+import { Fault, codeOf } from '../../net/fault.js';
 import { net } from '../../net/coop/index.js';
 import google from '../../assets/logo/google.svg';
 import discord from '../../assets/logo/discord.svg';
 import { comeback, openRoom, enterRoom, goodbye } from '../../net/coop/comeback.js';
+import { tr, num, lang } from '../../lang/index.js';
 import { ui } from '../ui.js';
-import { $, img, pic, time, markup } from '../parts.js';
+import { el, img, pic, time, markup } from '../parts.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const V = { tab: 'room', note: '', busy: false, form: '', board: 'run', level: 'med', coop: false, list: null };
+const TABS = ['room', 'board', 'me'];
+const V = {
+  tab: 'room',
+  form: '', // in | up | lost | new
+  busy: '', // what is being done: the name of its button
+  note: null, // { at: the button it belongs to, text, bad }
+  sure: '', // a button that asks once more
+  copied: false,
+  board: 'run',
+  level: 'med',
+  coop: false,
+  list: null,
+  reading: false,
+};
 let box = null; // the panel while it is open
 let invite = '';
 
-const STATE = {
-  off: '',
-  saved: 'Your progress is saved to your account.',
-  waiting: 'Saving to your account shortly.',
-  choose: 'This browser and your account hold different saves.',
-  offline: 'The server cannot be reached. Your progress is kept in this browser until it can.',
-};
-
-const FIRST = 'Finish this run first, or save and leave it. Then you can play together.';
-const online = () => cloud.ready || LOCAL;
 const signed = () => !!cloud.user || LOCAL;
 
-// ------------------------------------------------------------ the panel
+/** why nothing can be started online right now: run | offline | server | browser, or '' */
+const barred = () => {
+  if (link.on) return '';
+  if (G.mode === 'run') return 'run';
+  if (LOCAL) return '';
+  if (navigator.onLine === false) return 'offline';
+  if (cloud.state === 'offline' && !cloud.user) return 'server';
+  return window.RTCPeerConnection ? '' : 'browser';
+};
+
+const canLeave = () => G.run && G.run.state !== 'won' && G.save.run && !net.live;
+
+// ------------------------------------------------------------ pieces
+const spin = '<i class="spin"></i>';
+
+/** id: what it does, and the name act() knows it by */
+const btn = (id, label, o = {}) => {
+  const on = V.busy === id;
+  return markup`
+    <button type="${o.type || 'button'}" class="btn ${o.cls || ''} ${on ? 'doing' : ''}" data-a="${o.a || id}"
+      ${on ? 'aria-busy="true"' : ''} ${V.busy || o.off ? 'disabled' : ''}>
+      ${on ? spin + tr(`online.doing.${id}`) : label}
+    </button>
+  `;
+};
+
+/** what came of something, beside the button that did it */
+const note = (...at) =>
+  V.note && at.includes(V.note.at)
+    ? `<p class="note2 ${V.note.bad ? 'bad' : ''}" role="${V.note.bad ? 'alert' : 'status'}">${esc(V.note.text)}</p>`
+    : '';
+
 const field = (n, label, o = {}) =>
   markup`
     <label class="fld">
       <span>${label}</span>
       <input type="${o.type || 'text'}" name="${n}" value="${esc(o.value)}" maxlength="${o.max || 100}" autocomplete="${
         o.auto || 'off'
-      }" spellcheck="false" ${o.more || ''}>
+      }" spellcheck="false" ${o.more || ''} ${V.busy || o.off ? 'disabled' : ''}>
     </label>
   `;
 
-const OTHER = { google: 'Google', discord: 'Discord' };
+const seg = (a, l, v) =>
+  `<span class="seg">${l
+    .map(
+      ([k, n]) =>
+        `<button type="button" data-a="${a}" data-v="${k}" class="${String(v) === String(k) ? 'on' : ''}" aria-pressed="${String(v) === String(k)}">${n}</button>`,
+    )
+    .join('')}</span>`;
+
+/** says up front why something is closed, and offers the way out */
+const notice = (why) => {
+  const way =
+    why === 'run' && canLeave()
+      ? btn('away', tr('online.notice.run.way'), { cls: 'sm' })
+      : why === 'server'
+        ? btn('retry', tr('online.notice.server.way'), { cls: 'sm' })
+        : '';
+  const text = why === 'run' && !canLeave() ? tr('online.notice.run.textOver') : tr(`online.notice.${why}.text`);
+  return markup`
+    <div class="notice" role="status">
+      <div><b>${tr(`online.notice.${why}.title`)}</b><p>${text}</p></div>
+      ${way}
+    </div>
+  `;
+};
+
+const PLACES = { google: 'Google', discord: 'Discord' };
 const LOGO = { google, discord };
 /** their own marks, in their own colours: people look for these, not for the words */
 const logo = (k, label, linked) => markup`
-  <button class="logo ${k}" data-a="through" data-v="${k}" title="${label}" aria-label="${label}" ${linked ? 'disabled' : ''}>
-    <img src="${LOGO[k]}" alt="">
+  <button type="button" class="logo ${k} ${V.busy === k ? 'doing' : ''}" data-a="through" data-v="${k}" title="${label}" aria-label="${label}"
+    ${linked ? 'data-linked' : ''} ${linked || V.busy ? 'disabled' : ''}>
+    ${V.busy === k ? spin : `<img src="${LOGO[k]}" alt="">`}
   </button>
 `;
-const others = () => Object.keys(OTHER).filter((k) => ways.includes(k));
+const others = () => Object.keys(PLACES).filter((k) => ways.includes(k));
 
-/** said before anybody registers */
-const terms = (plain) =>
+const roster = () =>
   [
-    plain && 'There is no email to send a forgotten password to, so keep it safe.',
-    plain && others().length && 'Link Google or Discord later as a second way in.',
-    'We store only your sign-in name, the name others see, your save and your best scores.',
+    { id: link.me, name: named(), hid: G.player?.hid, me: 1 },
+    ...[...link.peers.values()].map((p) => {
+      const f = net.friends.get(p.id);
+      return { id: p.id, name: p.name, hid: f?.hid, coming: !f };
+    }),
   ]
-    .filter(Boolean)
-    .join(' ');
+    .map((p) => {
+      const what = [p.id === link.host && tr('online.room.host'), p.me && tr('online.room.you')].filter(Boolean);
+      return markup`
+        <li>
+          ${pic('h_' + (p.hid || 'maren'))}
+          <b>${esc(p.name)}</b>
+          <small>${p.coming ? spin + tr('online.room.connecting') : what.join(', ')}</small>
+          ${link.isHost && !p.me ? `<button class="btn sm warn" data-a="kick" data-v="${p.id}">${tr('online.room.remove')}</button>` : ''}
+        </li>
+      `;
+    })
+    .join('');
 
-function door() {
+// ------------------------------------------------------------ who you are
+const state = () => {
+  if (cloud.coming && !cloud.user) return [tr('online.who.coming'), tr('online.who.comingSub')];
+  if (!cloud.user) {
+    return cloud.state === 'offline'
+      ? [tr('online.who.offline'), tr('online.who.offlineSub')]
+      : [tr('online.who.nobody'), tr('online.who.nobodySub')];
+  }
+  const saved = tr(`online.who.${cloud.state}`);
+  return [esc(cloud.user.name), cloud.user.guest ? `${tr('online.who.guest')}. ${saved}` : saved];
+};
+
+/** the player's name and how their save stands; it leads to the account */
+const chip = (to) => {
+  if (!cloud.ready) return '';
+  const [a, b] = state();
+  return markup`
+    <button class="idchip" ${to}>
+      ${cloud.user ? pic('h_' + G.save.hero) : img('lantern')}
+      <span><b>${a}</b><small>${b}</small></span>
+    </button>
+  `;
+};
+
+/** the same on the title screen */
+export const titleChip = () => chip('data-a="me"');
+
+// ------------------------------------------------------------ signing in
+function form() {
   const mail = ways.includes('email');
   const plain = ways.includes('name');
-  const form = V.form || (cloud.user?.guest ? 'up' : 'in');
-  const up = form === 'up';
-  const lost = form === 'lost';
-  const guest =
-    ways.includes('guest') && !cloud.user
-      ? '<button type="button" class="btn sm" data-a="guest">Play as a guest</button>'
-      : '';
+  if (!mail && !plain) return '';
+  const k = V.form || (cloud.user?.guest ? 'up' : 'in');
+  const up = k === 'up';
+  const lost = k === 'lost';
+  const label = plain ? (mail ? tr('online.door.nameOrEmail') : tr('online.door.name')) : tr('online.door.email');
+  const terms = [
+    plain && tr('online.door.keepSafe'),
+    plain && others().length && tr('online.door.linkLater'),
+    tr('online.door.weStore'),
+  ];
   return markup`
-    ${
-      mail || plain
-        ? markup`
-          <form class="acct" data-form="${form}">
-            <h3>${up ? 'Create an account' : lost ? 'Forgotten password' : 'Sign in'}</h3>
-            ${field('login', plain ? (mail ? 'Username or email' : 'Username') : 'Email', {
-              type: plain ? 'text' : 'email',
-              auto: plain ? 'username' : 'email',
-              max: mail ? 100 : 16,
-              more: 'required autocapitalize="none"',
-            })}
-            ${
-              lost
-                ? ''
-                : field('password', 'Password', {
-                    type: 'password',
-                    auto: up ? 'new-password' : 'current-password',
-                    max: 72,
-                    more: `required minlength="${up ? 8 : 1}"`,
-                  })
-            }
-            ${up ? `<p class="d">${terms(plain)}</p>` : ''}
-            <div class="alt">
-              <button class="btn sm" data-a="send">${up ? 'Create account' : lost ? 'Send me a letter' : 'Sign in'}</button>
-              ${up || lost ? '' : '<button type="button" class="btn sm" data-a="form" data-v="up">Create an account</button>'}
-              ${guest}
-              ${up || lost ? '<button type="button" class="lnk" data-a="form" data-v="in">Back to signing in</button>' : ''}
-              ${mail && !up && !lost ? '<button type="button" class="lnk" data-a="form" data-v="lost">Forgot password</button>' : ''}
-            </div>
-          </form>
-        `
-        : ''
-    }
-    <div class="alt">
-      ${others()
-        .map((k) => logo(k, `Continue with ${OTHER[k]}`))
-        .join('')}
-      ${mail || plain ? '' : guest}
-    </div>
-    ${guest ? '<p class="d">A guest account lives in this browser only. You can make it a full account later and keep everything.</p>' : ''}
+    <form class="acct" data-form="${k}">
+      ${
+        lost
+          ? `<h3>${tr('online.door.lost')}</h3>`
+          : seg(
+              'form',
+              [
+                ['in', tr('online.door.in')],
+                ['up', tr('online.door.up')],
+              ],
+              k,
+            )
+      }
+      ${field('login', label, {
+        type: plain ? 'text' : 'email',
+        auto: plain ? 'username' : 'email',
+        max: mail ? 100 : 16,
+        more: 'required autocapitalize="none"',
+      })}
+      ${
+        lost
+          ? ''
+          : field('password', tr('online.door.password'), {
+              type: 'password',
+              auto: up ? 'new-password' : 'current-password',
+              max: 72,
+              more: `required minlength="${up ? 8 : 1}"`,
+            })
+      }
+      ${note('in', 'up', 'lost')}
+      <div class="line2">
+        ${btn(k, up ? tr('online.door.up') : lost ? tr('online.door.sendLetter') : tr('online.door.in'), { a: 'send', type: 'submit' })}
+        ${lost ? `<button type="button" class="lnk" data-a="form" data-v="in">${tr('online.door.back')}</button>` : ''}
+        ${mail && k === 'in' ? `<button type="button" class="lnk" data-a="form" data-v="lost">${tr('online.door.forgot')}</button>` : ''}
+      </div>
+      ${up ? `<p class="d">${terms.filter(Boolean).join(' ')}</p>` : ''}
+    </form>
   `;
 }
 
-/** a second key to the same account, for those who want one */
-const keys = (u) =>
+const logos = () =>
   others().length
     ? markup`
-      <div class="alt">
-        <p class="d">Also sign in with</p>
+      <div class="line2">
         ${others()
-          .map((k) => logo(k, u.links.includes(k) ? `${OTHER[k]} is linked` : `Link ${OTHER[k]}`, u.links.includes(k)))
+          .map((k) => logo(k, tr('online.door.with', { place: PLACES[k] })))
           .join('')}
       </div>
     `
     : '';
 
-const roster = () =>
-  [
-    { id: link.me, name: named(), hid: G.player?.hid, me: 1 },
-    ...[...net.friends.values()].map((f) => ({ id: f.id, name: f.peer.name, hid: f.hid })),
-  ]
-    .map(
-      (p) =>
-        markup`
-          <li>
-            ${pic('h_' + (p.hid || 'maren'))}
-            <b>${esc(p.name)}</b>
-            <small>${p.id === link.host ? 'Host' : ''}${p.me ? ' You' : ''}</small>
-            ${link.isHost && !p.me ? `<button class="btn sm warn" data-a="kick" data-v="${p.id}">Remove</button>` : ''}
-          </li>
-        `,
-    )
-    .join('');
+/** everybody who is not signed in sees this, whatever they came for. Then they get what they came for */
+function door(what) {
+  if (cloud.coming) return `<p class="lead">${spin}${tr('online.who.coming')}</p>`;
+  const why = barred();
+  if (why && why !== 'browser') return notice(why);
+  const quick = ways.includes('guest');
+  const lead = what === 'room' && invite ? tr('online.door.invited', { code: invite }) : tr(`online.door.for.${what}`);
+  return markup`
+    <p class="lead">${lead}</p>
+    <div class="halves">
+      ${form()}
+      ${
+        quick || others().length
+          ? markup`
+            <section>
+              ${
+                quick
+                  ? markup`
+                    <h3>${tr('online.door.quick')}</h3>
+                    <p class="d">${tr('online.door.guestIs')}</p>
+                    ${btn('guest', tr('online.door.guest'))}
+                  `
+                  : ''
+              }
+              ${logos()}${note('guest', ...others())}
+            </section>
+          `
+          : ''
+      }
+    </div>
+  `;
+}
 
+// ------------------------------------------------------------ the three pages
 const PAGE = {
   room() {
     if (link.on) {
+      const n = link.peers.size + 1;
       return markup`
         <div class="code">
-          <span>Room code</span>
+          <span>${tr('online.room.code')}</span>
           <b>${link.code}</b>
-          <button class="btn sm" data-a="copy">Copy invite</button>
+          <button class="btn sm" data-a="copy">${V.copied ? img('check') + tr('online.room.copied') : tr('online.room.copy')}</button>
         </div>
+        ${note('copy')}
+        <h3>${tr('online.room.here', { n, max: MAX })}</h3>
         <ul class="crew">${roster()}</ul>
-        <p class="d">
-          ${
-            link.isHost
-              ? 'Start a Descent or a Climb when everybody is here, and they come with you. There are more foes for every friend, and they have more life and hit harder. Bosses most of all.'
-              : 'The host starts the run. You will be taken along.'
-          }${' '}A fallen friend is raised by staying beside them, and faster by striking at them.
-        </p>
-        <div class="acts2"><button class="btn sm warn" data-a="leave">Leave the room</button></div>
+        <p class="d">${link.isHost ? tr('online.room.youLead') : tr('online.room.hostLeads')} ${tr('online.room.raising')}</p>
+        <div class="line2">${btn('leave', tr('online.room.leave'), { cls: 'sm warn' })}</div>
+        ${note('leave')}
       `;
     }
-    if (!signed()) return `<p class="d">Sign in to open a room or join one.</p>${door()}`;
+    if (!signed()) return door('room');
+    const why = barred();
+    const off = !!why;
     return markup`
-      <div class="two">
-        <div>
-          <h3>Open a room</h3>
-          <p class="d">You get a code to send to up to ${MAX - 1} friends.</p>
-          <button class="btn" data-a="create" ${V.busy ? 'disabled' : ''}>Create room</button>
-        </div>
+      ${why ? notice(why) : ''}
+      <div class="halves ${off ? 'shut2' : ''}">
+        <section>
+          <h3>${tr('online.room.open')}</h3>
+          <p class="d">${tr('online.room.openIs', { n: MAX - 1 })}</p>
+          ${btn('create', tr('online.room.create'), { off })}
+          ${note('create')}
+        </section>
         <form data-form="join">
-          <h3>Join a room</h3>
-          ${field('code', 'Room code', { max: 8, value: invite, more: 'required class="codein" autocapitalize="characters"' })}
-          <button class="btn" data-a="send" ${V.busy ? 'disabled' : ''}>Join</button>
+          <h3>${tr('online.room.join')}</h3>
+          ${field('code', tr('online.room.code'), { off, max: 8, value: invite, more: 'required class="codein" autocapitalize="characters"' })}
+          <div class="line2">
+            ${btn('join', tr('online.room.joinIt'), { a: 'send', type: 'submit', off })}
+            ${V.busy === 'join' ? `<button type="button" class="lnk" data-a="cancel">${tr('online.room.cancel')}</button>` : ''}
+          </div>
+          ${note('join')}
         </form>
       </div>
-      <p class="d">
-        You play over a direct link between your computers, so friends in a room could learn each other's internet${' '}
-        address. Only share the code with people you know.
-      </p>
+      <p class="d">${tr('online.room.address')}</p>
     `;
   },
 
   board() {
-    if (!cloud.ready) return '<p class="d">The boards need the server, which is not set up here.</p>';
-    if (!cloud.user) return `<p class="d">Sign in to see the boards and to be on them.</p>${door()}`;
-    const kinds = {
-      run: 'The Descent',
-      climb_short: 'Three Floors',
-      climb_full: 'All Nine',
-      endless: 'No Roof',
-      wins: 'Dawns',
-      kills: 'Foes felled',
-    };
+    if (!cloud.ready) return `<p class="lead">${tr('online.board.none')}</p>`;
+    if (!cloud.user) return door('board');
+    const kinds = ['run', 'climb_short', 'climb_full', 'endless', 'wins', 'kills'];
     const timed = !['endless', 'wins', 'kills'].includes(V.board);
     const own = ['wins', 'kills'].includes(V.board);
-    const seg = (a, l, v) =>
-      `<span class="seg">${Object.entries(l)
-        .map(([k, n]) => `<button data-a="${a}" data-v="${k}" class="${String(v) === k ? 'on' : ''}">${n}</button>`)
-        .join('')}</span>`;
-    const show = (v) => (timed ? time(v / 10) : v.toLocaleString('en-GB'));
+    const show = (v) => (timed ? time(v / 10) : num(v));
     const D = V.list;
+    const list = () =>
+      markup`
+        <ol class="top ${V.reading ? 'stale' : ''}" aria-busy="${V.reading}">
+          ${D.top
+            .map(
+              (s, i) =>
+                markup`
+                  <li class="${s.me ? 'mine' : ''}">
+                    <i>${i + 1}</i>${pic('h_' + (Object.hasOwn(HEROES, s.hero) ? s.hero : 'maren'))}
+                    <b>${esc(s.name)}</b><span>${show(s.value)}</span>
+                  </li>
+                `,
+            )
+            .join('')}
+        </ol>
+        ${D.mine && D.mine.place > 50 ? `<p class="d">${tr('online.board.youAre', { place: D.mine.place, value: show(D.mine.value) })}</p>` : ''}
+      `;
     return markup`
-      <div class="pick">
-        ${seg('board', kinds, V.board)}
-        ${timed ? seg('level', Object.fromEntries(Object.entries(DIFF).map(([k, d]) => [k, d.name])), V.level) : ''}
-        ${own ? '' : seg('coop', { false: 'Alone', true: 'With friends' }, V.coop)}
+      <div class="filters">
+        ${seg(
+          'board',
+          kinds.map((k) => [k, tr(`online.board.kind.${k}`)]),
+          V.board,
+        )}
+        ${
+          timed
+            ? seg(
+                'level',
+                Object.entries(DIFF).map(([k, d]) => [k, d.name]),
+                V.level,
+              )
+            : ''
+        }
+        ${
+          own
+            ? ''
+            : seg(
+                'coop',
+                [
+                  [false, tr('online.board.alone')],
+                  [true, tr('online.board.together')],
+                ],
+                V.coop,
+              )
+        }
       </div>
       ${
-        !D
-          ? '<p class="d">Reading the board.</p>'
-          : D.error
-            ? '<p class="d">The board could not be read. Try again in a moment.</p>'
-            : D.top.length
-              ? markup`
-                <ol class="top">
-                  ${D.top
-                    .map(
-                      (s, i) =>
-                        markup`
-                          <li class="${s.me ? 'mine' : ''}">
-                            <i>${i + 1}</i>${pic('h_' + (Object.hasOwn(HEROES, s.hero) ? s.hero : 'maren'))}
-                            <b>${esc(s.name)}</b><span>${show(s.value)}</span>
-                          </li>
-                        `,
-                    )
-                    .join('')}
-                </ol>
-                ${D.mine && D.mine.place > 50 ? `<p class="d">You are number ${D.mine.place} with ${show(D.mine.value)}.</p>` : ''}
-              `
-              : '<p class="d">Nobody is on this board yet.</p>'
+        D?.error
+          ? markup`
+            <div class="notice" role="alert">
+              <div><b>${tr('online.board.failed')}</b><p>${tr(`errors.${D.error}`)}</p></div>
+              <button class="btn sm" data-a="again">${tr('online.board.again')}</button>
+            </div>
+          `
+          : D?.top.length
+            ? list()
+            : `<p class="lead">${D && !V.reading ? tr('online.board.empty') : spin + tr('online.board.reading')}</p>`
       }
     `;
   },
 
   me() {
-    if (!cloud.ready) return '<p class="d">Accounts need the server, which is not set up here.</p>';
+    if (!cloud.ready) return `<p class="lead">${tr('online.me.none')}</p>`;
     if (V.form === 'new') {
       return markup`
         <form class="acct" data-form="new">
-          <h3>Choose a new password</h3>
-          ${field('password', 'New password', { type: 'password', auto: 'new-password', max: 72, more: 'required minlength="8"' })}
-          <button class="btn sm" data-a="send">Save password</button>
-          <p class="d"><button type="button" class="lnk" data-a="form" data-v="">Back</button></p>
+          <h3>${tr('online.me.newPassword')}</h3>
+          ${field('password', tr('online.me.newPasswordIs'), { type: 'password', auto: 'new-password', max: 72, more: 'required minlength="8"' })}
+          ${note('new')}
+          <div class="line2">
+            ${btn('new', tr('online.me.savePassword'), { a: 'send', type: 'submit', cls: 'sm' })}
+            <button type="button" class="lnk" data-a="form" data-v="">${tr('online.me.back')}</button>
+          </div>
         </form>
       `;
     }
     const u = cloud.user;
-    if (!u) return door();
+    if (!u) return door('me');
     const s = G.save;
     const n = (i, v, t) => `<span>${img(i)}<b>${v}</b>${t}</span>`;
+    const floor = s.rush?.best?.endless || Math.max(0, ...Object.values(s.rush?.best || {}));
+    const keep = u.guest && G.mode !== 'run';
     return markup`
+      <div class="own">
+        ${pic('h_' + s.hero)}
+        <div>
+          <p><b>${u.guest ? tr('online.me.guest') : u.login ? tr('online.me.signInAs', { login: esc(u.login) }) : esc(u.name)}</b></p>
+          <p class="d ${cloud.state === 'offline' ? 'bad' : ''}">${tr(`online.me.state.${cloud.state}`)}</p>
+        </div>
+        <div class="line2">
+          ${u.guest ? '' : btn('out', tr('online.me.out'), { cls: 'sm' })}
+        </div>
+      </div>
+      ${note('out')}
+      ${
+        keep
+          ? `<section class="keep"><h3>${tr('online.me.keep')}</h3><p class="d">${tr('online.me.keepIs')}</p>${form()}${logos()}${note(...others())}</section>`
+          : ''
+      }
       <form class="acct row1" data-form="name">
-        ${field('name', 'Your name, as others see it', { value: u.name, max: 16, more: 'required minlength="2"' })}
-        <button class="btn sm" data-a="send">Change</button>
+        ${field('name', tr('online.me.name'), { value: u.name, max: 16, more: 'required minlength="2"' })}
+        ${btn('name', tr('online.me.change'), { a: 'send', type: 'submit', cls: 'sm' })}
       </form>
-      <p class="d">${u.guest ? 'Guest account, kept in this browser.' : u.login ? `You sign in as ${esc(u.login)}.` : ''} ${STATE[cloud.state]}</p>
+      ${note('name', keep ? '' : 'up')}
       <div class="nums you">
-        ${n('dawn', s.wins, 'Dawns')}${n('chamber', s.runs, 'Descents')}${n('skull', s.kills, 'Foes')}${n(
-          'clock',
-          s.bestTime ? time(s.bestTime) : '-',
-          'Best time',
-        )}${n('spire', s.rush?.best?.endless || Math.max(0, ...Object.values(s.rush?.best || {})), 'Best floor')}${n(
-          'crowns',
-          s.crowns,
-          'Crowned foes',
-        )}
+        ${n('dawn', s.wins, tr('online.me.dawns'))}${n('chamber', s.runs, tr('online.me.descents'))}${n(
+          'skull',
+          s.kills,
+          tr('online.me.foes'),
+        )}${n('clock', s.bestTime ? time(s.bestTime) : '-', tr('online.me.bestTime'))}${n(
+          'spire',
+          floor,
+          tr('online.me.bestFloor'),
+        )}${n('crowns', s.crowns, tr('online.me.crowned'))}
       </div>
-      ${u.guest ? `<h3>Keep this account</h3>${door()}` : keys(u)}
-      <div class="acts2">
-        ${u.guest ? '' : '<button class="btn sm" data-a="out">Sign out</button>'}
-        ${u.login ? '<button class="btn sm" data-a="form" data-v="new">Change password</button>' : ''}
-        <button class="btn sm warn" data-a="erase">Delete account</button>
+      ${
+        !u.guest && others().length
+          ? markup`
+            <div class="line2">
+              <p class="d">${tr('online.me.alsoWith')}</p>
+              ${others()
+                .map((k) => {
+                  const has = u.links.includes(k);
+                  return logo(
+                    k,
+                    has ? tr('online.me.linked', { place: PLACES[k] }) : tr('online.me.link', { place: PLACES[k] }),
+                    has,
+                  );
+                })
+                .join('')}
+            </div>
+            ${note(...others())}
+          `
+          : ''
+      }
+      <div class="line2">
+        ${u.login ? `<button class="btn sm" data-a="form" data-v="new">${tr('online.me.changePassword')}</button>` : ''}
+        ${btn('erase', V.sure === 'erase' ? tr('online.me.reallyErase') : tr('online.me.erase'), { cls: 'sm warn' })}
       </div>
+      ${note('erase')}
     `;
   },
 };
@@ -299,155 +478,181 @@ const view = () =>
   markup`
     <div class="panel wide net">
       <header class="row">
-        <h2>Online</h2>
-        <span class="seg">
-          ${[
-            ['room', 'Play together'],
-            ['board', 'Leaderboard'],
-            ['me', 'Account'],
-          ]
-            .map(([k, n]) => `<button data-a="tab" data-v="${k}" class="${V.tab === k ? 'on' : ''}">${n}</button>`)
-            .join('')}
-        </span>
+        <h2>${tr('online.title')}</h2>
+        ${chip('data-a="tab" data-v="me"')}
       </header>
+      <nav class="tabs" aria-label="${tr('online.title')}">
+        ${TABS.map(
+          (k) =>
+            `<button data-a="tab" data-v="${k}" class="${V.tab === k ? 'on' : ''}" ${V.tab === k ? 'aria-current="page"' : ''}>${tr(`online.tab.${k}`)}</button>`,
+        ).join('')}
+      </nav>
       <div class="body scroll">
-        ${online() ? PAGE[V.tab]() : '<p class="d">Online play is not set up in this copy of the game.</p>'}
-        <p class="note2" role="status">${esc(V.note)}</p>
+        ${note('top')}
+        ${cloud.ready || LOCAL ? PAGE[V.tab]() : `<p class="lead">${tr('online.notSetUp')}</p>`}
       </div>
-      <footer><button class="btn sm" data-a="close">Close</button></footer>
+      <footer><button class="btn sm" data-a="close">${tr('online.close')}</button></footer>
     </div>
   `;
 
+/** the game calls this whenever something online has changed */
 export const redraw = () => {
-  if (!box) return;
-  // what is half typed survives a redraw
-  const old = [...box.e.querySelectorAll('input[name]')]
-    .filter((i) => i.value !== i.defaultValue || i === document.activeElement)
-    .map((i) => [i.name, i.value, i === document.activeElement]);
-  ui.redraw(view());
-  for (const [n, v, f] of old) {
-    const i = $(`input[name="${n}"]`, box.e);
-    if (!i) continue;
-    i.value = v;
-    if (f) i.focus({ preventScroll: true });
-  }
+  if (box) ui.redraw(view(), { on: box });
+  for (const e of document.querySelectorAll('.idchip[data-a=me]')) e.replaceWith(el(titleChip()));
 };
 
-const tell = (t) => {
-  V.note = t || '';
-  redraw();
-};
+// ------------------------------------------------------------ doing things
+const good = (text, at) => ({ text, at });
+const bad = (code, at) => ({ text: tr(`errors.${code}`), bad: true, at });
+/** an answer of src/net/cloud.js, in words */
+const from = (r, text) => (r.ok ? text && good(text) : bad(r.why));
 
-async function busy(f) {
+async function act(id, f) {
   if (V.busy) return;
-  V.busy = true;
-  tell('One moment.');
-  let t = '';
+  const was = document.activeElement;
+  V.busy = id;
+  V.note = null;
+  V.sure = '';
+  redraw();
+  let r = null;
   try {
-    t = await f();
+    r = await f();
   } catch (e) {
-    t = e.message || 'That did not work.';
+    const code = codeOf(e);
+    if (import.meta.env.DEV && code === 'unknown') console.warn(e);
+    if (code !== 'left') r = bad(code);
   }
-  V.busy = false;
-  tell(t);
+  V.busy = '';
+  V.note = r ? { ...r, at: r.at || id } : null;
+  redraw();
+  if (V.note) box?.e.querySelector('.note2')?.scrollIntoView({ block: 'nearest' }); // on a phone it may be further down
+  // a button that was switched off for a moment has lost the focus
+  if (box && was?.isConnected && document.activeElement === document.body) was.focus({ preventScroll: true });
 }
 
 const read = () => {
   const k = V.board === 'run' || V.board.startsWith('climb') ? `${V.board}_${V.level}` : V.board;
   const coop = ['wins', 'kills'].includes(V.board) ? false : V.coop;
-  V.list = null;
-  redraw();
-  if (!cloud.user) return;
+  if (!cloud.user) {
+    redraw();
+    return;
+  }
   const at = (V.asked = k + coop);
+  V.reading = true;
+  if (V.list?.error) V.list = null;
+  redraw();
   board(k, coop)
-    .catch(() => ({ error: 1 }))
+    .catch((e) => ({ error: codeOf(e) }))
     .then((d) => {
       if (V.asked !== at) return;
+      V.reading = false;
       V.list = d;
       redraw();
     });
 };
 
+const arrived = (r, text) => {
+  if (r.ok) V.form = '';
+  if (r.ok && V.tab === 'board') read();
+  return from(r, text);
+};
+
 const forms = {
-  in: async (f) => {
-    const r = await signIn(f.login, f.password);
-    return r.ok ? '' : r.why;
-  },
+  in: async (f) => arrived(await signIn(f.login, f.password)),
   up: async (f) => {
     const r = await signUp(f.login, f.password);
-    if (!r.ok) return r.why;
-    V.form = '';
-    return r.in && !cloud.user?.guest
-      ? 'Your account is ready.'
-      : 'Nearly there: open the letter we sent to your email to confirm it.';
+    return arrived(r, r.in && !cloud.user?.guest ? tr('online.said.welcome') : tr('online.said.letterSent'));
   },
-  lost: async (f) => {
-    const r = await forgot(f.login);
-    return r.ok ? 'If there is an account with that email, a letter is on its way.' : r.why;
-  },
+  lost: async (f) => from(await forgot(f.login), tr('online.said.letterComing')),
   new: async (f) => {
     const r = await newPassword(f.password);
     if (r.ok) V.form = '';
-    return r.ok ? 'Your new password is set.' : r.why;
+    return r.ok ? good(tr('online.said.passwordSet'), 'top') : bad(r.why);
   },
-  name: async (f) => {
-    const r = await setName(f.name);
-    return r.ok ? 'Your name is changed.' : r.why;
-  },
+  name: async (f) => from(await setName(f.name), tr('online.said.named')),
   join: async (f) => {
-    if (G.mode === 'run') return FIRST;
     const c = tidyCode(f.code);
-    if (!isCode(c)) return 'A room code has six letters and numbers.';
+    if (!isCode(c)) throw new Fault('roomCode');
+    invite = c;
     await enterRoom(c);
     invite = '';
     enterRoomView();
-    return '';
   },
+};
+
+const show = (tab) => {
+  V.tab = tab;
+  V.note = null;
+  V.sure = '';
+  if (tab === 'board') read();
+  else redraw();
+  const b = box?.e.querySelector('.body');
+  if (b) b.scrollTop = 0;
+};
+
+const away = () => {
+  ui.close(true);
+  leaveRun(() => {
+    open('room');
+    V.note = { ...good(tr('online.said.runKept')), at: 'top' };
+    redraw();
+  });
 };
 
 export function open(tab) {
   if (tab) V.tab = tab;
-  V.note = '';
+  if (!V.busy) V.note = null;
+  V.sure = '';
   box = ui.open(
     view(),
     {
-      tab: (k) => {
-        V.tab = k;
-        V.note = '';
-        if (k === 'board') read();
-        else redraw();
-      },
+      tab: show,
       form: (k) => {
         V.form = k;
-        tell('');
+        V.note = null;
+        redraw();
       },
       send: () => {}, // the form's own submit does the work
-      guest: () => busy(async () => (await guest()).why),
-      through: (k) => busy(async () => (await through(k)).why),
+      guest: () => act('guest', async () => arrived(await guest())),
+      through: (k) =>
+        act(k, async () => {
+          const r = await through(k);
+          if (r.leaving) await pause(8000); // the browser is on its way to their page
+          return from(r);
+        }),
+      retry: () =>
+        act('retry', async () => {
+          const trouble = await resume();
+          if (trouble || cloud.state === 'offline') return bad(trouble || 'serverSilent', 'top');
+          return null;
+        }),
+      away,
       create: () =>
-        busy(async () => {
-          if (G.mode === 'run') return FIRST;
+        act('create', async () => {
           await openRoom();
           enterRoomView();
-          return '';
         }),
+      cancel: () => leave(),
       copy: async () => {
         const u = `${location.origin}${location.pathname}?room=${link.code}`;
         try {
           await navigator.clipboard.writeText(u);
-          tell('The invite link is copied. Paste it to a friend.');
+          V.copied = true;
+          V.note = { ...good(tr('online.said.copied')), at: 'copy' };
+          setTimeout(() => {
+            V.copied = false;
+            redraw();
+          }, 2500);
         } catch {
-          tell(u);
+          V.note = { ...good(u), at: 'copy' };
         }
+        redraw();
       },
-      leave: () =>
-        busy(async () => {
-          await goodbye();
-          return '';
-        }),
+      leave: () => act('leave', goodbye),
       kick: (k) => kick(k),
       board: (k) => {
         V.board = k;
+        V.list = null; // another kind of number: the old rows would be read wrong
         read();
       },
       level: (k) => {
@@ -458,16 +663,17 @@ export function open(tab) {
         V.coop = k === 'true';
         read();
       },
-      out: () => busy(async () => void (await signOut())),
-      erase: (v, b) => {
-        if (!b.dataset.sure) {
-          b.dataset.sure = 1;
-          b.textContent = 'Delete it all for good?';
+      again: read,
+      out: () => act('out', signOut),
+      erase: () => {
+        if (V.sure !== 'erase') {
+          V.sure = 'erase';
+          redraw();
           return;
         }
-        busy(async () => {
+        act('erase', async () => {
           const r = await deleteMe();
-          return r.ok ? 'Your account is deleted. The save in this browser stays.' : r.why;
+          return r.ok ? good(tr('online.said.erased'), 'top') : bad(r.why);
         });
       },
     },
@@ -476,14 +682,18 @@ export function open(tab) {
       onClose: () => {
         box = null;
         V.form = '';
+        if (V.busy === 'join' && !link.on) leave(); // nobody is waiting for the answer any more
       },
     },
   );
+  box.turn = (d) => {
+    if (!V.busy) show(TABS[(TABS.indexOf(V.tab) + d + TABS.length) % TABS.length]);
+  };
   box.e.addEventListener('submit', (e) => {
     e.preventDefault();
     const k = e.target.dataset.form;
     const f = Object.fromEntries(new FormData(e.target));
-    if (forms[k]) busy(() => forms[k](f));
+    if (forms[k]) act(k, () => forms[k](f));
   });
   if (V.tab === 'board') read();
 }
@@ -496,19 +706,20 @@ export function enterRoomView() {
 }
 
 export function choose(theirs, take, keep) {
-  const line = (s, at) =>
-    `${s.runs || 0} descents, ${s.wins || 0} dawns, ${s.ash || 0} Ash. Last played ${at ? new Date(at).toLocaleString() : 'some time ago'}.`;
+  const line = (s, at) => {
+    const last = at
+      ? tr('online.two.lastAt', { when: new Date(at).toLocaleString(lang) })
+      : tr('online.two.lastLongAgo');
+    return `${tr('ui.title.descents', { n: s.runs || 0 })}, ${tr('ui.title.dawns', { n: s.wins || 0 })}, ${tr('online.two.ash', { n: s.ash || 0 })}. ${last}`;
+  };
   ui.open(
     markup`
-      <div class="panel">
-        <header>
-          <h2>Two saves</h2>
-          <p>Your account and this browser hold different progress. Which one do you want to go on with? The other is replaced.</p>
-        </header>
+      <div class="panel net">
+        <header><h2>${tr('online.two.title')}</h2><p>${tr('online.two.which')}</p></header>
         <div class="body pair">
-          <button class="btn" data-a="take">Use my account's save</button>
+          <button class="btn" data-a="take">${tr('online.two.take')}</button>
           <p class="d">${esc(line(theirs.data, theirs.at))}</p>
-          <button class="btn" data-a="keep">Use this browser's save</button>
+          <button class="btn" data-a="keep">${tr('online.two.keep')}</button>
           <p class="d">${esc(line(G.save, G.save.at))}</p>
         </div>
       </div>
@@ -530,7 +741,7 @@ export function choose(theirs, take, keep) {
 /** back from the letter about a forgotten password */
 export function recover() {
   V.form = 'new';
-  if (box) redraw();
+  if (box) show('me');
   else open('me');
 }
 
@@ -539,3 +750,6 @@ export function invited(code) {
   invite = code;
   if (!link.on && !box && !comeback()) open('room');
 }
+
+addEventListener('online', redraw);
+addEventListener('offline', redraw);

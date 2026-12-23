@@ -2,6 +2,7 @@
 import { input } from '../../core/input.js';
 import { link, named } from '../../net/link.js';
 import { say } from '../../net/coop/index.js';
+import { tr } from '../../lang/index.js';
 import { ui } from '../ui.js';
 import { $ } from '../parts.js';
 
@@ -59,7 +60,7 @@ function post(e) {
   const now = performance.now();
   sent = sent.filter((q) => now - q < PACE[1]);
   if (sent.length >= PACE[0]) {
-    add('', 'You are writing too fast. Wait a moment.');
+    add('', tr('online.hud.tooFast'));
     return;
   }
   sent.push(now);

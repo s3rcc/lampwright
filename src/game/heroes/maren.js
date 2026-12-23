@@ -6,26 +6,27 @@ import { audio } from '../../core/audio.js';
 import { TAU, angOf, hypot } from '../../core/utils.js';
 import { C, hitCircle, hitLine, hazard, zone, eachIn, heal, nearest, alive, gap } from '../combat.js';
 import { T, w, col, face, swing, bolt, pose, both, lamp, gain, spend, tm, aspect, node } from '../kit.js';
+import { tr } from '../../lang/index.js';
 
 export default {
-  name: 'Maren',
-  title: 'The Last Lampwright',
-  weapon: 'Wickstaff',
+  name: tr('heroes.maren.name'),
+  title: tr('heroes.maren.title'),
+  weapon: tr('heroes.maren.weapon'),
   arm: 'staff',
-  role: 'Balanced',
+  role: tr('heroes.maren.role'),
   icon: 'wick',
   cost: 0,
   size: 1,
   rate: [3, 3, 4, 3],
-  line: 'Seven went down. I am the one who came to look for them.',
-  blurb: 'Sweeps up close, bolts at range, and always has a flame to spare. A good first lamp.',
+  line: tr('heroes.maren.line'),
+  blurb: tr('heroes.maren.blurb'),
   base: { life: 100, lumen: 60, speed: 6.9, regen: 4, armor: 0.06 },
   trait: {
-    name: 'Pilot Light',
+    name: tr('heroes.maren.trait.name'),
     icon: 'ember',
     max: 3,
     pips: 1,
-    d: 'Special, Cast and every Ω move light a flame, up to 3. Your third Attack looses them all as seeking bolts, 22 damage each.',
+    d: tr('heroes.maren.trait.d'),
     used: (p, k) => {
       if (k === 'special' || k === 'cast') gain(p, 1);
     },
@@ -35,19 +36,19 @@ export default {
   range: 2.9,
   castCd: 2.4,
   sk: {
-    attack: ['Sweep and Bolt', 'Two wide sweeps, then a thrust that fires a bolt.'],
-    special: ['Lantern Orb', 'Lob an orb that bursts on impact.'],
-    cast: ['Thrown Lantern', 'A ring of light that slows and burns.'],
-    dash: ['Lamp-step', 'Quick and even. Passing through a foe restores 6 Lumen.'],
-    omA: ['Sunbeam', 15, 0.55, 'A beam through everything in line.'],
-    omS: ['Small Sun', 22, 0.75, 'A slow sun that drags foes in, then bursts.'],
-    omC: ['Shatterglass', 25, 0.6, 'The lantern bursts for 95 damage.'],
+    attack: [tr('heroes.maren.sk.attack.0'), tr('heroes.maren.sk.attack.1')],
+    special: [tr('heroes.maren.sk.special.0'), tr('heroes.maren.sk.special.1')],
+    cast: [tr('heroes.maren.sk.cast.0'), tr('heroes.maren.sk.cast.1')],
+    dash: [tr('heroes.maren.sk.dash.0'), tr('heroes.maren.sk.dash.1')],
+    omA: [tr('heroes.maren.sk.omA.0'), 15, 0.55, tr('heroes.maren.sk.omA.3')],
+    omS: [tr('heroes.maren.sk.omS.0'), 22, 0.75, tr('heroes.maren.sk.omS.3')],
+    omC: [tr('heroes.maren.sk.omC.0'), 25, 0.6, tr('heroes.maren.sk.omC.3')],
   },
   aspects: [
     aspect(
       'base',
-      'First Wick',
-      'The staff every Lampwright is given. All damage +12%.',
+      tr('heroes.maren.aspects.base.name'),
+      tr('heroes.maren.aspects.base.d'),
       (s) => {
         s.all += 0.12;
       },
@@ -56,8 +57,8 @@ export default {
     ),
     aspect(
       'moon',
-      'Moonlit Taper',
-      'Ω moves cost 30% less and deal +20% damage. Attacks -10%.',
+      tr('heroes.maren.aspects.moon.name'),
+      tr('heroes.maren.aspects.moon.d'),
       (s) => {
         s.omCost -= 0.3;
         s.omega += 0.2;
@@ -67,8 +68,8 @@ export default {
     ),
     aspect(
       'coil',
-      'Storm Coil',
-      'Every attack fires a bolt, not just the last. Special -15%.',
+      tr('heroes.maren.aspects.coil.name'),
+      tr('heroes.maren.aspects.coil.d'),
       (s) => {
         s.special -= 0.15;
         s.f_coil = 1;
@@ -77,14 +78,14 @@ export default {
     ),
   ],
   techs: [
-    tm('split', 'star', 'Split Flame', 'Bolts split into 3.'),
-    tm('wideorb', 'area', 'Swollen Orb', 'Orb blast radius +45% and it burns the ground.'),
-    tm('twinbeam', 'dawn', 'Prism Lens', 'Sunbeam fires three beams.'),
-    tm('quickwick', 'bolt', 'Quick Wick', 'Attack speed +22%.'),
-    tm('orbs3', 'orrery', 'Orbit Orbs', 'Lantern Orb throws 2 extra small orbs.'),
-    tm('flames', 'ember', 'Crowded Wick', 'Pilot Light holds 5 flames, and each one pierces a foe.'),
-    tm('echo', 'flare', 'After-image', 'Lamp-step leaves a light behind that bursts for 34 damage.'),
-    tm('twinlamp', 'lantern', 'Second Lantern', 'Cast drops another, smaller lantern at your feet.'),
+    tm('split', 'star', tr('heroes.maren.techs.split.name'), tr('heroes.maren.techs.split.d')),
+    tm('wideorb', 'area', tr('heroes.maren.techs.wideorb.name'), tr('heroes.maren.techs.wideorb.d')),
+    tm('twinbeam', 'dawn', tr('heroes.maren.techs.twinbeam.name'), tr('heroes.maren.techs.twinbeam.d')),
+    tm('quickwick', 'bolt', tr('heroes.maren.techs.quickwick.name'), tr('heroes.maren.techs.quickwick.d')),
+    tm('orbs3', 'orrery', tr('heroes.maren.techs.orbs3.name'), tr('heroes.maren.techs.orbs3.d')),
+    tm('flames', 'ember', tr('heroes.maren.techs.flames.name'), tr('heroes.maren.techs.flames.d')),
+    tm('echo', 'flare', tr('heroes.maren.techs.echo.name'), tr('heroes.maren.techs.echo.d')),
+    tm('twinlamp', 'lantern', tr('heroes.maren.techs.twinlamp.name'), tr('heroes.maren.techs.twinlamp.d')),
   ],
 
   tech: (p, s) => {
@@ -94,13 +95,13 @@ export default {
 
   mastery: [
     {
-      name: 'The Staff',
+      name: tr('heroes.maren.mastery.0.name'),
       icon: 'attack',
       nodes: [
         node(
           'a1',
-          'Worn Grip',
-          'Attack deals +10% damage.',
+          tr('heroes.maren.mastery.0.nodes.a1.name'),
+          tr('heroes.maren.mastery.0.nodes.a1.d'),
           (s) => {
             s.attack += 0.1;
           },
@@ -108,8 +109,8 @@ export default {
         ),
         node(
           'a2',
-          'Bright Lens',
-          'Ω moves deal +12% damage.',
+          tr('heroes.maren.mastery.0.nodes.a2.name'),
+          tr('heroes.maren.mastery.0.nodes.a2.d'),
           (s) => {
             s.omega += 0.12;
           },
@@ -117,8 +118,8 @@ export default {
         ),
         node(
           'a3',
-          'Full Circle',
-          'Your third hit sweeps all the way round.',
+          tr('heroes.maren.mastery.0.nodes.a3.name'),
+          tr('heroes.maren.mastery.0.nodes.a3.d'),
           (s) => {
             s.f_ring = 1;
           },
@@ -127,13 +128,13 @@ export default {
       ],
     },
     {
-      name: 'The Flame',
+      name: tr('heroes.maren.mastery.1.name'),
       icon: 'ember',
       nodes: [
         node(
           'b1',
-          'Good Oil',
-          '+10 max life and +10 max Lumen.',
+          tr('heroes.maren.mastery.1.nodes.b1.name'),
+          tr('heroes.maren.mastery.1.nodes.b1.d'),
           (s) => {
             s.maxHp += 10;
             s.maxLumen += 10;
@@ -142,8 +143,8 @@ export default {
         ),
         node(
           'b2',
-          'Hungry Flames',
-          'Pilot Light bolts deal +60% damage.',
+          tr('heroes.maren.mastery.1.nodes.b2.name'),
+          tr('heroes.maren.mastery.1.nodes.b2.d'),
           (s) => {
             s.f_flame = 0.6;
           },
@@ -151,8 +152,8 @@ export default {
         ),
         node(
           'b3',
-          'Lit Already',
-          'Begin every chamber with a full Pilot Light.',
+          tr('heroes.maren.mastery.1.nodes.b3.name'),
+          tr('heroes.maren.mastery.1.nodes.b3.d'),
           (s) => {
             s.f_start = 1;
           },
@@ -161,13 +162,13 @@ export default {
       ],
     },
     {
-      name: 'The Lamp',
+      name: tr('heroes.maren.mastery.2.name'),
       icon: 'nova',
       nodes: [
         node(
           'c1',
-          'Clean Glass',
-          'Cast deals +15% damage and reaches 10% further.',
+          tr('heroes.maren.mastery.2.nodes.c1.name'),
+          tr('heroes.maren.mastery.2.nodes.c1.d'),
           (s) => {
             s.cast += 0.15;
             s.castR += 0.1;
@@ -176,24 +177,24 @@ export default {
         ),
         node(
           'c2',
-          'Quick to Dawn',
-          'Nova charges 15% faster.',
+          tr('heroes.maren.mastery.2.nodes.c2.name'),
+          tr('heroes.maren.mastery.2.nodes.c2.d'),
           (s) => {
             s.novaGain += 0.15;
           },
           40,
         ),
-        node('c3', 'Learn Sunlance', 'A second Nova to choose from.', () => {}, 75),
+        node('c3', tr('heroes.maren.mastery.2.nodes.c3.name'), tr('heroes.maren.mastery.2.nodes.c3.d'), () => {}, 75),
       ],
     },
     {
-      name: 'The Coat',
+      name: tr('heroes.maren.mastery.3.name'),
       icon: 'shield',
       nodes: [
         node(
           'd1',
-          'Waxed Wool',
-          '+4% Defense.',
+          tr('heroes.maren.mastery.3.nodes.d1.name'),
+          tr('heroes.maren.mastery.3.nodes.d1.d'),
           (s) => {
             s.armor += 0.04;
           },
@@ -201,8 +202,8 @@ export default {
         ),
         node(
           'd2',
-          'Stout Boots',
-          '+15 max life.',
+          tr('heroes.maren.mastery.3.nodes.d2.name'),
+          tr('heroes.maren.mastery.3.nodes.d2.d'),
           (s) => {
             s.maxHp += 15;
           },
@@ -210,8 +211,8 @@ export default {
         ),
         node(
           'd3',
-          'Not Tonight',
-          'Below 40% life, take 20% less damage.',
+          tr('heroes.maren.mastery.3.nodes.d3.name'),
+          tr('heroes.maren.mastery.3.nodes.d3.d'),
           (s) => {
             s.lowGuard = Math.max(s.lowGuard || 0, 0.2);
           },
@@ -453,7 +454,7 @@ export default {
   },
 
   dash: {
-    style: 'Step',
+    style: tr('heroes.maren.dash.style'),
     t: 0.19,
     v: 27,
     inv: 0.27,
@@ -509,13 +510,13 @@ export default {
 
   novas: {
     flare: {
-      name: 'Solar Flare',
+      name: tr('heroes.maren.novas.flare.name'),
       icon: 'flare',
       chips: [
         ['might', '240', 'damage'],
-        ['area', '', 'All around you'],
+        ['area', '', tr('heroes.maren.novas.flare.chips.1.2')],
       ],
-      d: 'Burst outward for 240 damage, clearing enemy shots.',
+      d: tr('heroes.maren.novas.flare.d'),
 
       *run(p) {
         audio.play('nova');
@@ -541,13 +542,13 @@ export default {
       },
     },
     lance: {
-      name: 'Sunlance',
+      name: tr('heroes.maren.novas.lance.name'),
       icon: 'lance',
       chips: [
-        ['clock', '2.6 s', 'of beam'],
-        ['reach', '', 'Aim it yourself'],
+        ['clock', '2.6 s', tr('heroes.maren.novas.lance.chips.0.2')],
+        ['reach', '', tr('heroes.maren.novas.lance.chips.1.2')],
       ],
-      d: 'A beam follows your aim for 2.6 s, burning all it touches.',
+      d: tr('heroes.maren.novas.lance.d'),
 
       *run(p) {
         let k = 0;
@@ -589,16 +590,16 @@ export default {
   },
   callings: {
     keeper: {
-      name: 'The Keeper',
+      name: tr('heroes.maren.callings.keeper.name'),
       icon: 'cast',
       scene: 'wick',
       c: 0xffc65a,
-      line: 'Hold the light. Let them break on it.',
+      line: tr('heroes.maren.callings.keeper.line'),
       steps: {
         k0: {
           icon: 'shield',
-          name: "Keeper's Oath",
-          d: 'Block <b>1</b> hit in each chamber. <b>+20</b> max life. When something hurts you, a ring of light strikes back for <b>45</b>.',
+          name: tr('heroes.maren.callings.keeper.steps.k0.name'),
+          d: tr('heroes.maren.callings.keeper.steps.k0.d.block1HitIn'),
 
           st: (s) => {
             s.roomBarrier += 1;
@@ -613,7 +614,7 @@ export default {
         },
         k1: {
           icon: 'hearth',
-          name: 'Banked Fire',
+          name: tr('heroes.maren.callings.keeper.steps.k1.name'),
           d: 'Below 40% life, take <b>35%</b> less damage.',
           st: (s) => {
             s.lowGuard = Math.max(s.lowGuard || 0, 0.35);
@@ -621,7 +622,7 @@ export default {
         },
         k2: {
           icon: 'cast',
-          name: 'Long Burning',
+          name: tr('heroes.maren.callings.keeper.steps.k2.name'),
           d: 'Standing inside your Cast restores <b>2</b> life with each pulse.',
 
           castTick: (z) => {
@@ -631,7 +632,7 @@ export default {
         },
         k3: {
           icon: 'bell',
-          name: 'Returned Blow',
+          name: tr('heroes.maren.callings.keeper.steps.k3.name'),
           d: 'When your barrier breaks, foes nearby take <b>120</b> damage and are stunned for 1.6 s.',
           st: (s) => {
             s.barrierBlast = 120;
@@ -639,8 +640,8 @@ export default {
         },
         k4: {
           icon: 'toughness',
-          name: 'Stone Lamp',
-          d: '<b>+12%</b> Defense. Every <b>10</b> kills restore 5 life.',
+          name: tr('heroes.maren.callings.keeper.steps.k4.name'),
+          d: tr('heroes.maren.callings.keeper.steps.k4.d.n12DefenseEvery10'),
 
           st: (s) => {
             s.armor += 0.12;
@@ -650,8 +651,8 @@ export default {
         kc: {
           cap: 1,
           icon: 'wick',
-          name: 'Undying Flame',
-          d: 'Gain a <b>Second Wick</b> now. <b>+30</b> max life. Your barrier returns every 20 seconds.',
+          name: tr('heroes.maren.callings.keeper.steps.kc.name'),
+          d: tr('heroes.maren.callings.keeper.steps.kc.d.gainASecondWick'),
           gain: (p) => {
             p.wicks++;
           },
@@ -672,16 +673,16 @@ export default {
       },
     },
     star: {
-      name: 'The Stargazer',
+      name: tr('heroes.maren.callings.star.name'),
       icon: 'nova',
       scene: 'night',
       c: 0x8ab4ff,
-      line: 'Seven stars fell. You remember how it is done.',
+      line: tr('heroes.maren.callings.star.line'),
       steps: {
         s0: {
           icon: 'orrery',
-          name: "Stargazer's Chart",
-          d: 'Ω moves cost <b>25%</b> less. Nova charges <b>30%</b> faster. <b>+15</b> max Lumen.',
+          name: tr('heroes.maren.callings.star.steps.s0.name'),
+          d: tr('heroes.maren.callings.star.steps.s0.d.movesCost25Less'),
 
           st: (s) => {
             s.omCost -= 0.25;
@@ -691,8 +692,8 @@ export default {
         },
         s1: {
           icon: 'meteors',
-          name: 'Falling Stars',
-          d: 'Each Ω move calls <b>3</b> stars onto nearby foes for <b>55</b> damage each.',
+          name: tr('heroes.maren.callings.star.steps.s1.name'),
+          d: tr('heroes.maren.callings.star.steps.s1.d.eachMoveCalls3'),
 
           omega: (p) => {
             const seen = new Set();
@@ -736,8 +737,8 @@ export default {
         },
         s2: {
           icon: 'lumen',
-          name: 'Open Sky',
-          d: 'Critical hits restore <b>3</b> Lumen. <b>+6%</b> critical chance.',
+          name: tr('heroes.maren.callings.star.steps.s2.name'),
+          d: tr('heroes.maren.callings.star.steps.s2.d.criticalHitsRestore3'),
           st: (s) => {
             s.crit += 0.06;
           },
@@ -745,8 +746,8 @@ export default {
         },
         s3: {
           icon: 'lantern',
-          name: 'Second Lamp',
-          d: 'Cast is ready <b>45%</b> sooner and its ring is <b>25%</b> wider.',
+          name: tr('heroes.maren.callings.star.steps.s3.name'),
+          d: tr('heroes.maren.callings.star.steps.s3.d.castIsReady45'),
 
           st: (s) => {
             s.castHaste = 0.45;
@@ -755,8 +756,8 @@ export default {
         },
         s4: {
           icon: 'reach',
-          name: 'Far Light',
-          d: 'Foes far from you take <b>+25%</b> damage. <b>+2</b> Lumen each second.',
+          name: tr('heroes.maren.callings.star.steps.s4.name'),
+          d: tr('heroes.maren.callings.star.steps.s4.d.foesFarFromYou'),
 
           st: (s) => {
             s.far += 0.25;
@@ -766,8 +767,8 @@ export default {
         sc: {
           cap: 1,
           icon: 'eclipse',
-          name: 'Zenith',
-          d: 'For <b>7 s</b> after a Nova, Lumen never runs out and you deal <b>+40%</b> damage.',
+          name: tr('heroes.maren.callings.star.steps.sc.name'),
+          d: tr('heroes.maren.callings.star.steps.sc.d.for7SAfter'),
           st: (s) => {
             s.zenith = 7;
           },

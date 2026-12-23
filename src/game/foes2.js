@@ -31,6 +31,7 @@ import {
 import { D, lob } from './foes.js';
 import { afflict } from './afflict.js';
 import { dropGold } from './setpieces.js';
+import { tr } from '../lang/index.js';
 
 const like = (id) => (r, e, dt) => DEF[id].pose(r, e, dt);
 
@@ -74,7 +75,7 @@ const puddle = (x, z, r, dur, id, t, c, kind = 0) =>
 
 // ================================================================ SUNKEN WOOD
 D('mireling', {
-  name: 'Mireling',
+  name: tr('foes.mireling.name'),
   realm: 'wood',
   rank: 1,
   hp: 62,
@@ -86,7 +87,7 @@ D('mireling', {
   cost: 1,
   soul: 0xc89a5a,
   tint: 0xd8b088,
-  note: 'Spits mud. Mud makes you slow.',
+  note: tr('foes.mireling.note'),
   pose: like('thornling'),
 
   *ai(e) {
@@ -112,7 +113,7 @@ D('mireling', {
   },
 });
 D('hazecap', {
-  name: 'Hazecap',
+  name: tr('foes.hazecap.name'),
   realm: 'wood',
   rank: 2,
   from: 2,
@@ -126,7 +127,7 @@ D('hazecap', {
   soul: 0xff9ae0,
   tint: 0xd0b0ff,
   aff: ['blur', 3.5],
-  note: 'Breathes a haze that blurs everything far from you.',
+  note: tr('foes.hazecap.note'),
   pose: like('sporecap'),
 
   *ai(e) {
@@ -174,7 +175,7 @@ D('hazecap', {
   },
 });
 D('snuffer', {
-  name: 'Snuffer',
+  name: tr('foes.snuffer.name'),
   realm: 'wood',
   rank: 2,
   from: 3,
@@ -190,7 +191,7 @@ D('snuffer', {
   soul: 0xb8a0ff,
   tint: 0x9a8ac8,
   aff: ['gloom', 4.5],
-  note: 'Puts lights out. Yours, mostly.',
+  note: tr('foes.snuffer.note'),
   pose: like('wisp'),
 
   *ai(e) {
@@ -218,7 +219,7 @@ D('snuffer', {
   },
 });
 D('lullaby', {
-  name: 'Lullaby',
+  name: tr('foes.lullaby.name'),
   realm: 'wood',
   rank: 2,
   from: 3,
@@ -233,7 +234,7 @@ D('lullaby', {
   soul: 0xffa6d8,
   tint: 0xffc0dc,
   aff: ['dizzy', 3],
-  note: 'Slow rings of song. A hit leaves you dizzy.',
+  note: tr('foes.lullaby.note'),
   pose: like('moth'),
 
   *ai(e) {
@@ -277,7 +278,7 @@ D('lullaby', {
   },
 });
 D('rootsnare', {
-  name: 'Bramble Warden',
+  name: tr('foes.rootsnare.name'),
   realm: 'wood',
   rank: 3,
   hp: 300,
@@ -290,7 +291,7 @@ D('rootsnare', {
   cost: 3.4,
   soul: 0xb8f060,
   tint: 0xc0e098,
-  note: 'Roots hold you still. Dash tears you free.',
+  note: tr('foes.rootsnare.note'),
   pose: like('brute'),
 
   *ai(e) {
@@ -352,7 +353,7 @@ D('rootsnare', {
 });
 // ================================================================ BRASS NECROPOLIS
 D('razorcog', {
-  name: 'Razorcog',
+  name: tr('foes.razorcog.name'),
   realm: 'brass',
   rank: 1,
   hp: 70,
@@ -365,7 +366,7 @@ D('razorcog', {
   soul: 0xff4a4a,
   tint: 0xffb0a8,
   aff: ['bleed', 3],
-  note: 'Cuts that bleed while you move.',
+  note: tr('foes.razorcog.note'),
   pose: like('cogwheel'),
 
   *ai(e) {
@@ -390,7 +391,7 @@ D('razorcog', {
   },
 });
 D('sootpriest', {
-  name: 'Soot Priest',
+  name: tr('foes.sootpriest.name'),
   realm: 'brass',
   rank: 2,
   hp: 128,
@@ -402,7 +403,7 @@ D('sootpriest', {
   soul: 0x8a7a9a,
   tint: 0x8a7a88,
   aff: ['gloom', 4.5],
-  note: 'Soot bombs. Where they burst, it is night.',
+  note: tr('foes.sootpriest.note'),
   pose: like('priest'),
 
   *ai(e) {
@@ -452,7 +453,7 @@ D('sootpriest', {
   },
 });
 D('scalder', {
-  name: 'Scalder',
+  name: tr('foes.scalder.name'),
   realm: 'brass',
   rank: 2,
   from: 2,
@@ -467,7 +468,7 @@ D('scalder', {
   soul: 0xffe0c0,
   tint: 0xfff0e4,
   aff: ['scald', 3],
-  note: 'A slow sweep of steam. Get behind it, or behind something.',
+  note: tr('foes.scalder.note'),
   pose: like('bombard'),
 
   *ai(e) {
@@ -526,7 +527,7 @@ D('scalder', {
   },
 });
 D('bellwarden', {
-  name: 'Bell Warden',
+  name: tr('foes.bellwarden.name'),
   realm: 'brass',
   rank: 3,
   hp: 290,
@@ -542,7 +543,7 @@ D('bellwarden', {
   soul: 0xffd060,
   tint: 0xffe8c0,
   aff: ['hush', 4],
-  note: 'Its toll takes your Cast, Ω and Nova away.',
+  note: tr('foes.bellwarden.note'),
   pose: like('sentinel'),
 
   *ai(e) {
@@ -581,7 +582,7 @@ D('bellwarden', {
   },
 });
 D('executioner', {
-  name: 'Red Executor',
+  name: tr('foes.executioner.name'),
   realm: 'brass',
   rank: 3,
   hp: 235,
@@ -595,7 +596,7 @@ D('executioner', {
   soul: 0xff3a50,
   tint: 0xff9a98,
   aff: ['marked', 4],
-  note: 'Marks you, waits a breath, then comes to collect.',
+  note: tr('foes.executioner.note'),
   pose: like('duelist'),
 
   *ai(e) {
@@ -634,7 +635,7 @@ D('executioner', {
 });
 // ================================================================ TIDAL ABYSS
 D('inkling', {
-  name: 'Inkling',
+  name: tr('foes.inkling.name'),
   realm: 'abyss',
   rank: 1,
   hp: 88,
@@ -649,7 +650,7 @@ D('inkling', {
   soul: 0x8a6aff,
   tint: 0xa898d8,
   aff: ['blur', 3],
-  note: 'Squirts ink. The world runs like wet paint.',
+  note: tr('foes.inkling.note'),
   pose: like('jelly'),
 
   *ai(e) {
@@ -674,7 +675,7 @@ D('inkling', {
   },
 });
 D('frostlancer', {
-  name: 'Frostfin',
+  name: tr('foes.frostlancer.name'),
   realm: 'abyss',
   rank: 2,
   hp: 142,
@@ -687,7 +688,7 @@ D('frostlancer', {
   soul: 0xa0f0ff,
   tint: 0xb8e8ff,
   aff: ['chill', 3.5],
-  note: 'Ice lances in a row. Cold feet, slow Dash.',
+  note: tr('foes.frostlancer.note'),
   pose: like('harpooner'),
 
   *ai(e) {
@@ -727,7 +728,7 @@ D('frostlancer', {
   },
 });
 D('siren', {
-  name: 'Siren',
+  name: tr('foes.siren.name'),
   realm: 'abyss',
   rank: 2,
   from: 3,
@@ -741,7 +742,7 @@ D('siren', {
   soul: 0xffa6d8,
   tint: 0xffd8f0,
   aff: ['dizzy', 3],
-  note: 'Her song pulls you in. Dash across it, or silence her.',
+  note: tr('foes.siren.note'),
   pose: like('eelcaster'),
 
   *ai(e) {
@@ -786,7 +787,7 @@ D('siren', {
   },
 });
 D('urchin', {
-  name: 'Urchin Crab',
+  name: tr('foes.urchin.name'),
   realm: 'abyss',
   rank: 2,
   hp: 175,
@@ -799,7 +800,7 @@ D('urchin', {
   soul: 0xff9ae8,
   tint: 0xe8c8ff,
   aff: ['bleed', 3.5],
-  note: 'Throws its spines in every direction. Twice.',
+  note: tr('foes.urchin.note'),
   pose: like('crab'),
 
   *ai(e) {
@@ -835,7 +836,7 @@ D('urchin', {
   },
 });
 D('blindeye', {
-  name: 'The Blind Watcher',
+  name: tr('foes.blindeye.name'),
   realm: 'abyss',
   rank: 3,
   hp: 270,
@@ -851,7 +852,7 @@ D('blindeye', {
   soul: 0xb8a0ff,
   tint: 0xd8d0f0,
   aff: ['gloom', 3],
-  note: 'It cannot see. It makes sure you cannot either.',
+  note: tr('foes.blindeye.note'),
   pose: like('watcher'),
 
   *ai(e) {
@@ -930,7 +931,7 @@ D('blindeye', {
 });
 // ================================================================ TREASURE
 D('magpie', {
-  name: 'Gilt Magpie',
+  name: tr('foes.magpie.name'),
   realm: 'any',
   treasure: true,
   hp: 170,
@@ -943,7 +944,7 @@ D('magpie', {
   fly: true,
   soul: 0xffd060,
   tint: 0xffe08a,
-  note: 'Drops coins when struck and a hoard when felled. Leaves after 16 seconds.',
+  note: tr('foes.magpie.note'),
   pose: like('moth'),
 
   init(e) {
@@ -960,9 +961,9 @@ D('magpie', {
     e.onDeath = () => {
       dropGold(e.x, e.z, 34 + (G.run?.realm || 0) * 14);
       fx.boom(e.x, e.z, 2, C.gold, 0.8);
-      G.ui?.callout('Caught it');
+      G.ui?.callout(tr('foes.magpie.init.caughtIt'));
     };
-    G.ui?.toast('Gilt Magpie', 'It has your coins. Catch it before it leaves.');
+    G.ui?.toast(tr('foes.magpie.init.giltMagpie'), tr('foes.magpie.init.itHasYourCoins'));
   },
 
   *ai(e) {
@@ -990,7 +991,7 @@ D('magpie', {
     if (e.life <= 0 && !e.dead) {
       e.life = 99;
       fx.wave(e.x, e.z, 3, C.gold, 0.4);
-      G.ui?.toast('Gone', 'The Magpie got away with it.');
+      G.ui?.toast(tr('foes.magpie.tick.gone'), tr('foes.magpie.tick.theMagpieGotAway'));
       e.dead = true;
       e.deadT = 0.3;
     }

@@ -15,6 +15,7 @@ import { session, hosting, on, emit } from './session.js';
 import { hear, tell, tellAll, catchUp, num, own, list } from './messages.js';
 import { foeBy } from './foes.js';
 import { raise, rested, LIFE } from './rescue.js';
+import { tr } from '../../lang/index.js';
 
 /** what a place is built from, besides its seed */
 const SHARED = ['realm', 'room', 'floor', 'order', 'kinds', 'themes', 'lastOmen', 'pat', 'used', 'depth', 'bossId'];
@@ -57,7 +58,7 @@ export function packUp() {
 export function start(kind, level, len) {
   if (!link.on) return true;
   if (!link.isHost) {
-    G.ui.toast('The host leads the way', 'Whoever opened the room starts the run.');
+    G.ui.toast(tr('coop.start.theHostLeadsThe'), tr('coop.start.whoeverOpenedTheRoom'));
     return false;
   }
   session.party = new Set([...session.friends.keys()]);
@@ -316,12 +317,12 @@ hear('state', { from: 'host' }, (m) => {
     return;
   }
   audio.play('battle', { v: 0.8 });
-  if (G.bosses) G.ui.bossCard(G.bosses[0].def.name, 'Guardian of the way');
+  if (G.bosses) G.ui.bossCard(G.bosses[0].def.name, tr('coop.state.guardianOfTheWay'));
 });
 
 hear('over', { from: 'host', when: 'live' }, () => finish());
 
 hear('end', { from: 'host', when: 'live' }, () => {
-  if (!G.run?.done) G.ui.toast('The host has gone home', 'What you found is yours to keep.');
+  if (!G.run?.done) G.ui.toast(tr('coop.end.theHostHasGone'), tr('coop.end.whatYouFoundIs'));
   finish();
 });

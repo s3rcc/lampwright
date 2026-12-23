@@ -63,6 +63,7 @@ const fresh = () => ({
     master: 0.8,
     music: 0.6,
     sfx: 0.8,
+    voice: 0.8,
     quality: 'auto',
     shake: 1,
     reduced: false,

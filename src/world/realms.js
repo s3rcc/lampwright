@@ -1,7 +1,8 @@
+import { tr } from '../lang/index.js';
 // Visual identity of each realm. Colours are sRGB hex.
 export const REALMS = {
   hub: {
-    name: 'The Lamphouse',
+    name: tr('realms.realms.hub.name'),
     song: 'hub',
     sun: [1.5, 1.05, 0.7],
     shade: [0.16, 0.12, 0.26],
@@ -22,8 +23,8 @@ export const REALMS = {
     style: 'slab',
   },
   wood: {
-    name: 'The Sunken Wood',
-    sub: 'where the first stars fell',
+    name: tr('realms.realms.wood.name'),
+    sub: tr('realms.realms.wood.sub'),
     song: 'wood',
     sun: [0.98, 1.25, 1.0],
     shade: [0.07, 0.17, 0.24],
@@ -44,8 +45,8 @@ export const REALMS = {
     style: 'flag',
   },
   brass: {
-    name: 'The Brass Necropolis',
-    sub: 'where the hours are buried',
+    name: tr('realms.realms.brass.name'),
+    sub: tr('realms.realms.brass.sub'),
     song: 'brass',
     sun: [1.55, 1.05, 0.66],
     shade: [0.24, 0.08, 0.14],
@@ -66,8 +67,8 @@ export const REALMS = {
     style: 'inlay',
   },
   abyss: {
-    name: 'The Tidal Abyss',
-    sub: 'where the Sun was drowned',
+    name: tr('realms.realms.abyss.name'),
+    sub: tr('realms.realms.abyss.sub'),
     song: 'abyss',
     sun: [0.85, 1.0, 1.55],
     shade: [0.13, 0.07, 0.28],
@@ -88,8 +89,8 @@ export const REALMS = {
     style: 'hex',
   },
   spire: {
-    name: 'The Ninefold Spire',
-    sub: 'nine floors, no way down',
+    name: tr('realms.realms.spire.name'),
+    sub: tr('realms.realms.spire.sub'),
     song: 'brass',
     sun: [1.5, 0.92, 0.72],
     shade: [0.22, 0.07, 0.16],

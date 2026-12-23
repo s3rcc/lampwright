@@ -1,29 +1,30 @@
+import { tr } from '../lang/index.js';
 // Permanent progression: constellation cards, relics, vows. ic names a forged icon in src/assets/icons.
 export const CARDS = {
   hearth: {
     ic: 'hearth',
-    name: 'The Hearth',
+    name: tr('meta.cards.hearth.name'),
     cost: 1,
     ash: 0,
-    d: '+15 max life.',
+    d: tr('meta.cards.hearth.d'),
     st: (s) => {
       s.maxHp += 15;
     },
   },
   wick: {
     ic: 'wick',
-    name: 'The Second Wick',
+    name: tr('meta.cards.wick.name'),
     cost: 4,
     ash: 30,
-    d: 'Revive once per run with 50% life.',
+    d: tr('meta.cards.wick.d'),
     wick: 1,
   },
   vial: {
     ic: 'vial',
-    name: 'The Vial',
+    name: tr('meta.cards.vial.name'),
     cost: 1,
     ash: 20,
-    d: '+20 max Lumen and +1 Lumen per second.',
+    d: tr('meta.cards.vial.d'),
 
     st: (s) => {
       s.maxLumen += 20;
@@ -32,30 +33,30 @@ export const CARDS = {
   },
   runner: {
     ic: 'runner',
-    name: 'The Runner',
+    name: tr('meta.cards.runner.name'),
     cost: 2,
     ash: 30,
-    d: 'Move 8% faster.',
+    d: tr('meta.cards.runner.d'),
     st: (s) => {
       s.speed += 0.08;
     },
   },
   twins: {
     ic: 'twins',
-    name: 'The Twins',
+    name: tr('meta.cards.twins.name'),
     cost: 4,
     ash: 70,
-    d: '+1 Dash.',
+    d: tr('meta.cards.twins.d'),
     st: (s) => {
       s.dashes += 1;
     },
   },
   blade: {
     ic: 'blade',
-    name: 'The Blade',
+    name: tr('meta.cards.blade.name'),
     cost: 2,
     ash: 40,
-    d: '+10% Attack and Special damage.',
+    d: tr('meta.cards.blade.d'),
 
     st: (s) => {
       s.attack += 0.1;
@@ -64,10 +65,10 @@ export const CARDS = {
   },
   lantern: {
     ic: 'lantern',
-    name: 'The Lantern',
+    name: tr('meta.cards.lantern.name'),
     cost: 2,
     ash: 40,
-    d: '+40% Cast damage and +20% Cast radius.',
+    d: tr('meta.cards.lantern.d'),
 
     st: (s) => {
       s.cast += 0.4;
@@ -76,10 +77,10 @@ export const CARDS = {
   },
   omega: {
     ic: 'door',
-    name: 'The Closed Door',
+    name: tr('meta.cards.omega.name'),
     cost: 3,
     ash: 55,
-    d: '+20% Ω damage. Ω moves cost 10% less.',
+    d: tr('meta.cards.omega.d'),
 
     st: (s) => {
       s.omega += 0.2;
@@ -88,10 +89,10 @@ export const CARDS = {
   },
   purse: {
     ic: 'purse',
-    name: 'The Purse',
+    name: tr('meta.cards.purse.name'),
     cost: 1,
     ash: 25,
-    d: 'Start with 80 Glints. Earn 15% more.',
+    d: tr('meta.cards.purse.d'),
     gold: 80,
     st: (s) => {
       s.gold += 0.15;
@@ -99,10 +100,10 @@ export const CARDS = {
   },
   thief: {
     ic: 'thief',
-    name: 'The Thief',
+    name: tr('meta.cards.thief.name'),
     cost: 2,
     ash: 45,
-    d: '+5% critical chance and +20% backstab damage.',
+    d: tr('meta.cards.thief.d'),
 
     st: (s) => {
       s.crit += 0.05;
@@ -111,40 +112,40 @@ export const CARDS = {
   },
   well: {
     ic: 'well',
-    name: 'The Well',
+    name: tr('meta.cards.well.name'),
     cost: 2,
     ash: 45,
-    d: 'Heal 2 life after each chamber.',
+    d: tr('meta.cards.well.d'),
     st: (s) => {
       s.roomHeal += 2;
     },
   },
   crown: {
     ic: 'crown',
-    name: 'The Crown',
+    name: tr('meta.cards.crown.name'),
     cost: 3,
     ash: 60,
-    d: 'Kindlings are 12% more likely to be Rare or better.',
+    d: tr('meta.cards.crown.d'),
     st: (s) => {
       s.luck += 0.12;
     },
   },
   dice: {
     ic: 'dice',
-    name: 'The Dice',
+    name: tr('meta.cards.dice.name'),
     cost: 2,
     ash: 50,
-    d: 'Reroll offered Kindlings twice per run.',
+    d: tr('meta.cards.dice.d'),
     st: (s) => {
       s.rerolls += 2;
     },
   },
   eclipse: {
     ic: 'eclipse',
-    name: 'The Eclipse',
+    name: tr('meta.cards.eclipse.name'),
     cost: 3,
     ash: 60,
-    d: 'Nova charges 30% faster. +25% Nova damage.',
+    d: tr('meta.cards.eclipse.d'),
 
     st: (s) => {
       s.novaGain += 0.3;
@@ -156,43 +157,43 @@ export const CARDS = {
 export const RELICS = {
   t_ember: {
     ic: 'cinder',
-    name: "Pyrrha's Cinder",
+    name: tr('meta.relics.t_ember.name'),
     star: 'ember',
-    d: 'Your first Kindling comes from Pyrrha.',
+    d: tr('meta.relics.t_ember.d'),
   },
-  t_tide: { ic: 'shell', name: "Thalos' Shell", star: 'tide', d: 'Your first Kindling comes from Thalos.' },
+  t_tide: { ic: 'shell', name: tr('meta.relics.t_tide.name'), star: 'tide', d: tr('meta.relics.t_tide.d') },
   t_storm: {
     ic: 'spark',
-    name: "Voltane's Spark",
+    name: tr('meta.relics.t_storm.name'),
     star: 'storm',
-    d: 'Your first Kindling comes from Voltane.',
+    d: tr('meta.relics.t_storm.d'),
   },
   t_frost: {
     ic: 'flake',
-    name: "Nivara's Flake",
+    name: tr('meta.relics.t_frost.name'),
     star: 'frost',
-    d: 'Your first Kindling comes from Nivara.',
+    d: tr('meta.relics.t_frost.d'),
   },
-  t_moth: { ic: 'wing', name: "Morwen's Wing", star: 'moth', d: 'Your first Kindling comes from Morwen.' },
-  t_thorn: { ic: 'barb', name: "Briar's Barb", star: 'thorn', d: 'Your first Kindling comes from Briar.' },
+  t_moth: { ic: 'wing', name: tr('meta.relics.t_moth.name'), star: 'moth', d: tr('meta.relics.t_moth.d') },
+  t_thorn: { ic: 'barb', name: tr('meta.relics.t_thorn.name'), star: 'thorn', d: tr('meta.relics.t_thorn.d') },
   t_dawn: {
     ic: 'ribbon',
-    name: "Aurelin's Ribbon",
+    name: tr('meta.relics.t_dawn.name'),
     star: 'dawn',
-    d: 'Your first Kindling comes from Aurelin.',
+    d: tr('meta.relics.t_dawn.d'),
   },
   tooth: {
     ic: 'tooth',
-    name: "Hesk's Tooth",
-    d: '+30 max life.',
+    name: tr('meta.relics.tooth.name'),
+    d: tr('meta.relics.tooth.d'),
     st: (s) => {
       s.maxHp += 30;
     },
   },
   glass: {
     ic: 'glass',
-    name: 'Clockglass',
-    d: '+15% damage. Take 15% more damage.',
+    name: tr('meta.relics.glass.name'),
+    d: tr('meta.relics.glass.d'),
 
     st: (s) => {
       s.all += 0.15;
@@ -201,8 +202,8 @@ export const RELICS = {
   },
   barrier: {
     ic: 'bell',
-    name: 'Bell Clapper',
-    d: 'Block 1 hit in each chamber.',
+    name: tr('meta.relics.barrier.name'),
+    d: tr('meta.relics.barrier.d'),
     st: (s) => {
       s.roomBarrier += 1;
     },
@@ -210,14 +211,19 @@ export const RELICS = {
 };
 
 export const VOWS = {
-  life: { ic: 'weight', name: 'Vow of Weight', max: 3, d: (n) => `Foes have +${n * 15}% life.` },
-  pain: { ic: 'teeth', name: 'Vow of Teeth', max: 3, d: (n) => `Foes deal +${n * 20}% damage.` },
-  haste: { ic: 'haste', name: 'Vow of Haste', max: 2, d: (n) => `Foes act ${n * 12}% faster.` },
-  crowd: { ic: 'crowd', name: 'Vow of Company', max: 2, d: (n) => `Chambers hold ${n * 20}% more foes.` },
-  elite: { ic: 'crowns', name: 'Vow of Crowns', max: 2, d: (n) => `Elites are ${n * 60}% more common.` },
-  thirst: { ic: 'thirst', name: 'Vow of Thirst', max: 2, d: (n) => `Healing is ${n * 25}% weaker.` },
-  choice: { ic: 'silence', name: 'Vow of Silence', max: 1, d: () => 'Stars offer 1 fewer Kindling.' },
-  boss: { ic: 'throne', name: 'Vow of Kings', max: 1, d: () => 'Bosses start in their second phase.' },
+  life: { ic: 'weight', name: tr('meta.vows.life.name'), max: 3, d: (n) => tr('meta.vows.life.d', { n: n * 15 }) },
+  pain: { ic: 'teeth', name: tr('meta.vows.pain.name'), max: 3, d: (n) => tr('meta.vows.pain.d', { n: n * 20 }) },
+  haste: { ic: 'haste', name: tr('meta.vows.haste.name'), max: 2, d: (n) => tr('meta.vows.haste.d', { n: n * 12 }) },
+  crowd: { ic: 'crowd', name: tr('meta.vows.crowd.name'), max: 2, d: (n) => tr('meta.vows.crowd.d', { n: n * 20 }) },
+  elite: { ic: 'crowns', name: tr('meta.vows.elite.name'), max: 2, d: (n) => tr('meta.vows.elite.d', { n: n * 60 }) },
+  thirst: {
+    ic: 'thirst',
+    name: tr('meta.vows.thirst.name'),
+    max: 2,
+    d: (n) => tr('meta.vows.thirst.d', { n: n * 25 }),
+  },
+  choice: { ic: 'silence', name: tr('meta.vows.choice.name'), max: 1, d: () => tr('meta.vows.choice.d') },
+  boss: { ic: 'throne', name: tr('meta.vows.boss.name'), max: 1, d: () => tr('meta.vows.boss.d') },
 };
 
 export const heat = (v) => Object.values(v || {}).reduce((a, b) => a + b, 0);

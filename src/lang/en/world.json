@@ -1,0 +1,144 @@
+{
+  "realms": {
+    "realms": {
+      "hub": {
+        "name": "The Lamphouse"
+      },
+      "wood": {
+        "name": "The Sunken Wood",
+        "sub": "where the first stars fell"
+      },
+      "brass": {
+        "name": "The Brass Necropolis",
+        "sub": "where the hours are buried"
+      },
+      "abyss": {
+        "name": "The Tidal Abyss",
+        "sub": "where the Sun was drowned"
+      },
+      "spire": {
+        "name": "The Ninefold Spire",
+        "sub": "nine floors, no way down"
+      }
+    }
+  },
+  "themes": {
+    "themes": {
+      "wood": {
+        "chapel": {
+          "name": "Drowned Chapel",
+          "sub": "the hymn is still wet"
+        },
+        "hollow": {
+          "name": "Mushroom Hollow",
+          "sub": "breathe through your sleeve"
+        },
+        "briar": {
+          "name": "Briar Garden",
+          "sub": "somebody still prunes it"
+        }
+      },
+      "brass": {
+        "tombs": {
+          "name": "Tomb Row",
+          "sub": "every name filed away"
+        },
+        "foundry": {
+          "name": "Gear Foundry",
+          "sub": "the furnace never clocks out"
+        },
+        "archive": {
+          "name": "Hall of Hours",
+          "sub": "mind the hand"
+        }
+      },
+      "abyss": {
+        "reef": {
+          "name": "Coral Court",
+          "sub": "they were dancing when it fell"
+        },
+        "wreck": {
+          "name": "The Wreck of the Mercy",
+          "sub": "all hands, still aboard"
+        },
+        "trench": {
+          "name": "Crystal Trench",
+          "sub": "light goes here to be alone"
+        }
+      },
+      "spire": {
+        "0": {
+          "1": "The Bone Gallery",
+          "2": "they left their horns at the door"
+        },
+        "1": {
+          "1": "The Furnace Heart",
+          "2": "the walls are breathing"
+        },
+        "2": {
+          "1": "The Crown",
+          "2": "nothing above you but the hole in the sky"
+        }
+      }
+    },
+    "patterns": {
+      "court": "Colonnade",
+      "dais": "High Stage",
+      "split": "Split Level",
+      "hill": "Stepped Hill",
+      "isles": "Twin Isles",
+      "ring": "Broken Ring",
+      "nave": "Long Nave",
+      "maze": "Walled Garden",
+      "causeway": "Zigzag",
+      "cross": "Crossing",
+      "keep": "Inner Keep",
+      "terrace": "Back Terrace",
+      "crescent": "Crescent"
+    }
+  },
+  "isle": {
+    "place": {
+      "court": {
+        "name": "The Lamp Court",
+        "sub": "Everything starts here"
+      },
+      "smithy": {
+        "name": "The Smithy",
+        "sub": "Lampwrights and their weapons"
+      },
+      "observatory": {
+        "name": "The Observatory",
+        "sub": "Constellations"
+      },
+      "library": {
+        "name": "The Library",
+        "sub": "Foes, bosses and records"
+      },
+      "yard": {
+        "name": "The Yard",
+        "sub": "Practice and the Nova"
+      },
+      "garden": {
+        "name": "The Quiet Garden",
+        "sub": "Vows and relics"
+      },
+      "harbour": {
+        "name": "The Harbour",
+        "sub": "The ferry waits"
+      },
+      "spire": {
+        "name": "The Ninefold Spire",
+        "sub": "Every boss, one stair"
+      }
+    }
+  },
+  "spire": {
+    "rooms": {
+      "loft": "The Loft",
+      "stair": "The Broken Stair",
+      "eye": "The Eye",
+      "gatehall": "The Gatehall"
+    }
+  }
+}

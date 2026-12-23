@@ -9,6 +9,7 @@ import { CALLINGS, STEP, LESSONS } from './heroes.js';
 import { RANK, rankOf, diff } from './rules.js';
 import { dropGold, dropEmber } from './setpieces.js';
 import { rgb, chance, irand, rnd, weighted, shuffle } from '../core/utils.js';
+import { tr } from '../lang/index.js';
 
 const pc = (v) => Math.round(v * 100) + '%';
 const n1 = (v) => (Math.round(v * 10) / 10).toString();
@@ -18,39 +19,39 @@ export const SM = [1, 1.6, 2.4, 3.6];
 /** v: common value; path: the kind of Calling that sees it more often */
 export const SPARK = {
   might: {
-    name: 'Hot Hands',
+    name: tr('growth.spark.might.name'),
     icon: 'might',
     v: 0.05,
-    d: (v) => `<b>+${pc(v)}</b> damage from everything.`,
+    d: (v) => tr('growth.spark.might.d', { v: pc(v) }),
     st: (s, v) => {
       s.all += v;
     },
   },
   edge: {
-    name: 'Whetted',
+    name: tr('growth.spark.edge.name'),
     icon: 'blade',
     v: 0.09,
     path: 'reaver',
-    d: (v) => `Attack deals <b>+${pc(v)}</b> damage.`,
+    d: (v) => tr('growth.spark.edge.d', { v: pc(v) }),
     st: (s, v) => {
       s.attack += v;
     },
   },
   flourish: {
-    name: 'Practised Wrist',
+    name: tr('growth.spark.flourish.name'),
     icon: 'special',
     v: 0.1,
-    d: (v) => `Special deals <b>+${pc(v)}</b> damage.`,
+    d: (v) => tr('growth.spark.flourish.d', { v: pc(v) }),
     st: (s, v) => {
       s.special += v;
     },
   },
   ring: {
-    name: 'Wider Glass',
+    name: tr('growth.spark.ring.name'),
     icon: 'cast',
     v: 0.12,
     path: 'star',
-    d: (v) => `Cast deals <b>+${pc(v)}</b> damage and reaches ${pc(v / 2)} further.`,
+    d: (v) => tr('growth.spark.ring.d', { v: pc(v), v2: pc(v / 2) }),
 
     st: (s, v) => {
       s.cast += v;
@@ -58,89 +59,89 @@ export const SPARK = {
     },
   },
   keen: {
-    name: 'Keen Eye',
+    name: tr('growth.spark.keen.name'),
     icon: 'eye',
     v: 0.03,
     path: 'reaver',
-    d: (v) => `<b>+${pc(v)}</b> critical chance.`,
+    d: (v) => tr('growth.spark.keen.d', { v: pc(v) }),
     st: (s, v) => {
       s.crit += v;
     },
   },
   cruel: {
-    name: 'Deep Cut',
+    name: tr('growth.spark.cruel.name'),
     icon: 'slash',
     v: 0.18,
     path: 'reaver',
-    d: (v) => `Critical hits deal <b>+${pc(v)}</b> more.`,
+    d: (v) => tr('growth.spark.cruel.d', { v: pc(v) }),
     st: (s, v) => {
       s.critDmg += v;
     },
   },
   quick: {
-    name: 'Quick Fuse',
+    name: tr('growth.spark.quick.name'),
     icon: 'bolt',
     v: 0.05,
     path: 'reaver',
-    d: (v) => `<b>+${pc(v)}</b> attack speed.`,
+    d: (v) => tr('growth.spark.quick.d', { v: pc(v) }),
     st: (s, v) => {
       s.atkSpeed += v;
     },
   },
   fleet: {
-    name: 'Light Feet',
+    name: tr('growth.spark.fleet.name'),
     icon: 'speed',
     v: 0.04,
-    d: (v) => `Move <b>${pc(v)}</b> faster.`,
+    d: (v) => tr('growth.spark.fleet.d', { v: pc(v) }),
     st: (s, v) => {
       s.speed += v;
     },
   },
   stout: {
-    name: 'Thick Wax',
+    name: tr('growth.spark.stout.name'),
     icon: 'heart',
     v: 8,
     path: 'keeper',
-    d: (v) => `<b>+${Math.round(v)}</b> max life.`,
+    d: (v) => tr('growth.spark.stout.d', { v: Math.round(v) }),
     st: (s, v) => {
       s.maxHp += Math.round(v);
     },
   },
   skin: {
-    name: 'Tin Coat',
+    name: tr('growth.spark.skin.name'),
     icon: 'shield',
     v: 0.03,
     path: 'keeper',
-    d: (v) => `<b>+${pc(v)}</b> Defense.`,
+    d: (v) => tr('growth.spark.skin.d', { v: pc(v) }),
     st: (s, v) => {
       s.armor += v;
     },
   },
   slip: {
-    name: 'Slippery',
+    name: tr('growth.spark.slip.name'),
     icon: 'cloak',
     v: 0.03,
-    d: (v) => `<b>${pc(v)}</b> chance to dodge.`,
+    d: (v) => tr('growth.spark.slip.d', { v: pc(v) }),
     st: (s, v) => {
       s.dodge += v;
     },
   },
   calm: {
-    name: 'Clear Head',
+    name: tr('growth.spark.calm.name'),
     icon: 'calm',
     v: 0.14,
     path: 'keeper',
-    d: (v) => `Afflictions end <b>${pc(v)}</b> sooner.`,
+    d: (v) => tr('growth.spark.calm.d', { v: pc(v) }),
     st: (s, v) => {
       s.tough = (s.tough || 0) + v;
     },
   },
   deep: {
-    name: 'Deep Reservoir',
+    name: tr('growth.spark.deep.name'),
     icon: 'vial',
     v: 8,
     path: 'star',
-    d: (v) => `<b>+${Math.round(v)}</b> max Lumen and +${n1(v / 16)} each second.`,
+    d: (v) => tr('growth.spark.deep.d', { v: Math.round(v), v2: n1(v / 16) }),
 
     st: (s, v) => {
       s.maxLumen += Math.round(v);
@@ -148,39 +149,39 @@ export const SPARK = {
     },
   },
   omega: {
-    name: 'Last Word',
+    name: tr('growth.spark.omega.name'),
     icon: 'omega',
     v: 0.1,
     path: 'star',
-    d: (v) => `Ω moves deal <b>+${pc(v)}</b> damage.`,
+    d: (v) => tr('growth.spark.omega.d', { v: pc(v) }),
     st: (s, v) => {
       s.omega += v;
     },
   },
   glare: {
-    name: 'Glare',
+    name: tr('growth.spark.glare.name'),
     icon: 'nova',
     v: 0.12,
     path: 'star',
-    d: (v) => `Nova charges <b>${pc(v)}</b> faster.`,
+    d: (v) => tr('growth.spark.glare.d', { v: pc(v) }),
     st: (s, v) => {
       s.novaGain += v;
     },
   },
   reach: {
-    name: 'Long Arm',
+    name: tr('growth.spark.reach.name'),
     icon: 'reach',
     v: 0.05,
-    d: (v) => `Swings reach <b>${pc(v)}</b> further.`,
+    d: (v) => tr('growth.spark.reach.d', { v: pc(v) }),
     st: (s, v) => {
       s.reach += v;
     },
   },
   purse: {
-    name: 'Magpie Eye',
+    name: tr('growth.spark.purse.name'),
     icon: 'magpie',
     v: 0.1,
-    d: (v) => `<b>+${pc(v)}</b> Glints, and coins fly to you from further away.`,
+    d: (v) => tr('growth.spark.purse.d', { v: pc(v) }),
 
     st: (s, v) => {
       s.gold += v;
@@ -188,10 +189,10 @@ export const SPARK = {
     },
   },
   mend: {
-    name: 'Fresh Oil',
+    name: tr('growth.spark.mend.name'),
     icon: 'spring',
     v: 12,
-    d: (v) => `Restore <b>${Math.round(v)}</b> life now, and 1 after each chamber.`,
+    d: (v) => tr('growth.spark.mend.d', { v: Math.round(v) }),
     st: (s) => {
       s.roomHeal += 1;
     },
@@ -373,10 +374,10 @@ function learn(id) {
 // ------------------------------------------------------------ the Blaze: kills in a row
 export const TIER = [
   { n: 0, name: '' },
-  { n: 6, name: 'Kindled' },
-  { n: 14, name: 'Ablaze' },
-  { n: 26, name: 'Inferno' },
-  { n: 45, name: 'Supernova' },
+  { n: 6, name: tr('growth.tier.1.name') },
+  { n: 14, name: tr('growth.tier.2.name') },
+  { n: 26, name: tr('growth.tier.3.name') },
+  { n: 45, name: tr('growth.tier.4.name') },
 ];
 
 export const tier = (r) => {
@@ -431,7 +432,10 @@ G.onFelled = (e, src, ang) => {
   r.mkT = G.time;
   if (r.mk > 2) {
     G.runStats.multi = Math.max(G.runStats.multi || 0, r.mk);
-    const n = ['', '', '', 'Triple', 'Quadruple', 'Five at once', 'Six at once'][r.mk] || `${r.mk} at once`;
+    const n =
+      ['', '', '', tr('growth.triple'), tr('growth.quadruple'), tr('growth.fiveAtOnce'), tr('growth.sixAtOnce')][
+        r.mk
+      ] || tr('growth.atOnce', { mk: r.mk });
     G.ui?.callout(n);
     dropGold(e.x, e.z, r.mk);
     if (r.mk >= 5) {
@@ -471,7 +475,7 @@ export function grade() {
   G.track('room', { hurt: r.roomHurt, omen: !!r.omenD, hero: p.hid, type: r.type });
   let v = 0;
   if (!r.roomHurt) {
-    g.push('Flawless');
+    g.push(tr('growth.grade.flawless'));
     v += 10 + r.realm * 5;
     r.flaw = (r.flaw || 0) + 1;
     G.runStats.flawless = (G.runStats.flawless || 0) + 1;
@@ -479,7 +483,7 @@ export function grade() {
     addXp(8 + r.realm * 4);
   }
   if ((r.fightT || 99) < 11 * (r.waves || 1) + (r.type === 'mini' ? 24 : 0) + (r.type === 'boss' ? 80 : 0)) {
-    g.push('Swift');
+    g.push(tr('growth.grade.swift'));
     v += 6 + r.realm * 3;
   }
   if (g.length) {
@@ -492,95 +496,100 @@ export function grade() {
 
 // ------------------------------------------------------------ Deeds: long goals, paid once in Ash
 export const DEEDS = {
-  first: { name: 'First Light', d: 'Quiet your first chamber.', ash: 10, t: (s, r) => !!r?.cleared },
+  first: { name: tr('growth.deeds.first.name'), d: tr('growth.deeds.first.d'), ash: 10, t: (s, r) => !!r?.cleared },
   flaw: {
-    name: 'Not a Scratch',
-    d: 'Clear 5 chambers without being hurt.',
+    name: tr('growth.deeds.flaw.name'),
+    d: tr('growth.deeds.flaw.d'),
     ash: 25,
     t: (s) => s.flawless >= 5,
   },
   flaw2: {
-    name: 'Untouched',
-    d: 'Clear 40 chambers without being hurt.',
+    name: tr('growth.deeds.flaw2.name'),
+    d: tr('growth.deeds.flaw2.d'),
     ash: 80,
     t: (s) => s.flawless >= 40,
   },
-  blaze: { name: 'Ablaze', d: 'Reach a Blaze of 14.', ash: 15, t: (s) => s.bestStreak >= 14 },
-  nova: { name: 'Supernova', d: 'Reach a Blaze of 45.', ash: 60, t: (s) => s.bestStreak >= 45 },
-  five: { name: 'Crowd Work', d: 'Fell 5 foes at once.', ash: 20, t: (s, r, q) => q?.multi >= 5 },
+  blaze: { name: tr('growth.deeds.blaze.name'), d: tr('growth.deeds.blaze.d'), ash: 15, t: (s) => s.bestStreak >= 14 },
+  nova: { name: tr('growth.deeds.nova.name'), d: tr('growth.deeds.nova.d'), ash: 60, t: (s) => s.bestStreak >= 45 },
+  five: { name: tr('growth.deeds.five.name'), d: tr('growth.deeds.five.d'), ash: 20, t: (s, r, q) => q?.multi >= 5 },
   jars: {
-    name: 'Somebody Will Miss Those',
-    d: 'Break 15 jars in one run.',
+    name: tr('growth.deeds.jars.name'),
+    d: tr('growth.deeds.jars.d'),
     ash: 15,
     t: (s, r) => r?.jars >= 15,
   },
   boom: {
-    name: 'Mind the Barrels',
-    d: 'Set off 8 volatile casks in one run.',
+    name: tr('growth.deeds.boom.name'),
+    d: tr('growth.deeds.boom.d'),
     ash: 20,
     t: (s, r) => r?.booms >= 8,
   },
-  crown: { name: 'Kingbreaker', d: 'Fell 20 Crowned foes.', ash: 40, t: (s) => s.crowns >= 20 },
-  magpie: { name: 'Finders Keepers', d: 'Catch a Gilt Magpie.', ash: 25, t: (s) => s.foes?.magpie >= 1 },
+  crown: { name: tr('growth.deeds.crown.name'), d: tr('growth.deeds.crown.d'), ash: 40, t: (s) => s.crowns >= 20 },
+  magpie: {
+    name: tr('growth.deeds.magpie.name'),
+    d: tr('growth.deeds.magpie.d'),
+    ash: 25,
+    t: (s) => s.foes?.magpie >= 1,
+  },
   path: {
-    name: 'Who You Become',
-    d: 'Reach the last step of any Calling.',
+    name: tr('growth.deeds.path.name'),
+    d: tr('growth.deeds.path.d'),
     ash: 40,
     t: () => !!G.player?.steps?.some((k) => STEP[k].cap),
   },
-  rich: { name: 'Heavy Pockets', d: 'Hold 400 Glints.', ash: 20, t: (s, r) => r?.gold >= 400 },
+  rich: { name: tr('growth.deeds.rich.name'), d: tr('growth.deeds.rich.d'), ash: 20, t: (s, r) => r?.gold >= 400 },
   hesk: {
-    name: 'The Wood Goes Quiet',
-    d: 'Defeat a boss of the Sunken Wood.',
+    name: tr('growth.deeds.hesk.name'),
+    d: tr('growth.deeds.hesk.d'),
     ash: 30,
     t: (s) => (s.bossKills.realm_wood || s.bossKills.hesk) >= 1,
   },
   twins: {
-    name: 'The Clock Stops',
-    d: 'Defeat a boss of the Necropolis.',
+    name: tr('growth.deeds.twins.name'),
+    d: tr('growth.deeds.twins.d'),
     ash: 45,
     t: (s) => (s.bossKills.realm_brass || s.bossKills.twins) >= 1,
   },
-  dawn: { name: 'Dawn', d: 'Bring the Sun home.', ash: 80, t: (s) => s.wins >= 1 },
+  dawn: { name: tr('growth.deeds.dawn.name'), d: tr('growth.deeds.dawn.d'), ash: 80, t: (s) => s.wins >= 1 },
   stair: {
-    name: 'No Stairs Down',
-    d: 'Clear a floor of the Ninefold Spire.',
+    name: tr('growth.deeds.stair.name'),
+    d: tr('growth.deeds.stair.d'),
     ash: 20,
     t: (s) => Math.max(0, ...Object.values(s.rush?.best || {})) >= 1,
   },
   nine: {
-    name: 'Ninefold',
-    d: 'Clear all nine floors in one climb.',
+    name: tr('growth.deeds.nine.name'),
+    d: tr('growth.deeds.nine.d'),
     ash: 150,
     t: (s) => s.rush?.clears?.full >= 1,
   },
   roofless: {
-    name: 'There Is No Roof',
-    d: 'Reach floor 15 of the endless climb.',
+    name: tr('growth.deeds.roofless.name'),
+    d: tr('growth.deeds.roofless.d'),
     ash: 250,
     t: (s) => s.rush?.best?.endless >= 15,
   },
   helper: {
-    name: 'Good Neighbour',
-    d: 'Finish 12 errands.',
+    name: tr('growth.deeds.helper.name'),
+    d: tr('growth.deeds.helper.d'),
     ash: 60,
     t: (s) => Object.keys(s.quests?.done || {}).length >= 12,
   },
   hard: {
-    name: 'They Were Waiting',
-    d: 'Bring the Sun home on Hard.',
+    name: tr('growth.deeds.hard.name'),
+    d: tr('growth.deeds.hard.d'),
     ash: 120,
     t: (s) => s.clears?.hard >= 1,
   },
   hell: {
-    name: 'Someone Came Back',
-    d: 'Bring the Sun home on Hell.',
+    name: tr('growth.deeds.hell.name'),
+    d: tr('growth.deeds.hell.d'),
     ash: 250,
     t: (s) => s.clears?.hell >= 1,
   },
   book: {
-    name: 'The Whole Ledger',
-    d: 'Meet 30 kinds of foe.',
+    name: tr('growth.deeds.book.name'),
+    d: tr('growth.deeds.book.d'),
     ash: 50,
     t: (s) => Object.keys(s.foes || {}).length >= 30,
   },
@@ -597,7 +606,7 @@ export function check() {
       if (G.runStats) G.runStats.ash += DEEDS[k].ash;
       const d = DEEDS[k];
       later(0.2 + i++ * 0.8, () => {
-        G.ui?.toast(`Deed: ${d.name}`, `${d.d} +${d.ash} Ash`);
+        G.ui?.toast(tr('growth.check.deed', { name: d.name }), tr('growth.check.ash', { d: d.d, ash: d.ash }));
         audio.play('boon', { v: 0.5, p: 1.4 });
       });
       store();

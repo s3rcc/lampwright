@@ -3,105 +3,99 @@ import { fx } from '../render/fx.js';
 import { audio } from '../core/audio.js';
 import { rnd, rgb, chance, hypot, angOf, rand, shuffle, weighted, pick, TAU } from '../core/utils.js';
 import { C, status, damageEnemy, eachIn, hitCircle, zone, heal, nearest, shoot, alive, hazard } from './combat.js';
+import { tr } from '../lang/index.js';
 
 export const STARS = {
   ember: {
-    name: 'Pyrrha',
+    name: tr('boons.stars.ember.name'),
     title: 'the Ember Star',
     hex: 0xff6a20,
     lines: [
-      'Cold down here. I hate it. Take this and make it warm.',
-      'You burn slowly, little wick. I like that. Slow things burn longest.',
-      'I fell first, you know. I was always the impatient one.',
-      'Ashes are only proof that something mattered.',
-      'Bring the King my regards. Bring them hot.',
+      tr('boons.stars.ember.lines.0'),
+      tr('boons.stars.ember.lines.1'),
+      tr('boons.stars.ember.lines.2'),
+      tr('boons.stars.ember.lines.3'),
+      tr('boons.stars.ember.lines.4'),
     ],
-    first:
-      'A light! A real one. Come closer, Lampwright. I am Pyrrha, and I have been smouldering at the bottom of this wood for a hundred years. Let me set something on fire. Please.',
+    first: tr('boons.stars.ember.first'),
   },
   tide: {
-    name: 'Thalos',
+    name: tr('boons.stars.tide.name'),
     title: 'the Tide Star',
     hex: 0x2f9bff,
     lines: [
-      'He took my ocean and made it a throne. Break it.',
-      'Water does not hurry, and still it arrives.',
-      'Push, and keep pushing. That is all a wave is.',
-      'I taught the King to swim. I am sorry about that.',
-      'Steady. You have the feet of a sailor and the sense of a gull.',
+      tr('boons.stars.tide.lines.0'),
+      tr('boons.stars.tide.lines.1'),
+      tr('boons.stars.tide.lines.2'),
+      tr('boons.stars.tide.lines.3'),
+      tr('boons.stars.tide.lines.4'),
     ],
-    first:
-      'Peace. I am Thalos. Orrhal was mine to teach once, before he learned that a tide can also hold things under. I would like to help you correct him.',
+    first: tr('boons.stars.tide.first'),
   },
   storm: {
-    name: 'Voltane',
+    name: tr('boons.stars.storm.name'),
     title: 'the Storm Star',
     hex: 0xffe14a,
     lines: [
-      'Ha! Again! Louder this time!',
-      'Never strikes twice? Who told you that? I strike as often as I like.',
-      'They are standing very close together. How thoughtful of them.',
-      'Do not think. Thinking is slow. Be quick, then think.',
-      'I counted your last fight in heartbeats. Too many! Go faster!',
+      tr('boons.stars.storm.lines.0'),
+      tr('boons.stars.storm.lines.1'),
+      tr('boons.stars.storm.lines.2'),
+      tr('boons.stars.storm.lines.3'),
+      tr('boons.stars.storm.lines.4'),
     ],
-    first:
-      'YOU! With the lamp! Do you know how DULL it is down here? No sky, no towers, not one tall tree! I am Voltane, and you are the most interesting thing to happen since I fell!',
+    first: tr('boons.stars.storm.first'),
   },
   frost: {
-    name: 'Nivara',
+    name: tr('boons.stars.frost.name'),
     title: 'the Frost Star',
     hex: 0x7fe8ff,
     lines: [
-      'Hold still, I tell them. In the end they all do.',
-      'You are bleeding. It is an inefficient way to travel.',
-      'There is no malice in winter. It simply closes the door.',
-      'Take the time you need. I will take it from them.',
-      'Quiet suits you better than you think.',
+      tr('boons.stars.frost.lines.0'),
+      tr('boons.stars.frost.lines.1'),
+      tr('boons.stars.frost.lines.2'),
+      tr('boons.stars.frost.lines.3'),
+      tr('boons.stars.frost.lines.4'),
     ],
-    first:
-      'So. A Lampwright, and breathing. I am Nivara. I do not give speeches. I give people time, mostly by taking it from others. Here.',
+    first: tr('boons.stars.frost.first'),
   },
   moth: {
-    name: 'Morwen',
+    name: tr('boons.stars.moth.name'),
     title: 'the Moth Star',
     hex: 0xb060ff,
     lines: [
-      'Shh. They are already dead. We are only waiting for them to notice.',
-      'I love your lantern. Forgive me if I stare.',
-      'Every light has something circling it. Tonight it is me.',
-      'A promise is a slow kind of knife.',
-      'He dreams, you know. The King. I have seen it. He dreams of morning.',
+      tr('boons.stars.moth.lines.0'),
+      tr('boons.stars.moth.lines.1'),
+      tr('boons.stars.moth.lines.2'),
+      tr('boons.stars.moth.lines.3'),
+      tr('boons.stars.moth.lines.4'),
     ],
-    first:
-      'Oh... oh, it is warm. Forgive me, I followed your light a long way down. I am Morwen. I keep small dooms, the kind that arrive a moment late. Would you carry some?',
+    first: tr('boons.stars.moth.first'),
   },
   thorn: {
-    name: 'Briar',
+    name: tr('boons.stars.thorn.name'),
     title: 'the Thorn Star',
     hex: 0x7ce04a,
     lines: [
-      'One good cut. The rest is showing off.',
-      'Upwind. Always upwind. Honestly.',
-      'Everything has a soft place. Look for it.',
-      'I do not hate them. I am just better at this.',
-      'You hesitated back there. Do not do it again.',
+      tr('boons.stars.thorn.lines.0'),
+      tr('boons.stars.thorn.lines.1'),
+      tr('boons.stars.thorn.lines.2'),
+      tr('boons.stars.thorn.lines.3'),
+      tr('boons.stars.thorn.lines.4'),
     ],
-    first:
-      'You walk like a cart of pans. No matter. I am Briar. I hunt. The King has something of ours, and I never lose a trail. Aim where I tell you.',
+    first: tr('boons.stars.thorn.first'),
   },
   dawn: {
-    name: 'Aurelin',
+    name: tr('boons.stars.dawn.name'),
     title: 'the Dawn Star',
     hex: 0xffa6c8,
     lines: [
-      'You came back! I told the others you would.',
-      'Rest is not the same as giving up. Breathe.',
-      'When the Sun rises I will tell it your name first.',
-      'Even here there is a little pink at the edge of things. Do you see it?',
-      'Be gentle with yourself. Not with them, though.',
+      tr('boons.stars.dawn.lines.0'),
+      tr('boons.stars.dawn.lines.1'),
+      tr('boons.stars.dawn.lines.2'),
+      tr('boons.stars.dawn.lines.3'),
+      tr('boons.stars.dawn.lines.4'),
     ],
-    first:
-      'There you are! I am Aurelin. I used to go just ahead of the Sun and tell everyone it was coming. I would so like to have that job again. Shall we?',
+    first: tr('boons.stars.dawn.first'),
   },
 };
 
@@ -110,10 +104,23 @@ for (const k in STARS) {
   STARS[k].col = rgb(STARS[k].hex);
 }
 
-export const RAR = ['Common', 'Rare', 'Epic', 'Heroic', 'Legendary', 'Duo'];
+export const RAR = [
+  tr('boons.rar.0'),
+  tr('boons.rar.1'),
+  tr('boons.rar.2'),
+  tr('boons.rar.3'),
+  tr('boons.rar.4'),
+  tr('boons.rar.5'),
+];
 export const RCOL = ['#d8d4cc', '#5fb4ff', '#c07aff', '#ff6a5a', '#ffb03a', '#a4f06a'];
 export const RM = [1, 1.35, 1.75, 2.3, 1, 1];
-export const SLOTS = { attack: 'Attack', special: 'Special', cast: 'Cast', dash: 'Dash', lumen: 'Lumen' };
+export const SLOTS = {
+  attack: tr('boons.slots.attack'),
+  special: tr('boons.slots.special'),
+  cast: tr('boons.slots.cast'),
+  dash: tr('boons.slots.dash'),
+  lumen: tr('boons.slots.lumen'),
+};
 
 const P = (v) => Math.round(v * 100) + '%';
 const I = (v) => String(Math.round(v));
@@ -134,86 +141,62 @@ const st = (f) => (v) => ({ st: (s) => f(s, v) });
 const leg = { leg: true };
 
 // ------------------------------------------------------------ PYRRHA, Scorch
-add('ember', 'em_a', 'Ember Edge', 'attack', 16, (v) => `Your Attack inflicts <b>${I(v)}</b> Scorch.`, {
+add('ember', 'em_a', tr('boons.em_a.name'), 'attack', 16, (v) => tr('boons.em_a.d', { v: I(v) }), {
   on: on('attack', (e, v) => status.burn(e, v)),
 });
-add('ember', 'em_s', 'Ember Flourish', 'special', 24, (v) => `Your Special inflicts <b>${I(v)}</b> Scorch.`, {
+add('ember', 'em_s', tr('boons.em_s.name'), 'special', 24, (v) => tr('boons.em_s.d', { v: I(v) }), {
   on: on('special', (e, v) => status.burn(e, v)),
 });
-add('ember', 'em_c', 'Ember Ring', 'cast', 20, (v) => `Your Cast inflicts <b>${I(v)}</b> Scorch with each pulse.`, {
+add('ember', 'em_c', tr('boons.em_c.name'), 'cast', 20, (v) => tr('boons.em_c.d', { v: I(v) }), {
   on: on('cast', (e, v) => status.burn(e, v)),
 });
-add(
-  'ember',
-  'em_d',
-  'Cinder Step',
-  'dash',
-  11,
-  (v) => `Your Dash leaves a trail of fire that deals <b>${I(v)}</b> damage per tick.`,
-  {
-    on: (v) => ({
-      dash: (p) => {
-        for (let i = 0; i < 4; i++) {
-          zone({
-            x: p.x + Math.sin(p.dashA) * i * 1.2,
-            z: p.z + Math.cos(p.dashA) * i * 1.2,
-            r: 1,
-            dur: 2,
-            every: 0.35,
-            own: 0,
-            dmg: v,
-            c: C.ember,
-          });
-        }
-      },
-    }),
-  },
-);
-add(
-  'ember',
-  'em_l',
-  'Banked Coals',
-  'lumen',
-  3,
-  (v) => `While any foe is Scorched, restore <b>${F(v)}</b> Lumen per second.`,
-  {
-    on: (v) => ({
-      tick: (p, dt) => {
-        if (G.enemies.some((e) => !e.dead && e.burn > 0)) p.gainLumen(v * dt);
-      },
-    }),
-  },
-);
-add('ember', 'em_1', 'Bellows Breath', null, 0.4, (v) => `Scorch burns <b>${P(v)}</b> faster.`, {
+add('ember', 'em_d', tr('boons.em_d.name'), 'dash', 11, (v) => tr('boons.em_d.d', { v: I(v) }), {
+  on: (v) => ({
+    dash: (p) => {
+      for (let i = 0; i < 4; i++) {
+        zone({
+          x: p.x + Math.sin(p.dashA) * i * 1.2,
+          z: p.z + Math.cos(p.dashA) * i * 1.2,
+          r: 1,
+          dur: 2,
+          every: 0.35,
+          own: 0,
+          dmg: v,
+          c: C.ember,
+        });
+      }
+    },
+  }),
+});
+add('ember', 'em_l', tr('boons.em_l.name'), 'lumen', 3, (v) => tr('boons.em_l.d', { v: F(v) }), {
+  on: (v) => ({
+    tick: (p, dt) => {
+      if (G.enemies.some((e) => !e.dead && e.burn > 0)) p.gainLumen(v * dt);
+    },
+  }),
+});
+add('ember', 'em_1', tr('boons.em_1.name'), null, 0.4, (v) => tr('boons.em_1.d', { v: P(v) }), {
   on: st((s, v) => {
     s.burnRate += v;
   }),
 });
-add(
-  'ember',
-  'em_2',
-  'Backdraft',
-  null,
-  50,
-  (v) => `Scorched foes explode when slain, dealing <b>${I(v)}</b> damage nearby.`,
-  {
-    on: (v) => ({
-      kill: (e) => {
-        if (e.burn > 0) {
-          fx.boom(e.x, e.z, 2.8, C.ember, 0.7);
-          audio.play('boom', { x: e.x, z: e.z, v: 0.5 });
-          hitCircle(e.x, e.z, 2.8, v, 'burst', { c: C.ember });
-        }
-      },
-    }),
-  },
-);
-add('ember', 'em_3', 'Hot Blood', null, 0.18, (v) => `Deal <b>+${P(v)}</b> damage to Scorched foes.`, {
+add('ember', 'em_2', tr('boons.em_2.name'), null, 50, (v) => tr('boons.em_2.d', { v: I(v) }), {
+  on: (v) => ({
+    kill: (e) => {
+      if (e.burn > 0) {
+        fx.boom(e.x, e.z, 2.8, C.ember, 0.7);
+        audio.play('boom', { x: e.x, z: e.z, v: 0.5 });
+        hitCircle(e.x, e.z, 2.8, v, 'burst', { c: C.ember });
+      }
+    },
+  }),
+});
+add('ember', 'em_3', tr('boons.em_3.name'), null, 0.18, (v) => tr('boons.em_3.d', { v: P(v) }), {
   on: st((s, v) => {
     s.vsBurn += v;
   }),
 });
-add('ember', 'em_4', 'Smoulder', null, 0.14, (v) => `Scorched foes deal <b>${P(v)}</b> less damage to you.`, {
+add('ember', 'em_4', tr('boons.em_4.name'), null, 0.14, (v) => tr('boons.em_4.d', { v: P(v) }), {
   on: st((s, v) => {
     s.burnWeak += v;
   }),
@@ -221,10 +204,10 @@ add('ember', 'em_4', 'Smoulder', null, 0.14, (v) => `Scorched foes deal <b>${P(v
 add(
   'ember',
   'em_5',
-  'Undying Fire',
+  tr('boons.em_5.name'),
   null,
   0.25,
-  (v) => `Scorch has no limit, inflicts +50%, and has a <b>${P(v)}</b> chance to be critical.`,
+  (v) => tr('boons.em_5.d', { v: P(v) }),
   {
     on: st((s, v) => {
       s.burnCap = 1;
@@ -235,138 +218,82 @@ add(
   leg,
 );
 // ------------------------------------------------------------ THALOS, Surge
-add(
-  'tide',
-  'ti_a',
-  'Breaker Edge',
-  'attack',
-  12,
-  (v) => `Your Attack makes a Surge for <b>${I(v)}</b> area damage and knocks foes away.`,
-  {
-    on: on('attack', (e, v, d, o) =>
-      (o.pc ?? 1) > 0.3 || chance(0.5) ? status.surge(e, v, angOf(e.x - G.player.x, e.z - G.player.z)) : 0,
-    ),
-  },
-);
-add(
-  'tide',
-  'ti_s',
-  'Breaker Flourish',
-  'special',
-  18,
-  (v) => `Your Special makes a Surge for <b>${I(v)}</b> area damage.`,
-  {
-    on: on('special', (e, v, d, o) =>
-      (o.pc ?? 1) > 0.5 || chance(0.5) ? status.surge(e, v, angOf(e.x - G.player.x, e.z - G.player.z)) : 0,
-    ),
-  },
-);
-add(
-  'tide',
-  'ti_c',
-  'Rip Current',
-  'cast',
-  0.35,
-  (v) => `Your Cast deals <b>+${P(v)}</b> damage and drags foes to its centre.`,
-  {
-    on: (v) => ({
-      st: (s) => {
-        s.cast += v;
-      },
+add('tide', 'ti_a', tr('boons.ti_a.name'), 'attack', 12, (v) => tr('boons.ti_a.d', { v: I(v) }), {
+  on: on('attack', (e, v, d, o) =>
+    (o.pc ?? 1) > 0.3 || chance(0.5) ? status.surge(e, v, angOf(e.x - G.player.x, e.z - G.player.z)) : 0,
+  ),
+});
+add('tide', 'ti_s', tr('boons.ti_s.name'), 'special', 18, (v) => tr('boons.ti_s.d', { v: I(v) }), {
+  on: on('special', (e, v, d, o) =>
+    (o.pc ?? 1) > 0.5 || chance(0.5) ? status.surge(e, v, angOf(e.x - G.player.x, e.z - G.player.z)) : 0,
+  ),
+});
+add('tide', 'ti_c', tr('boons.ti_c.name'), 'cast', 0.35, (v) => tr('boons.ti_c.d', { v: P(v) }), {
+  on: (v) => ({
+    st: (s) => {
+      s.cast += v;
+    },
 
-      hit: (e, d, src) => {
-        const l = G.player.lantern;
-        if (src === 'cast' && l && !e.boss) {
-          const a = angOf(l.x - e.x, l.z - e.z);
-          const k = 7 / (e.def?.mass || 1);
+    hit: (e, d, src) => {
+      const l = G.player.lantern;
+      if (src === 'cast' && l && !e.boss) {
+        const a = angOf(l.x - e.x, l.z - e.z);
+        const k = 7 / (e.def?.mass || 1);
+        e.kx += Math.sin(a) * k;
+        e.kz += Math.cos(a) * k;
+      }
+    },
+  }),
+});
+add('tide', 'ti_d', tr('boons.ti_d.name'), 'dash', 20, (v) => tr('boons.ti_d.d', { v: I(v) }), {
+  on: (v) => ({
+    dash: (p) => {
+      fx.wave(p.x, p.z, 3, C.tide, 0.35, 0.3);
+      audio.play('water', { v: 0.5 });
+      eachIn(p.x, p.z, 2.8, (e) => {
+        damageEnemy(e, v, 'surge', { c: C.tide });
+        if (!e.boss) {
+          const a = angOf(e.x - p.x, e.z - p.z);
+          const k = 11 / (e.def?.mass || 1);
           e.kx += Math.sin(a) * k;
           e.kz += Math.cos(a) * k;
+          e.kbHit = 0.3;
         }
-      },
-    }),
-  },
-);
-add(
-  'tide',
-  'ti_d',
-  'Riptide Step',
-  'dash',
-  20,
-  (v) => `Your Dash bursts at its start for <b>${I(v)}</b> damage and pushes foes back.`,
-  {
-    on: (v) => ({
-      dash: (p) => {
-        fx.wave(p.x, p.z, 3, C.tide, 0.35, 0.3);
-        audio.play('water', { v: 0.5 });
-        eachIn(p.x, p.z, 2.8, (e) => {
-          damageEnemy(e, v, 'surge', { c: C.tide });
-          if (!e.boss) {
-            const a = angOf(e.x - p.x, e.z - p.z);
-            const k = 11 / (e.def?.mass || 1);
-            e.kx += Math.sin(a) * k;
-            e.kz += Math.cos(a) * k;
-            e.kbHit = 0.3;
-          }
-        });
-      },
-    }),
-  },
-);
-add(
-  'tide',
-  'ti_l',
-  'Flood Tide',
-  'lumen',
-  25,
-  (v) => `When Lumen runs low, a wave restores <b>${I(v)}</b>. Recharges in 9 s.`,
-  {
-    on: (v) => ({
-      tick: (p, dt) => {
-        p.floodT = (p.floodT || 0) - dt;
-        if (p.lumen < p.maxLumen * 0.25 && p.floodT <= 0) {
-          p.floodT = 9;
-          p.gainLumen(v);
-          fx.wave(p.x, p.z, 2, C.tide, 0.4);
-          audio.play('water', { v: 0.4 });
-        }
-      },
-    }),
-  },
-);
-add('tide', 'ti_1', 'High Water', null, 0.35, (v) => `Surge damage and radius <b>+${P(v)}</b>.`, {
+      });
+    },
+  }),
+});
+add('tide', 'ti_l', tr('boons.ti_l.name'), 'lumen', 25, (v) => tr('boons.ti_l.d', { v: I(v) }), {
+  on: (v) => ({
+    tick: (p, dt) => {
+      p.floodT = (p.floodT || 0) - dt;
+      if (p.lumen < p.maxLumen * 0.25 && p.floodT <= 0) {
+        p.floodT = 9;
+        p.gainLumen(v);
+        fx.wave(p.x, p.z, 2, C.tide, 0.4);
+        audio.play('water', { v: 0.4 });
+      }
+    },
+  }),
+});
+add('tide', 'ti_1', tr('boons.ti_1.name'), null, 0.35, (v) => tr('boons.ti_1.d', { v: P(v) }), {
   on: st((s, v) => {
     s.surgePow += v;
     s.surgeR += v * 2;
   }),
 });
-add(
-  'tide',
-  'ti_2',
-  'Hard Shore',
-  null,
-  45,
-  (v) => `Foes knocked into walls take <b>${I(v)}</b> damage and are stunned.`,
-  {
-    on: st((s, v) => {
-      s.wallSlam += v;
-    }),
-  },
-);
-add(
-  'tide',
-  'ti_3',
-  "Undertaker's Pull",
-  null,
-  0.12,
-  (v) => `Move <b>${P(v)}</b> faster and knock foes back 25% further.`,
-  {
-    on: st((s, v) => {
-      s.speed += v;
-      s.kb += 0.25;
-    }),
-  },
-);
-add('tide', 'ti_4', 'Salt the Wound', null, 0.3, (v) => `Deal <b>+${P(v)}</b> damage to armour.`, {
+add('tide', 'ti_2', tr('boons.ti_2.name'), null, 45, (v) => tr('boons.ti_2.d', { v: I(v) }), {
+  on: st((s, v) => {
+    s.wallSlam += v;
+  }),
+});
+add('tide', 'ti_3', tr('boons.ti_3.name'), null, 0.12, (v) => tr('boons.ti_3.d', { v: P(v) }), {
+  on: st((s, v) => {
+    s.speed += v;
+    s.kb += 0.25;
+  }),
+});
+add('tide', 'ti_4', tr('boons.ti_4.name'), null, 0.3, (v) => tr('boons.ti_4.d', { v: P(v) }), {
   on: st((s, v) => {
     s.vsArmor += v;
   }),
@@ -374,10 +301,10 @@ add('tide', 'ti_4', 'Salt the Wound', null, 0.3, (v) => `Deal <b>+${P(v)}</b> da
 add(
   'tide',
   'ti_5',
-  'The Whole Sea',
+  tr('boons.ti_5.name'),
   null,
   60,
-  (v) => `Every 4 s in combat, a wave rolls from you for <b>${I(v)}</b> damage.`,
+  (v) => tr('boons.ti_5.d', { v: I(v) }),
   {
     on: (v) => ({
       tick: (p, dt) => {
@@ -394,101 +321,61 @@ add(
   leg,
 );
 // ------------------------------------------------------------ VOLTANE, Arc
-add(
-  'storm',
-  'st_a',
-  'Storm Edge',
-  'attack',
-  13,
-  (v) => `Your Attack arcs lightning to 3 foes for <b>${I(v)}</b> damage each.`,
-  {
-    on: on(
-      'attack',
-      (e, v, d, o) =>
-        chance(Math.min(1, 0.35 + (o.pc ?? 1) * 0.5)) &&
-        status.arc(e, v / Math.min(1, 0.35 + (o.pc ?? 1) * 0.5), 3, G.player),
-    ),
-  },
-);
-add(
-  'storm',
-  'st_s',
-  'Storm Flourish',
-  'special',
-  17,
-  (v) => `Your Special arcs lightning to 3 foes for <b>${I(v)}</b> damage each.`,
-  {
-    on: on(
-      'special',
-      (e, v, d, o) =>
-        chance(Math.min(1, 0.35 + (o.pc ?? 1) * 0.5)) && status.arc(e, v / Math.min(1, 0.35 + (o.pc ?? 1) * 0.5), 3),
-    ),
-  },
-);
-add(
-  'storm',
-  'st_c',
-  'Thunderhead',
-  'cast',
-  24,
-  (v) => `A bolt strikes a foe in your Cast every pulse for <b>${I(v)}</b> damage.`,
-  {
-    on: (v) => ({
-      castTick: (z) => {
-        const e = nearest(z.x, z.z, z.r);
-        if (e) status.arc(e, v, 1);
-      },
-    }),
-  },
-);
-add(
-  'storm',
-  'st_d',
-  'Flash Step',
-  'dash',
-  26,
-  (v) => `Your Dash strikes nearby foes with lightning for <b>${I(v)}</b> damage.`,
-  {
-    on: (v) => ({
-      dash: (p) => {
-        const e = nearest(p.x, p.z, 5.5);
-        if (e) status.arc(e, v, 2, p);
-      },
-    }),
-  },
-);
-add(
-  'storm',
-  'st_l',
-  'Static Charge',
-  'lumen',
-  1.5,
-  (v) => `Each time your lightning hits a foe, restore <b>${F(v)}</b> Lumen.`,
-  {
-    on: (v) => ({
-      arc: () => G.player.gainLumen(v),
-      hit: (e, d, s, o) => {
-        if (!G.player.hasArc) G.player.gainLumen(v * 0.5 * (o.pc ?? 1));
-      },
-    }),
-  },
-);
-add('storm', 'st_1', 'Forked Path', null, 2, (v) => `Lightning jumps to <b>${I(v)}</b> more foes.`, {
+add('storm', 'st_a', tr('boons.st_a.name'), 'attack', 13, (v) => tr('boons.st_a.d', { v: I(v) }), {
+  on: on(
+    'attack',
+    (e, v, d, o) =>
+      chance(Math.min(1, 0.35 + (o.pc ?? 1) * 0.5)) &&
+      status.arc(e, v / Math.min(1, 0.35 + (o.pc ?? 1) * 0.5), 3, G.player),
+  ),
+});
+add('storm', 'st_s', tr('boons.st_s.name'), 'special', 17, (v) => tr('boons.st_s.d', { v: I(v) }), {
+  on: on(
+    'special',
+    (e, v, d, o) =>
+      chance(Math.min(1, 0.35 + (o.pc ?? 1) * 0.5)) && status.arc(e, v / Math.min(1, 0.35 + (o.pc ?? 1) * 0.5), 3),
+  ),
+});
+add('storm', 'st_c', tr('boons.st_c.name'), 'cast', 24, (v) => tr('boons.st_c.d', { v: I(v) }), {
+  on: (v) => ({
+    castTick: (z) => {
+      const e = nearest(z.x, z.z, z.r);
+      if (e) status.arc(e, v, 1);
+    },
+  }),
+});
+add('storm', 'st_d', tr('boons.st_d.name'), 'dash', 26, (v) => tr('boons.st_d.d', { v: I(v) }), {
+  on: (v) => ({
+    dash: (p) => {
+      const e = nearest(p.x, p.z, 5.5);
+      if (e) status.arc(e, v, 2, p);
+    },
+  }),
+});
+add('storm', 'st_l', tr('boons.st_l.name'), 'lumen', 1.5, (v) => tr('boons.st_l.d', { v: F(v) }), {
+  on: (v) => ({
+    arc: () => G.player.gainLumen(v),
+    hit: (e, d, s, o) => {
+      if (!G.player.hasArc) G.player.gainLumen(v * 0.5 * (o.pc ?? 1));
+    },
+  }),
+});
+add('storm', 'st_1', tr('boons.st_1.name'), null, 2, (v) => tr('boons.st_1.d', { v: I(v) }), {
   on: st((s, v) => {
     s.arcN += Math.round(v);
   }),
 });
-add('storm', 'st_2', 'High Voltage', null, 0.3, (v) => `Lightning damage <b>+${P(v)}</b>.`, {
+add('storm', 'st_2', tr('boons.st_2.name'), null, 0.3, (v) => tr('boons.st_2.d', { v: P(v) }), {
   on: st((s, v) => {
     s.arcPow += v;
   }),
 });
-add('storm', 'st_3', 'Quicksilver', null, 0.1, (v) => `Attack speed <b>+${P(v)}</b>.`, {
+add('storm', 'st_3', tr('boons.st_3.name'), null, 0.1, (v) => tr('boons.st_3.d', { v: P(v) }), {
   on: st((s, v) => {
     s.atkSpeed += v;
   }),
 });
-add('storm', 'st_4', 'Overload', null, 0.3, (v) => `Nova charges <b>${P(v)}</b> faster.`, {
+add('storm', 'st_4', tr('boons.st_4.name'), null, 0.3, (v) => tr('boons.st_4.d', { v: P(v) }), {
   on: st((s, v) => {
     s.novaGain += v;
   }),
@@ -496,10 +383,10 @@ add('storm', 'st_4', 'Overload', null, 0.3, (v) => `Nova charges <b>${P(v)}</b> 
 add(
   'storm',
   'st_5',
-  'Eye of the Storm',
+  tr('boons.st_5.name'),
   null,
   38,
-  (v) => `In combat, a random foe is struck every 0.8 s for <b>${I(v)}</b> damage.`,
+  (v) => tr('boons.st_5.d', { v: I(v) }),
   {
     on: (v) => ({
       tick: (p, dt) => {
@@ -515,7 +402,7 @@ add(
   leg,
 );
 // ------------------------------------------------------------ NIVARA, Chill
-add('frost', 'fr_a', 'Rime Edge', 'attack', 0.2, (v) => `Your Attack deals <b>+${P(v)}</b> damage and Chills.`, {
+add('frost', 'fr_a', tr('boons.fr_a.name'), 'attack', 0.2, (v) => tr('boons.fr_a.d', { v: P(v) }), {
   on: (v) => ({
     st: (s) => {
       s.attack += v;
@@ -525,7 +412,7 @@ add('frost', 'fr_a', 'Rime Edge', 'attack', 0.2, (v) => `Your Attack deals <b>+$
     },
   }),
 });
-add('frost', 'fr_s', 'Rime Flourish', 'special', 0.25, (v) => `Your Special deals <b>+${P(v)}</b> damage and Chills.`, {
+add('frost', 'fr_s', tr('boons.fr_s.name'), 'special', 0.25, (v) => tr('boons.fr_s.d', { v: P(v) }), {
   on: (v) => ({
     st: (s) => {
       s.special += v;
@@ -535,70 +422,48 @@ add('frost', 'fr_s', 'Rime Flourish', 'special', 0.25, (v) => `Your Special deal
     },
   }),
 });
-add(
-  'frost',
-  'fr_c',
-  'Winter Garden',
-  'cast',
-  0.4,
-  (v) => `Your Cast deals <b>+${P(v)}</b> damage and Chills with each pulse.`,
-  {
-    on: (v) => ({
-      st: (s) => {
-        s.cast += v;
-      },
-      hit: (e, d, src) => {
-        if (src === 'cast') status.chill(e, 1);
-      },
-    }),
-  },
-);
-add(
-  'frost',
-  'fr_d',
-  'Glacial Step',
-  'dash',
-  22,
-  (v) => `Your Dash bursts with frost for <b>${I(v)}</b> damage and Chills twice.`,
-  {
-    on: (v) => ({
-      dash: (p) => {
-        fx.wave(p.x, p.z, 2.8, C.frost, 0.3, 0.25);
-        audio.play('ice', { v: 0.4 });
-        eachIn(p.x, p.z, 2.6, (e) => {
-          damageEnemy(e, v, 'burst', { c: C.frost });
-          status.chill(e, 2);
-        });
-      },
-    }),
-  },
-);
-add(
-  'frost',
-  'fr_l',
-  'Meltwater',
-  'lumen',
-  2.6,
-  (v) => `Restore <b>${F(v)}</b> more Lumen per second, doubled while standing still.`,
-  { on: (v) => ({ tick: (p, dt) => p.gainLumen(v * dt * (p.moveAmt < 0.1 ? 2 : 1)) }) },
-);
-add('frost', 'fr_1', 'Brittle', null, 0.18, (v) => `Deal <b>+${P(v)}</b> damage to Chilled foes.`, {
+add('frost', 'fr_c', tr('boons.fr_c.name'), 'cast', 0.4, (v) => tr('boons.fr_c.d', { v: P(v) }), {
+  on: (v) => ({
+    st: (s) => {
+      s.cast += v;
+    },
+    hit: (e, d, src) => {
+      if (src === 'cast') status.chill(e, 1);
+    },
+  }),
+});
+add('frost', 'fr_d', tr('boons.fr_d.name'), 'dash', 22, (v) => tr('boons.fr_d.d', { v: I(v) }), {
+  on: (v) => ({
+    dash: (p) => {
+      fx.wave(p.x, p.z, 2.8, C.frost, 0.3, 0.25);
+      audio.play('ice', { v: 0.4 });
+      eachIn(p.x, p.z, 2.6, (e) => {
+        damageEnemy(e, v, 'burst', { c: C.frost });
+        status.chill(e, 2);
+      });
+    },
+  }),
+});
+add('frost', 'fr_l', tr('boons.fr_l.name'), 'lumen', 2.6, (v) => tr('boons.fr_l.d', { v: F(v) }), {
+  on: (v) => ({ tick: (p, dt) => p.gainLumen(v * dt * (p.moveAmt < 0.1 ? 2 : 1)) }),
+});
+add('frost', 'fr_1', tr('boons.fr_1.name'), null, 0.18, (v) => tr('boons.fr_1.d', { v: P(v) }), {
   on: st((s, v) => {
     s.vsChill += v;
   }),
 });
-add('frost', 'fr_2', 'Shatterpoint', null, 60, (v) => `Freezing a foe deals <b>${I(v)}</b> more damage.`, {
+add('frost', 'fr_2', tr('boons.fr_2.name'), null, 60, (v) => tr('boons.fr_2.d', { v: I(v) }), {
   on: st((s, v) => {
     s.shatter += v;
   }),
 });
-add('frost', 'fr_3', 'Deep Winter', null, 0.7, (v) => `Freeze lasts <b>${F(v)}</b> s longer and needs 1 less stack.`, {
+add('frost', 'fr_3', tr('boons.fr_3.name'), null, 0.7, (v) => tr('boons.fr_3.d', { v: F(v) }), {
   on: st((s, v) => {
     s.freezeDur += v;
     s.freezeEarly += 1;
   }),
 });
-add('frost', 'fr_4', 'Ice Skin', null, 0.09, (v) => `<b>+${P(v)}</b> Defense.`, {
+add('frost', 'fr_4', tr('boons.fr_4.name'), null, 0.09, (v) => tr('boons.fr_4.d', { v: P(v) }), {
   on: st((s, v) => {
     s.armor += v;
   }),
@@ -606,10 +471,10 @@ add('frost', 'fr_4', 'Ice Skin', null, 0.09, (v) => `<b>+${P(v)}</b> Defense.`, 
 add(
   'frost',
   'fr_5',
-  'Absolute Zero',
+  tr('boons.fr_5.name'),
   null,
   110,
-  (v) => `Freezing a foe bursts for <b>${I(v)}</b> area damage and Chills all it hits.`,
+  (v) => tr('boons.fr_5.d', { v: I(v) }),
   {
     on: (v) => ({
       freeze: (e) => {
@@ -627,91 +492,59 @@ add(
   leg,
 );
 // ------------------------------------------------------------ MORWEN, Hex
-add(
-  'moth',
-  'mo_a',
-  'Dusk Edge',
-  'attack',
-  38,
-  (v) => `Your Attack inflicts Hex, which bursts after 1 s for <b>${I(v)}</b> damage.`,
-  {
-    on: (v) => ({
-      hit: (e, d, src) => {
-        if (src === 'attack') status.hex(e, v);
-      },
-    }),
-  },
-);
-add('moth', 'mo_s', 'Dusk Flourish', 'special', 48, (v) => `Your Special inflicts Hex for <b>${I(v)}</b> damage.`, {
+add('moth', 'mo_a', tr('boons.mo_a.name'), 'attack', 38, (v) => tr('boons.mo_a.d', { v: I(v) }), {
+  on: (v) => ({
+    hit: (e, d, src) => {
+      if (src === 'attack') status.hex(e, v);
+    },
+  }),
+});
+add('moth', 'mo_s', tr('boons.mo_s.name'), 'special', 48, (v) => tr('boons.mo_s.d', { v: I(v) }), {
   on: (v) => ({
     hit: (e, d, src) => {
       if (src === 'special') status.hex(e, v);
     },
   }),
 });
-add('moth', 'mo_c', 'Moth Garden', 'cast', 34, (v) => `Your Cast inflicts Hex for <b>${I(v)}</b> damage.`, {
+add('moth', 'mo_c', tr('boons.mo_c.name'), 'cast', 34, (v) => tr('boons.mo_c.d', { v: I(v) }), {
   on: (v) => ({
     hit: (e, d, src) => {
       if (src === 'cast') status.hex(e, v);
     },
   }),
 });
-add(
-  'moth',
-  'mo_d',
-  'Veil Step',
-  'dash',
-  42,
-  (v) => `Your Dash inflicts Hex on nearby foes for <b>${I(v)}</b> damage.`,
-  {
-    on: (v) => ({
-      dash: (p) => {
-        fx.wave(p.x, p.z, 3.2, C.moth, 0.35, 0.2);
-        eachIn(p.x, p.z, 3, (e) => status.hex(e, v));
-      },
-    }),
-  },
-);
-add(
-  'moth',
-  'mo_l',
-  'Drawn to Flame',
-  'lumen',
-  6,
-  (v) => `Slain foes release <b>${I(v)}</b> Lumen. Ω moves cost 10% less.`,
-  {
-    on: (v) => ({
-      st: (s) => {
-        s.omCost -= 0.1;
-      },
-      kill: () => G.player.gainLumen(v),
-    }),
-  },
-);
-add('moth', 'mo_1', 'Deep Regret', null, 0.3, (v) => `Hex damage <b>+${P(v)}</b>.`, {
+add('moth', 'mo_d', tr('boons.mo_d.name'), 'dash', 42, (v) => tr('boons.mo_d.d', { v: I(v) }), {
+  on: (v) => ({
+    dash: (p) => {
+      fx.wave(p.x, p.z, 3.2, C.moth, 0.35, 0.2);
+      eachIn(p.x, p.z, 3, (e) => status.hex(e, v));
+    },
+  }),
+});
+add('moth', 'mo_l', tr('boons.mo_l.name'), 'lumen', 6, (v) => tr('boons.mo_l.d', { v: I(v) }), {
+  on: (v) => ({
+    st: (s) => {
+      s.omCost -= 0.1;
+    },
+    kill: () => G.player.gainLumen(v),
+  }),
+});
+add('moth', 'mo_1', tr('boons.mo_1.name'), null, 0.3, (v) => tr('boons.mo_1.d', { v: P(v) }), {
   on: st((s, v) => {
     s.hexPow += v;
   }),
 });
-add(
-  'moth',
-  'mo_2',
-  'Spreading Wings',
-  null,
-  0.9,
-  (v) => `Hex bursts also hit every foe within <b>${F(1.8 + v)}</b> m for half damage.`,
-  {
-    on: st((s, v) => {
-      s.hexR += v;
-    }),
-  },
-);
-add('moth', 'mo_3', 'Compounding', null, 0.35, (v) => `Hitting a Hexed foe again adds <b>${P(v)}</b> to its Hex.`, {
+add('moth', 'mo_2', tr('boons.mo_2.name'), null, 0.9, (v) => tr('boons.mo_2.d', { v: F(1.8 + v) }), {
+  on: st((s, v) => {
+    s.hexR += v;
+  }),
+});
+add('moth', 'mo_3', tr('boons.mo_3.name'), null, 0.35, (v) => tr('boons.mo_3.d', { v: P(v) }), {
   on: st((s, v) => {
     s.hexStack += v;
   }),
 });
-add('moth', 'mo_4', 'Night Eyes', null, 0.16, (v) => `Ω moves deal <b>+${P(v)}</b> damage.`, {
+add('moth', 'mo_4', tr('boons.mo_4.name'), null, 0.16, (v) => tr('boons.mo_4.d', { v: P(v) }), {
   on: st((s, v) => {
     s.omega += v;
   }),
@@ -719,10 +552,10 @@ add('moth', 'mo_4', 'Night Eyes', null, 0.16, (v) => `Ω moves deal <b>+${P(v)}<
 add(
   'moth',
   'mo_5',
-  'Last Lullaby',
+  tr('boons.mo_5.name'),
   null,
   0.5,
-  (v) => `Hex arrives <b>${F(v)}</b> s sooner. Foes below 12% life are taken at once.`,
+  (v) => tr('boons.mo_5.d', { v: F(v) }),
   {
     on: (v) => ({
       st: (s) => {
@@ -736,89 +569,65 @@ add(
   leg,
 );
 // ------------------------------------------------------------ BRIAR, Crit
-add('thorn', 'th_a', 'Thorn Edge', 'attack', 0.12, (v) => `Your Attack has <b>+${P(v)}</b> critical chance.`, {
+add('thorn', 'th_a', tr('boons.th_a.name'), 'attack', 0.12, (v) => tr('boons.th_a.d', { v: P(v) }), {
   on: st((s, v) => {
     s.crit_attack += v;
   }),
 });
-add('thorn', 'th_s', 'Thorn Flourish', 'special', 0.14, (v) => `Your Special has <b>+${P(v)}</b> critical chance.`, {
+add('thorn', 'th_s', tr('boons.th_s.name'), 'special', 0.14, (v) => tr('boons.th_s.d', { v: P(v) }), {
   on: st((s, v) => {
     s.crit_special += v;
   }),
 });
-add(
-  'thorn',
-  'th_c',
-  'Snare',
-  'cast',
-  0.18,
-  (v) => `Your Cast has <b>+${P(v)}</b> critical chance and Marks foes, so they take +20% damage.`,
-  {
-    on: (v) => ({
-      st: (s) => {
-        s.crit_cast += v;
-      },
-      hit: (e, d, src) => {
-        if (src === 'cast') status.mark(e, 3);
-      },
-    }),
-  },
-);
-add('thorn', 'th_d', 'Stalking Step', 'dash', 0.35, (v) => `For 1 s after a Dash, deal <b>+${P(v)}</b> damage.`, {
+add('thorn', 'th_c', tr('boons.th_c.name'), 'cast', 0.18, (v) => tr('boons.th_c.d', { v: P(v) }), {
+  on: (v) => ({
+    st: (s) => {
+      s.crit_cast += v;
+    },
+    hit: (e, d, src) => {
+      if (src === 'cast') status.mark(e, 3);
+    },
+  }),
+});
+add('thorn', 'th_d', tr('boons.th_d.name'), 'dash', 0.35, (v) => tr('boons.th_d.d', { v: P(v) }), {
   on: st((s, v) => {
     s.afterDash += v;
   }),
 });
-add('thorn', 'th_l', 'Clean Kill', 'lumen', 4, (v) => `Critical hits restore <b>${F(v)}</b> Lumen.`, {
+add('thorn', 'th_l', tr('boons.th_l.name'), 'lumen', 4, (v) => tr('boons.th_l.d', { v: F(v) }), {
   on: (v) => ({ crit: () => G.player.gainLumen(v) }),
 });
-add('thorn', 'th_1', "Killer's Eye", null, 0.06, (v) => `<b>+${P(v)}</b> critical chance to everything.`, {
+add('thorn', 'th_1', tr('boons.th_1.name'), null, 0.06, (v) => tr('boons.th_1.d', { v: P(v) }), {
   on: st((s, v) => {
     s.crit += v;
   }),
 });
-add('thorn', 'th_2', 'Deep Cuts', null, 0.4, (v) => `Critical hits deal <b>+${P(v)}</b> damage.`, {
+add('thorn', 'th_2', tr('boons.th_2.name'), null, 0.4, (v) => tr('boons.th_2.d', { v: P(v) }), {
   on: st((s, v) => {
     s.critDmg += v * 2.5;
   }),
 });
-add(
-  'thorn',
-  'th_3',
-  'Ambush',
-  null,
-  0.4,
-  (v) => `Deal <b>+${P(v)}</b> damage to foes at full life, and +20% backstab.`,
-  {
-    on: st((s, v) => {
-      s.vsFull += v;
-      s.backstab += 0.2;
-    }),
-  },
-);
-add(
-  'thorn',
-  'th_4',
-  'Marked Prey',
-  null,
-  0.12,
-  (v) => `Critical hits Mark foes. Marked foes are <b>${P(v)}</b> more likely to be crit.`,
-  {
-    on: (v) => ({
-      st: (s) => {
-        s.markCrit += v;
-      },
-      crit: (e) => status.mark(e, 4),
-    }),
-  },
-);
+add('thorn', 'th_3', tr('boons.th_3.name'), null, 0.4, (v) => tr('boons.th_3.d', { v: P(v) }), {
+  on: st((s, v) => {
+    s.vsFull += v;
+    s.backstab += 0.2;
+  }),
+});
+add('thorn', 'th_4', tr('boons.th_4.name'), null, 0.12, (v) => tr('boons.th_4.d', { v: P(v) }), {
+  on: (v) => ({
+    st: (s) => {
+      s.markCrit += v;
+    },
+    crit: (e) => status.mark(e, 4),
+  }),
+});
 add(
   'thorn',
   'th_5',
-  'The Wild Hunt',
+  tr('boons.th_5.name'),
   null,
   55,
-  (v) => `Critical hits loose a hunting thorn for <b>${I(v)}</b> damage.`,
+  (v) => tr('boons.th_5.d', { v: I(v) }),
   {
     on: (v) => ({
       crit: (e) => {
@@ -846,25 +655,17 @@ add(
   leg,
 );
 // ------------------------------------------------------------ AURELIN, Dazzle
-add(
-  'dawn',
-  'da_a',
-  'Dawn Edge',
-  'attack',
-  0.3,
-  (v) => `Your Attack deals <b>+${P(v)}</b> damage and Dazzles, so foes deal 35% less.`,
-  {
-    on: (v) => ({
-      st: (s) => {
-        s.attack += v;
-      },
-      hit: (e, d, src) => {
-        if (src === 'attack') status.dazzle(e, 2.5);
-      },
-    }),
-  },
-);
-add('dawn', 'da_s', 'Dawn Flourish', 'special', 0.38, (v) => `Your Special deals <b>+${P(v)}</b> damage and Dazzles.`, {
+add('dawn', 'da_a', tr('boons.da_a.name'), 'attack', 0.3, (v) => tr('boons.da_a.d', { v: P(v) }), {
+  on: (v) => ({
+    st: (s) => {
+      s.attack += v;
+    },
+    hit: (e, d, src) => {
+      if (src === 'attack') status.dazzle(e, 2.5);
+    },
+  }),
+});
+add('dawn', 'da_s', tr('boons.da_s.name'), 'special', 0.38, (v) => tr('boons.da_s.d', { v: P(v) }), {
   on: (v) => ({
     st: (s) => {
       s.special += v;
@@ -874,27 +675,19 @@ add('dawn', 'da_s', 'Dawn Flourish', 'special', 0.38, (v) => `Your Special deals
     },
   }),
 });
-add(
-  'dawn',
-  'da_c',
-  'Sanctuary',
-  'cast',
-  0.5,
-  (v) => `Your Cast Dazzles foes. Standing inside it heals <b>${F(v)}</b> life per second.`,
-  {
-    on: (v) => ({
-      hit: (e, d, src) => {
-        if (src === 'cast') status.dazzle(e, 2);
-      },
+add('dawn', 'da_c', tr('boons.da_c.name'), 'cast', 0.5, (v) => tr('boons.da_c.d', { v: F(v) }), {
+  on: (v) => ({
+    hit: (e, d, src) => {
+      if (src === 'cast') status.dazzle(e, 2);
+    },
 
-      tick: (p, dt) => {
-        const l = p.lantern;
-        if (l && G.enemies.some(alive) && hypot(p.x - l.x, p.z - l.z) < l.r) heal(v * dt, true);
-      },
-    }),
-  },
-);
-add('dawn', 'da_d', 'Morning Step', 'dash', 28, (v) => `Your Dash flares for <b>${I(v)}</b> damage and Dazzles foes.`, {
+    tick: (p, dt) => {
+      const l = p.lantern;
+      if (l && G.enemies.some(alive) && hypot(p.x - l.x, p.z - l.z) < l.r) heal(v * dt, true);
+    },
+  }),
+});
+add('dawn', 'da_d', tr('boons.da_d.name'), 'dash', 28, (v) => tr('boons.da_d.d', { v: I(v) }), {
   on: (v) => ({
     dash: (p) => {
       fx.wave(p.x, p.z, 2.8, C.dawn, 0.35, 0.25);
@@ -905,28 +698,28 @@ add('dawn', 'da_d', 'Morning Step', 'dash', 28, (v) => `Your Dash flares for <b>
     },
   }),
 });
-add('dawn', 'da_l', 'First Light', 'lumen', 22, (v) => `<b>+${I(v)}</b> max Lumen, and start each chamber full.`, {
+add('dawn', 'da_l', tr('boons.da_l.name'), 'lumen', 22, (v) => tr('boons.da_l.d', { v: I(v) }), {
   on: st((s, v) => {
     s.maxLumen += v;
     s.fullStart = 1;
   }),
 });
-add('dawn', 'da_1', 'Kind Hours', null, 3, (v) => `Heal <b>${I(v)}</b> life after each chamber.`, {
+add('dawn', 'da_1', tr('boons.da_1.name'), null, 3, (v) => tr('boons.da_1.d', { v: I(v) }), {
   on: st((s, v) => {
     s.roomHeal += Math.round(v);
   }),
 });
-add('dawn', 'da_2', 'Blinding', null, 0.16, (v) => `Deal <b>+${P(v)}</b> damage to Dazzled foes.`, {
+add('dawn', 'da_2', tr('boons.da_2.name'), null, 0.16, (v) => tr('boons.da_2.d', { v: P(v) }), {
   on: st((s, v) => {
     s.vsDazzle += v;
   }),
 });
-add('dawn', 'da_3', 'Full Heart', null, 0.18, (v) => `Deal <b>+${P(v)}</b> damage while above 80% life.`, {
+add('dawn', 'da_3', tr('boons.da_3.name'), null, 0.18, (v) => tr('boons.da_3.d', { v: P(v) }), {
   on: st((s, v) => {
     s.highHp += v;
   }),
 });
-add('dawn', 'da_4', 'Halo', null, 40, (v) => `When hit, flare for <b>${I(v)}</b> damage and Dazzle nearby foes.`, {
+add('dawn', 'da_4', tr('boons.da_4.name'), null, 40, (v) => tr('boons.da_4.d', { v: I(v) }), {
   on: (v) => ({
     hurt: () => {
       const p = G.player;
@@ -939,7 +732,7 @@ add('dawn', 'da_4', 'Halo', null, 40, (v) => `When hit, flare for <b>${I(v)}</b>
 add(
   'dawn',
   'da_5',
-  'Everdawn',
+  tr('boons.da_5.name'),
   null,
   1,
   () => 'Gain a Second Wick now, and a barrier that blocks <b>1</b> hit each chamber.',
@@ -959,114 +752,66 @@ const duo = (a, b, id, name, base, d, f) => {
   BOONS[id] = { id, star: a, star2: b, name, slot: null, base, d, ...f, duo: true };
 };
 
-duo('ember', 'tide', 'd_steam', 'Scalding Steam', 0.8, (v) => `Surge deals <b>+${P(v)}</b> damage to Scorched foes.`, {
+duo('ember', 'tide', 'd_steam', tr('boons.ember.name'), 0.8, (v) => tr('boons.ember.d', { v: P(v) }), {
   on: st((s, v) => {
     s.steam += v;
   }),
 });
-duo('ember', 'storm', 'd_wild', 'Wildfire', 14, (v) => `Your lightning also inflicts <b>${I(v)}</b> Scorch.`, {
+duo('ember', 'storm', 'd_wild', tr('boons.ember.name2'), 14, (v) => tr('boons.ember.d2', { v: I(v) }), {
   on: (v) => ({ arc: (e) => status.burn(e, v) }),
 });
-duo(
-  'ember',
-  'moth',
-  'd_pyre',
-  'Funeral Pyre',
-  0.7,
-  (v) => `Hex bursts inflict <b>${P(v)}</b> of their damage again as Scorch.`,
-  {
-    on: st((s, v) => {
-      s.pyre += v;
-    }),
-  },
-);
-duo(
-  'frost',
-  'storm',
-  'd_super',
-  'Superconductor',
-  0.6,
-  (v) => `Lightning deals <b>+${P(v)}</b> damage to Chilled foes and jumps to 2 more.`,
-  {
-    on: st((s, v) => {
-      s.arcChill += v;
-      s.arcN += 2;
-    }),
-  },
-);
-duo(
-  'frost',
-  'thorn',
-  'd_glass',
-  'Glass Thorns',
-  0.12,
-  (v) => `<b>+${P(v)}</b> critical chance against Chilled foes. Frozen foes are always crit.`,
-  {
-    on: st((s, v) => {
-      s.chillCrit += v;
-      s.freezeCrit = 1;
-    }),
-  },
-);
-duo('moth', 'thorn', 'd_mark', 'Written in Red', 0.25, (v) => `Hex has a <b>${P(v)}</b> chance to be critical.`, {
+duo('ember', 'moth', 'd_pyre', tr('boons.ember.name3'), 0.7, (v) => tr('boons.ember.d3', { v: P(v) }), {
+  on: st((s, v) => {
+    s.pyre += v;
+  }),
+});
+duo('frost', 'storm', 'd_super', tr('boons.frost.name'), 0.6, (v) => tr('boons.frost.d', { v: P(v) }), {
+  on: st((s, v) => {
+    s.arcChill += v;
+    s.arcN += 2;
+  }),
+});
+duo('frost', 'thorn', 'd_glass', tr('boons.frost.name2'), 0.12, (v) => tr('boons.frost.d2', { v: P(v) }), {
+  on: st((s, v) => {
+    s.chillCrit += v;
+    s.freezeCrit = 1;
+  }),
+});
+duo('moth', 'thorn', 'd_mark', tr('boons.moth.name'), 0.25, (v) => tr('boons.moth.d', { v: P(v) }), {
   on: st((s, v) => {
     s.hexCrit += v;
   }),
 });
-duo(
-  'tide',
-  'moth',
-  'd_under',
-  'Undertow',
-  26,
-  (v) => `Surge pulls foes in instead of away, and Hexes them for <b>${I(v)}</b>.`,
-  {
-    on: st((s, v) => {
-      s.undertow = v;
-    }),
-  },
-);
-duo(
-  'dawn',
-  'storm',
-  'd_day',
-  'Daybreak Thunder',
-  45,
-  (v) => `Lightning strikes a Dazzled foe every second for <b>${I(v)}</b> damage.`,
-  {
-    on: (v) => ({
-      tick: (p, dt) => {
-        p.dayT = (p.dayT || 0) - dt;
-        if (p.dayT <= 0) {
-          const l = G.enemies.filter((e) => alive(e) && e.dazzle > 0);
-          if (l.length) {
-            p.dayT = 1;
-            status.arc(pick(l), v, 1);
-          }
+duo('tide', 'moth', 'd_under', tr('boons.tide.name'), 26, (v) => tr('boons.tide.d', { v: I(v) }), {
+  on: st((s, v) => {
+    s.undertow = v;
+  }),
+});
+duo('dawn', 'storm', 'd_day', tr('boons.dawn.name'), 45, (v) => tr('boons.dawn.d', { v: I(v) }), {
+  on: (v) => ({
+    tick: (p, dt) => {
+      p.dayT = (p.dayT || 0) - dt;
+      if (p.dayT <= 0) {
+        const l = G.enemies.filter((e) => alive(e) && e.dazzle > 0);
+        if (l.length) {
+          p.dayT = 1;
+          status.arc(pick(l), v, 1);
         }
-      },
-    }),
-  },
-);
-duo(
-  'dawn',
-  'frost',
-  'd_white',
-  'White Morning',
-  2,
-  (v) => `Freezing a foe heals <b>${F(v)}</b> life, up to 10 per chamber.`,
-  {
-    on: (v) => ({
-      freeze: () => {
-        const r = G.run;
-        if (r && (r.wm || 0) < 10) {
-          r.wm = (r.wm || 0) + v;
-          heal(v);
-        }
-      },
-    }),
-  },
-);
+      }
+    },
+  }),
+});
+duo('dawn', 'frost', 'd_white', tr('boons.dawn.name2'), 2, (v) => tr('boons.dawn.d2', { v: F(v) }), {
+  on: (v) => ({
+    freeze: () => {
+      const r = G.run;
+      if (r && (r.wm || 0) < 10) {
+        r.wm = (r.wm || 0) + v;
+        heal(v);
+      }
+    },
+  }),
+});
 
 // ------------------------------------------------------------ ownership and offers
 export const boonValue = (b) => {

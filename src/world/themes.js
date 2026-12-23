@@ -1,11 +1,12 @@
+import { tr } from '../lang/index.js';
 // Chamber themes: three per realm. A theme changes the floor, light, props, cover, hazard, favourite layouts
 // and which foes gather there.
 // look overrides the realm's colours; pat weights the layout patterns; foes multiplies spawn weights.
 export const THEMES = {
   wood: {
     chapel: {
-      name: 'Drowned Chapel',
-      sub: 'the hymn is still wet',
+      name: tr('themes.themes.wood.chapel.name'),
+      sub: tr('themes.themes.wood.chapel.sub'),
       style: 'slab',
       look: { sun: [1.0, 1.2, 1.12], stone: [0x6a7a78, 0x33464a], moss: 0x4f7a5a, orn: 0x6affe0 },
       tall: ['arch', 'tree', 'arch'],
@@ -21,8 +22,8 @@ export const THEMES = {
       foes: { husk: 1.6, rootsnare: 1.5, brute: 1.3 },
     },
     hollow: {
-      name: 'Mushroom Hollow',
-      sub: 'breathe through your sleeve',
+      name: tr('themes.themes.wood.hollow.name'),
+      sub: tr('themes.themes.wood.hollow.sub'),
       style: 'flag',
       look: {
         sun: [0.95, 1.05, 1.25],
@@ -49,8 +50,8 @@ export const THEMES = {
       foes: { sporecap: 2, hazecap: 2.2, thornling: 1.4 },
     },
     briar: {
-      name: 'Briar Garden',
-      sub: 'somebody still prunes it',
+      name: tr('themes.themes.wood.briar.name'),
+      sub: tr('themes.themes.wood.briar.sub'),
       style: 'flag',
       look: {
         sun: [1.3, 1.12, 0.78],
@@ -79,8 +80,8 @@ export const THEMES = {
   },
   brass: {
     tombs: {
-      name: 'Tomb Row',
-      sub: 'every name filed away',
+      name: tr('themes.themes.brass.tombs.name'),
+      sub: tr('themes.themes.brass.tombs.sub'),
       style: 'inlay',
       look: {},
       tall: ['tomb', 'obelisk', 'tomb'],
@@ -96,8 +97,8 @@ export const THEMES = {
       foes: { priest: 1.6, sootpriest: 1.8, sentinel: 1.3 },
     },
     foundry: {
-      name: 'Gear Foundry',
-      sub: 'the furnace never clocks out',
+      name: tr('themes.themes.brass.foundry.name'),
+      sub: tr('themes.themes.brass.foundry.sub'),
       style: 'hexb',
       look: {
         sun: [1.7, 0.95, 0.5],
@@ -124,8 +125,8 @@ export const THEMES = {
       foes: { bombard: 1.6, scalder: 2.2, hound: 1.4 },
     },
     archive: {
-      name: 'Hall of Hours',
-      sub: 'mind the hand',
+      name: tr('themes.themes.brass.archive.name'),
+      sub: tr('themes.themes.brass.archive.sub'),
       style: 'slab',
       look: {
         sun: [1.2, 1.12, 0.9],
@@ -156,8 +157,8 @@ export const THEMES = {
   },
   abyss: {
     reef: {
-      name: 'Coral Court',
-      sub: 'they were dancing when it fell',
+      name: tr('themes.themes.abyss.reef.name'),
+      sub: tr('themes.themes.abyss.reef.sub'),
       style: 'hex',
       look: {
         sun: [1.05, 0.95, 1.4],
@@ -180,8 +181,8 @@ export const THEMES = {
       foes: { jelly: 1.7, inkling: 1.8, crab: 1.3 },
     },
     wreck: {
-      name: 'The Wreck of the Mercy',
-      sub: 'all hands, still aboard',
+      name: tr('themes.themes.abyss.wreck.name'),
+      sub: tr('themes.themes.abyss.wreck.sub'),
       style: 'plank',
       look: {
         sun: [1.05, 1.12, 1.2],
@@ -208,8 +209,8 @@ export const THEMES = {
       foes: { harpooner: 1.8, frostlancer: 1.8, knight: 1.3 },
     },
     trench: {
-      name: 'Crystal Trench',
-      sub: 'light goes here to be alone',
+      name: tr('themes.themes.abyss.trench.name'),
+      sub: tr('themes.themes.abyss.trench.sub'),
       style: 'hex',
       look: {
         sun: [0.7, 0.8, 1.7],
@@ -236,18 +237,18 @@ export const THEMES = {
   // the three halls of the Spire, low to high. Only bosses are fought here, so there are no layouts and no crowd
   spire: Object.fromEntries(
     [
-      ['gallery', 'The Bone Gallery', 'they left their horns at the door', 'slab', {}],
+      ['gallery', tr('themes.themes.spire.0.1'), tr('themes.themes.spire.0.2'), 'slab', {}],
       [
         'furnace',
-        'The Furnace Heart',
-        'the walls are breathing',
+        tr('themes.themes.spire.1.1'),
+        tr('themes.themes.spire.1.2'),
         'hexb',
         { sun: [1.75, 0.92, 0.5], b: 0x7c2608, orn: 0xff6a1c, tone: [1.12, 0.88, 0.82] },
       ],
       [
         'crown',
-        'The Crown',
-        'nothing above you but the hole in the sky',
+        tr('themes.themes.spire.2.1'),
+        tr('themes.themes.spire.2.2'),
         'inlay',
         {
           sun: [1.35, 0.85, 0.95],
@@ -284,17 +285,17 @@ export const THEMES = {
 };
 
 export const PATTERNS = {
-  court: 'Colonnade',
-  dais: 'High Stage',
-  split: 'Split Level',
-  hill: 'Stepped Hill',
-  isles: 'Twin Isles',
-  ring: 'Broken Ring',
-  nave: 'Long Nave',
-  maze: 'Walled Garden',
-  causeway: 'Zigzag',
-  cross: 'Crossing',
-  keep: 'Inner Keep',
-  terrace: 'Back Terrace',
-  crescent: 'Crescent',
+  court: tr('themes.patterns.court'),
+  dais: tr('themes.patterns.dais'),
+  split: tr('themes.patterns.split'),
+  hill: tr('themes.patterns.hill'),
+  isles: tr('themes.patterns.isles'),
+  ring: tr('themes.patterns.ring'),
+  nave: tr('themes.patterns.nave'),
+  maze: tr('themes.patterns.maze'),
+  causeway: tr('themes.patterns.causeway'),
+  cross: tr('themes.patterns.cross'),
+  keep: tr('themes.patterns.keep'),
+  terrace: tr('themes.patterns.terrace'),
+  crescent: tr('themes.patterns.crescent'),
 };

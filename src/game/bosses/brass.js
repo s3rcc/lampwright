@@ -48,6 +48,7 @@ import {
   mid,
   add,
 } from './kit.js';
+import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
 const K = Math.cos;
@@ -395,7 +396,7 @@ const OSSUAR = [
     w: 1.6,
 
     *f(e) {
-      G.ui?.bark('Ossuar', 'Every grave has two hands.');
+      G.ui?.bark(tr('bosses.ossuar.6.ossuar'), tr('bosses.ossuar.6.everyGraveHasTwo'));
       go(e, 'kneel', 7);
       yield* wait(e, 0.5);
       for (let i = 0; i < 9; i++) {
@@ -435,7 +436,7 @@ const OSSUAR = [
     *f(e) {
       go(e, 'up', 7);
       snd(e, 'bell', 1, 0.5);
-      G.ui?.bark('Ossuar', 'I have a row for you.');
+      G.ui?.bark(tr('bosses.ossuar.6.ossuar'), tr('bosses.ossuar.7.iHaveARow'));
       yield* wait(e, 0.5);
       const q = mid();
       const a = aimAt(e);
@@ -478,7 +479,7 @@ const OSSUAR = [
 
 const RKG = [0.42, 0.34, 0.3];
 boss('ossuar', {
-  name: 'Ossuar',
+  name: tr('bosses.ossuar.name'),
   title: 'the Gravewright',
   place: 'tombs',
   hp: 4300,
@@ -511,7 +512,7 @@ boss('ossuar', {
           e.lean = 0;
           e.sink = 0;
           e.ghost = false;
-          yield* roar(e, OR, 'You will be the last name.');
+          yield* roar(e, OR, tr('bosses.ossuar.init.youWillBeThe'));
         },
       ],
     );
@@ -1056,7 +1057,7 @@ const VHAROK = [
       e.hop = 8;
       go(e, 'fly', 12);
       snd(e, 'roar', 0.9, 0.8);
-      G.ui?.bark('Vharok', 'BURN DOWN TO THE NAMES.');
+      G.ui?.bark(tr('bosses.vharok.6.vharok'), tr('bosses.vharok.6.burnDownToThe'));
       for (let i = 0; i < 20; i++) {
         const p = P();
         const a = rand(TAU);
@@ -1150,8 +1151,8 @@ const VHAROK = [
 ];
 
 boss('vharok', {
-  name: 'Vharok',
-  title: 'Who Swallowed the Furnace',
+  name: tr('bosses.vharok.name'),
+  title: tr('bosses.vharok.title'),
   place: 'foundry',
   hp: 4200,
   dmg: 14,
@@ -1176,11 +1177,11 @@ boss('vharok', {
       [
         function* (e) {
           e.free = e.ghost = false;
-          yield* roar(e, FI, 'You brought fire to a DRAGON?');
+          yield* roar(e, FI, tr('bosses.vharok.init.youBroughtFireTo'));
         },
         function* (e) {
           e.free = e.ghost = false;
-          yield* roar(e, GO, 'THE FURNACE IS OPEN.');
+          yield* roar(e, GO, tr('bosses.vharok.init.theFurnaceIsOpen'));
           e.dm *= 1.08;
         },
       ],
@@ -1314,7 +1315,7 @@ function* enrage(e) {
   yield* roar(
     e,
     other(e),
-    e.id === 'cinder' ? 'Rime! ...Then I will burn cold.' : 'Cinder. ...I had forgotten warmth.',
+    e.id === 'cinder' ? tr('bosses.enrage.rimeThenIWill') : tr('bosses.enrage.cinderIHadForgotten'),
   );
 }
 
@@ -1341,7 +1342,7 @@ const clock = {
     const q = mid();
     yield* blink(e, q[0], q[1], 0.3);
     e.yaw = aimAt(e);
-    G.ui?.bark(e.def.name, 'Mind the hour.');
+    G.ui?.bark(e.def.name, tr('bosses.clock.f.mindTheHour'));
     yield* spinBeams(e, {
       n: 2,
       L: 17,
@@ -1656,7 +1657,7 @@ const RIME = [
 
     *f(e) {
       go(e, 'up', 9);
-      G.ui?.bark(e.def.name, 'Time runs in.');
+      G.ui?.bark(e.def.name, tr('bosses.rime.4.timeRunsIn'));
       yield* wait(e, 0.5);
       for (let v = 0; v < (both(e) ? 2 : 3); v++) {
         const p = P();
@@ -1699,7 +1700,7 @@ const RIME = [
 
 const TV = { zoom: 1.12, pitch: 0.82 };
 boss('cinder', {
-  name: 'Cinder',
+  name: tr('bosses.cinder.name'),
   title: 'the Hour Hand',
   place: 'archive',
   hp: 2700,
@@ -1716,7 +1717,7 @@ boss('cinder', {
   moves: CINDER,
 });
 boss('rime', {
-  name: 'Rime',
+  name: tr('bosses.rime.name'),
   title: 'the Minute Hand',
   place: 'archive',
   hp: 2700,

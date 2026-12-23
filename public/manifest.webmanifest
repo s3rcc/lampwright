@@ -1,0 +1,25 @@
+{
+  "name": "Lampwright",
+  "short_name": "Lampwright",
+  "description": "A fast action roguelike about carrying a lantern to the bottom of the sea.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b0614",
+  "theme_color": "#0b0614",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

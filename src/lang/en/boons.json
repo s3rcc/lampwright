@@ -1,0 +1,405 @@
+{
+  "boons": {
+    "stars": {
+      "ember": {
+        "name": "Pyrrha",
+        "lines": {
+          "0": "Cold down here. I hate it. Take this and make it warm.",
+          "1": "You burn slowly, little wick. I like that. Slow things burn longest.",
+          "2": "I fell first, you know. I was always the impatient one.",
+          "3": "Ashes are only proof that something mattered.",
+          "4": "Bring the King my regards. Bring them hot."
+        },
+        "first": "A light! A real one. Come closer, Lampwright. I am Pyrrha, and I have been smouldering at the bottom of this wood for a hundred years. Let me set something on fire. Please."
+      },
+      "tide": {
+        "name": "Thalos",
+        "lines": {
+          "0": "He took my ocean and made it a throne. Break it.",
+          "1": "Water does not hurry, and still it arrives.",
+          "2": "Push, and keep pushing. That is all a wave is.",
+          "3": "I taught the King to swim. I am sorry about that.",
+          "4": "Steady. You have the feet of a sailor and the sense of a gull."
+        },
+        "first": "Peace. I am Thalos. Orrhal was mine to teach once, before he learned that a tide can also hold things under. I would like to help you correct him."
+      },
+      "storm": {
+        "name": "Voltane",
+        "lines": {
+          "0": "Ha! Again! Louder this time!",
+          "1": "Never strikes twice? Who told you that? I strike as often as I like.",
+          "2": "They are standing very close together. How thoughtful of them.",
+          "3": "Do not think. Thinking is slow. Be quick, then think.",
+          "4": "I counted your last fight in heartbeats. Too many! Go faster!"
+        },
+        "first": "YOU! With the lamp! Do you know how DULL it is down here? No sky, no towers, not one tall tree! I am Voltane, and you are the most interesting thing to happen since I fell!"
+      },
+      "frost": {
+        "name": "Nivara",
+        "lines": {
+          "0": "Hold still, I tell them. In the end they all do.",
+          "1": "You are bleeding. It is an inefficient way to travel.",
+          "2": "There is no malice in winter. It simply closes the door.",
+          "3": "Take the time you need. I will take it from them.",
+          "4": "Quiet suits you better than you think."
+        },
+        "first": "So. A Lampwright, and breathing. I am Nivara. I do not give speeches. I give people time, mostly by taking it from others. Here."
+      },
+      "moth": {
+        "name": "Morwen",
+        "lines": {
+          "0": "Shh. They are already dead. We are only waiting for them to notice.",
+          "1": "I love your lantern. Forgive me if I stare.",
+          "2": "Every light has something circling it. Tonight it is me.",
+          "3": "A promise is a slow kind of knife.",
+          "4": "He dreams, you know. The King. I have seen it. He dreams of morning."
+        },
+        "first": "Oh... oh, it is warm. Forgive me, I followed your light a long way down. I am Morwen. I keep small dooms, the kind that arrive a moment late. Would you carry some?"
+      },
+      "thorn": {
+        "name": "Briar",
+        "lines": {
+          "0": "One good cut. The rest is showing off.",
+          "1": "Upwind. Always upwind. Honestly.",
+          "2": "Everything has a soft place. Look for it.",
+          "3": "I do not hate them. I am just better at this.",
+          "4": "You hesitated back there. Do not do it again."
+        },
+        "first": "You walk like a cart of pans. No matter. I am Briar. I hunt. The King has something of ours, and I never lose a trail. Aim where I tell you."
+      },
+      "dawn": {
+        "name": "Aurelin",
+        "lines": {
+          "0": "You came back! I told the others you would.",
+          "1": "Rest is not the same as giving up. Breathe.",
+          "2": "When the Sun rises I will tell it your name first.",
+          "3": "Even here there is a little pink at the edge of things. Do you see it?",
+          "4": "Be gentle with yourself. Not with them, though."
+        },
+        "first": "There you are! I am Aurelin. I used to go just ahead of the Sun and tell everyone it was coming. I would so like to have that job again. Shall we?"
+      }
+    },
+    "rar": {
+      "0": "Common",
+      "1": "Rare",
+      "2": "Epic",
+      "3": "Heroic",
+      "4": "Legendary",
+      "5": "Duo"
+    },
+    "slots": {
+      "attack": "Attack",
+      "special": "Special",
+      "cast": "Cast",
+      "dash": "Dash",
+      "lumen": "Lumen"
+    },
+    "em_a": {
+      "name": "Ember Edge",
+      "d": "Your Attack inflicts <b>{v}</b> Scorch."
+    },
+    "em_s": {
+      "name": "Ember Flourish",
+      "d": "Your Special inflicts <b>{v}</b> Scorch."
+    },
+    "em_c": {
+      "name": "Ember Ring",
+      "d": "Your Cast inflicts <b>{v}</b> Scorch with each pulse."
+    },
+    "em_d": {
+      "name": "Cinder Step",
+      "d": "Your Dash leaves a trail of fire that deals <b>{v}</b> damage per tick."
+    },
+    "em_l": {
+      "name": "Banked Coals",
+      "d": "While any foe is Scorched, restore <b>{v}</b> Lumen per second."
+    },
+    "em_1": {
+      "name": "Bellows Breath",
+      "d": "Scorch burns <b>{v}</b> faster."
+    },
+    "em_2": {
+      "name": "Backdraft",
+      "d": "Scorched foes explode when slain, dealing <b>{v}</b> damage nearby."
+    },
+    "em_3": {
+      "name": "Hot Blood",
+      "d": "Deal <b>+{v}</b> damage to Scorched foes."
+    },
+    "em_4": {
+      "name": "Smoulder",
+      "d": "Scorched foes deal <b>{v}</b> less damage to you."
+    },
+    "em_5": {
+      "name": "Undying Fire",
+      "d": "Scorch has no limit, inflicts +50%, and has a <b>{v}</b> chance to be critical."
+    },
+    "ti_a": {
+      "name": "Breaker Edge",
+      "d": "Your Attack makes a Surge for <b>{v}</b> area damage and knocks foes away."
+    },
+    "ti_s": {
+      "name": "Breaker Flourish",
+      "d": "Your Special makes a Surge for <b>{v}</b> area damage."
+    },
+    "ti_c": {
+      "name": "Rip Current",
+      "d": "Your Cast deals <b>+{v}</b> damage and drags foes to its centre."
+    },
+    "ti_d": {
+      "name": "Riptide Step",
+      "d": "Your Dash bursts at its start for <b>{v}</b> damage and pushes foes back."
+    },
+    "ti_l": {
+      "name": "Flood Tide",
+      "d": "When Lumen runs low, a wave restores <b>{v}</b>. Recharges in 9 s."
+    },
+    "ti_1": {
+      "name": "High Water",
+      "d": "Surge damage and radius <b>+{v}</b>."
+    },
+    "ti_2": {
+      "name": "Hard Shore",
+      "d": "Foes knocked into walls take <b>{v}</b> damage and are stunned."
+    },
+    "ti_3": {
+      "name": "Undertaker's Pull",
+      "d": "Move <b>{v}</b> faster and knock foes back 25% further."
+    },
+    "ti_4": {
+      "name": "Salt the Wound",
+      "d": "Deal <b>+{v}</b> damage to armour."
+    },
+    "ti_5": {
+      "name": "The Whole Sea",
+      "d": "Every 4 s in combat, a wave rolls from you for <b>{v}</b> damage."
+    },
+    "st_a": {
+      "name": "Storm Edge",
+      "d": "Your Attack arcs lightning to 3 foes for <b>{v}</b> damage each."
+    },
+    "st_s": {
+      "name": "Storm Flourish",
+      "d": "Your Special arcs lightning to 3 foes for <b>{v}</b> damage each."
+    },
+    "st_c": {
+      "name": "Thunderhead",
+      "d": "A bolt strikes a foe in your Cast every pulse for <b>{v}</b> damage."
+    },
+    "st_d": {
+      "name": "Flash Step",
+      "d": "Your Dash strikes nearby foes with lightning for <b>{v}</b> damage."
+    },
+    "st_l": {
+      "name": "Static Charge",
+      "d": "Each time your lightning hits a foe, restore <b>{v}</b> Lumen."
+    },
+    "st_1": {
+      "name": "Forked Path",
+      "d": "Lightning jumps to <b>{v}</b> more foes."
+    },
+    "st_2": {
+      "name": "High Voltage",
+      "d": "Lightning damage <b>+{v}</b>."
+    },
+    "st_3": {
+      "name": "Quicksilver",
+      "d": "Attack speed <b>+{v}</b>."
+    },
+    "st_4": {
+      "name": "Overload",
+      "d": "Nova charges <b>{v}</b> faster."
+    },
+    "st_5": {
+      "name": "Eye of the Storm",
+      "d": "In combat, a random foe is struck every 0.8 s for <b>{v}</b> damage."
+    },
+    "fr_a": {
+      "name": "Rime Edge",
+      "d": "Your Attack deals <b>+{v}</b> damage and Chills."
+    },
+    "fr_s": {
+      "name": "Rime Flourish",
+      "d": "Your Special deals <b>+{v}</b> damage and Chills."
+    },
+    "fr_c": {
+      "name": "Winter Garden",
+      "d": "Your Cast deals <b>+{v}</b> damage and Chills with each pulse."
+    },
+    "fr_d": {
+      "name": "Glacial Step",
+      "d": "Your Dash bursts with frost for <b>{v}</b> damage and Chills twice."
+    },
+    "fr_l": {
+      "name": "Meltwater",
+      "d": "Restore <b>{v}</b> more Lumen per second, doubled while standing still."
+    },
+    "fr_1": {
+      "name": "Brittle",
+      "d": "Deal <b>+{v}</b> damage to Chilled foes."
+    },
+    "fr_2": {
+      "name": "Shatterpoint",
+      "d": "Freezing a foe deals <b>{v}</b> more damage."
+    },
+    "fr_3": {
+      "name": "Deep Winter",
+      "d": "Freeze lasts <b>{v}</b> s longer and needs 1 less stack."
+    },
+    "fr_4": {
+      "name": "Ice Skin",
+      "d": "<b>+{v}</b> Defense."
+    },
+    "fr_5": {
+      "name": "Absolute Zero",
+      "d": "Freezing a foe bursts for <b>{v}</b> area damage and Chills all it hits."
+    },
+    "mo_a": {
+      "name": "Dusk Edge",
+      "d": "Your Attack inflicts Hex, which bursts after 1 s for <b>{v}</b> damage."
+    },
+    "mo_s": {
+      "name": "Dusk Flourish",
+      "d": "Your Special inflicts Hex for <b>{v}</b> damage."
+    },
+    "mo_c": {
+      "name": "Moth Garden",
+      "d": "Your Cast inflicts Hex for <b>{v}</b> damage."
+    },
+    "mo_d": {
+      "name": "Veil Step",
+      "d": "Your Dash inflicts Hex on nearby foes for <b>{v}</b> damage."
+    },
+    "mo_l": {
+      "name": "Drawn to Flame",
+      "d": "Slain foes release <b>{v}</b> Lumen. Ω moves cost 10% less."
+    },
+    "mo_1": {
+      "name": "Deep Regret",
+      "d": "Hex damage <b>+{v}</b>."
+    },
+    "mo_2": {
+      "name": "Spreading Wings",
+      "d": "Hex bursts also hit every foe within <b>{v}</b> m for half damage."
+    },
+    "mo_3": {
+      "name": "Compounding",
+      "d": "Hitting a Hexed foe again adds <b>{v}</b> to its Hex."
+    },
+    "mo_4": {
+      "name": "Night Eyes",
+      "d": "Ω moves deal <b>+{v}</b> damage."
+    },
+    "mo_5": {
+      "name": "Last Lullaby",
+      "d": "Hex arrives <b>{v}</b> s sooner. Foes below 12% life are taken at once."
+    },
+    "th_a": {
+      "name": "Thorn Edge",
+      "d": "Your Attack has <b>+{v}</b> critical chance."
+    },
+    "th_s": {
+      "name": "Thorn Flourish",
+      "d": "Your Special has <b>+{v}</b> critical chance."
+    },
+    "th_c": {
+      "name": "Snare",
+      "d": "Your Cast has <b>+{v}</b> critical chance and Marks foes, so they take +20% damage."
+    },
+    "th_d": {
+      "name": "Stalking Step",
+      "d": "For 1 s after a Dash, deal <b>+{v}</b> damage."
+    },
+    "th_l": {
+      "name": "Clean Kill",
+      "d": "Critical hits restore <b>{v}</b> Lumen."
+    },
+    "th_1": {
+      "name": "Killer's Eye",
+      "d": "<b>+{v}</b> critical chance to everything."
+    },
+    "th_2": {
+      "name": "Deep Cuts",
+      "d": "Critical hits deal <b>+{v}</b> damage."
+    },
+    "th_3": {
+      "name": "Ambush",
+      "d": "Deal <b>+{v}</b> damage to foes at full life, and +20% backstab."
+    },
+    "th_4": {
+      "name": "Marked Prey",
+      "d": "Critical hits Mark foes. Marked foes are <b>{v}</b> more likely to be crit."
+    },
+    "th_5": {
+      "name": "The Wild Hunt",
+      "d": "Critical hits loose a hunting thorn for <b>{v}</b> damage."
+    },
+    "da_a": {
+      "name": "Dawn Edge",
+      "d": "Your Attack deals <b>+{v}</b> damage and Dazzles, so foes deal 35% less."
+    },
+    "da_s": {
+      "name": "Dawn Flourish",
+      "d": "Your Special deals <b>+{v}</b> damage and Dazzles."
+    },
+    "da_c": {
+      "name": "Sanctuary",
+      "d": "Your Cast Dazzles foes. Standing inside it heals <b>{v}</b> life per second."
+    },
+    "da_d": {
+      "name": "Morning Step",
+      "d": "Your Dash flares for <b>{v}</b> damage and Dazzles foes."
+    },
+    "da_l": {
+      "name": "First Light",
+      "d": "<b>+{v}</b> max Lumen, and start each chamber full."
+    },
+    "da_1": {
+      "name": "Kind Hours",
+      "d": "Heal <b>{v}</b> life after each chamber."
+    },
+    "da_2": {
+      "name": "Blinding",
+      "d": "Deal <b>+{v}</b> damage to Dazzled foes."
+    },
+    "da_3": {
+      "name": "Full Heart",
+      "d": "Deal <b>+{v}</b> damage while above 80% life."
+    },
+    "da_4": {
+      "name": "Halo",
+      "d": "When hit, flare for <b>{v}</b> damage and Dazzle nearby foes."
+    },
+    "da_5": {
+      "name": "Everdawn"
+    },
+    "ember": {
+      "name": "Scalding Steam",
+      "d": "Surge deals <b>+{v}</b> damage to Scorched foes.",
+      "name2": "Wildfire",
+      "d2": "Your lightning also inflicts <b>{v}</b> Scorch.",
+      "name3": "Funeral Pyre",
+      "d3": "Hex bursts inflict <b>{v}</b> of their damage again as Scorch."
+    },
+    "frost": {
+      "name": "Superconductor",
+      "d": "Lightning deals <b>+{v}</b> damage to Chilled foes and jumps to 2 more.",
+      "name2": "Glass Thorns",
+      "d2": "<b>+{v}</b> critical chance against Chilled foes. Frozen foes are always crit."
+    },
+    "moth": {
+      "name": "Written in Red",
+      "d": "Hex has a <b>{v}</b> chance to be critical."
+    },
+    "tide": {
+      "name": "Undertow",
+      "d": "Surge pulls foes in instead of away, and Hexes them for <b>{v}</b>."
+    },
+    "dawn": {
+      "name": "Daybreak Thunder",
+      "d": "Lightning strikes a Dazzled foe every second for <b>{v}</b> damage.",
+      "name2": "White Morning",
+      "d2": "Freezing a foe heals <b>{v}</b> life, up to 10 per chamber."
+    }
+  }
+}

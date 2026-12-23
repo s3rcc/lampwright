@@ -57,7 +57,7 @@ export default async (p) => {
   out.staysSignedIn = await until("$('.net [name=name]')?.value==='Mò Lamp'");
   await e("$('[data-a=out]').click()");
   out.signedOut = await until("$('.net [name=login]')");
-  await p.wait(600);
+  await until("!$('.net form [data-a=send]').disabled"); // the server is still told
   await fill({ login, password: 'nope' });
   await p.shot('n-back');
   out.wrongPassword = await until("$('.note2').textContent.includes('do not match')");

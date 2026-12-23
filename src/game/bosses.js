@@ -33,6 +33,7 @@ import '../models/bosses/abyss.js';
 import './bosses/wood.js';
 import './bosses/brass.js';
 import './bosses/abyss.js';
+import { tr } from '../lang/index.js';
 
 // ================================================================ MINIBOSSES
 const mini = (id, o) => {
@@ -40,7 +41,7 @@ const mini = (id, o) => {
 };
 
 mini('rootmother', {
-  name: 'Rootmother',
+  name: tr('bosses.rootmother.name'),
   model: 'sporecap',
   scale: 2.5,
   hp: 1050,
@@ -114,7 +115,7 @@ mini('rootmother', {
   },
 });
 mini('colossus', {
-  name: 'Bell Colossus',
+  name: tr('bosses.colossus.name'),
   model: 'sentinel',
   scale: 1.85,
   hp: 1250,
@@ -195,7 +196,7 @@ mini('colossus', {
   },
 });
 mini('maw', {
-  name: 'The Maw',
+  name: tr('bosses.maw.name'),
   model: 'watcher',
   scale: 2.1,
   hp: 1450,
@@ -276,7 +277,7 @@ export const MINIS = { wood: 'rootmother', brass: 'colossus', abyss: 'maw' };
 /** what the health bar, the door and the ledger call them */
 export const bossInfo = (id) =>
   id === 'twins'
-    ? { name: 'Cinder & Rime', title: 'the Clockwork Twins', soul: DEF.cinder.soul }
+    ? { name: tr('bosses.bossInfo.name'), title: 'the Clockwork Twins', soul: DEF.cinder.soul }
     : { name: DEF[id].name, title: DEF[id].title, soul: DEF[id].soul };
 
 export const parts = (id) => (id === 'twins' ? ['cinder', 'rime'] : [id]);

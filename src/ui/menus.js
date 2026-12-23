@@ -17,21 +17,22 @@ import { input } from '../core/input.js';
 import { css, clamp } from '../core/utils.js';
 import { errandPage } from './home.js';
 import { img, pic, purse, key, chip, chips, studs, price, bold, time, markup } from './parts.js';
+import { tr } from '../lang/index.js';
 
 export const HUB = {
-  armoury: ['Heroes', 'armoury', 'Who goes down tonight?', 'Seven Lampwrights, one weapon each. No two fight alike.'],
-  cards: ['Orrery', 'orrery', 'The Orrery', 'Lasting powers. Each one fills sockets.'],
-  vows: ['Vow Altar', 'vow', 'The Vow Altar', 'Carry one relic. Swear vows for a harder night and more Ash.'],
-  novas: ['Mastery', 'brazier', 'The Brazier', 'What your Lampwright learns here is never forgotten.'],
-  ledger: ['Ledger', 'ledger', 'The Ledger', 'Everything you have met, felled and done.'],
-  errands: ['Errands', 'quest', 'The Errand Board', 'What people need, and the quickest way to them.'],
+  armoury: [tr('menus.hub.armoury.0'), 'armoury', tr('menus.hub.armoury.2'), tr('menus.hub.armoury.3')],
+  cards: [tr('menus.hub.cards.0'), 'orrery', tr('menus.hub.cards.2'), tr('menus.hub.cards.3')],
+  vows: [tr('menus.hub.vows.0'), 'vow', tr('menus.hub.vows.2'), tr('menus.hub.vows.3')],
+  novas: [tr('menus.hub.novas.0'), 'brazier', tr('menus.hub.novas.2'), tr('menus.hub.novas.3')],
+  ledger: [tr('menus.hub.ledger.0'), 'ledger', tr('menus.hub.ledger.2'), tr('menus.hub.ledger.3')],
+  errands: [tr('menus.hub.errands.0'), 'quest', tr('menus.hub.errands.2'), tr('menus.hub.errands.3')],
 };
 
 export const frame = (id, p) => {
   const h = HUB[id];
   return markup`
     <div class="panel wide hub h-${id}">
-      <nav class="ribbon" aria-label="Lamphouse">
+      <nav class="ribbon" aria-label="${tr('menus.frame.lamphouse')}">
         <kbd class="k">${input.pad ? 'LB' : 'Q'}</kbd>
         ${Object.entries(HUB)
           .map(
@@ -48,12 +49,17 @@ export const frame = (id, p) => {
       </nav>
       <header class="row"><div><h2>${h[2]}</h2><p>${h[3]}</p></div>${purse()}</header>
       ${p.view()}
-      <button class="shut" data-a="close" aria-label="Close"></button>
+      <button class="shut" data-a="close" aria-label="${tr('menus.frame.close')}"></button>
     </div>
   `;
 };
 
-const REALM = { wood: 'Sunken Wood', brass: 'Brass Necropolis', abyss: 'Tidal Abyss', any: 'Anywhere' };
+const REALM = {
+  wood: tr('menus.realm.wood'),
+  brass: tr('menus.realm.brass'),
+  abyss: tr('menus.realm.abyss'),
+  any: tr('menus.realm.any'),
+};
 
 // ------------------------------------------------------ the five stations: each returns view() and what its buttons do
 export const PAGES = {
@@ -68,8 +74,8 @@ export const PAGES = {
     let sel = s.equipped[0] || 'hearth';
     const eff = (k) =>
       chips(CARDS[k]) +
-      (CARDS[k].wick ? chip('wick', '1', 'Revive', 'good') : '') +
-      (CARDS[k].gold ? chip('gold', '+' + CARDS[k].gold, 'to start', 'good') : '');
+      (CARDS[k].wick ? chip('wick', '1', tr('menus.cards.revive'), 'good') : '') +
+      (CARDS[k].gold ? chip('gold', '+' + CARDS[k].gold, tr('menus.cards.toStart'), 'good') : '');
     const state = (k) => {
       const c = CARDS[k];
       const o = s.cards.includes(k);
@@ -77,17 +83,17 @@ export const PAGES = {
       return on ? 'set' : o ? (used() + c.cost <= s.capacity ? 'own' : 'full') : s.ash >= c.ash ? 'buy' : 'poor';
     };
     const SAY = {
-      set: 'Set. Choose it again to take it down.',
-      own: 'Yours. Choose it to set it.',
-      full: 'Yours, but there are not enough free sockets.',
-      buy: 'Choose it to unlock it for good.',
-      poor: 'Fall, and bring home more Ash.',
+      set: tr('menus.cards.setChooseItAgain'),
+      own: tr('menus.cards.yoursChooseItTo'),
+      full: tr('menus.cards.yoursButThereAre'),
+      buy: tr('menus.cards.chooseItToUnlock'),
+      poor: tr('menus.cards.fallAndBringHome'),
     };
     const detail = (k) =>
       k === '+'
         ? markup`
           ${img('orrery', '', 'xl')}
-          <div><h3>Widen the Orrery</h3><p>One more socket, for good. The Orrery holds up to 24.</p></div>
+          <div><h3>${tr('menus.cards.widenTheOrrery')}</h3><p>${tr('menus.cards.oneMoreSocketFor')}</p></div>
         `
         : markup`
           ${img(CARDS[k].ic, '', 'xl')}
@@ -103,7 +109,7 @@ export const PAGES = {
       return markup`
         <div class="pg orr">
           <div class="sockets">
-            <b>${u}<small> of ${s.capacity} sockets</small></b>
+            <b>${u}<small> ${tr('menus.cards.ofSockets', { capacity: s.capacity })}</small></b>
             <span>${Array.from({ length: s.capacity }, (_, i) => `<i class="${i < u ? 'y' : ''}"></i>`).join('')}</span>
           </div>
           <div class="sky scroll">
@@ -111,9 +117,7 @@ export const PAGES = {
               .map(([k, c]) => {
                 const st = state(k);
                 return markup`
-                  <button class="ccard s-${st}" data-a="c" data-v="${k}" data-d="${k}" ${
-                    st === 'poor' || st === 'full' ? 'aria-disabled="true"' : ''
-                  }>
+                  <button class="ccard s-${st}" data-a="c" data-v="${k}" data-d="${k}" ${st === 'poor' || st === 'full' ? 'aria-disabled="true"' : ''}>
                     <span class="cost">${'<i></i>'.repeat(c.cost)}</span>
                     ${img(c.ic)}
                     <b>${c.name}</b>
@@ -121,11 +125,11 @@ export const PAGES = {
                     <em>
                       ${
                         st === 'set'
-                          ? `${img('check')}Set`
+                          ? `${img('check')}${tr('menus.cards.set')}`
                           : st === 'own'
-                            ? 'Set it'
+                            ? tr('menus.cards.setIt')
                             : st === 'full'
-                              ? 'No room'
+                              ? tr('menus.cards.noRoom')
                               : price('ash', c.ash, s.ash)
                       }
                     </em>
@@ -133,11 +137,9 @@ export const PAGES = {
                 `;
               })
               .join('')}
-            <button class="ccard plus s-${max ? 'set' : s.shards >= upc() ? 'buy' : 'poor'}" data-a="cap" data-d="+" ${
-              max || s.shards < upc() ? 'aria-disabled="true"' : ''
-            }>
+            <button class="ccard plus s-${max ? 'set' : s.shards >= upc() ? 'buy' : 'poor'}" data-a="cap" data-d="+" ${max || s.shards < upc() ? 'aria-disabled="true"' : ''}>
               ${img('orrery')}
-              <b>${max ? 'Fully widened' : 'One more socket'}</b>
+              <b>${max ? tr('menus.cards.fullyWidened') : tr('menus.cards.oneMoreSocket')}</b>
               <em>${max ? '' : price('shard', upc(), s.shards)}</em>
             </button>
           </div>
@@ -201,8 +203,8 @@ export const PAGES = {
       return markup`
         ${img(r.ic, '', o ? 'xl' : 'xl off')}
         <div>
-          <h3>${o ? r.name : 'Not found yet'}</h3>
-          <p>${o ? bold(r.d) : `Defeat any boss of the ${REALM[need[k][0]]} to earn this.`}</p>
+          <h3>${o ? r.name : tr('menus.vows.notFoundYet')}</h3>
+          <p>${o ? bold(r.d) : tr('menus.vows.defeatAnyBossOf', { REALM: REALM[need[k][0]] })}</p>
           <span class="chs">${o && !S ? chips(r) : ''}</span>
         </div>
       `;
@@ -213,13 +215,13 @@ export const PAGES = {
       return markup`
         <div class="pg alt">
           <section>
-            <h4>${img('relic')}Relic <small>${s.relic ? RELICS[s.relic].name : 'none carried'}</small></h4>
+            <h4>${img('relic')}${tr('menus.vows.relic')} <small>${s.relic ? RELICS[s.relic].name : tr('menus.vows.noneCarried')}</small></h4>
             <div class="rels">
               ${Object.entries(RELICS)
                 .map(([k, r]) => {
                   const o = own(k);
                   return markup`
-                    <button class="rel ${s.relic === k ? 'on' : ''} ${o ? '' : 'lk'}" data-a="r" data-v="${k}" data-d="${k}" aria-label="${o ? r.name : 'Locked relic'}" ${o ? '' : 'aria-disabled="true"'}>
+                    <button class="rel ${s.relic === k ? 'on' : ''} ${o ? '' : 'lk'}" data-a="r" data-v="${k}" data-d="${k}" aria-label="${o ? r.name : tr('menus.vows.lockedRelic')}" ${o ? '' : 'aria-disabled="true"'}>
                       ${img(r.ic)}
                       ${
                         s.relic === k
@@ -236,11 +238,11 @@ export const PAGES = {
             <div class="detail">${detail(sel)}</div>
           </section>
           <section>
-            <h4>${img('vow')}Vows <small>stack as many as you dare</small></h4>
+            <h4>${img('vow')}${tr('menus.vows.vows')} <small>${tr('menus.vows.stackAsManyAs')}</small></h4>
             <div class="heat ${h ? 'hot' : ''}">
-              <span>${img('skull')}<b>${h}</b> danger</span>
+              <span>${img('skull')}${tr('menus.vows.danger', { h })}</span>
               <div><i style="transform:scaleX(${h / max})"></i></div>
-              <span>${img('ash')}<b>+${h * 10}%</b> Ash</span>
+              <span>${img('ash')}${tr('menus.vows.ash', { h: h * 10 })}</span>
             </div>
             <div class="vowl scroll">
               ${Object.entries(VOWS)
@@ -255,10 +257,10 @@ export const PAGES = {
                         ${studs(n, v.max, 'red')}
                       </span>
                       <span class="stps">
-                        <button class="stp" data-a="up" data-v="${k}" aria-label="Raise ${v.name}" ${n < v.max ? '' : 'disabled'}>
+                        <button class="stp" data-a="up" data-v="${k}" aria-label="${tr('menus.vows.raise', { name: v.name })}" ${n < v.max ? '' : 'disabled'}>
                           +
                         </button>
-                        <button class="stp" data-a="dn" data-v="${k}" aria-label="Lower ${v.name}" ${n ? '' : 'disabled'}>
+                        <button class="stp" data-a="dn" data-v="${k}" aria-label="${tr('menus.vows.lower', { name: v.name })}" ${n ? '' : 'disabled'}>
                           −
                         </button>
                       </span>
@@ -339,25 +341,23 @@ export const PAGES = {
     const sheet = (k) => {
       const d = DEF[k];
       const n = met(k);
-      const R = RANK[d.rank] || { name: 'Treasure', c: 0xffd060 };
+      const R = RANK[d.rank] || { name: tr('menus.ledger.treasure'), c: 0xffd060 };
       const a = d.aff && AFF[d.aff[0]];
       return markup`
         <div class="plinth" style="--c:${css(R.c)}">${pic(k, n ? '' : 'un')}</div>
-        <h3>${n ? d.name : 'Not met yet'}</h3>
+        <h3>${n ? d.name : tr('menus.ledger.notMetYet')}</h3>
         <div class="rk">
           <span class="rank" style="--c:${css(R.c)}">${R.name}</span>
-          <span>${img('chamber')}${REALM[d.realm] || 'Anywhere'}</span>
+          <span>${img('chamber')}${REALM[d.realm] || tr('menus.ledger.anywhere')}</span>
         </div>
         ${
           n
             ? markup`
               <p>${d.note || ''}</p>
-              ${bar('heart', 'Life', d.hp, 300)}${bar('claw', 'Damage', d.dmg, 20)}${bar('speed', 'Speed', d.sp, 6)}${
-                a ? `<div class="does">${img(a.icon)}<span><b>${a.name}</b>${a.d}</span></div>` : ''
-              }
-              <div class="count">${img('skull')}<b>${n}</b> felled</div>
+              ${bar('heart', tr('menus.ledger.life'), d.hp, 300)}${bar('claw', tr('menus.ledger.damage'), d.dmg, 20)}${bar('speed', tr('menus.ledger.speed'), d.sp, 6)}${a ? `<div class="does">${img(a.icon)}<span><b>${a.name}</b>${a.d}</span></div>` : ''}
+              <div class="count">${img('skull')}${tr('menus.ledger.felled', { n })}</div>
             `
-            : '<p>It is waiting for you somewhere below.</p>'
+            : `<p>${tr('menus.ledger.itIsWaitingFor')}</p>`
         }
       `;
     };
@@ -368,20 +368,20 @@ export const PAGES = {
     const bsheet = (k) => {
       const m = seen(k);
       const n = slain(k);
-      const B = hall[k] ? bossInfo(k) : { name: DEF[k].name, title: 'Guards the way down', soul: DEF[k].soul };
+      const B = hall[k]
+        ? bossInfo(k)
+        : { name: DEF[k].name, title: tr('menus.ledger.guardsTheWayDown'), soul: DEF[k].soul };
       const r = bosses.find((q) => q[1].includes(k))[0];
       return markup`
         <div class="plinth big ${k}" style="--c:${css(B.soul)}">${two(k)}</div>
-        <h3>${m ? B.name : 'Someone waits here'}</h3>
-        <p>${m ? B.title[0].toUpperCase() + B.title.slice(1) + '.' : 'You have not come this far yet.'}</p>
+        <h3>${m ? B.name : tr('menus.ledger.someoneWaitsHere')}</h3>
+        <p>${m ? B.title[0].toUpperCase() + B.title.slice(1) + '.' : tr('menus.ledger.youHaveNotCome')}</p>
         <div class="rk">
-          <span>${img('chamber')}${hall[k] ? THEMES[r][hall[k]].name : 'Fourth chamber'}</span>
+          <span>${img('chamber')}${hall[k] ? THEMES[r][hall[k]].name : tr('menus.ledger.fourthChamber')}</span>
           <span>${img('gate')}${REALM[r]}</span>
         </div>
         <div class="count">
-          ${img(n ? 'deed' : 'skull')}${
-            n ? `<b>${n}</b> time${n > 1 ? 's' : ''} defeated` : m ? 'Not beaten yet' : 'Unknown'
-          }
+          ${img(n ? 'deed' : 'skull')}${n ? tr('menus.ledger.timeDefeated', { n }) : m ? tr('menus.ledger.notBeatenYet') : tr('menus.ledger.unknown')}
         </div>
       `;
     };
@@ -406,8 +406,8 @@ export const PAGES = {
                 .join('')}
               <h4 style="--c:${css(RANK[4].c)}">
                 <i></i>
-                Rare sights
-                <small>Any foe may wear a crown. You have felled ${s.crowns || 0} of those.</small>
+                ${tr('menus.ledger.rareSights')}
+                <small>${tr('menus.ledger.anyFoeMayWear', { crowns: s.crowns || 0 })}</small>
               </h4>
               <div class="cells">${cell('magpie', met('magpie'), sel === 'magpie', 0xffd060)}</div>
             </div>
@@ -431,9 +431,7 @@ export const PAGES = {
                               markup`
                                 <button class="cell ${k} ${bsel === k ? 'on' : ''}" data-a="b" data-v="${k}" data-d="${k}" style="--c:${css(
                                   hall[k] ? bossInfo(k).soul : DEF[k].soul,
-                                )}" aria-label="${
-                                  seen(k) ? (hall[k] ? bossInfo(k).name : DEF[k].name) : 'Not met yet'
-                                }">
+                                )}" aria-label="${seen(k) ? (hall[k] ? bossInfo(k).name : DEF[k].name) : tr('menus.ledger.notMetYet')}">
                                   ${two(k)}${slain(k) ? `<em>${img('deed')}</em>` : ''}
                                   <b>${seen(k) ? (hall[k] ? bossInfo(k).name : DEF[k].name) : '?'}</b>
                                 </button>
@@ -473,12 +471,12 @@ export const PAGES = {
           <div class="pg scroll recs">
             <div class="tiles">
               ${[
-                ['gate', s.runs, 'Descents'],
-                ['dawn', s.wins, 'Dawns'],
-                ['skull', s.kills, 'Foes felled'],
-                ['ember', s.bestStreak || 0, 'Longest Blaze'],
-                ['shield', s.flawless || 0, 'Chambers unhurt'],
-                ['elite', s.crowns || 0, 'Crowned felled'],
+                ['gate', s.runs, tr('menus.ledger.descents')],
+                ['dawn', s.wins, tr('menus.ledger.dawns')],
+                ['skull', s.kills, tr('menus.ledger.foesFelled')],
+                ['ember', s.bestStreak || 0, tr('menus.ledger.longestBlaze')],
+                ['shield', s.flawless || 0, tr('menus.ledger.chambersUnhurt')],
+                ['elite', s.crowns || 0, tr('menus.ledger.crownedFelled')],
               ]
                 .map((r) => `<div>${img(r[0])}<b>${r[1]}</b><span>${r[2]}</span></div>`)
                 .join('')}
@@ -492,7 +490,7 @@ export const PAGES = {
                       <span class="flames">${img('ember').repeat(i + 1)}</span>
                       <b>${D.name}</b>
                       <span class="way"><i style="transform:scaleX(${d / 24})"></i></span>
-                      <span>${d ? `Chamber ${d} of 24` : 'Not yet tried'}</span>
+                      <span>${d ? tr('menus.ledger.chamberOf24', { d }) : tr('menus.ledger.notYetTried')}</span>
                       <span>${img('dawn')}${s.clears?.[k] || 0}</span>
                       <span>${img('clock')}${s.times?.[k] ? time(s.times[k]) : '–'}</span>
                     </div>
@@ -505,16 +503,16 @@ export const PAGES = {
     };
     const cell = (k, n, on, c) =>
       markup`
-        <button class="cell ${on ? 'on' : ''}" data-a="s" data-v="${k}" data-d="${k}" style="--c:${css(c)}" aria-label="${n ? DEF[k].name : 'Not met yet'}">
+        <button class="cell ${on ? 'on' : ''}" data-a="s" data-v="${k}" data-d="${k}" style="--c:${css(c)}" aria-label="${n ? DEF[k].name : tr('menus.ledger.notMetYet')}">
           ${pic(k, n ? '' : 'un')}${n ? `<em>${n}</em>` : ''}
         </button>
       `;
     const cnt = (l, f) => `${l.filter(f).length}/${l.length}`;
     const tabs = [
-      ['foes', 'foe', 'Foes', cnt(foes, met)],
-      ['bosses', 'boss', 'Bosses', cnt(all, slain)],
-      ['deeds', 'deed', 'Deeds', `${Object.keys(s.deeds || {}).length}/${Object.keys(DEEDS).length}`],
-      ['rec', 'clock', 'Records', ''],
+      ['foes', 'foe', tr('menus.ledger.foes'), cnt(foes, met)],
+      ['bosses', 'boss', tr('menus.ledger.bosses'), cnt(all, slain)],
+      ['deeds', 'deed', tr('menus.ledger.deeds'), `${Object.keys(s.deeds || {}).length}/${Object.keys(DEEDS).length}`],
+      ['rec', 'clock', tr('menus.ledger.records'), ''],
     ];
     const view = () =>
       markup`
@@ -560,7 +558,10 @@ export function nightView() {
   const s = G.save;
   const W = whoami();
   const h = heat(s.vows);
-  const pct = (v) => (Math.abs(v - 1) < 0.005 ? 'Normal' : `${v > 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)}%`);
+  const pct = (v) =>
+    Math.abs(v - 1) < 0.005
+      ? tr('menus.nightView.normal')
+      : `${v > 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)}%`;
   const row = (ic, n, v, up = false) =>
     markup`
       <div class="${Math.abs(v - 1) < 0.005 ? '' : v > 1 === up ? 'good' : 'bad'}">
@@ -575,8 +576,8 @@ export function nightView() {
     <div class="panel wide desc">
       <header class="row">
         <div>
-          <h2>How dark is the night?</h2>
-          <p>Darker nights hurt more and pay more. You can change your mind next time.</p>
+          <h2>${tr('menus.nightView.howDarkIsThe')}</h2>
+          <p>${tr('menus.nightView.darkerNightsHurtMore')}</p>
         </div>
       </header>
       <div class="diffs">
@@ -589,20 +590,20 @@ export function nightView() {
                   <h3>${D.name}</h3>
                   <p>${D.sub}</p>
                   <div class="st">
-                    <h5>Foes</h5>
-                    ${row('toughness', 'Life', D.hp)}${row('claw', 'Damage', D.dmg)}${row('crowd', 'Numbers', D.count)}${row('elite', 'Rare foes', D.rare)}${row('gloom', 'Afflictions', D.aff)}
+                    <h5>${tr('menus.ledger.foes')}</h5>
+                    ${row('toughness', tr('menus.ledger.life'), D.hp)}${row('claw', tr('menus.ledger.damage'), D.dmg)}${row('crowd', tr('menus.nightView.numbers'), D.count)}${row('elite', tr('menus.nightView.rareFoes'), D.rare)}${row('gloom', tr('menus.nightView.afflictions'), D.aff)}
                   </div>
                   <div class="st pay">
-                    <h5>Reward</h5>
-                    ${row('ash', 'Ash', D.ash, true)}${row('gold', 'Glints', D.gold, true)}
+                    <h5>${tr('menus.nightView.reward')}</h5>
+                    ${row('ash', tr('menus.nightView.ash'), D.ash, true)}${row('gold', tr('menus.nightView.glints'), D.gold, true)}
                   </div>
                   <em>
                     ${
                       s.clears?.[k]
-                        ? `${img('dawn')}${s.clears[k]} dawn${s.clears[k] > 1 ? 's' : ''}${s.times?.[k] ? `, best ${time(s.times[k])}` : ''}`
+                        ? `${img('dawn')}${s.times?.[k] ? tr('menus.nightView.dawnBest', { n: s.clears[k], time: time(s.times[k]) }) : tr('menus.nightView.dawn', { n: s.clears[k] })}`
                         : s.reach?.[k]
-                          ? `${img('gate')}Chamber ${s.reach[k]} of 24`
-                          : 'Not yet tried'
+                          ? `${img('gate')}${tr('menus.nightView.chamberOf24', { reach: s.reach[k] })}`
+                          : tr('menus.ledger.notYetTried')
                     }
                   </em>
                 </button>
@@ -611,13 +612,12 @@ export function nightView() {
           .join('')}
       </div>
       <footer class="carry">
-        <b>You carry</b>
-        ${kit(W.bust, 'Lampwright', W.h.name)}${kit(W.arm, W.h.weapon, W.a.name)}${kit(
+        ${tr('menus.nightView.youCarry', { kit: kit(W.bust, tr('menus.nightView.lampwright'), W.h.name), kit2: kit(W.arm, W.h.weapon, W.a.name) })}${kit(
           img(rel ? rel.ic : 'relic', '', rel ? '' : 'off'),
-          'Relic',
-          rel ? rel.name : 'None',
-        )}${kit(img(W.nova.icon), 'Nova', W.nova.name)}${h ? kit(img('vow'), 'Vows', `+${h * 10}% Ash`) : ''}
-        <button class="btn sm" data-a="close">Not yet</button>
+          tr('menus.vows.relic'),
+          rel ? rel.name : tr('menus.nightView.none'),
+        )}${kit(img(W.nova.icon), tr('menus.nightView.nova'), W.nova.name)}${h ? kit(img('vow'), tr('menus.vows.vows'), tr('menus.nightView.ash2', { h: h * 10 })) : ''}
+        <button class="btn sm" data-a="close">${tr('menus.nightView.notYet')}</button>
       </footer>
     </div>
   `;

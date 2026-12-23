@@ -2,6 +2,7 @@
 import { G } from '../core/state.js';
 import { input } from '../core/input.js';
 import { icon } from './icons.js';
+import { tr } from '../lang/index.js';
 
 const byName = (m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k.slice(k.lastIndexOf('/') + 1, -5), v]));
 
@@ -71,8 +72,8 @@ export const time = (s) => `${(s / 60) | 0}:${String((s % 60) | 0).padStart(2, '
 export const purse = () =>
   markup`
     <div class="purses">
-      <span>${img('ash')}<b>${G.save.ash}</b>Ash</span>
-      <span>${img('shard')}<b>${G.save.shards}</b>Starshards</span>
+      <span>${img('ash')}${tr('parts.purse.ash', { ash: G.save.ash })}</span>
+      <span>${img('shard')}${tr('parts.purse.starshards', { shards: G.save.shards })}</span>
     </div>
   `;
 
@@ -81,7 +82,7 @@ export const KEY = {
   attack: ['lmb', 'X'],
   special: ['rmb', 'Y'],
   cast: ['Q', 'B'],
-  dash: ['Space', 'A'],
+  dash: [tr('parts.key.dash.0'), 'A'],
   nova: ['F', 'RT'],
   interact: ['E', 'RB'],
 };
@@ -103,51 +104,51 @@ key.has = (a) => a in KEY;
 const pc = 1;
 
 const STAT = {
-  maxHp: ['heart', 'Life'],
-  maxLumen: ['lumen', 'Lumen'],
-  lumRegen: ['vial', 'Lumen a second'],
-  speed: ['speed', 'Speed', pc],
-  dashes: ['dash', 'Dash'],
-  all: ['might', 'All damage', pc],
-  attack: ['attack', 'Attack', pc],
-  special: ['special', 'Special', pc],
-  cast: ['cast', 'Cast', pc],
-  castR: ['area', 'Cast size', pc],
+  maxHp: ['heart', tr('parts.stat.maxHp.1')],
+  maxLumen: ['lumen', tr('parts.stat.maxLumen.1')],
+  lumRegen: ['vial', tr('parts.stat.lumRegen.1')],
+  speed: ['speed', tr('parts.stat.speed.1'), pc],
+  dashes: ['dash', tr('parts.stat.dashes.1')],
+  all: ['might', tr('parts.stat.all.1'), pc],
+  attack: ['attack', tr('parts.stat.attack.1'), pc],
+  special: ['special', tr('parts.stat.special.1'), pc],
+  cast: ['cast', tr('parts.stat.cast.1'), pc],
+  castR: ['area', tr('parts.stat.castR.1'), pc],
   omega: ['omega', 'Ω damage', pc],
   omCost: ['lumen', 'Ω cost', pc, -1],
-  nova: ['nova', 'Nova', pc],
-  novaGain: ['nova', 'Nova charge', pc],
-  crit: ['eye', 'Critical', pc],
-  backstab: ['thief', 'Backstab', pc],
-  armor: ['shield', 'Defense', pc],
-  dodge: ['cloak', 'Dodge', pc],
-  roomBarrier: ['bell', 'Hit blocked'],
-  roomHeal: ['well', 'Life a chamber'],
-  killHeal: ['drop', 'Life a kill'],
-  lumHit: ['lumen', 'Lumen a hit'],
-  luck: ['star', 'Rare gifts', pc],
-  rerolls: ['dice', 'Rerolls'],
-  gold: ['gold', 'Glints', pc],
-  reach: ['reach', 'Reach', pc],
-  atkSpeed: ['bolt', 'Attack speed', pc],
-  kb: ['temper', 'Knockback', pc],
-  far: ['reach', 'Far damage', pc],
-  near: ['might', 'Close damage', pc],
-  f_knives: ['attack', 'Knives'],
-  f_cold: ['frost', 'The wave chills', 9],
-  f_hail: ['frost', 'Chill arrows'],
-  f_coil: ['storm', 'Bolt every hit', 9],
-  f_omcrit: ['eye', 'Ω always crits', 9],
-  f_stun: ['dizzy', 'Stuns', 9],
-  critDmg: ['eye', 'Crit damage', pc],
-  trMax: ['dawn', 'Trait limit', 0],
-  castDur: ['clock', 'Cast lasts', pc],
-  castHaste: ['clock', 'Cast cooldown', pc, -1],
-  castRate: ['cast', 'Cast rate', pc],
-  wallSlam: ['weight', 'Wall slam'],
+  nova: ['nova', tr('parts.stat.nova.1'), pc],
+  novaGain: ['nova', tr('parts.stat.novaGain.1'), pc],
+  crit: ['eye', tr('parts.stat.crit.1'), pc],
+  backstab: ['thief', tr('parts.stat.backstab.1'), pc],
+  armor: ['shield', tr('parts.stat.armor.1'), pc],
+  dodge: ['cloak', tr('parts.stat.dodge.1'), pc],
+  roomBarrier: ['bell', tr('parts.stat.roomBarrier.1')],
+  roomHeal: ['well', tr('parts.stat.roomHeal.1')],
+  killHeal: ['drop', tr('parts.stat.killHeal.1')],
+  lumHit: ['lumen', tr('parts.stat.lumHit.1')],
+  luck: ['star', tr('parts.stat.luck.1'), pc],
+  rerolls: ['dice', tr('parts.stat.rerolls.1')],
+  gold: ['gold', tr('parts.stat.gold.1'), pc],
+  reach: ['reach', tr('parts.stat.reach.1'), pc],
+  atkSpeed: ['bolt', tr('parts.stat.atkSpeed.1'), pc],
+  kb: ['temper', tr('parts.stat.kb.1'), pc],
+  far: ['reach', tr('parts.stat.far.1'), pc],
+  near: ['might', tr('parts.stat.near.1'), pc],
+  f_knives: ['attack', tr('parts.stat.f_knives.1')],
+  f_cold: ['frost', tr('parts.stat.f_cold.1'), 9],
+  f_hail: ['frost', tr('parts.stat.f_hail.1')],
+  f_coil: ['storm', tr('parts.stat.f_coil.1'), 9],
+  f_omcrit: ['eye', tr('parts.stat.f_omcrit.1'), 9],
+  f_stun: ['dizzy', tr('parts.stat.f_stun.1'), 9],
+  critDmg: ['eye', tr('parts.stat.critDmg.1'), pc],
+  trMax: ['dawn', tr('parts.stat.trMax.1'), 0],
+  castDur: ['clock', tr('parts.stat.castDur.1'), pc],
+  castHaste: ['clock', tr('parts.stat.castHaste.1'), pc, -1],
+  castRate: ['cast', tr('parts.stat.castRate.1'), pc],
+  wallSlam: ['weight', tr('parts.stat.wallSlam.1')],
   markCrit: ['mark', 'Marked: critical', pc],
-  vsArmor: ['shield', 'To armour', pc],
-  vsLow: ['skull', 'To the wounded', pc],
+  vsArmor: ['shield', tr('parts.stat.vsArmor.1'), pc],
+  vsLow: ['skull', tr('parts.stat.vsLow.1'), pc],
   // the rest are things a number would not explain
   ...Object.fromEntries(
     [
@@ -188,7 +189,7 @@ export function chips(o) {
       return f === 9
         ? chip(ic, '', t, 'good')
         : k === 'trMax' && v < 0
-          ? chip(ic, 'Full ' + a, 'sooner', 'good')
+          ? chip(ic, `${tr('parts.chips.full')} ` + a, tr('parts.chips.sooner'), 'good')
           : chip(
               ic,
               (v > 0 ? '+' : '−') + (f ? Math.round(a * 100) + '%' : +a.toFixed(1)),

@@ -16,6 +16,7 @@ import { settleFolk, newcomer } from './folk.js';
 import { bloom, track, running, stateOf } from './quests.js';
 import { emblem } from '../ui/icons.js';
 import { rgb, rand, chance, hypot, damp, clamp } from '../core/utils.js';
+import { tr } from '../lang/index.js';
 
 const HOT = rgb(0xff6a24);
 const WARM = rgb(0xffb45a);
@@ -25,8 +26,8 @@ const RED = rgb(0xff3a2a);
 /** label, what it is for, colour, icon over it, map mark, height of the icon and of the name */
 const DO = {
   gate: [
-    'The Descent',
-    'Choose how dark the night is',
+    tr('hub.do.gate.0'),
+    tr('hub.do.gate.1'),
     0xffd060,
     'gate',
     'gate',
@@ -35,8 +36,8 @@ const DO = {
     () => G.ui.descend((k) => startRun(k)),
   ],
   armoury: [
-    'The Armoury',
-    'Choose who goes down tonight',
+    tr('hub.do.armoury.0'),
+    tr('hub.do.armoury.1'),
     0xff9a5a,
     'attack',
     'armoury',
@@ -44,23 +45,14 @@ const DO = {
     3.8,
     () => G.ui.armoury(),
   ],
-  cards: ['The Orrery', 'Set constellations with Ash', 0x9ab8ff, 'dust', 'orrery', 4.6, 5.2, () => G.ui.cards()],
-  vows: ['The Vow Altar', 'Relics, and harder nights', 0xff5a6a, 'elite', 'vow', 3.2, 3.8, () => G.ui.vows()],
-  novas: ['The Brazier', 'Mastery and Novas', 0xffb040, 'nova', 'brazier', 3.3, 3.9, () => G.ui.novas()],
-  ledger: ['The Ledger', 'Foes by rank, Deeds and records', 0xb8f060, 'event', 'ledger', 3.4, 4, () => G.ui.ledger()],
-  errands: [
-    'The Errand Board',
-    'What people need, and a map of the isle',
-    0xffe0a0,
-    'quest',
-    'quest',
-    3.3,
-    3.9,
-    () => G.ui.errands(),
-  ],
+  cards: [tr('hub.do.cards.0'), tr('hub.do.cards.1'), 0x9ab8ff, 'dust', 'orrery', 4.6, 5.2, () => G.ui.cards()],
+  vows: [tr('hub.do.vows.0'), tr('hub.do.vows.1'), 0xff5a6a, 'elite', 'vow', 3.2, 3.8, () => G.ui.vows()],
+  novas: [tr('hub.do.novas.0'), tr('hub.do.novas.1'), 0xffb040, 'nova', 'brazier', 3.3, 3.9, () => G.ui.novas()],
+  ledger: [tr('hub.do.ledger.0'), tr('hub.do.ledger.1'), 0xb8f060, 'event', 'ledger', 3.4, 4, () => G.ui.ledger()],
+  errands: [tr('hub.do.errands.0'), tr('hub.do.errands.1'), 0xffe0a0, 'quest', 'quest', 3.3, 3.9, () => G.ui.errands()],
   spire: [
-    'The Ninefold Spire',
-    'Climb it. Every floor is a boss',
+    tr('hub.do.spire.0'),
+    tr('hub.do.spire.1'),
     0xff5a2a,
     'spire',
     'spire',
@@ -120,7 +112,10 @@ export function enterHub(title) {
   } else if (title !== 'back') {
     if (!step) G.ui.hubEnter();
     const c = newcomer();
-    if (c) later(3.4, () => G.ui.toast(`${c.name} is here`, `In ${c.home[3]}`));
+    if (c)
+      later(3.4, () =>
+        G.ui.toast(tr('hub.enterHub.isHere', { name: c.name }), tr('hub.enterHub.in', { home: c.home[3] })),
+      );
   }
   G.tickHub = tickHub;
   G.climbGo = (o) => startClimb(o);
@@ -207,8 +202,8 @@ function lamps(a) {
       x,
       z,
       r: 2,
-      label: 'House lamp',
-      sub: 'Cold for years',
+      label: tr('hub.lamps.houseLamp'),
+      sub: tr('hub.lamps.coldForYears'),
       lampOf: i,
 
       act() {
@@ -257,8 +252,8 @@ function crates(a) {
       x,
       z,
       r: 1.9,
-      label: 'A crate, washed up',
-      sub: "Wherry's mark is on it",
+      label: tr('hub.crates.aCrateWashedUp'),
+      sub: tr('hub.crates.wherrysMarkIsOn'),
       mark: 'quest',
       own: 1,
 

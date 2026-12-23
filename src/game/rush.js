@@ -39,12 +39,13 @@ import {
 import { enterHub } from './hub.js';
 import { ENTER, checkpoint, forget } from './checkpoint.js';
 import { rgb, irand, pick, chance, shuffle, rand } from '../core/utils.js';
+import { tr } from '../lang/index.js';
 
 /** how far up. Endless opens once somebody has stood on the roof */
 export const LENGTH = {
-  short: { name: 'Three Floors', n: 3, d: 'Three bosses. About ten minutes.', icon: 'gate' },
-  full: { name: 'All Nine', n: 9, d: 'Every boss there is, once each.', icon: 'spire' },
-  endless: { name: 'No Roof', n: Infinity, d: 'It keeps going. So do you.', icon: 'crowns' },
+  short: { name: tr('rush.length.short.name'), n: 3, d: tr('rush.length.short.d'), icon: 'gate' },
+  full: { name: tr('rush.length.full.name'), n: 9, d: tr('rush.length.full.d'), icon: 'spire' },
+  endless: { name: tr('rush.length.endless.name'), n: Infinity, d: tr('rush.length.endless.d'), icon: 'crowns' },
 };
 
 export const openLength = (k) => k !== 'endless' || (G.save.rush?.clears?.full || 0) > 0;
@@ -120,10 +121,14 @@ function gatehall() {
   music.set('brass');
   music.target = 0.3;
   G.ui.realmCard(
-    'The Ninefold Spire',
+    tr('rush.gatehall.theNinefoldSpire'),
     LENGTH[r.rush.id].name +
       '. ' +
-      pick(['The door shuts by itself', 'Warm stone. Something breathing', 'Take what the last one dropped']),
+      pick([
+        tr('rush.gatehall.theDoorShutsBy'),
+        tr('rush.gatehall.warmStoneSomethingBreathing'),
+        tr('rush.gatehall.takeWhatTheLast'),
+      ]),
   );
   const S = a.spots;
   const own = G.player.boons.length;
@@ -134,7 +139,7 @@ function gatehall() {
   ];
   void own;
   S.gifts.forEach(([x, z], i) => pedestal(x, z, l[i]));
-  cresset(S.who, 'Take all three. You will want them. The first floor is awake.');
+  cresset(S.who, tr('rush.gatehall.takeAllThreeYou'));
   toFloor(a);
 }
 
@@ -148,8 +153,11 @@ function toFloor(a) {
     c: 0xff3a50,
     type: 'boss',
     reward: null,
-    label: `Floor ${r.floor + 1}: ${known ? bossInfo(id).name : 'something large'}`,
-    sub: known ? bossInfo(id).title || 'It is waiting' : 'You have not met this one',
+    label: tr('rush.toFloor.floor', {
+      floor: r.floor + 1,
+      name: known ? bossInfo(id).name : tr('rush.toFloor.somethingLarge'),
+    }),
+    sub: known ? bossInfo(id).title || tr('rush.toFloor.itIsWaiting') : tr('rush.toFloor.youHaveNotMet'),
     go: enterFloor,
   });
 }
@@ -161,7 +169,7 @@ function cresset([x, z, yaw], hail) {
     z: z + Math.cos(yaw),
     r: 2.2,
     label: n.c.name,
-    sub: 'Talk',
+    sub: tr('rush.cresset.talk'),
     own: 1,
     n,
 
@@ -212,7 +220,7 @@ function landing(want) {
       ),
     ),
   );
-  for (const it of its) it.sub = `Take one of the three. ${it.sub}`;
+  for (const it of its) it.sub = tr('rush.landing.takeOneOfThe', { sub: it.sub });
   a.prop('spring', S.well[0], S.well[1], 0, 1, 1.6);
   spring(...S.well);
   if (r.floor % 2 || r.gold > 260) {
@@ -221,10 +229,10 @@ function landing(want) {
     cresset(
       S.who,
       pick([
-        'Two more breaths. Then go.',
-        'You are bleeding on my stairs. Good. They were dusty.',
-        'I have carried this fire to the fifth floor. My knees would not go further.',
-        'They can hear you resting.',
+        tr('rush.landing.twoMoreBreathsThen'),
+        tr('rush.landing.youAreBleedingOn'),
+        tr('rush.landing.iHaveCarriedThis'),
+        tr('rush.landing.theyCanHearYou'),
       ]),
     );
   }
@@ -255,15 +263,15 @@ function stall([x, z, yaw]) {
   const list = () => [
     {
       ic: 'spring',
-      name: 'Warm broth',
-      d: 'Restore 35% life',
+      name: tr('rush.stall.warmBroth'),
+      d: tr('rush.stall.restore35Life'),
       cost: D1(45),
       off: G.player.hp >= G.player.maxHp,
       act: () => heal(G.player.maxHp * 0.35),
     },
     {
       ic: star,
-      name: `Kindling of ${STARS[star].name}`,
+      name: tr('rush.stall.kindlingOf', { name: STARS[star].name }),
       d: STARS[star].title,
       cost: D1(120),
       off: sold.star,
@@ -276,8 +284,8 @@ function stall([x, z, yaw]) {
     },
     {
       ic: 'cinder',
-      name: 'Bottled Spark',
-      d: 'Choose one of three',
+      name: tr('rush.stall.bottledSpark'),
+      d: tr('rush.stall.chooseOneOfThree'),
       cost: D1(spark),
       shut: 1,
 
@@ -288,8 +296,8 @@ function stall([x, z, yaw]) {
     },
     {
       ic: 'heart',
-      name: 'Heartwick',
-      d: '+25 max life',
+      name: tr('rush.stall.heartwick'),
+      d: tr('rush.stall.n25MaxLife'),
       cost: D1(100),
       off: sold.heart,
 
@@ -304,7 +312,7 @@ function stall([x, z, yaw]) {
     z: z + Math.cos(yaw) * 1.2,
     r: 2.4,
     label: W.c.name,
-    sub: 'Talk and trade',
+    sub: tr('rush.stall.talkAndTrade'),
     mark: 'shop',
     own: 1,
     n: W,
@@ -362,8 +370,8 @@ export function floorDown(b) {
     c: 0xffb050,
     type: 'realm',
     reward: null,
-    label: 'The landing',
-    sub: 'A place to breathe',
+    label: tr('rush.floorDown.theLanding'),
+    sub: tr('rush.floorDown.aPlaceToBreathe'),
     go: landing,
   });
   const q = (r.due = { kind: 'boon', star: rollBoonStar([]), bonus: 0.5 });

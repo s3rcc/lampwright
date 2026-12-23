@@ -26,6 +26,7 @@ import { PLACE, HOME } from '../world/isle.js';
 import { goTo } from '../game/hub.js';
 import { img, pic, price, bold, time, markup } from './parts.js';
 import { css, clamp, pick } from '../core/utils.js';
+import { tr, num, short } from '../lang/index.js';
 
 const pay = (p) =>
   `${p.ash ? price('ash', '+' + p.ash, 1e9) : ''}${p.shard ? price('shard', '+' + p.shard, 1e9) : ''}`.replace(
@@ -40,12 +41,12 @@ const bar = (id) => {
 };
 
 const WORK = {
-  armoury: ['armoury', 'The Armoury', 'Choose who goes down tonight'],
-  cards: ['orrery', 'The Orrery', 'Set constellations with Ash'],
-  vows: ['vow', 'The Vow Altar', 'Relics, and harder nights'],
-  novas: ['brazier', 'The Brazier', 'Mastery and Novas'],
-  ledger: ['ledger', 'The Ledger', 'Foes, Deeds and records'],
-  spire: ['spire', 'Go up', 'Choose how far to climb'],
+  armoury: ['armoury', tr('home.work.armoury.1'), tr('home.work.armoury.2')],
+  cards: ['orrery', tr('home.work.cards.1'), tr('home.work.cards.2')],
+  vows: ['vow', tr('home.work.vows.1'), tr('home.work.vows.2')],
+  novas: ['brazier', tr('home.work.novas.1'), tr('home.work.novas.2')],
+  ledger: ['ledger', tr('home.work.ledger.1'), tr('home.work.ledger.2')],
+  spire: ['spire', tr('home.work.spire.1'), tr('home.work.spire.2')],
 };
 
 // ------------------------------------------------------------ talking
@@ -65,9 +66,9 @@ export const HOME_UI = {
           <div class="errand gift">
             ${img(gift.ic, '', 'xl')}
             <div>
-              <small>${c.name} gives you something to keep</small>
+              <small>${tr('home.folk.givesYouSomethingTo', { name: c.name })}</small>
               <h3>${bold(gift.d)}</h3>
-              <p>It stays with you for good.</p>
+              <p>${tr('home.folk.itStaysWithYou')}</p>
             </div>
           </div>
         `;
@@ -76,7 +77,7 @@ export const HOME_UI = {
         return markup`
           <div class="errand done">
             ${img(thanks.ic, '', 'xl')}
-            <div><small>${dots}Every errand done</small><p>Their thanks: <b>${thanks.d}</b></p></div>
+            <div><small>${tr('home.folk.everyErrandDone', { dots })}</small><p>${tr('home.folk.theirThanks', { d: thanks.d })}</p></div>
           </div>
         `;
       }
@@ -89,13 +90,13 @@ export const HOME_UI = {
             <span class="pay">${pay(q.pay)}</span>
             ${
               q.state === 'new'
-                ? '<button class="btn" data-a="yes" autofocus>I will do it</button>'
+                ? `<button class="btn" data-a="yes" autofocus>${tr('home.folk.iWillDoIt')}</button>`
                 : q.state === 'ready'
-                  ? '<button class="btn" data-a="give" autofocus>Hand it in</button>'
-                  : '<em>Not finished yet</em>'
+                  ? `<button class="btn" data-a="give" autofocus>${tr('home.folk.handItIn')}</button>`
+                  : `<em>${tr('home.folk.notFinishedYet')}</em>`
             }
           </div>
-          <p class="last">${img(thanks.ic)}When all ${l.length === 2 ? 'two' : 'three'} are done: ${thanks.d}</p>
+          <p class="last">${img(thanks.ic)}${tr('home.folk.whenAllAreDone', { many: tr(`home.folk.many.${l.length}`), d: thanks.d })}</p>
         </div>
       `;
     };
@@ -121,8 +122,8 @@ export const HOME_UI = {
             }
           </div>
           <footer>
-            <button class="btn sm" data-a="talk">Talk some more</button>
-            <button class="btn sm" data-a="close">Leave</button>
+            <button class="btn sm" data-a="talk">${tr('home.folk.talkSomeMore')}</button>
+            <button class="btn sm" data-a="close">${tr('home.folk.leave')}</button>
           </footer>
         </div>
       `;
@@ -135,8 +136,8 @@ export const HOME_UI = {
       {
         yes: () => {
           accept(current(n.id).id);
-          line = pick(['Good. I shall be here.', 'I knew you would.', 'Off you go, then.']);
-          if (current(n.id).state === 'ready') line = 'Oh. You have done it already. Show me.';
+          line = pick([tr('home.folk.goodIShallBe'), tr('home.folk.iKnewYouWould'), tr('home.folk.offYouGoThen')]);
+          if (current(n.id).state === 'ready') line = tr('home.folk.ohYouHaveDone');
           n.nod = 0.7;
           this.redraw(view());
         },
@@ -179,7 +180,9 @@ export const HOME_UI = {
   },
 
   floorTag(n, of, name) {
-    this.tag(`${of === 3 || of === 9 ? `Floor ${n} of ${of}` : `Floor ${n}`}. ${name}`);
+    this.tag(
+      `${of === 3 || of === 9 ? tr('home.floorTag.floorOf', { n, of }) : tr('home.floorTag.floor', { n })}. ${name}`,
+    );
   },
   errands() {
     this.station('errands');
@@ -201,10 +204,10 @@ export const HOME_UI = {
         <div class="gatep">
           <div class="tower">
             ${towerSVG(len === 'short' ? 3 : 9, Math.min(best, 9))}
-            <span>${best ? `Highest: floor ${best}` : 'Nobody has gone in yet'}</span>
+            <span>${best ? `Highest: floor ${best}` : tr('home.climb.nobodyHasGoneIn')}</span>
           </div>
           <div class="in">
-            <header><h2>The Ninefold Spire</h2><p>Nine floors. Nine tyrants. No stairs down.</p></header>
+            <header><h2>${tr('home.climb.theNinefoldSpire')}</h2><p>${tr('home.climb.nineFloorsNineTyrants')}</p></header>
             <div class="lens">
               ${Object.entries(LENGTH)
                 .map(([k, L], i) => {
@@ -214,15 +217,15 @@ export const HOME_UI = {
                     <button data-a="len" data-v="${k}" data-key="${i + 1}" data-snd="ui" class="${k === len ? 'on' : ''}" ${o ? '' : 'disabled'}>
                       ${img(o ? L.icon : 'lock')}
                       <b>${L.name}</b>
-                      <small>${o ? L.d : 'Clear all nine floors to open this'}</small>
-                      <em>${t ? `${img('clock')}${time(t)}` : rs.best[k] ? `Floor ${rs.best[k]}` : ''}</em>
+                      <small>${o ? L.d : tr('home.climb.clearAllNineFloors')}</small>
+                      <em>${t ? `${img('clock')}${time(t)}` : rs.best[k] ? tr('home.climb.floor', { best: rs.best[k] }) : ''}</em>
                     </button>
                   `;
                 })
                 .join('')}
             </div>
             <div class="nights">
-              <b>Night</b>
+              <b>${tr('home.climb.night')}</b>
               ${Object.entries(DIFF)
                 .map(
                   ([k, D]) =>
@@ -235,18 +238,18 @@ export const HOME_UI = {
                 .join('')}
             </div>
             <div class="lair">
-              <b>Somewhere inside</b>
+              <b>${tr('home.climb.somewhereInside')}</b>
               <div>
                 ${ALL.map((id) => {
                   const m = s.met[id] || s.bossKills[id];
                   return markup`
-                    <span title="${m ? bossInfo(id).name : 'Not met yet'}">
+                    <span title="${m ? bossInfo(id).name : tr('home.climb.notMetYet')}">
                       ${pic(id === 'twins' ? 'cinder' : id, m ? '' : 'un')}
                     </span>
                   `;
                 }).join('')}
               </div>
-              <small>You will not be told the order.</small>
+              <small>${tr('home.climb.youWillNotBe')}</small>
             </div>
             <footer>
               <span class="kits">
@@ -258,8 +261,8 @@ export const HOME_UI = {
                   rel ? '' : 'off',
                 )}${img(W.nova.icon)}${h ? `${img('vow')}<b>+${h * 10}%</b>` : ''}
               </span>
-              <button class="btn sm" data-a="close">Not yet</button>
-              <button class="btn big" data-a="go" autofocus>Go in</button>
+              <button class="btn sm" data-a="close">${tr('home.climb.notYet')}</button>
+              <button class="btn big" data-a="go" autofocus>${tr('home.climb.goIn')}</button>
             </footer>
           </div>
         </div>
@@ -296,12 +299,12 @@ export const HOME_UI = {
     const n = st.down;
     const of = Number.isFinite(st.of) ? st.of : Math.max(9, st.floor);
     const rows = [
-      ['clock', st.best ? 'New best time' : 'Time', time(st.time)],
-      ['spire', 'Floors cleared', n],
-      ['might', 'Damage dealt', Math.round(st.dmg).toLocaleString('en-GB')],
-      ['claw', 'Damage taken', Math.round(st.taken)],
-      ['wick', 'Wicks gained', st.lvl || 1],
-      ['shield', 'Floors unhurt', st.flawless || 0],
+      ['clock', st.best ? tr('home.climbEnd.newBestTime') : tr('home.climbEnd.time'), time(st.time)],
+      ['spire', tr('home.climbEnd.floorsCleared'), n],
+      ['might', tr('home.climbEnd.damageDealt'), num(Math.round(st.dmg))],
+      ['claw', tr('home.climbEnd.damageTaken'), Math.round(st.taken)],
+      ['wick', tr('home.climbEnd.wicksGained'), st.lvl || 1],
+      ['shield', tr('home.climbEnd.floorsUnhurt'), st.flawless || 0],
     ];
     this.open(
       markup`
@@ -309,14 +312,14 @@ export const HOME_UI = {
           <div class="tower">${towerSVG(of, n, won ? 0 : st.floor)}</div>
           <div class="in">
             <header>
-              <h1>${won ? (st.of === 9 ? 'The roof' : 'You came back out') : 'The stair goes dark'}</h1>
+              <h1>${won ? (st.of === 9 ? tr('home.climbEnd.theRoof') : tr('home.climbEnd.youCameBackOut')) : tr('home.climbEnd.theStairGoesDark')}</h1>
               <p>
                 ${
                   won
                     ? st.of === 9
-                      ? 'There is a hole in the sky the size of the Sun. You put your hand in it. It is warm.'
-                      : 'Three floors, and the door opened by itself. It would like you to try again.'
-                    : `You fell on floor ${st.floor}${st.by ? `, to ${st.by}` : ''}. ${pick(['The Spire sets you down on the doorstep, almost gently.', 'Something upstairs is laughing.', 'Cresset has kept the fire in.'])}`
+                      ? tr('home.climbEnd.thereIsAHole')
+                      : tr('home.climbEnd.threeFloorsAndThe')
+                    : `${st.by ? tr('home.climbEnd.youFellTo', { floor: st.floor, by: st.by }) : tr('home.climbEnd.youFellOnFloor', { floor: st.floor })} ${pick([tr('home.climbEnd.theSpireSetsYou'), tr('home.climbEnd.somethingUpstairsIsLaughing'), tr('home.climbEnd.cressetHasKeptThe')])}`
                 }
               </p>
             </header>
@@ -339,11 +342,11 @@ export const HOME_UI = {
               ${rows.map((r) => `<div>${img(r[0])}<b>${r[2]}</b><span>${r[1]}</span></div>`).join('')}
             </div>
             <div class="gain">
-              <span>${img('ash')}<b>+${st.ash}</b> Ash</span>
-              <span>${img('shard')}<b>+${st.shards}</b> Starshard${st.shards === 1 ? '' : 's'}</span>
+              <span>${img('ash')}${tr('home.climbEnd.ash', { ash: st.ash })}</span>
+              <span>${img('shard')}${tr('home.climbEnd.starshard', { n: st.shards })}</span>
             </div>
             <footer>
-              <button class="btn big" data-a="ok" autofocus>${won ? 'Walk down' : 'Wake on the doorstep'}</button>
+              <button class="btn big" data-a="ok" autofocus>${won ? tr('home.climbEnd.walkDown') : tr('home.climbEnd.wakeOnTheDoorstep')}</button>
             </footer>
           </div>
         </div>
@@ -454,7 +457,7 @@ export function errandPage(draw, ui) {
     return markup`
       <div class="pg err">
         <section class="scroll">
-          <div class="tally">${img('quest')}<b>${doneCount()}</b> of ${total} errands done</div>
+          <div class="tally">${img('quest')}${tr('home.errandPage.ofErrandsDone', { doneCount: doneCount(), total })}</div>
           ${l
             .map(
               (e) =>
@@ -467,9 +470,9 @@ export function errandPage(draw, ui) {
                       <span class="d">
                         ${
                           e.state === 'new'
-                            ? 'Go and ask about it'
+                            ? tr('home.errandPage.goAndAskAbout')
                             : e.state === 'ready'
-                              ? 'Done. Go and tell them'
+                              ? tr('home.errandPage.doneGoAndTell')
                               : e.goal
                         }
                       </span>
@@ -497,7 +500,7 @@ export function errandPage(draw, ui) {
             away
               ? markup`
                 <p class="d away">
-                  ${away === 1 ? 'One more person' : `${away} more people`} would live here, if you met them below.
+                  ${tr('home.errandPage.wouldLiveHereIf', { n: away })}
                 </p>
               `
               : ''
@@ -505,14 +508,14 @@ export function errandPage(draw, ui) {
         </section>
         <section class="isle">
           <div class="chart" style="--r:${M.r}">
-            <img alt="Map of the isle" src="${M.url}">
+            <img alt="${tr('home.errandPage.mapOfTheIsle')}" src="${M.url}">
             ${Object.entries(PLACE)
               .map(([k, P]) => {
                 const [x, y] = M.at(...P.at, G.arena.hAt(...P.at));
                 return markup`
-                  <button class="pin ${P.hot ? 'hot' : ''}" data-a="to" data-v="${k}" style="left:${x}%;top:${y}%" aria-label="Go to ${P.name}">
+                  <button class="pin ${P.hot ? 'hot' : ''}" data-a="to" data-v="${k}" style="left:${x}%;top:${y}%" aria-label="${tr('home.errandPage.goTo', { name: P.name })}">
                     ${img(P.icon)}
-                    <b>${P.name.replace('The ', '')}</b>
+                    <b>${short(P.name)}</b>
                   </button>
                 `;
               })
@@ -541,7 +544,7 @@ export function errandPage(draw, ui) {
                 `
                 : markup`
                   ${img('map', '', 'xl')}
-                  <div><h3>The isle</h3><p>Choose a place to step through the lamp and be there.</p></div>
+                  <div><h3>${tr('home.errandPage.theIsle')}</h3><p>${tr('home.errandPage.chooseAPlaceTo')}</p></div>
                 `
             }
           </div>

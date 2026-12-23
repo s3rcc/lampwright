@@ -6,6 +6,7 @@ import { rand, TAU, angOf, hypot } from '../../core/utils.js';
 import { C, hitCircle, hitLine, damageEnemy, nearest, alive, status, gap, shoot } from '../combat.js';
 import { dropGold } from '../setpieces.js';
 import { T, w, col, face, swing, bolt, pose, duo, low, lamp, inLamp, gain, say, tm, aspect, node } from '../kit.js';
+import { tr } from '../../lang/index.js';
 
 /** the gauge is full: for a moment, nobody can see them coming */
 const unseen = (p) => {
@@ -14,7 +15,7 @@ const unseen = (p) => {
   audio.play('ready', { v: 0.7, p: 0.8 });
   fx.burst({ n: 14, x: p.x, z: p.z, c: C.dark, kind: 2, size: 0.6, sp: 3, up: 2, life: 0.7, a: 0.5 });
   fx.wave(p.x, p.z, 2.6, p.col, 0.35);
-  say(p, 'UNSEEN', p.col);
+  say(p, tr('heroes.unseen.unseen'), p.col);
   if (p.st.f_veil) {
     p.dashCd = 0;
     p.dashN = 0;
@@ -29,17 +30,17 @@ const unseen = (p) => {
 };
 
 export default {
-  name: 'Sorrel',
-  title: 'The Candle Thief',
-  weapon: 'Twin Snuffers',
+  name: tr('heroes.sorrel.name'),
+  title: tr('heroes.sorrel.title'),
+  weapon: tr('heroes.sorrel.weapon'),
   arm: 'daggers',
-  role: 'Fast',
+  role: tr('heroes.sorrel.role'),
   icon: 'thief',
   cost: 0,
   size: 0.94,
   rate: [2, 5, 1, 2],
-  line: 'I never stole a light that was being used.',
-  blurb: 'Little life, two dashes, and knives in the back. Never stand where they are looking.',
+  line: tr('heroes.sorrel.line'),
+  blurb: tr('heroes.sorrel.blurb'),
   base: {
     life: 80,
     lumen: 50,
@@ -53,11 +54,11 @@ export default {
     },
   },
   trait: {
-    name: 'Shade',
+    name: tr('heroes.sorrel.trait.name'),
     icon: 'cloak',
     max: 8,
     pips: 1,
-    d: 'Critical hits and hits from behind gather Shade. At 8 you go unseen: every hit is critical for 1.5 s.',
+    d: tr('heroes.sorrel.trait.d'),
     hit: (p, e, d, src, o, back, crit) => {
       if (p.sure <= 0 && (back || crit) && gain(p, 1)) unseen(p);
     },
@@ -69,19 +70,19 @@ export default {
   range: 2.2,
   castCd: 2.6,
   sk: {
-    attack: ['Flurry', 'Four quick cuts and a double stab.'],
-    special: ['Fan of Knives', 'Five knives in a spread.'],
-    cast: ['Smoke Lantern', 'Smoke around you. Inside it, every hit counts as from behind.'],
-    dash: ['Slip', 'Two short blinks, straight through anything.'],
-    omA: ['Cut the Room', 12, 0.4, 'Blink through foes, cutting all in your path.'],
-    omS: ['Ring of Steel', 18, 0.6, '24 homing knives in every direction.'],
-    omC: ['Knives in the Fog', 22, 0.5, 'Ten knives fly out of the smoke, each finding a foe.'],
+    attack: [tr('heroes.sorrel.sk.attack.0'), tr('heroes.sorrel.sk.attack.1')],
+    special: [tr('heroes.sorrel.sk.special.0'), tr('heroes.sorrel.sk.special.1')],
+    cast: [tr('heroes.sorrel.sk.cast.0'), tr('heroes.sorrel.sk.cast.1')],
+    dash: [tr('heroes.sorrel.sk.dash.0'), tr('heroes.sorrel.sk.dash.1')],
+    omA: [tr('heroes.sorrel.sk.omA.0'), 12, 0.4, tr('heroes.sorrel.sk.omA.3')],
+    omS: [tr('heroes.sorrel.sk.omS.0'), 18, 0.6, tr('heroes.sorrel.sk.omS.3')],
+    omC: [tr('heroes.sorrel.sk.omC.0'), 22, 0.5, tr('heroes.sorrel.sk.omC.3')],
   },
   aspects: [
     aspect(
       'base',
-      'Night Shears',
-      'Backstabs deal +25% more damage.',
+      tr('heroes.sorrel.aspects.base.name'),
+      tr('heroes.sorrel.aspects.base.d'),
       (s) => {
         s.backstab += 0.25;
       },
@@ -90,8 +91,8 @@ export default {
     ),
     aspect(
       'viper',
-      'Viper Pair',
-      '+12% critical chance. -10 max life.',
+      tr('heroes.sorrel.aspects.viper.name'),
+      tr('heroes.sorrel.aspects.viper.d'),
       (s) => {
         s.crit += 0.12;
         s.maxHp -= 10;
@@ -100,8 +101,8 @@ export default {
     ),
     aspect(
       'mist',
-      'Mist Cutters',
-      '+10% dodge, +10% move speed. Fan of Knives throws 2 more.',
+      tr('heroes.sorrel.aspects.mist.name'),
+      tr('heroes.sorrel.aspects.mist.d'),
       (s) => {
         s.dodge += 0.1;
         s.speed += 0.1;
@@ -111,27 +112,27 @@ export default {
     ),
   ],
   techs: [
-    tm('flurry', 'haste', 'Endless Flurry', 'Attack speed +25%.'),
-    tm('pierce', 'claw', 'Needle Points', 'Knives pierce 2 foes and deal +25%.'),
-    tm('blinkx', 'dash', 'Double Blink', 'Cut the Room strikes twice.'),
-    tm('finisher', 'crown', 'Final Snuff', 'Fifth hit deals double damage in a circle.'),
-    tm('homing', 'mark', 'Hungry Steel', 'All knives home in on foes.'),
-    tm('shade', 'cloak', 'Deep Shade', 'Unseen lasts 1.2 s longer, and 0.4 s more for each kill.'),
-    tm('smokebomb', 'haze', 'Smoke Bomb', 'Slip leaves a burst of smoke for 26 damage that Dazzles.'),
-    tm('turned', 'thief', 'Turned Around', 'Throat Cut always strikes from behind and gathers 3 Shade.'),
+    tm('flurry', 'haste', tr('heroes.sorrel.techs.flurry.name'), tr('heroes.sorrel.techs.flurry.d')),
+    tm('pierce', 'claw', tr('heroes.sorrel.techs.pierce.name'), tr('heroes.sorrel.techs.pierce.d')),
+    tm('blinkx', 'dash', tr('heroes.sorrel.techs.blinkx.name'), tr('heroes.sorrel.techs.blinkx.d')),
+    tm('finisher', 'crown', tr('heroes.sorrel.techs.finisher.name'), tr('heroes.sorrel.techs.finisher.d')),
+    tm('homing', 'mark', tr('heroes.sorrel.techs.homing.name'), tr('heroes.sorrel.techs.homing.d')),
+    tm('shade', 'cloak', tr('heroes.sorrel.techs.shade.name'), tr('heroes.sorrel.techs.shade.d')),
+    tm('smokebomb', 'haze', tr('heroes.sorrel.techs.smokebomb.name'), tr('heroes.sorrel.techs.smokebomb.d')),
+    tm('turned', 'thief', tr('heroes.sorrel.techs.turned.name'), tr('heroes.sorrel.techs.turned.d')),
   ],
   tech: (p, s) => {
     if (T(p).has('flurry')) s.atkSpeed += 0.25;
   },
   mastery: [
     {
-      name: 'The Knives',
+      name: tr('heroes.sorrel.mastery.0.name'),
       icon: 'claw',
       nodes: [
         node(
           'a1',
-          'Whetstone',
-          'Attack deals +10% damage.',
+          tr('heroes.sorrel.mastery.0.nodes.a1.name'),
+          tr('heroes.sorrel.mastery.0.nodes.a1.d'),
           (s) => {
             s.attack += 0.1;
           },
@@ -139,8 +140,8 @@ export default {
         ),
         node(
           'a2',
-          'Full Sleeves',
-          'Fan of Knives throws 2 more.',
+          tr('heroes.sorrel.mastery.0.nodes.a2.name'),
+          tr('heroes.sorrel.mastery.0.nodes.a2.d'),
           (s) => {
             s.f_knives = (s.f_knives || 0) + 2;
           },
@@ -148,8 +149,8 @@ export default {
         ),
         node(
           'a3',
-          'Bleeding Edge',
-          'Critical hits deal +35% more.',
+          tr('heroes.sorrel.mastery.0.nodes.a3.name'),
+          tr('heroes.sorrel.mastery.0.nodes.a3.d'),
           (s) => {
             s.critDmg += 0.35;
           },
@@ -158,13 +159,13 @@ export default {
       ],
     },
     {
-      name: 'The Thief',
+      name: tr('heroes.sorrel.mastery.1.name'),
       icon: 'cloak',
       nodes: [
         node(
           'b1',
-          'Soft Boots',
-          'Move 6% faster.',
+          tr('heroes.sorrel.mastery.1.nodes.b1.name'),
+          tr('heroes.sorrel.mastery.1.nodes.b1.d'),
           (s) => {
             s.speed += 0.06;
           },
@@ -172,8 +173,8 @@ export default {
         ),
         node(
           'b2',
-          'Practised',
-          'Unseen needs 6 Shade, not 8.',
+          tr('heroes.sorrel.mastery.1.nodes.b2.name'),
+          tr('heroes.sorrel.mastery.1.nodes.b2.d'),
           (s) => {
             s.trMax -= 2;
           },
@@ -181,8 +182,8 @@ export default {
         ),
         node(
           'b3',
-          'Third Slip',
-          '+1 Dash.',
+          tr('heroes.sorrel.mastery.1.nodes.b3.name'),
+          tr('heroes.sorrel.mastery.1.nodes.b3.d'),
           (s) => {
             s.dashes += 1;
           },
@@ -191,13 +192,13 @@ export default {
       ],
     },
     {
-      name: 'The Smoke',
+      name: tr('heroes.sorrel.mastery.2.name'),
       icon: 'haze',
       nodes: [
         node(
           'c1',
-          'Greasy Wick',
-          'Smoke Lantern lasts 1.5 s longer.',
+          tr('heroes.sorrel.mastery.2.nodes.c1.name'),
+          tr('heroes.sorrel.mastery.2.nodes.c1.d'),
           (s) => {
             s.castDur += 1.5;
           },
@@ -205,24 +206,24 @@ export default {
         ),
         node(
           'c2',
-          'Quick to Dawn',
-          'Nova charges 15% faster.',
+          tr('heroes.sorrel.mastery.2.nodes.c2.name'),
+          tr('heroes.sorrel.mastery.2.nodes.c2.d'),
           (s) => {
             s.novaGain += 0.15;
           },
           40,
         ),
-        node('c3', 'Learn Stopped Clock', 'A second Nova to choose from.', () => {}, 75),
+        node('c3', tr('heroes.sorrel.mastery.2.nodes.c3.name'), tr('heroes.sorrel.mastery.2.nodes.c3.d'), () => {}, 75),
       ],
     },
     {
-      name: 'The Shadow',
+      name: tr('heroes.sorrel.mastery.3.name'),
       icon: 'cloak',
       nodes: [
         node(
           'd1',
-          'Quilted Vest',
-          '+4% Defense.',
+          tr('heroes.sorrel.mastery.3.nodes.d1.name'),
+          tr('heroes.sorrel.mastery.3.nodes.d1.d'),
           (s) => {
             s.armor += 0.04;
           },
@@ -230,8 +231,8 @@ export default {
         ),
         node(
           'd2',
-          'Hard to Hold',
-          '5% more chance to dodge.',
+          tr('heroes.sorrel.mastery.3.nodes.d2.name'),
+          tr('heroes.sorrel.mastery.3.nodes.d2.d'),
           (s) => {
             s.dodge += 0.05;
           },
@@ -239,8 +240,8 @@ export default {
         ),
         node(
           'd3',
-          'Lucky Candle',
-          'Block 1 hit in every chamber.',
+          tr('heroes.sorrel.mastery.3.nodes.d3.name'),
+          tr('heroes.sorrel.mastery.3.nodes.d3.d'),
           (s) => {
             s.roomBarrier += 1;
           },
@@ -450,7 +451,7 @@ export default {
 
   /** a blink: too fast to see, and there is another one ready */
   dash: {
-    style: 'Blink',
+    style: tr('heroes.sorrel.dash.style'),
     t: 0.09,
     v: 46,
     inv: 0.22,
@@ -530,13 +531,13 @@ export default {
 
   novas: {
     cuts: {
-      name: 'Thousand Cuts',
+      name: tr('heroes.sorrel.novas.cuts.name'),
       icon: 'claw',
       chips: [
         ['attack', '14 × 32', 'damage'],
-        ['cloak', '', 'Nothing can touch you'],
+        ['cloak', '', tr('heroes.sorrel.novas.cuts.chips.1.2')],
       ],
-      d: 'Vanish, and strike foes within 10 paces 14 times for 32 damage each.',
+      d: tr('heroes.sorrel.novas.cuts.d'),
 
       *run(p) {
         const x0 = p.x;
@@ -589,13 +590,13 @@ export default {
       },
     },
     still: {
-      name: 'Stopped Clock',
+      name: tr('heroes.sorrel.novas.still.name'),
       icon: 'still',
       chips: [
-        ['clock', '5 s', 'nearly frozen'],
-        ['might', '+30%', 'your damage'],
+        ['clock', '5 s', tr('heroes.sorrel.novas.still.chips.0.2')],
+        ['might', '+30%', tr('heroes.sorrel.novas.still.chips.1.2')],
       ],
-      d: 'Foes move at 15% speed for 5 s. You deal +30%.',
+      d: tr('heroes.sorrel.novas.still.d'),
 
       *run(p) {
         audio.play('bell', { v: 1, rv: 0.5 });
@@ -610,16 +611,16 @@ export default {
   },
   callings: {
     shadow: {
-      name: 'The Shadow',
+      name: tr('heroes.sorrel.callings.shadow.name'),
       icon: 'cloak',
       scene: 'moth',
       c: 0xb088ff,
-      line: 'They will tell each other it was the wind.',
+      line: tr('heroes.sorrel.callings.shadow.line'),
       steps: {
         sh0: {
           icon: 'thief',
-          name: "Shadow's Oath",
-          d: 'Hits from behind deal <b>+20%</b> more and restore <b>2</b> Lumen.',
+          name: tr('heroes.sorrel.callings.shadow.steps.sh0.name'),
+          d: tr('heroes.sorrel.callings.shadow.steps.sh0.d.hitsFromBehindDeal'),
           st: (s) => {
             s.backstab += 0.2;
           },
@@ -629,7 +630,7 @@ export default {
         },
         sh1: {
           icon: 'speed',
-          name: 'Gone Already',
+          name: tr('heroes.sorrel.callings.shadow.steps.sh1.name'),
           d: 'Going unseen readies both dashes and makes you <b>25%</b> faster for 2 s.',
           st: (s) => {
             s.f_veil = 1;
@@ -637,7 +638,7 @@ export default {
         },
         sh2: {
           icon: 'dizzy',
-          name: 'Blind Corner',
+          name: tr('heroes.sorrel.callings.shadow.steps.sh2.name'),
           d: 'Your Dash Dazzles foes you pass. Dazzled foes take <b>+20%</b> damage.',
           st: (s) => {
             s.vsDazzle += 0.2;
@@ -648,7 +649,7 @@ export default {
         },
         sh3: {
           icon: 'claw',
-          name: 'Open Wound',
+          name: tr('heroes.sorrel.callings.shadow.steps.sh3.name'),
           d: 'Critical hits hex the foe: after a moment it takes <b>30</b> more.',
           crit: (e, d, src) => {
             if (src !== 'nova') status.hex(e, 30);
@@ -657,7 +658,7 @@ export default {
         shc: {
           cap: 1,
           icon: 'eclipse',
-          name: 'Lights Out',
+          name: tr('heroes.sorrel.callings.shadow.steps.shc.name'),
           d: 'Going unseen strikes everything within 6 paces for <b>90</b> damage.',
           st: (s) => {
             s.f_burst = 1;
@@ -666,16 +667,16 @@ export default {
       },
     },
     magpie: {
-      name: 'The Magpie',
+      name: tr('heroes.sorrel.callings.magpie.name'),
       icon: 'purse',
       scene: 'ember',
       c: 0xffd060,
-      line: 'If it shines, it was always mine.',
+      line: tr('heroes.sorrel.callings.magpie.line'),
       steps: {
         mg0: {
           icon: 'gold',
-          name: "Magpie's Oath",
-          d: '<b>+25%</b> Glints. Every <b>12th</b> hit knocks 2 Glints loose.',
+          name: tr('heroes.sorrel.callings.magpie.steps.mg0.name'),
+          d: tr('heroes.sorrel.callings.magpie.steps.mg0.d.n25GlintsEvery12th'),
           st: (s) => {
             s.gold += 0.25;
           },
@@ -691,7 +692,7 @@ export default {
         },
         mg1: {
           icon: 'purse',
-          name: 'Heavy Purse',
+          name: tr('heroes.sorrel.callings.magpie.steps.mg1.name'),
           d: 'Deal <b>+4%</b> damage for each 60 Glints you carry, up to 28%.',
           tick: (p) => {
             p.addB = Math.min(7, Math.floor((G.run?.gold || 0) / 60)) * 0.04;
@@ -699,8 +700,8 @@ export default {
         },
         mg2: {
           icon: 'star',
-          name: 'An Eye for It',
-          d: 'Rare gifts are <b>12%</b> more likely. <b>+1</b> Reroll now.',
+          name: tr('heroes.sorrel.callings.magpie.steps.mg2.name'),
+          d: tr('heroes.sorrel.callings.magpie.steps.mg2.d.rareGiftsAre12'),
           st: (s) => {
             s.luck += 0.12;
           },
@@ -710,7 +711,7 @@ export default {
         },
         mg3: {
           icon: 'attack',
-          name: 'Loose Change',
+          name: tr('heroes.sorrel.callings.magpie.steps.mg3.name'),
           d: 'Fan of Knives throws <b>3</b> more.',
           st: (s) => {
             s.f_knives = (s.f_knives || 0) + 3;
@@ -719,8 +720,8 @@ export default {
         mgc: {
           cap: 1,
           icon: 'crown',
-          name: 'Golden Handful',
-          d: 'Every <b>10th</b> hit throws <b>5</b> golden knives that seek for 26 damage.',
+          name: tr('heroes.sorrel.callings.magpie.steps.mgc.name'),
+          d: tr('heroes.sorrel.callings.magpie.steps.mgc.d.every10thHitThrows'),
 
           hit: (e, d, src, o) => {
             const p = G.player;

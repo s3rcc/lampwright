@@ -4,6 +4,7 @@ import { chance, pick, shuffle, weighted } from '../core/utils.js';
 import { DEF } from './foekit.js';
 import { THEMES } from '../world/themes.js';
 import { PARTY, CROWD } from './party.js';
+import { tr } from '../lang/index.js';
 
 /**
  * Rank decides how often a foe appears, how many may share a wave, and what it is worth. Crowned is any foe
@@ -13,44 +14,44 @@ import { PARTY, CROWD } from './party.js';
 export const RANK = [
   null,
   {
-    name: 'Stray',
+    name: tr('rules.rank.1.name'),
     c: 0xcfc0b0,
     cap: 8,
     share: 56,
     from: 1,
     coin: [1, 2],
     xp: 2,
-    d: 'Common. Comes in packs.',
+    d: tr('rules.rank.1.d'),
   },
   {
-    name: 'Fell',
+    name: tr('rules.rank.2.name'),
     c: 0x5fb4ff,
     cap: 4,
     share: 29,
     from: 1,
     coin: [3, 5],
     xp: 5,
-    d: 'Uncommon. Brings an affliction or a trick.',
+    d: tr('rules.rank.2.d'),
   },
   {
-    name: 'Dread',
+    name: tr('rules.rank.3.name'),
     c: 0xc07aff,
     cap: 2,
     share: 9,
     from: 3,
     coin: [8, 11],
     xp: 12,
-    d: 'Rare. One can decide a fight.',
+    d: tr('rules.rank.3.d'),
   },
   {
-    name: 'Crowned',
+    name: tr('rules.rank.4.name'),
     c: 0xffb03a,
     cap: 1,
     share: 6,
     from: 3,
     coin: [14, 18],
     xp: 15,
-    d: 'Very rare. Any foe, grown, armoured and given a twist.',
+    d: tr('rules.rank.4.d'),
   },
 ];
 
@@ -71,8 +72,8 @@ export const crownChance = (depth, D, vow = 0) =>
 
 export const DIFF = {
   easy: {
-    name: 'Easy',
-    sub: 'A still night. Learn the way down.',
+    name: tr('rules.diff.easy.name'),
+    sub: tr('rules.diff.easy.sub'),
     c: 0x7fe0a0,
     hp: 0.75,
     dmg: 0.65,
@@ -85,8 +86,8 @@ export const DIFF = {
     gold: 1,
   },
   med: {
-    name: 'Medium',
-    sub: 'The descent as it was meant to be.',
+    name: tr('rules.diff.med.name'),
+    sub: tr('rules.diff.med.sub'),
     c: 0xffc65a,
     hp: 1,
     dmg: 1,
@@ -99,8 +100,8 @@ export const DIFF = {
     gold: 1,
   },
   hard: {
-    name: 'Hard',
-    sub: 'They have been waiting for you.',
+    name: tr('rules.diff.hard.name'),
+    sub: tr('rules.diff.hard.sub'),
     c: 0xff8a4a,
     hp: 1.25,
     dmg: 1.3,
@@ -113,8 +114,8 @@ export const DIFF = {
     gold: 1.15,
   },
   hell: {
-    name: 'Hell',
-    sub: 'No one has come back to say.',
+    name: tr('rules.diff.hell.name'),
+    sub: tr('rules.diff.hell.sub'),
     c: 0xff3a50,
     hp: 1.55,
     dmg: 1.7,
@@ -133,53 +134,53 @@ export const diff = () => DIFF[G.run?.diff] || DIFF.med;
 /** A door may carry an omen: the next chamber is harder in one way and pays for it. */
 export const OMEN = {
   eclipse: {
-    name: 'Eclipse',
+    name: tr('rules.omen.eclipse.name'),
     icon: 'gloom',
     c: 0x9a7ad8,
-    d: 'You see only a few steps. Better gifts, 50% more Glints.',
+    d: tr('rules.omen.eclipse.d'),
     dark: 0.8,
     gold: 1.5,
     bonus: 0.35,
   },
   swarm: {
-    name: 'Swarm',
+    name: tr('rules.omen.swarm.name'),
     icon: 'skull',
     c: 0xb8f060,
-    d: 'Half again as many Strays. 60% more experience.',
+    d: tr('rules.omen.swarm.d'),
     count: 1.5,
     stray: 1,
     xp: 1.6,
   },
   gilded: {
-    name: 'Gilded',
+    name: tr('rules.omen.gilded.name'),
     icon: 'gold',
     c: 0xffd060,
-    d: 'Foes act 15% faster and drop double Glints.',
+    d: tr('rules.omen.gilded.d'),
     haste: 0.15,
     gold: 2,
   },
   blood: {
-    name: 'Blood Moon',
+    name: tr('rules.omen.blood.name'),
     icon: 'heart',
     c: 0xff4a5a,
-    d: 'Foes deal 35% more damage. A far better gift.',
+    d: tr('rules.omen.blood.d'),
     dmg: 1.35,
     bonus: 0.6,
     gold: 1.25,
   },
   hunt: {
-    name: 'The Hunt',
+    name: tr('rules.omen.hunt.name'),
     icon: 'elite',
     c: 0xffb03a,
-    d: 'A Crowned foe and a Gilt Magpie are inside.',
+    d: tr('rules.omen.hunt.d'),
     crown: 1,
     magpie: 1,
   },
   brittle: {
-    name: 'Brittle',
+    name: tr('rules.omen.brittle.name'),
     icon: 'shard',
     c: 0x8affe0,
-    d: 'Everyone deals 50% more damage, you included.',
+    d: tr('rules.omen.brittle.d'),
     dmg: 1.5,
     mine: 0.5,
     xp: 1.3,

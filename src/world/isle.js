@@ -9,6 +9,7 @@
 // Two loops: court - smithy - observatory - library - court, and court - garden - quay - harbour - yard -
 // court. Every room can be seen from the one above it.
 import { hypot, clamp } from '../core/utils.js';
+import { tr } from '../lang/index.js';
 
 const Q = Math.PI / 4;
 const H = Math.PI / 2;
@@ -54,51 +55,57 @@ export const LAMPC = [0, 0];
  */
 export const PLACE = {
   court: {
-    name: 'The Lamp Court',
-    sub: 'Everything starts here',
+    name: tr('isle.place.court.name'),
+    sub: tr('isle.place.court.sub'),
     b: [-8, -8, 8, 8],
     at: SPAWN,
     icon: 'gate',
   },
   smithy: {
-    name: 'The Smithy',
-    sub: 'Lampwrights and their weapons',
+    name: tr('isle.place.smithy.name'),
+    sub: tr('isle.place.smithy.sub'),
     b: [-8, -21, 12, -8],
     at: [4.6, -11.4],
     icon: 'armoury',
   },
   observatory: {
-    name: 'The Observatory',
-    sub: 'Constellations',
+    name: tr('isle.place.observatory.name'),
+    sub: tr('isle.place.observatory.sub'),
     b: [-22, -22, -8, -8],
     at: [-11, -11],
     icon: 'orrery',
   },
   library: {
-    name: 'The Library',
-    sub: 'Foes, bosses and records',
+    name: tr('isle.place.library.name'),
+    sub: tr('isle.place.library.sub'),
     b: [-21, -8, -8, 13],
     at: [-11.4, 2],
     icon: 'ledger',
   },
   yard: {
-    name: 'The Yard',
-    sub: 'Practice and the Nova',
+    name: tr('isle.place.yard.name'),
+    sub: tr('isle.place.yard.sub'),
     b: [12, -17, 27, -3],
     at: [17.6, -6.4],
     icon: 'brazier',
   },
   garden: {
-    name: 'The Quiet Garden',
-    sub: 'Vows and relics',
+    name: tr('isle.place.garden.name'),
+    sub: tr('isle.place.garden.sub'),
     b: [-12, 8, 5, 25],
     at: [-2.4, 14],
     icon: 'vow',
   },
-  harbour: { name: 'The Harbour', sub: 'The ferry waits', b: [8, 0, 38, 18], at: [16, 9], icon: 'shop' },
+  harbour: {
+    name: tr('isle.place.harbour.name'),
+    sub: tr('isle.place.harbour.sub'),
+    b: [8, 0, 38, 18],
+    at: [16, 9],
+    icon: 'shop',
+  },
   spire: {
-    name: 'The Ninefold Spire',
-    sub: 'Every boss, one stair',
+    name: tr('isle.place.spire.name'),
+    sub: tr('isle.place.spire.sub'),
     b: [-50, 3, -26, 31],
     at: [-31.6, 22.4],
     icon: 'boss',

@@ -10,6 +10,7 @@ import { clamp, damp, hypot, angDiff, rgb } from '../../core/utils.js';
 import { draw, replay, posed, pose, tape } from '../stage.js';
 import { session, here } from './session.js';
 import { own } from './messages.js';
+import { tr } from '../../lang/index.js';
 
 const nothing = () => {};
 const HOOKS = ['onHit', 'onCrit', 'onKill', 'onDash', 'onHurt', 'onTick', 'onFreeze', 'onArc'];
@@ -165,7 +166,8 @@ export function readHero(f, m, who) {
   f.busy = is.busy;
   f.dead = is.dead;
   if (f.safe) f.inv = Math.max(f.inv, 0.12);
-  if (f.dead && !was && session.live) G.ui.toast(`${f.name} is down`, 'Stay beside them to raise them.');
+  if (f.dead && !was && session.live)
+    G.ui.toast(tr('coop.readHero.isDown', { name: f.name }), tr('coop.readHero.stayBesideThemTo'));
   pose(f.rig, bones);
   if (moved) {
     f.x = f.tx;

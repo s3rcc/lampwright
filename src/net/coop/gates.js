@@ -9,6 +9,7 @@ import { transition, enterRoom, keepGifts } from '../../game/run.js';
 import { link } from '../link.js';
 import { session, hosting, on } from './session.js';
 import { hear, tellAll, tellHost, num, list } from './messages.js';
+import { tr } from '../../lang/index.js';
 
 const WAIT = 30; // seconds the last ones get once at least half are ready
 const PATIENT = 1 / 3; // speed of the countdown while one of them has a gift or a menu open
@@ -42,8 +43,8 @@ export function vote(door) {
   if (!session.live || (link.isHost && !session.party.size)) return false; // nobody to wait for
   if (door < 0) return true;
   const back = gate.votes.get(link.me) === door;
-  if (back) G.ui.toast('Not yet', 'You are no longer waiting at this gate.');
-  else G.ui.toast('Ready', 'The gate opens when everybody has chosen. Use it again to take it back.');
+  if (back) G.ui.toast(tr('coop.vote.notYet'), tr('coop.vote.youAreNoLonger'));
+  else G.ui.toast(tr('coop.vote.ready'), tr('coop.vote.theGateOpensWhen'));
   audio.play(back ? 'uiNo' : 'ready', { v: 0.6 });
   cast(link.me, back ? -1 : door);
   if (!link.isHost) tellHost('vote', { i: back ? -1 : door });

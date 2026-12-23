@@ -7,29 +7,30 @@ import { audio } from '../core/audio.js';
 import { C } from './combat.js';
 import { diff } from './rules.js';
 import { rgb, rand, chance, damp, hypot } from '../core/utils.js';
+import { tr } from '../lang/index.js';
 
 export const AFF = {
   gloom: {
-    name: 'Gloom',
-    d: 'You see only a few steps. Attack marks still glow.',
+    name: tr('afflict.aff.gloom.name'),
+    d: tr('afflict.aff.gloom.d'),
     c: 0x9a7ad8,
     icon: 'gloom',
     sight: 1,
   },
-  blur: { name: 'Haze', d: 'Everything far from you is out of focus.', c: 0xff9ae0, icon: 'haze', sight: 1 },
-  slow: { name: 'Mired', d: 'You move 40% slower. Dash is unchanged.', c: 0xc89a5a, icon: 'mire' },
-  chill: { name: 'Chilled', d: 'You move 25% slower and Dash recovers later.', c: 0x7fe8ff, icon: 'frost' },
-  hush: { name: 'Hushed', d: 'No Cast, Ω or Nova.', c: 0xffd060, icon: 'hush' },
-  dizzy: { name: 'Dizzy', d: 'Your steps drift from side to side.', c: 0xffa6c8, icon: 'dizzy' },
-  root: { name: 'Rooted', d: 'You cannot walk. Dash to tear free.', c: 0x7ce04a, icon: 'root' },
-  scald: { name: 'Scalded', d: 'You lose life every half second.', c: 0xff8a4a, icon: 'ember' },
+  blur: { name: tr('afflict.aff.blur.name'), d: tr('afflict.aff.blur.d'), c: 0xff9ae0, icon: 'haze', sight: 1 },
+  slow: { name: tr('afflict.aff.slow.name'), d: tr('afflict.aff.slow.d'), c: 0xc89a5a, icon: 'mire' },
+  chill: { name: tr('afflict.aff.chill.name'), d: tr('afflict.aff.chill.d'), c: 0x7fe8ff, icon: 'frost' },
+  hush: { name: tr('afflict.aff.hush.name'), d: tr('afflict.aff.hush.d'), c: 0xffd060, icon: 'hush' },
+  dizzy: { name: tr('afflict.aff.dizzy.name'), d: tr('afflict.aff.dizzy.d'), c: 0xffa6c8, icon: 'dizzy' },
+  root: { name: tr('afflict.aff.root.name'), d: tr('afflict.aff.root.d'), c: 0x7ce04a, icon: 'root' },
+  scald: { name: tr('afflict.aff.scald.name'), d: tr('afflict.aff.scald.d'), c: 0xff8a4a, icon: 'ember' },
   bleed: {
-    name: 'Bleeding',
-    d: 'Moving costs life. Stand still to close it sooner.',
+    name: tr('afflict.aff.bleed.name'),
+    d: tr('afflict.aff.bleed.d'),
     c: 0xff4a5a,
     icon: 'drop',
   },
-  marked: { name: 'Marked', d: 'You take 25% more damage.', c: 0xff3a50, icon: 'mark' },
+  marked: { name: tr('afflict.aff.marked.name'), d: tr('afflict.aff.marked.d'), c: 0xff3a50, icon: 'mark' },
 };
 
 const S = { warp: 0, dark: 0 };

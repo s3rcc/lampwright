@@ -1,0 +1,312 @@
+{
+  "foes": {
+    "husk": {
+      "note": "Two swipes, then a breath. Take the breath.",
+      "name": "Husk"
+    },
+    "sporecap": {
+      "note": "Lobs spores where you are going.",
+      "name": "Sporecap"
+    },
+    "wisp": {
+      "note": "Lines up, then crosses the room.",
+      "name": "Skull Wisp"
+    },
+    "thornling": {
+      "note": "Runs at you and bursts. Let it catch its friends.",
+      "name": "Thornling"
+    },
+    "brute": {
+      "note": "The slam sends a ring. Dash through it.",
+      "name": "Rootbound Brute"
+    },
+    "moth": {
+      "note": "Shields the others. Fell it first.",
+      "name": "Veil Moth"
+    },
+    "sentinel": {
+      "note": "Its shield faces you. Be somewhere else.",
+      "name": "Brass Sentinel"
+    },
+    "bombard": {
+      "note": "Three shots along the red line.",
+      "name": "Bombard"
+    },
+    "hound": {
+      "note": "Charges into walls. Let it.",
+      "name": "Sawhound"
+    },
+    "priest": {
+      "note": "Winds up cogwheels and rings the hour.",
+      "name": "Hour Priest"
+    },
+    "duelist": {
+      "note": "Appears behind you. Three thrusts, the last one long.",
+      "name": "Glass Duelist"
+    },
+    "cogwheel": {
+      "note": "Bounces. Count the walls.",
+      "name": "Cogwheel"
+    },
+    "knight": {
+      "note": "Spins, or splits the floor in front of it.",
+      "name": "Drowned Knight"
+    },
+    "eelcaster": {
+      "note": "Three sparks that follow you.",
+      "name": "Eelcaster"
+    },
+    "jelly": {
+      "note": "Drifts close and shocks the ring around it.",
+      "name": "Lantern Jelly"
+    },
+    "harpooner": {
+      "note": "The hook drags you to it.",
+      "name": "Harpooner"
+    },
+    "watcher": {
+      "note": "Sweeps a beam. Go the other way.",
+      "name": "Deep Watcher"
+    },
+    "crab": {
+      "note": "Digs in here, comes up there.",
+      "name": "Reef Crab"
+    },
+    "mireling": {
+      "name": "Mireling",
+      "note": "Spits mud. Mud makes you slow."
+    },
+    "hazecap": {
+      "name": "Hazecap",
+      "note": "Breathes a haze that blurs everything far from you."
+    },
+    "snuffer": {
+      "name": "Snuffer",
+      "note": "Puts lights out. Yours, mostly."
+    },
+    "lullaby": {
+      "name": "Lullaby",
+      "note": "Slow rings of song. A hit leaves you dizzy."
+    },
+    "rootsnare": {
+      "name": "Bramble Warden",
+      "note": "Roots hold you still. Dash tears you free."
+    },
+    "razorcog": {
+      "name": "Razorcog",
+      "note": "Cuts that bleed while you move."
+    },
+    "sootpriest": {
+      "name": "Soot Priest",
+      "note": "Soot bombs. Where they burst, it is night."
+    },
+    "scalder": {
+      "name": "Scalder",
+      "note": "A slow sweep of steam. Get behind it, or behind something."
+    },
+    "bellwarden": {
+      "name": "Bell Warden",
+      "note": "Its toll takes your Cast, Ω and Nova away."
+    },
+    "executioner": {
+      "name": "Red Executor",
+      "note": "Marks you, waits a breath, then comes to collect."
+    },
+    "inkling": {
+      "name": "Inkling",
+      "note": "Squirts ink. The world runs like wet paint."
+    },
+    "frostlancer": {
+      "name": "Frostfin",
+      "note": "Ice lances in a row. Cold feet, slow Dash."
+    },
+    "siren": {
+      "name": "Siren",
+      "note": "Her song pulls you in. Dash across it, or silence her."
+    },
+    "urchin": {
+      "name": "Urchin Crab",
+      "note": "Throws its spines in every direction. Twice."
+    },
+    "blindeye": {
+      "name": "The Blind Watcher",
+      "note": "It cannot see. It makes sure you cannot either."
+    },
+    "magpie": {
+      "name": "Gilt Magpie",
+      "note": "Drops coins when struck and a hoard when felled. Leaves after 16 seconds.",
+      "init": {
+        "caughtIt": "Caught it",
+        "giltMagpie": "Gilt Magpie",
+        "itHasYourCoins": "It has your coins. Catch it before it leaves."
+      },
+      "tick": {
+        "gone": "Gone",
+        "theMagpieGotAway": "The Magpie got away with it."
+      }
+    },
+    "affix": {
+      "Volatile": {
+        "d": "explodes on death"
+      },
+      "Swift": {
+        "d": "moves and acts 35% faster"
+      },
+      "Vampiric": {
+        "d": "heals when it hits you"
+      },
+      "Warded": {
+        "d": "takes 25% less damage"
+      },
+      "Splitting": {
+        "d": "splits into thornlings"
+      },
+      "Dimming": {
+        "d": "its hits dim your light"
+      },
+      "Biting": {
+        "d": "its hits chill you"
+      },
+      "Hushing": {
+        "d": "its hits silence Cast and Nova"
+      }
+    }
+  },
+  "bosses": {
+    "rootmother": {
+      "name": "Rootmother"
+    },
+    "colossus": {
+      "name": "Bell Colossus"
+    },
+    "maw": {
+      "name": "The Maw"
+    },
+    "bossInfo": {
+      "name": "Cinder & Rime"
+    },
+    "vesper": {
+      "2": {
+        "vesper": "Vesper",
+        "kneelTheWaterIs": "Kneel. The water is only prayer."
+      },
+      "6": {
+        "lookThroughTheWindow": "Look through the window, child."
+      },
+      "name": "Vesper",
+      "title": "Abbess of the Drowned Choir",
+      "init": {
+        "singSingTheWater": "Sing. SING. The water is listening!"
+      }
+    },
+    "groth": {
+      "6": {
+        "groth": "Groth",
+        "hungry": "HUNGRY."
+      },
+      "name": "Groth",
+      "init": {
+        "theHillIsAwake": "The hill is awake."
+      }
+    },
+    "hesk": {
+      "6": {
+        "hesk": "Hesk",
+        "theGardenClosesAt": "The garden closes at dusk."
+      },
+      "name": "Hesk",
+      "init": {
+        "theWoodRemembersIts": "The wood remembers its teeth!"
+      }
+    },
+    "ossuar": {
+      "6": {
+        "ossuar": "Ossuar",
+        "everyGraveHasTwo": "Every grave has two hands."
+      },
+      "7": {
+        "iHaveARow": "I have a row for you."
+      },
+      "name": "Ossuar",
+      "init": {
+        "youWillBeThe": "You will be the last name."
+      }
+    },
+    "vharok": {
+      "6": {
+        "vharok": "Vharok",
+        "burnDownToThe": "BURN DOWN TO THE NAMES."
+      },
+      "name": "Vharok",
+      "title": "Who Swallowed the Furnace",
+      "init": {
+        "youBroughtFireTo": "You brought fire to a DRAGON?",
+        "theFurnaceIsOpen": "THE FURNACE IS OPEN."
+      }
+    },
+    "enrage": {
+      "rimeThenIWill": "Rime! ...Then I will burn cold.",
+      "cinderIHadForgotten": "Cinder. ...I had forgotten warmth."
+    },
+    "clock": {
+      "f": {
+        "mindTheHour": "Mind the hour."
+      }
+    },
+    "rime": {
+      "4": {
+        "timeRunsIn": "Time runs in."
+      },
+      "name": "Rime"
+    },
+    "cinder": {
+      "name": "Cinder"
+    },
+    "orm": {
+      "4": {
+        "ormgrath": "Ormgrath",
+        "danceTheyAllDanced": "Dance. They all danced."
+      }
+    },
+    "ormgrath": {
+      "name": "Ormgrath",
+      "title": "the Coil Beneath the Court",
+      "init": {
+        "iHeldThisCourt": "I held this court up. I can let it FALL."
+      }
+    },
+    "ygr": {
+      "1": {
+        "ygrith": "Ygrith",
+        "allHands": "All hands."
+      },
+      "5": {
+        "sheStillAnswersThe": "She still answers the bell. Fire."
+      }
+    },
+    "ygrith": {
+      "name": "Ygrith",
+      "title": "Who Took the Mercy",
+      "init": {
+        "comeBelowThereIs": "Come below. There is room."
+      }
+    },
+    "name": "Tentacle",
+    "orr": {
+      "7": {
+        "orrhal": "Orrhal",
+        "standByMyLight": "Stand by my light, then. See how you like it."
+      },
+      "8": {
+        "lookAtItLook": "Look at it! LOOK at what you came for!"
+      }
+    },
+    "orrhal": {
+      "name": "Orrhal",
+      "init": {
+        "youAreACandle": "You are a candle in a flood.",
+        "thenLetThereBe": "Then let there be no light at all!"
+      }
+    }
+  }
+}

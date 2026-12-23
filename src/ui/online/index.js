@@ -9,6 +9,7 @@ import { cloud, resume } from '../../net/cloud.js';
 import { leave, tidyCode, isCode, LOCAL } from '../../net/link.js';
 import { comeBack } from '../../net/coop/comeback.js';
 import { net } from '../../net/coop/index.js';
+import { tr } from '../../lang/index.js';
 import { ui } from '../ui.js';
 import * as panel from './panel.js';
 import * as hud from './hud.js';
@@ -21,10 +22,7 @@ export function tickOnline() {
   waiting.tick();
 }
 
-const ENDED = {
-  bye: 'The host has closed it. What you found is yours to keep.',
-  far: 'A direct link to the host could not be made. A phone hotspot or another network often helps.',
-};
+const ENDED = { bye: tr('online.event.bye'), far: tr('online.event.far') };
 
 const forget = (id) => {
   hud.forget(id);
@@ -35,21 +33,21 @@ const ROSTER = {
   join(p) {
     if (p.greeted) return;
     p.greeted = true;
-    chat.add('', `${p.name} is here.`);
+    chat.add('', tr('online.event.isHere', { name: p.name }));
     audio.play('bell', { v: 0.4, p: 1.4 });
   },
   leave(p) {
     forget(p.id);
-    chat.add('', `${p.name} has left.`);
+    chat.add('', tr('online.event.hasLeft', { name: p.name }));
   },
   far(p) {
-    chat.add('', `No direct link to ${p.name} could be made.`);
+    chat.add('', tr('online.event.noLink', { name: p.name }));
   },
   end(_, reason) {
     voice.label();
     if (reason === 'back') return;
     chat.clear();
-    if (ENDED[reason]) ui.toast('The room is closed', ENDED[reason]);
+    if (ENDED[reason]) ui.toast(tr('online.event.closed'), ENDED[reason]);
   },
 };
 
@@ -64,7 +62,7 @@ function connect() {
   };
   net.onKick = () => {
     leave('kick');
-    ui.toast('Removed', 'The host has closed the door on you.');
+    ui.toast(tr('online.event.removed'), tr('online.event.removedIs'));
   };
   cloud.onChange = panel.redraw;
   cloud.onChoose = panel.choose;
@@ -85,11 +83,12 @@ export function initOnline() {
   voice.init(root);
   chat.onKey('KeyG', net.ping);
   ui.online = panel.open;
+  ui.chip = panel.titleChip;
   connect();
   const code = tidyCode(new URLSearchParams(location.search).get('room'));
   if (isCode(code)) setTimeout(() => panel.invited(code), 1200);
   resume().then(async (trouble) => {
-    if (trouble) ui.toast('That did not work', trouble);
+    if (trouble) ui.toast(tr('online.event.trouble'), tr(`errors.${trouble}`));
     // the page was loaded again in the middle of an evening with friends
     const back = (cloud.user || LOCAL) && (await comeBack().catch(() => false));
     if (back) panel.enterRoomView();
