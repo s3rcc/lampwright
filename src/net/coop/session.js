@@ -24,11 +24,11 @@ export const here = () =>
 export const beside = () => [...session.friends.values()].filter((f) => f.seen);
 
 // ------------------------------------------------------------ what every module may want to know
-const lists = { run: [], place: [], came: [], gone: [] };
+const lists = { run: [], place: [], came: [], gone: [], lone: [] };
 
 /**
  * run: a shared run begins. place: a place of it is about to stand. came, gone: a friend has
- * joined or left the room (friend).
+ * joined or left the room (friend). lone: the host has fallen while everybody else had lost the line.
  * A module keeps its own state and clears it here, so nobody else has to know what it holds.
  */
 export const on = (event, fn) => lists[event].push(fn);

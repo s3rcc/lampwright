@@ -1,10 +1,10 @@
 // Shared by the tests that need two players: browsers of their own, checks, and the account page.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const url = process.argv[2] || 'http://localhost:5199/?debug';
+export const url = process.argv[2] || 'http://localhost:5199/?debug';
 const exe = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -57,6 +57,11 @@ export async function browser(n) {
       ws.send(JSON.stringify({ id, method, params }));
     });
   const p = {
+    send,
+    async shot(name) {
+      const { result } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 85 });
+      writeFileSync(`artifacts/shots/${name}.jpg`, Buffer.from(result.data, 'base64'));
+    },
     close: () => fetch(`http://127.0.0.1:${port}/json/close/${t.id}`),
     async eval(e) {
       const { result } = await send('Runtime.evaluate', {

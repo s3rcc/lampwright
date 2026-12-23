@@ -56,6 +56,7 @@ import { BOSSES } from './game/bosses.js';
 import { party } from './game/party.js';
 import { net, init as initNet } from './net/coop/index.js';
 import * as account from './net/cloud.js';
+import * as line from './net/link.js';
 import { initOnline, tickOnline } from './ui/online/index.js';
 
 const bar = document.querySelector('#load i');
@@ -245,6 +246,7 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
   window.__THREE_GAME_TEST_HOOKS__ = {
     net,
     account,
+    line,
     audio,
     music,
     G,

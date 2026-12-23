@@ -329,9 +329,11 @@ Bosses gain more than others because four heroes can all strike one body, and th
 | A boss is beaten | Old falls are forgotten, so the next one takes 3 seconds again. |
 | Everybody is down | The run is lost for all, and each gets their own summary. |
 | Somebody joins during a run | They wait in the house and come in at the next gate, at the party's level, with up to four blessings to choose. |
-| A friend loses the line or reloads | They join with the same code and come back at the next gate with the same hero. This works in the same tab. |
+| A friend loses the line or reloads | Their run stands still under a window that says so, and the game knocks at the same room by itself for two minutes. They come back at the next gate with the hero they had at the last one. This works in the same tab; in another one the code or the invite link still lets them in, with a new hero. |
+| The host reloads or loses the line | The friends wait as above. The host's page opens the same room again and waits for them; then everybody goes on from the last gate. The host can also go on without them, or end the run. |
+| The host falls while all the others have lost the line | The run is not lost: the host waits for them, and all go on from the last gate. |
 | A friend leaves | The next place is balanced for those who remain. |
-| The host leaves | The run ends for everybody; what was earned is kept. After the last boss has fallen it still counts as won. |
+| The host leaves the room | This is said out loud, so nobody waits: the run ends for everybody; what was earned is kept. After the last boss has fallen it still counts as won. |
 | The host opens another tab | A clock in the background keeps the run going. |
 | Playing without talking | G points at the ground or at a foe. |
 
@@ -351,6 +353,7 @@ What was taken from where: striking a fallen friend to raise them, and each fall
 | `coop/messages.js` | Which messages exist, who may send them and when they count |
 | `coop/friend.js`, `coop/foes.js` | Friends and foes on every screen |
 | `coop/journey.js` | Starting, places, winning, losing, coming back |
+| `coop/comeback.js` | What happens after a lost line, and which room this tab belongs to |
 | `coop/gates.js`, `coop/rescue.js`, `coop/ping.js` | One rule each |
 | `coop/index.js` | The one object the game talks to |
 

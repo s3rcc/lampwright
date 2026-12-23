@@ -5,12 +5,12 @@
 // messages.js  what may be said by whom    friend.js    another player's hero
 // foes.js      foes on both sides          journey.js   starting, places, winning, losing
 // gates.js     choosing a door together    rescue.js    falling and being raised
-// ping.js      pointing at something
+// ping.js      pointing at something       comeback.js  after a lost line
 //
 // This file answers what the game asks (SOLO in src/game/party.js) and keeps the beat.
 import { G } from '../../core/state.js';
 import { SOLO } from '../../game/party.js';
-import { link, all, fast, leave } from '../link.js';
+import { link, all, fast } from '../link.js';
 import { encode, decode } from '../codec.js';
 import { tape, wire, rewind } from '../stage.js';
 import { session, hosting, guesting, here, emit } from './session.js';
@@ -21,6 +21,7 @@ import * as gates from './gates.js';
 import * as rescue from './rescue.js';
 import * as journey from './journey.js';
 import * as pings from './ping.js';
+import * as comeback from './comeback.js';
 
 const BEAT = 0.06; // seconds between messages about where everybody is
 const HERO = 1; // kinds of quick message
@@ -65,6 +66,11 @@ export const net = {
   gate: gates.gate,
   plea: rescue.plea,
   ping: pings.ping,
+  get comeback() {
+    return comeback.comeback();
+  },
+  goOn: comeback.goOn,
+  giveUp: comeback.giveUp,
   /** time belongs to everybody: no pause, no slow motion. Alone in an open room it is still this player's own */
   get shared() {
     return session.live && G.mode === 'run' && session.friends.size > 0;
@@ -113,6 +119,7 @@ export const net = {
   frame(raw) {
     if (!link.on) return;
     for (const f of session.friends.values()) f.show(raw, BEAT);
+    comeback.tick(raw);
     if (session.live && G.mode === 'run' && !session.waiting) {
       if (hosting()) {
         gates.count(raw);
@@ -195,8 +202,8 @@ link.onEnd = (reason) => {
   session.friends.clear();
   tape.on = false;
   rewind();
-  journey.finish();
-  net.onRoster?.('end', null, reason);
+  const back = comeback.ended(reason);
+  net.onRoster?.('end', null, back ? 'back' : reason);
 };
 
 // ------------------------------------------------------------ start
@@ -205,8 +212,7 @@ export function init() {
   for (const k in SOLO) if (!(k in net)) throw new Error(`co-op does not answer ${k}`);
   G.net = net;
   wire();
-  // closing the page says goodbye, so nobody waits for a player who has gone
-  addEventListener('pagehide', () => link.on && leave());
+  comeback.watchClosing();
   const clock = URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 33)'], { type: 'text/javascript' }));
   let w = null;
   return (beat) => {

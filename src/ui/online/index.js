@@ -6,18 +6,23 @@ import { audio } from '../../core/audio.js';
 import { R } from '../../render/renderer.js';
 import { transition, enterHub } from '../../game/run.js';
 import { cloud, resume } from '../../net/cloud.js';
-import { leave, tidyCode, isCode } from '../../net/link.js';
+import { leave, tidyCode, isCode, LOCAL } from '../../net/link.js';
+import { comeBack } from '../../net/coop/comeback.js';
 import { net } from '../../net/coop/index.js';
 import { ui } from '../ui.js';
 import * as panel from './panel.js';
 import * as hud from './hud.js';
 import * as chat from './chat.js';
 import * as voice from './voice.js';
+import * as waiting from './waiting.js';
 
-export const tickOnline = hud.tick;
+export function tickOnline() {
+  hud.tick();
+  waiting.tick();
+}
 
 const ENDED = {
-  host: 'The host has left or lost the line. If they are still there, join again with the same code.',
+  bye: 'The host has closed it. What you found is yours to keep.',
   far: 'A direct link to the host could not be made. A phone hotspot or another network often helps.',
 };
 
@@ -41,8 +46,9 @@ const ROSTER = {
     chat.add('', `No direct link to ${p.name} could be made.`);
   },
   end(_, reason) {
-    chat.clear();
     voice.label();
+    if (reason === 'back') return;
+    chat.clear();
     if (ENDED[reason]) ui.toast('The room is closed', ENDED[reason]);
   },
 };
@@ -82,5 +88,10 @@ export function initOnline() {
   connect();
   const code = tidyCode(new URLSearchParams(location.search).get('room'));
   if (isCode(code)) setTimeout(() => panel.invited(code), 1200);
-  resume().then((trouble) => trouble && ui.toast('That did not work', trouble));
+  resume().then(async (trouble) => {
+    if (trouble) ui.toast('That did not work', trouble);
+    // the page was loaded again in the middle of an evening with friends
+    const back = (cloud.user || LOCAL) && (await comeBack().catch(() => false));
+    if (back) panel.enterRoomView();
+  });
 }

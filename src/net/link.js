@@ -258,11 +258,11 @@ function drop(k, reason) {
 }
 
 // ------------------------------------------------------------ what the game uses
-export async function create(name) {
+/** code: open this very room again */
+export async function create(name, code = makeCode()) {
   leave();
   myName = cleanName(name);
   link.me = id();
-  const code = makeCode();
   chan = await openChannel(code, hear);
   link.host = link.me;
   link.code = code;
@@ -274,32 +274,42 @@ export async function join(code, name) {
   myName = cleanName(name);
   link.me = id();
   link.host = null;
+  let mine = null;
   const got = new Promise((yes, no) => {
-    joining = { yes, no };
+    mine = joining = { yes, no };
   });
   got.catch(() => {});
   let knock = 0;
   let t = 0;
   try {
-    chan = await openChannel(code, hear);
+    const c = await openChannel(code, hear);
+    if (joining !== mine) {
+      c.close();
+      await got;
+    }
+    chan = c;
     const hi = () => chan?.send({ t: 'hi', from: link.me, name: myName });
     hi();
     knock = setInterval(hi, 2000);
-    t = setTimeout(() => joining?.no(new Error('No room answers to that code.')), 7000);
+    t = setTimeout(() => mine.no(new Error('No room answers to that code.')), 7000);
     await got;
     link.code = code;
   } catch (e) {
-    chan?.close();
-    chan = null;
+    if (joining === mine) {
+      chan?.close();
+      chan = null;
+    }
     throw e;
   } finally {
     clearInterval(knock);
     clearTimeout(t);
-    joining = null;
+    if (joining === mine) joining = null;
   }
 }
 
 export function leave(reason) {
+  joining?.no(new Error('Left.'));
+  joining = null;
   if (!chan && !link.on) return;
   const was = link.on;
   link.code = '';

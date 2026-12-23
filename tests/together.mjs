@@ -1,5 +1,5 @@
 // Co-op in several tabs of one browser, joined over ?localnet (no server needed; works on the dev server only).
-// PART=meet,fight,gate,quiet,late,boss,win,climb,fall,part  PLAYERS=3  node tests/together.mjs [url]
+// PART=meet,fight,gate,quiet,late,boss,win,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -320,10 +320,18 @@ try {
       let s = await host.eval('return net.serial');
       for (const type of ['shop', 'event']) {
         s++;
-        await host.eval(`g.room(0,4,'${type}')`);
+        await host.eval(`g.room(0,${type === 'shop' ? 4 : 5},'${type}')`); // a room opens its gates once, so not the same one twice
         await every(`${type} for all`, `net.here===${s} && !G.swap && G.run.type==='${type}'`, 12000);
+        // the doors are told a moment after the place stands
+        const t0 = Date.now();
+        const offers = () => Promise.all(P.map((p) => p.eval('return G.interactables.map(i=>i.label)')));
         await wait(900);
-        const l = await Promise.all(P.map((p) => p.eval('return G.interactables.map(i=>i.label)')));
+        let l = await offers();
+        while (l.some((q) => q.length !== l[0].length) && Date.now() - t0 < 6000) {
+          await wait(200);
+          l = await offers();
+        }
+        console.log(type, Date.now() - t0, 'ms');
         check(
           `${type} has its offers for all`,
           l.every((q) => q.length > 0 && q.length === l[0].length),
@@ -352,10 +360,9 @@ try {
       await late.send('Page.reload');
       await wait(1500);
       await late.until('window.__THREE_GAME_DIAGNOSTICS__?.state.frame > 5', 20000);
-      check('the others play on', await host.until(`net.live && net.friends.size===${N - 2}`, 8000));
-      await enter(late);
-      await late.until('net.on', 9000);
-      await wait(500);
+      check('the others play on', await host.eval('return net.live && net.serial===3'));
+      check('back in the room by itself', await late.until("net.on && net.comeback?.kind==='queue'", 15000));
+      await late.shot('t-queue');
       await host.eval("g.room(0,7,'shop')");
       check('back in the run', await late.until('net.live && net.here===4 && !G.swap', 15000));
       check('with the same hero', (await late.eval('return G.player.bonusHp')) >= 37);
@@ -499,6 +506,57 @@ try {
     await go();
     await on(4, 'the second floor');
   }
+  if (PARTS.includes('back')) {
+    const at = (n) => `net.live && net.here===${n} && !G.swap && !net.comeback && !G.paused`;
+    await every('a run is on', "G.mode==='run' && net.live && !G.swap && net.here===1", 15000);
+    await guests[0].eval('G.save.run={v:1,solo:1}; G.player.bonusHp += 37; G.player.recalc();');
+    await host.eval('G.player.bonusHp += 11; G.player.recalc();');
+    await host.eval("g.room(0,6,'shop')");
+    await every('the second gate', at(2), 15000);
+
+    await host.send('Page.reload');
+    const held = await Promise.all(
+      guests.map((p) => p.until("net.comeback?.held && G.mode==='run' && G.paused", 9000)),
+    );
+    check('the host reloads: friends hold their run', held.every(Boolean));
+    await guests[0].shot('t-seek');
+    await host.until("net?.comeback?.kind==='wait'", 20000);
+    await host.shot('t-wait');
+    check('the same room is open again', await host.until(`net?.on && net.live && G.mode==='run'`, 25000));
+    await every('all go on from the last gate', at(1), 20000);
+    check(
+      'at the same place',
+      (await host.eval('return G.run.room+G.run.type')) === '7shop' ||
+        (await host.eval('return G.run.type')) === 'shop',
+      await host.eval('return [G.run.room, G.run.type]'),
+    );
+    check('the host has the same hero', (await host.eval('return G.player.bonusHp')) >= 11);
+    check('and so has a friend', (await guests[0].eval('return G.player.bonusHp')) >= 37);
+    check('for as many as before', (await host.eval('return net.heads')) === P.length);
+    check('a run waiting from before is untouched', await guests[0].eval('return G.save.run?.solo===1'));
+
+    // the friend's line breaks without a word, and the host falls alone
+    await guests[0].eval("g.line.leave('host')");
+    if (P.length === 2) {
+      await host.until('net.friends.size===0', 9000);
+      await host.eval(
+        "window.__mortal=1; G.player.inv=0; G.player.hp=1; G.player.barrier=0; G.player.revives=0; const m=await import('/src/game/combat.js'); m.hurtPlayer(999,null,{})",
+      );
+      check(
+        'a host left alone does not lose the run',
+        await host.until("net.comeback?.kind==='wait' || (net.live && !G.player.dead)", 12000),
+      );
+      await every('and all go on again', at(1), 25000);
+    } else {
+      check('a friend is back by themself', await guests[0].until("net.comeback?.kind==='queue'", 15000));
+      await host.eval("g.room(0,7,'shop')");
+      await every('and in at the next gate', at(2), 15000);
+    }
+    await host.eval("u.online('room')");
+    await host.click('.modal [data-a=leave]');
+    check('leaving on purpose: nobody waits', await guests[0].until('!net.on && !net.live && !net.comeback', 9000));
+    check('and the solo run is still there', await guests[0].eval('return G.save.run?.solo===1'));
+  }
   if (PARTS.includes('part')) {
     if (await host.eval('return !net.live')) {
       await Promise.all(P.map((p) => p.eval("u.close(true); if (G.mode!=='hub') g.hub()")));
@@ -512,7 +570,16 @@ try {
     }
     await host.send('Page.navigate', { url: 'about:blank' });
     const l = await Promise.all(guests.map((p) => p.until('!net.on && !net.live', 15000)));
-    check('host gone: friends are let go', l.every(Boolean), l);
+    check('host gone: friends hold their run', l.every(Boolean), l);
+    check(
+      'and look for the host',
+      await guests[0].until("net.comeback?.kind==='seek' && net.comeback.held && G.mode==='run' && G.paused"),
+    );
+    await guests[0].click('.modal [data-a=no]');
+    check(
+      'until they give up',
+      await guests[0].until("!net.comeback && !!document.querySelector('.modal .end, .modal .panel h2')", 9000),
+    );
     await wait(2000);
     await guests[0].shot('t-hostgone');
     console.log(await guests[0].eval('return G.mode+" "+net.heroes+" "+u.busy'));

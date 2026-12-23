@@ -2,6 +2,7 @@
 // build the same place from the same seed. Gifts, levels and purses are everybody's own.
 import { G } from '../../core/state.js';
 import { audio, music } from '../../core/audio.js';
+import { R } from '../../render/renderer.js';
 import { bossInfo } from '../../game/bosses.js';
 import { DIFF } from '../../game/rules.js';
 import { LENGTH } from '../../game/rush.js';
@@ -19,7 +20,7 @@ import { raise, rested, LIFE } from './rescue.js';
 const SHARED = ['realm', 'room', 'floor', 'order', 'kinds', 'themes', 'lastOmen', 'pat', 'used', 'depth', 'bossId'];
 const GRACE = 0.9; // seconds everybody has to be down before the run is lost
 const SLOW = 6; // seconds a fight waits for somebody whose computer is still building the place
-const KEPT = 'lampwright.together'; // this tab's own hero in the shared run, to come back with after a lost line
+const KEPT = 'lampwright.together'; // this tab's own hero at the last gate, to come back with; the host's run too
 
 let state = ''; // the last one told
 let doorsAt = -1;
@@ -27,6 +28,7 @@ let lost = 0;
 let arrived = new Set(); // friends who have stood in this run at least once
 let home = new Set(); // friends who left it by their own choice
 let run = null; // { id, kind, level, len }: what a friend has to know to begin it
+let cut = 0; // friends who have lost the line since the last gate
 
 on('run', () => {
   Object.assign(session, { live: true, serial: 0, waiting: false });
@@ -34,13 +36,14 @@ on('run', () => {
   home = new Set();
   doorsAt = -1;
   lost = 0;
+  cut = 0;
 });
 on('place', () => {
   state = '';
+  cut = 0;
 });
-on('gone', (f) => session.party.delete(f.id));
-on('came', (f) => {
-  if (hosting()) tell(f, 'under');
+on('gone', (f) => {
+  if (session.party.delete(f.id) && !f.bye) cut++;
 });
 
 /** nothing that is still open or lying about is lost when the place goes */
@@ -86,6 +89,7 @@ export function room(place, d, seed) {
   const r = Object.fromEntries(SHARED.map((k) => [k, G.run[k]]));
   tellAll('room', { place, d, seed, r, heads: session.heads });
   raise(LIFE.door);
+  keep({ id: run.id, run, n: session.party.size, at: record(place, d, seed) });
 }
 
 /** has everybody arrived? */
@@ -108,6 +112,7 @@ export function lead(dt) {
     const D = G.arena.doors;
     tellAll('doors', { l: r.doors.map((q) => ({ i: D.indexOf(q.d), t: { ...q.t, go: undefined } })) });
   }
+  if (r.done) drop();
   if (r.state !== state) {
     state = r.state;
     if (state === 'clear' || state === 'down') raise(LIFE.won);
@@ -119,6 +124,10 @@ export function lead(dt) {
   const up = !G.player.dead || friends.some((f) => session.party.has(f.id) && !f.dead);
   lost = up ? 0 : lost + dt;
   if (lost > GRACE && !r.done) {
+    if (cut && !session.party.size) {
+      emit('lone');
+      return;
+    }
     tellAll('over');
     finish();
   }
@@ -132,7 +141,43 @@ export function quit() {
   stop();
 }
 
+/** the run this host has kept, if a gate of it can still be walked through again */
+export const led = () => {
+  const q = kept();
+  return q?.run && waiting(q.at) ? q : null;
+};
+
+export const drop = () => {
+  if (kept()?.run) keep(null);
+};
+
+/** host: everybody back to the last gate, each with the hero they had there */
+export function again() {
+  const q = led();
+  if (!q) return;
+  session.party = new Set(session.friends.keys());
+  emit('run');
+  run = q.run;
+  tellAll('start', run);
+  G.ui.close(true);
+  G.swap = null;
+  const { place, d, seed } = restore(q.at);
+  session.waiting = true;
+  R.satT = 1;
+  transition(() => {
+    if (!session.live) return;
+    session.waiting = false;
+    seedFrom(seed);
+    ENTER[place](d);
+  });
+}
+
 const stop = () => {
+  drop();
+  halt();
+};
+
+const halt = () => {
   session.live = false;
   session.heads = 1;
   G.net.heroes = null;
@@ -142,9 +187,26 @@ const stop = () => {
 export function finish() {
   if (!session.live) return;
   stop();
+  conclude();
+}
+
+export function conclude() {
   if (G.mode !== 'run' || !G.run || G.run.done) return;
   G.ui.close(true);
   endRun();
+}
+
+/** the line is gone, the run need not be: it stands still where it is. true if there is one to go back to */
+export function hold() {
+  if (!session.live) return false;
+  halt();
+  if (G.mode !== 'run' || !G.run || G.run.done) return false;
+  G.ui.close(true);
+  if (G.swap) {
+    G.swap = null; // the way to the next place is cut off, and the screen must not stay dark
+    R.fadeT = 0;
+  }
+  return true;
 }
 
 export const smashed = (b, ang) => session.live && tellAll('smash', { x: b.x, z: b.z, a: ang });
@@ -171,13 +233,8 @@ const keep = (v) => {
   }
 };
 
-/** a run is going on and this player has just arrived */
-hear('under', { from: 'host', when: 'always' }, () => {
-  G.ui.toast('They are already below', 'You join them at the next gate.');
-});
-
 hear('start', { from: 'host', when: 'always' }, (m) => {
-  if (session.live) return;
+  if (session.live && run?.id === m.id) return;
   G.ui.close(true);
   G.swap = null;
   const mine = G.save.difficulty;

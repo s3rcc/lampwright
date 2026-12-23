@@ -17,10 +17,11 @@ import {
   deleteMe,
   board,
 } from '../../net/cloud.js';
-import { link, create, join, leave, kick, named, tidyCode, isCode, MAX, LOCAL } from '../../net/link.js';
+import { link, kick, named, tidyCode, isCode, MAX, LOCAL } from '../../net/link.js';
 import { net } from '../../net/coop/index.js';
 import google from '../../assets/logo/google.svg';
 import discord from '../../assets/logo/discord.svg';
+import { comeback, openRoom, enterRoom, goodbye } from '../../net/coop/comeback.js';
 import { ui } from '../ui.js';
 import { $, img, pic, time, markup } from '../parts.js';
 
@@ -397,7 +398,7 @@ const forms = {
     if (G.mode === 'run') return FIRST;
     const c = tidyCode(f.code);
     if (!isCode(c)) return 'A room code has six letters and numbers.';
-    await join(c, named());
+    await enterRoom(c);
     invite = '';
     enterRoomView();
     return '';
@@ -426,7 +427,7 @@ export function open(tab) {
       create: () =>
         busy(async () => {
           if (G.mode === 'run') return FIRST;
-          await create(named());
+          await openRoom();
           enterRoomView();
           return '';
         }),
@@ -439,10 +440,11 @@ export function open(tab) {
           tell(u);
         }
       },
-      leave: () => {
-        leave();
-        redraw();
-      },
+      leave: () =>
+        busy(async () => {
+          await goodbye();
+          return '';
+        }),
       kick: (k) => kick(k),
       board: (k) => {
         V.board = k;
@@ -487,7 +489,7 @@ export function open(tab) {
 }
 
 /** from the title straight into the house, where friends can see each other */
-function enterRoomView() {
+export function enterRoomView() {
   if (G.mode !== 'title') return;
   ui.close(true);
   transition(() => enterHub());
@@ -535,5 +537,5 @@ export function recover() {
 /** opened from a friend's invite link */
 export function invited(code) {
   invite = code;
-  if (!link.on && !box) open('room');
+  if (!link.on && !box && !comeback()) open('room');
 }

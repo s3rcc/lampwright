@@ -86,16 +86,19 @@ export function record(place, d, seed) {
   });
 }
 
+/** in a night with friends, also when the line to them is gone: the run waiting from before is not its business */
+const together = () => G.net.on || (G.mode === 'run' && G.runStats?.coop);
+
 /** Ash and Starshards found since the checkpoint are found again on the way back, so they do not count twice */
 export const found = (k, v) => {
   const q = G.save.run;
-  if (q && G.mode === 'run' && !G.net.on) q.got[k] += v;
+  if (q && G.mode === 'run' && !together()) q.got[k] += v;
 };
 
 export function settle() {
   const s = G.save;
   const q = s.run;
-  if (!q?.got || G.net.on) return;
+  if (!q?.got || together()) return;
   for (const k of ['ash', 'shards']) {
     s[k] = Math.max(0, s[k] - (q.got[k] || 0));
     q.got[k] = 0;
@@ -104,7 +107,7 @@ export function settle() {
 }
 
 export const forget = () => {
-  if (!G.net.on) G.save.run = null;
+  if (!together()) G.save.run = null;
 };
 
 /** a run this version can still read */
