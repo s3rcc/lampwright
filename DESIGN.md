@@ -11,7 +11,7 @@ the world, characters, names, art and music are original.
 The Sun did not set. It was *drowned*. Orrhal, the Tide King, dragged it into the Underdeep,
 and every star that dived after it went dark.
 
-You are one of **seven Lampwrights**, Maren first among them. Your lantern can still hold a spark, and the fallen
+You are one of **eight Lampwrights**, Maren first among them. Your lantern can still hold a spark, and the fallen
 stars will lend you theirs. Go down through three drowned realms, reach the King, and relight the Sun.
 When you die, your lantern gutters and you wake in the **Lamphouse**, a little warmer than before.
 
@@ -80,7 +80,7 @@ knockback. Crits and kills scale each.
 
 ---
 
-## 5. The seven Lampwrights (one hero, one weapon)
+## 5. The eight Lampwrights (one hero, one weapon)
 
 A hero and a weapon are one thing. Nobody can carry another's weapon; choosing how to fight means choosing who goes down.
 
@@ -93,6 +93,7 @@ A hero and a weapon are one thing. Nobody can carry another's weapon; choosing h
 | **Odo**, the Drowned Cantor | Chain Censers | 105 / 80 / 6.5 | *Incense*: hits fill it, full begins the Rite | Four Wide Arcs | Boomerang Censer | Hanging Censer | Drift |
 | **Tove**, the Stoker | Furnace Fists | 115 / 50 / 7.2 | *Heat*: hits build speed, then an overheat that burns | Relentless | Uppercut | Pressure Boiler | Boiler Kick |
 | **Nerys**, the Ferrykeeper | Tidepike | 110 / 55 / 6.9 | *Tide*: hits with the point, more than 2 paces away, fill it; full, the next Attack breaks as a wave | Stab, Stab, Sweep | Harpoon | Ferry Lamp | Slack Line |
+| **Morrow**, the Necromancer | Candlecrook | 90 / 70 / 6.7 | *Wake*: hits and kills fill it; full, one of the dead gets up and fights along until their candle burns down | Hook, Hook, Candle | Send Them | Fresh Grave | Up in Smoke |
 
 **Defense and dashes.** Each dash is a different answer to danger; distances differ by no more than two to one.
 
@@ -105,6 +106,7 @@ A hero and a weapon are one thing. Nobody can carry another's weapon; choosing h
 | Odo | 8% | Glide: long and slow | 5.9 | 1 | 0.8 s |
 | Tove | 10% | Kick: tiny, back at once | 3.7 | 1 | 0.28 s |
 | Nerys | 10% | There and back: the second dash hauls her to where the first began | 5.1 | 2 | 0.65 s |
+| Morrow | 4% | Smoke: gone in a cloud, and the dead hurry after | 5.4 | 1 | 0.62 s |
 
 Every hero also owns three Ω moves, a dash attack and two Novas. Maren and Sorrel are awake from the start; the others cost Ash.
 
@@ -133,8 +135,25 @@ Every hero also owns three Ω moves, a dash attack and two Novas. Maren and Sorr
 | Odo | **Sweet Smoke**: Fill the room, and let them walk through it. *Left, Right, Down* | **Drowned Bells**: Slow, deep and very heavy. *Ding, Dong* |
 | Tove | **Titan Knuckle**: Fewer blows, and the floor feels all of them. *Hook, Hook, Floor* | **Sparkplugs**: Faster than anyone can count, and it spreads. *Six and a Kick* |
 | Nerys | **Whaler's Iron**: Two hard hits, and everything on the end of a rope. *In, and Out* | **Moon Gaff**: Always turning, and cold. *Three Turns, a Ring, a Point* |
+| Morrow | **Kennel Lash**: Keep away and let the pack do the biting. *Crack, Crack, Whistle* | **Barrow Knocker**: Few, heavy knocks, and one huge servant. *Knock, KNOCK* |
 
 **Movement is part of the kit.** `MOTION` in `src/models/player.js` gives every hero a stance, idle, walk, dash, cast, Nova and death of their own.
+
+**Thralls** (`src/game/thralls`) are the dead who get up for Morrow. Nobody else has anything that walks beside them.
+
+| Kind | Aspect | At once | Candle | Blow | Told apart by |
+|---|---|---|---|---|---|
+| Walker | Candlecrook | 3 | 18 s | 15 | a sheet, and a candle on the head |
+| Hound | Kennel Lash | 4 | 12 s | 9, quickly | ribs, long and low |
+| Warden | Barrow Knocker | 1, stronger each time it is called | 26 s | 42 around it | armour, a coffin lid for a shield |
+| The Old King | the second Nova | 1 | 10 s | 72 around it, and stuns | twice as tall, crowned |
+
+- The candle is the clock: it burns down on the figure itself, a small green bar above says how much is left, and they go out with it. Calling somebody when all are up gives the lowest candle a new one.
+- They go for the foe Morrow struck last, else for the nearest, and keep within 13 paces of Morrow.
+- **Foes take no notice of them and cannot hurt them.** Morrow stays the one in danger; the dead are a weapon, not a wall.
+- Their light is lime, bone or amber, never the red-pink of foes, and they have a rim of it instead of an ink outline.
+- Their blows have the source `thrall`: stars set nothing off with them, and `thrall` in the hero's numbers makes them stronger.
+- 14 at once at most. They leave at every gate, when Morrow falls, and when another Aspect is taken up.
 
 **Balance check:** `tests/power.mjs` has the bot fight a boss with each hero. Aim: no hero takes more than twice as long as the quickest.
 
@@ -253,7 +272,7 @@ About half of eligible doors carry an **omen**, a harder chamber that pays more:
 - **Glints** fall out of foes as coins and fly to the hero. Spent with Old Wherry, the ferryman.
 - **Blaze:** quick kills in a row raise a multiplier on Glints (steps at 6, 14, 26 and 45).
 - **Wicks (levels):** each gives a choice of 3 Sparks from 18, in 4 rarities.
-- **Callings:** at Wick 3 choose one of the hero's two, 12 in all. Lessons at 6, 9 and 15 (two of your own Calling, one from a shared set), capstone at 12. Sparks that suit the Calling come up more often.
+- **Callings:** at Wick 3 choose one of the hero's two, 16 in all. Lessons at 6, 9 and 15 (two of your own Calling, one from a shared set), capstone at 12. Sparks that suit the Calling come up more often.
 - **Kindling flare:** 9% chance that an offered blessing rises one rarity.
 
 ---
@@ -354,6 +373,7 @@ Bosses gain more than others because four heroes can all strike one body, and th
 | The host leaves the room | This is said out loud, so nobody waits: the run ends for everybody; what was earned is kept. After the last boss has fallen it still counts as won. |
 | The host opens another tab | A clock in the background keeps the run going. |
 | Playing without talking | G points at the ground or at a foe. |
+| A friend leads the dead | Everybody works out their own thralls. Friends see them walk and strike; what they do to a foe travels like any blow of their hero. A version of the game that does not know them just does not show them. |
 
 What was taken from where: striking a fallen friend to raise them, and each fall costing more until a rest, from Nightreign; standing beside them, and safety after getting up, from Soul Knight.
 
@@ -380,6 +400,7 @@ What was taken from where: striking a fallen friend to raise them, and each fall
 | `coop/session.js` | Who is here, how far the shared run has come |
 | `coop/messages.js` | Which messages exist, who may send them and when they count |
 | `coop/friend.js`, `coop/foes.js` | Friends and foes on every screen |
+| `coop/thralls.js` | The dead who follow a friend |
 | `coop/journey.js` | Starting, places, winning, losing, coming back |
 | `coop/comeback.js` | What happens after a lost line, and which room this tab belongs to |
 | `coop/gates.js`, `coop/rescue.js`, `coop/ping.js` | One rule each |
@@ -402,7 +423,7 @@ Look: *stained glass at the bottom of the sea.* Near-black surroundings, two-ban
 
 - All models are **authored in code** (lathes, tapered prisms, extrusions, tubes) with gradient vertex colours — no downloads.
 - Each character is one mesh with rigid bone weights (max 24 bones), posed by blended procedural animation.
-- Readability: player warm gold; enemy attacks red-pink; each star owns one hue.
+- Readability: player warm gold; enemy attacks red-pink; each star owns one hue. Bars over foes are red, bars of allies (friends' life, the time a thrall has left) are green.
 
 | Realm | Ground | Accent | Music |
 |---|---|---|---|

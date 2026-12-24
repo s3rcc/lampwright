@@ -9,7 +9,7 @@ Every model is written in code. No downloaded meshes, no generators, no texture 
 
 ## Shape first
 
-- The outline tells who it is. Foes, heroes and weapons are told apart as black shapes. A hero has one sign of their own: a scarf, a hood, a headstone, antlers, a bell, a boiler, a sou'wester.
+- The outline tells who it is. Foes, heroes and weapons are told apart as black shapes. A hero has one sign of their own: a scarf, a hood, a headstone, antlers, a bell, a boiler, a sou'wester, a crown of candles.
 - What a foe does to you can be read from its silhouette and colour before it attacks.
 - Put detail into the outline. Leave out faces nobody can see: the camera looks down from +x+z and is far away.
 - Light comes from the material in `src/render/materials.js` in two bands, with an ink outline. Do not add a material for one model.
@@ -20,7 +20,8 @@ Every model is written in code. No downloaded meshes, no generators, no texture 
 | What | Model | Notes |
 |---|---|---|
 | Heroes | `src/models/heroes.js`, `src/models/player.js` | one skeleton, other proportions |
-| Weapons | `src/models/weapons.js` | seven, three forms each. Hangs from the wrist, points along +z |
+| Weapons | `src/models/weapons.js` | eight, three forms each. Hangs from the wrist, points along +z |
+| Thralls | `src/models/thralls.js` | the dead who follow the Necromancer: an entry in `THRALLS`, poses in `poseThrall`. They have a rim of light, foes an ink outline |
 | Foes | `src/models/foes.js`, `src/models/foes2.js` | an entry in `FOES`; its poses are `pose` in `src/game/foes` |
 | Bosses | `src/models/bosses/` | sculpted with `model()` from `src/render/sculpt.js` |
 | People | `src/models/folk.js`, `src/models/folk2.js` | |

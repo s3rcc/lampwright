@@ -2123,6 +2123,309 @@
           }
         }
       }
+    },
+    "morrow": {
+      "name": "Morrow",
+      "title": "The Necromancer",
+      "weapon": "Candlecrook",
+      "role": "Summoner",
+      "line": "I do not raise them. I light a candle, and they come and see who it is for.",
+      "blurb": "Wakes the dead and shows them where to go. Strike a foe, and they strike it with you.",
+      "trait": {
+        "name": "Wake",
+        "d": "Your hits add 1 Wake, kills add 2. At 12 one of the dead gets up and fights beside you until their candle burns down. They go for the foe you struck last.",
+        "up": "GET UP"
+      },
+      "sk": {
+        "attack": {
+          "0": "Hook, Hook, Candle",
+          "1": "Two sweeps of the crook, then a flame that finds its own way."
+        },
+        "special": {
+          "0": "Send Them",
+          "1": "The dead leap to where you aim. A flame of your own goes with them."
+        },
+        "cast": {
+          "0": "Fresh Grave",
+          "1": "A grave that holds foes at its edge. One of the dead climbs out of it."
+        },
+        "dash": {
+          "0": "Up in Smoke",
+          "1": "You leave smoke behind, and the dead hurry after you."
+        },
+        "omA": {
+          "0": "Harvest",
+          "3": "One great reap, nearly all the way round. Each foe it strikes adds Wake."
+        },
+        "omS": {
+          "0": "Last Errand",
+          "3": "Every candle goes out at once, each with a blast. One more goes off where you aim."
+        },
+        "omC": {
+          "0": "All Souls",
+          "3": "A wider grave, and three climb out."
+        }
+      },
+      "aspects": {
+        "base": {
+          "name": "Candlecrook",
+          "d": "Up to three Walkers. Their candles burn 15% longer."
+        },
+        "hunt": {
+          "name": "Kennel Lash",
+          "d": "A long lash, and up to four quick Hounds. Wake is full at 8. Move speed +5%."
+        },
+        "barrow": {
+          "name": "Barrow Knocker",
+          "d": "Slow and heavy, with one huge Warden who grows each time you wake him. +20 max life. Move speed -5%."
+        }
+      },
+      "techs": {
+        "tallow": {
+          "name": "Good Tallow",
+          "d": "Candles burn 50% longer."
+        },
+        "room": {
+          "name": "Room for One More",
+          "d": "One more of the dead can walk with you."
+        },
+        "words": {
+          "name": "Last Words",
+          "d": "When a candle goes out, it bursts for 45 damage."
+        },
+        "stern": {
+          "name": "Stern Voice",
+          "d": "Send Them stuns whoever the dead land on for 0.8 s."
+        },
+        "deep": {
+          "name": "Dug Too Deep",
+          "d": "One more climbs out of every grave you open."
+        },
+        "scythe": {
+          "name": "Second Mowing",
+          "d": "Harvest reaps twice, for 52 damage each."
+        },
+        "again": {
+          "name": "Not Yet",
+          "d": "After Last Errand the dead get up again with half a candle."
+        },
+        "quick": {
+          "name": "Loose Sleeves",
+          "d": "Attack and charge speed +22%."
+        }
+      },
+      "mastery": {
+        "0": {
+          "name": "The Crook",
+          "nodes": {
+            "a1": {
+              "name": "Iron Hook",
+              "d": "Attack deals +10% damage."
+            },
+            "a2": {
+              "name": "Longer Staff",
+              "d": "Reach +10%."
+            },
+            "a3": {
+              "name": "Clear Orders",
+              "d": "Special deals +40% damage."
+            }
+          }
+        },
+        "1": {
+          "name": "The Flock",
+          "nodes": {
+            "b1": {
+              "name": "Thicker Candles",
+              "d": "Candles burn 20% longer."
+            },
+            "b2": {
+              "name": "Well Remembered",
+              "d": "The dead deal +20% damage."
+            },
+            "b3": {
+              "name": "Nobody Sleeps",
+              "d": "Begin every chamber with full Wake."
+            }
+          }
+        },
+        "2": {
+          "name": "The Grave",
+          "nodes": {
+            "c1": {
+              "name": "Sharp Spade",
+              "d": "Cast deals +15% damage and reaches 10% further."
+            },
+            "c2": {
+              "name": "Quick to Dawn",
+              "d": "Nova charges 15% faster."
+            },
+            "c3": {
+              "name": "Learn The Old King",
+              "d": "A second Nova to choose from."
+            }
+          }
+        },
+        "3": {
+          "name": "The Shroud",
+          "nodes": {
+            "d1": {
+              "name": "Waxed Linen",
+              "d": "+4% Defense."
+            },
+            "d2": {
+              "name": "Warm Supper",
+              "d": "+15 max life."
+            },
+            "d3": {
+              "name": "Somebody Else Pays",
+              "d": "When hurt, a candle goes out and restores 8 life. Every 8 s."
+            }
+          }
+        }
+      },
+      "novas": {
+        "vigil": {
+          "name": "The Long Vigil",
+          "chips": {
+            "0": {
+              "2": "dead"
+            },
+            "1": {
+              "2": "Quick at first"
+            }
+          },
+          "d": "60 damage around you, and five more of the dead get up for 9 seconds, on top of those you have."
+        },
+        "king": {
+          "name": "The Old King",
+          "chips": {
+            "0": {
+              "2": "with every stroke"
+            },
+            "1": {
+              "2": "Then he goes back"
+            }
+          },
+          "d": "The ground bursts for 110 damage where you aim, and a king climbs out. For 10 seconds he strikes everything within 3 paces of his sword, and stuns it."
+        }
+      },
+      "callings": {
+        "shepherd": {
+          "name": "The Shepherd",
+          "line": "Nobody walks behind. Nobody walks alone.",
+          "steps": {
+            "sh0": {
+              "name": "Shepherd's Oath",
+              "d": "<b>One</b> more of the dead can walk with you, and candles burn <b>25%</b> longer."
+            },
+            "sh1": {
+              "name": "Known by Name",
+              "d": "The dead deal <b>+30%</b> damage."
+            },
+            "sh2": {
+              "name": "Close Behind",
+              "d": "The dead move and strike <b>20%</b> faster."
+            },
+            "sh3": {
+              "name": "Counted Every Night",
+              "d": "<b>+15</b> max life. <b>+5%</b> Defense. Each candle that goes out restores <b>1.5</b> life."
+            },
+            "shc": {
+              "name": "The Whole Parish",
+              "d": "Every blow of the dead also strikes everybody within 2 paces of it for <b>14</b>."
+            }
+          }
+        },
+        "mourner": {
+          "name": "The Mourner",
+          "line": "It is kinder to say goodbye. Louder, too.",
+          "steps": {
+            "mo0": {
+              "name": "Mourner's Oath",
+              "d": "When a candle goes out, it bursts for <b>50</b> damage."
+            },
+            "mo1": {
+              "name": "Wet Handkerchief",
+              "d": "Each candle that goes out restores <b>4</b> Lumen."
+            },
+            "mo2": {
+              "name": "Short Service",
+              "d": "Wake is full <b>3</b> sooner, and candles burn <b>25%</b> shorter."
+            },
+            "mo3": {
+              "name": "Sharp Grief",
+              "d": "Critical chance <b>+7%</b>. Critical hits deal <b>+30%</b> more."
+            },
+            "moc": {
+              "name": "Everybody Comes",
+              "d": "Whoever you kill gets up for you for a few seconds, on top of those you have. Four at most."
+            }
+          }
+        }
+      },
+      "dash": {
+        "style": "Through smoke"
+      },
+      "strike": "The crook goes round their ankles and pulls them in.",
+      "forms": {
+        "hunt": {
+          "attack": {
+            "0": "Crack, Crack, Whistle",
+            "1": "A long lash that bites at its end. The whistle makes the hounds run faster."
+          },
+          "special": {
+            "0": "Fetch",
+            "1": "The hounds leap to where you aim and drag back what they catch."
+          },
+          "omA": {
+            "0": "Full Cry",
+            "3": "Five hounds run the length of the room side by side."
+          },
+          "omS": {
+            "0": "At the Throat",
+            "3": "Every hound leaps on one foe. If there are fewer than three, two more come."
+          },
+          "strike": "The lash goes once around you, close to the floor.",
+          "techs": {
+            "scythe": "Full Cry sends seven hounds.",
+            "again": "After At the Throat the hounds stay quick for 4 s.",
+            "stern": "Fetch stuns whoever the hounds land on for 0.8 s.",
+            "deep": "One more climbs out of every grave you open."
+          }
+        },
+        "barrow": {
+          "attack": {
+            "0": "Knock, KNOCK",
+            "1": "Strike the ground twice. The second one is meant."
+          },
+          "special": {
+            "0": "Shoulder First",
+            "1": "The Warden throws himself at the place you aim at. Hands come up there and hold on."
+          },
+          "omA": {
+            "0": "Row by Row",
+            "3": "Five graves burst open, one behind the other."
+          },
+          "omS": {
+            "0": "Down and Up Again",
+            "3": "The Warden sinks into the ground, and comes up under the place you aim at. It feeds him."
+          },
+          "strike": "The head of the staff, low and very hard.",
+          "techs": {
+            "room": "The Warden gets up one size larger.",
+            "scythe": "Row by Row opens two rows.",
+            "again": "After Down and Up Again a Walker climbs out behind him.",
+            "stern": "Shoulder First stuns for 1.3 s."
+          }
+        }
+      }
+    },
+    "thralls": {
+      "walker": "Walker",
+      "hound": "Hound",
+      "warden": "Warden",
+      "king": "The Old King"
     }
   }
 }

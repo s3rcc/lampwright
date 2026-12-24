@@ -86,6 +86,18 @@ The other way round it is `hurtHero(hero, …)`. Always say which hero: in co-op
 
 That is a generator: each `yield` waits for the next frame. Whoever the foe is dealing with is `e.target`, never `G.player`.
 
+## A thrall's frame
+
+The dead who follow the Necromancer are neither foes nor heroes. `updateThralls()` in `thralls/thralls.js` runs right after the hero and before the foes. Each is in one phase (`rise`, `go`, `wind`, `leap`, `fall`), and `PHASE` says what it does in it.
+
+| File in `src/game/thralls` | What |
+|---|---|
+| `registry.js` | what makes one kind different: life of the candle, blow, pace |
+| `rules.js` | whom they go for, where they stand, how strong they are: only sums |
+| `thralls.js` | getting up, a frame of their lives, going out; what a hero can ask of them |
+
+They strike with `damageEnemy()` and the source `thrall`. A hero hears of them through the trait: `bite(p, x, z)` and `out(p, thrall)`. In co-op every machine moves its own; `net/coop/thralls.js` shows them to friends.
+
 ## The interface
 
 `src/ui/ui.js` only puts `G.ui` together, from groups of methods:
@@ -110,6 +122,8 @@ The rules open a window through `G.ui` and hand over what happens next as a func
 **…a crown for elite foes.** One entry in `src/game/foes/affixes.js` with a colour, a text, and any of `onSpawn`, `onHitPlayer`, `afterHitPlayer`, `onDeath`.
 
 **…a foe.** `D('name', { … })` at the end of `src/game/foes/ordinary.js` or `tricksters.js`, with `realm`, `rank`, `from` and `cost` for the planner in `rules.js`, and `ai` and `pose`. Its model is an entry in `src/models/foes.js`. `FoeDef` in `types.js` lists the fields. `tests/unit/content.test.js` tells you what is missing.
+
+**…a thrall.** One entry at the *end* of `THRALL` in `src/game/thralls/registry.js` (co-op sends the kind by number), a model of the same name in `src/models/thralls.js` with a bone called `candle`, its poses in `poseThrall()`, and a name under `heroes.thralls` in `src/lang/en/heroes.json`. Call it with `raiseThrall()`.
 
 **…a new kind of attack.** A generator in `src/game/foes/attacks.js` that warns before it hits. Ask `eachHero((hero) => …)` whom it touches.
 

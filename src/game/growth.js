@@ -219,6 +219,8 @@ const KIND = {
   magpie: 'reaver',
   whaler: 'reaver',
   tidewife: 'star',
+  shepherd: 'keeper',
+  mourner: 'reaver',
 };
 
 export const suits = (id, path) => !!SPARK[id].path && SPARK[id].path === KIND[path];

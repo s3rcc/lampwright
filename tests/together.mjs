@@ -128,7 +128,7 @@ async function tab(n) {
 // a blow has to land while the game is being worked out, as real ones do
 const blow = (n) =>
   `g.later(0, () => { for (const e of G.enemies.filter((e) => !e.dead && !e.ghost && e.net)) g.hit(e, ${n}, { src: 'attack' }); });`;
-const HEROES = ['maren', 'tove', 'ilse', 'bram'];
+const HEROES = ['morrow', 'tove', 'ilse', 'bram'];
 const state = `({ mode: G.mode, s: net.serial, here: net.here, live: net.live, st: G.run?.state, type: G.run?.type,
   foes: G.enemies.filter(e=>!e.dead).map(e=>e.uid+e.id).sort(), hp: G.enemies.filter(e=>!e.dead).reduce((a,e)=>a+e.hp,0),
   obs: G.arena.obs.length + ':' + G.arena.obs.slice(0,6).map(o=>o.x.toFixed(1)).join(), doors: G.run?.doors?.length,
@@ -234,6 +234,16 @@ try {
         s.every((q) => q.foes.join() === s[0].foes.join()),
         s.map((q) => q.foes),
       );
+      // the dead of one are seen by all, and are as many
+      await host.eval(
+        "const p=G.player; const {raiseThrall}=await import('/src/game/thralls/thralls.js'); for (let i=0;i<3;i++) raiseThrall(p,'walker',{x:p.x+i-1,z:p.z+1})",
+      );
+      await wait(900);
+      const up = await host.eval('return G.thralls.length');
+      const shown = await Promise.all(
+        guests.map((p) => p.eval("return (await import('/src/net/coop/thralls.js')).shownThralls()")),
+      );
+      check('thralls of a friend are shown', up > 0 && shown.every((n) => n === up), [up, shown]);
       // stand by a foe and swing
       await Promise.all(
         P.map((p) =>

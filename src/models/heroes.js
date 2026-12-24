@@ -1,6 +1,7 @@
-// Seven Lampwrights: how each is built and how each moves. A body is one mesh on up to 24 bones; a motion is
+// Eight Lampwrights: how each is built and how each moves. A body is one mesh on up to 24 bones; a motion is
 // a set of poses.
-// Tell them apart from the outline alone: a scarf, a hood, a headstone, antlers, a bell, a boiler, a sou'wester.
+// Tell them apart from the outline alone: a scarf, a hood, a headstone, antlers, a bell, a boiler, a sou'wester,
+// a crown of candles.
 import { Geo } from '../render/geo.js';
 import { TAU } from '../core/utils.js';
 import { arm } from './weapons.js';
@@ -1203,6 +1204,177 @@ export const BODY = {
       lantern(g, I, 0xffc050, 0x4a9a8c, 1.05);
     },
   },
+  // ------------------------------------------ a crown of lit candles, a winding sheet for a mantle, a robe to the floor
+  morrow: {
+    bones: bones({ w: 0.94, l: 1.06, a: 1.04, t: 1.04, h: 0.9, lamp: [0.24, -0.02, 0.06] }),
+
+    geo(g, I) {
+      const ROBE = 0x4a3f62;
+      const ROBE2 = 0x1c1830;
+      const SHEET = 0xc2bba8;
+      const SHEET2 = 0x6a6460;
+      const WAX = 0xf2e6c4;
+      const WAX2 = 0xb09a6c;
+      const PALE = 0xe2cdbb;
+      const HAIR = 0x2c2838;
+      const HAIR2 = 0x16141f;
+      const WAKE = 0xc6f25a;
+      const flame = (x, y, z, k = 1) => g.oct(0.034 * k, { c: WAKE, glow: 2.4, p: [x, y, z], s: [0.75, 1.9, 0.75] });
+      g.b(I.hips);
+      g.cyl(0.15, 0.2, 0.22, { c: ROBE, c2: ROBE2, p: [0, 0, 0] });
+      g.tor(0.18, 0.026, { c: 0x9a8a5a, p: [0, 0.08, 0], r: [1.57, 0, 0] }, TAU, 11);
+      for (const [x, z] of [
+        [-0.12, 0.14],
+        [-0.17, 0.05],
+      ]) {
+        g.cap(0.024, 0.11, { c: WAX, c2: WAX2, p: [x, -0.02, z] }, 5); // spare candles
+      }
+      // the robe: four long panels that open when they walk
+      g.b(I.skF);
+      g.ext(
+        [
+          [-0.17, 0.05],
+          [0.17, 0.05],
+          [0.25, -0.74],
+          [0.09, -0.7],
+          [0, -0.4],
+          [-0.09, -0.7],
+          [-0.25, -0.74],
+        ],
+        0.045,
+        { c: ROBE, c2: ROBE2, p: [0, 0, 0.08], r: [-0.1, 0, 0] },
+      );
+      g.b(I.skB);
+      g.ext(
+        [
+          [-0.19, 0.05],
+          [0.19, 0.05],
+          [0.33, -0.8],
+          [0.16, -0.74],
+          [0.02, -0.86],
+          [-0.14, -0.74],
+          [-0.33, -0.8],
+        ],
+        0.045,
+        { c: ROBE, c2: ROBE2, p: [0, 0, -0.08], r: [0.14, 0, 0] },
+      );
+      for (const [L, s] of [
+        [I.legL, 1],
+        [I.legR, -1],
+      ]) {
+        g.b(L);
+        g.box(0.13, 0.62, 0.27, { c: ROBE, c2: ROBE2, p: [s * 0.07, -0.26, 0], r: [0, 0, s * 0.1], t: [0.7, 0.75] });
+      }
+      g.b(I.torso);
+      g.lathe(
+        [
+          [0.15, 0],
+          [0.135, 0.15],
+          [0.18, 0.36],
+          [0.18, 0.47],
+          [0.08, 0.6],
+        ],
+        { c: ROBE, c2: ROBE2, s: [1, 1, 0.76] },
+        11,
+      );
+      // the sheet, thrown over both shoulders: flat on top, and in rags at the hem
+      g.lathe(
+        [
+          [0.3, 0.4],
+          [0.27, 0.49],
+          [0.15, 0.565],
+          [0.085, 0.61],
+        ],
+        { c: SHEET, c2: SHEET2, s: [1.08, 1, 0.74] },
+        9,
+      );
+      for (let i = 0; i < 9; i++) {
+        const a = ((i + 0.5) / 9) * TAU;
+        const drop = [0.2, 0.12, 0.17, 0.1, 0.24, 0.13, 0.2, 0.11, 0.18][i];
+        g.ext(
+          [
+            [-0.1, 0],
+            [0.1, 0],
+            [0.06, -drop * 0.6],
+            [0.01, -drop],
+            [-0.07, -drop * 0.5],
+          ],
+          0.025,
+          { c: 0xa8a090, c2: 0x5c5650, p: [Math.sin(a) * 0.31, 0.42, Math.cos(a) * 0.215], r: [-0.12, a, 0] },
+        );
+      }
+      g.sph(0.05, { c: SHEET, p: [0, 0.44, 0.215], s: [1.2, 1, 0.8] }, 7);
+      for (const s of [-1, 1]) {
+        g.ext(
+          [
+            [-0.03, 0],
+            [0.03, 0],
+            [0.055, -0.3],
+            [-0.02, -0.25],
+          ],
+          0.025,
+          { c: SHEET, c2: SHEET2, p: [s * 0.035, 0.43, 0.22], r: [-0.04, 0, s * 0.16] },
+        );
+        // a candle on each shoulder, and what has run down from it
+        g.cyl(0.036, 0.042, 0.13, { c: WAX, c2: WAX2, p: [s * 0.225, 0.54, 0] }, 6);
+        g.sph(0.06, { c: WAX, c2: WAX2, p: [s * 0.23, 0.46, 0.02], s: [1.1, 0.6, 1.1] }, 6);
+        flame(s * 0.225, 0.66, 0);
+      }
+      g.b(I.head);
+      g.sph(0.155, { c: PALE, p: [0, 0.14, 0.015], s: [0.92, 1.12, 0.96] }, 12);
+      g.cone(0.024, 0.06, { c: PALE, p: [0, 0.12, 0.175], r: [1.57, 0, 0] }, 4);
+      eyes(g, WAKE, { x: 0.058, y: 0.155, z: 0.158, w: 0.045, h: 0.028, glow: 1.8, brow: HAIR });
+      g.sph(0.18, { c: HAIR, c2: HAIR2, p: [0, 0.19, -0.035], s: [1.02, 1, 1] }, 12);
+      for (const s of [-1, 1]) {
+        g.cone(0.06, 0.52, { c: HAIR, c2: HAIR2, p: [s * 0.145, -0.02, 0.05], r: [Math.PI, 0, s * 0.04] }, 5);
+      }
+      // the crown. A dish of wax, and as many flames as will stand in it
+      g.cyl(0.215, 0.18, 0.05, { c: 0x9a8a5a, c2: 0x4a3c24, p: [0, 0.285, 0] }, 11);
+      g.cyl(0.17, 0.2, 0.05, { c: WAX, c2: WAX2, p: [0, 0.32, 0] }, 9);
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * TAU;
+        const h = [0.24, 0.13, 0.19, 0.28, 0.27, 0.12, 0.2][i];
+        const [x, z] = [Math.sin(a) * 0.165, Math.cos(a) * 0.165];
+        g.cyl(0.03, 0.037, h, { c: WAX, c2: WAX2, p: [x, 0.31 + h / 2, z] }, 5);
+        flame(x, 0.355 + h, z);
+        if (i % 2 === 0) g.cap(0.014, 0.09, { c: WAX, p: [x * 1.24, 0.25, z * 1.24] }, 4); // it has run over
+      }
+      g.b(I.hair);
+      g.ext(
+        [
+          [-0.13, 0.06],
+          [0.13, 0.06],
+          [0.1, -0.44],
+          [0.03, -0.6],
+          [-0.08, -0.46],
+        ],
+        0.07,
+        { c: HAIR, c2: HAIR2, p: [0, -0.02, -0.01], r: [0.12, 0, 0] },
+      );
+      limbs(g, I, {
+        a: 1.04,
+        l: 1.06,
+        r: 0.9,
+        q: 0.92,
+        sleeve: ROBE,
+        cuff: ROBE,
+        cuff2: ROBE2,
+        hand: PALE,
+        thigh: 0x2a2438,
+        boot: 0x4a3830,
+        boot2: 0x241a18,
+        ring: 0,
+        foot: 0x2a1e1a,
+      });
+      for (const F of [I.foreL, I.foreR]) {
+        g.b(F);
+        g.cone(0.125, 0.26, { c: ROBE, c2: ROBE2, p: [0, -0.15, -0.015], s: [0.85, 1, 1.15] }, 7); // wide sleeves
+        g.tor(0.052, 0.016, { c: SHEET, p: [0, -0.285, 0], r: [1.57, 0, 0] }, TAU, 7);
+      }
+      tail(g, I, [0.13, 0.12, 0.1, 0.08], SHEET, SHEET2, 0.36, 0.46);
+      lantern(g, I, WAKE, 0x9a8a5a, 0.95);
+    },
+  },
 };
 
 export function heroDef(id, aspect, bare) {
@@ -1228,4 +1400,5 @@ const ARM = {
   odo: 'censers',
   tove: 'fists',
   nerys: 'pike',
+  morrow: 'crook',
 };

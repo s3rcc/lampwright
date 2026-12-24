@@ -152,7 +152,7 @@
 .mate u {
   display: block;
   height: 100%;
-  background: #e8485a;
+  background: var(--ally);
   transform-origin: 0 0;
 }
 

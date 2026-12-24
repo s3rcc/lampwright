@@ -62,7 +62,7 @@ export default async (p) =>
       if (pl.leap || pl.veil || pl.spin || pl.guard) errs.add('left over ' + [pl.leap, pl.veil, pl.spin, pl.guard]);
       return [Math.round((h0 - F.reduce((a, e) => a + Math.max(0, e.hp), 0)) * m), [...errs]];
     };
-    for (const id of ${JSON.stringify((process.env.HEROES || 'maren,sorrel,bram,ilse,odo,tove,nerys').split(','))}) {
+    for (const id of ${JSON.stringify((process.env.HEROES || 'maren,sorrel,bram,ilse,odo,tove,nerys,morrow').split(','))}) {
       const h = g.HEROES[id], m = g.mine(id);
       m.learned = []; m.nova = null; m.aspects = h.aspects.map((a) => a.id);
       for (const a of h.aspects) {

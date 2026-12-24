@@ -6,6 +6,7 @@
 // foes.js      foes on both sides          journey.js   starting, places, winning, losing
 // gates.js     choosing a door together    rescue.js    falling and being raised
 // ping.js      pointing at something       comeback.js  after a lost line
+// thralls.js   the dead who follow a friend
 //
 // This file answers what the game asks (SOLO in src/game/party.js) and keeps the beat.
 import { G } from '../../core/state.js';
@@ -22,10 +23,12 @@ import * as rescue from './rescue.js';
 import * as journey from './journey.js';
 import * as pings from './ping.js';
 import * as comeback from './comeback.js';
+import { packThralls, readThralls, showThralls, forgetThralls } from './thralls.js';
 
 const BEAT = 0.06; // seconds between messages about where everybody is
 const HERO = 1; // kinds of quick message
 const FOES = 2;
+const THRALLS = 3; // a version that does not know them simply does not show them
 
 let since = 0;
 let due = false;
@@ -118,7 +121,10 @@ export const net = {
   /** always, even while a menu is open */
   frame(raw) {
     if (!link.on) return;
-    for (const f of session.friends.values()) f.show(raw, BEAT);
+    for (const f of session.friends.values()) {
+      f.show(raw, BEAT);
+      showThralls(f, raw);
+    }
     comeback.tick(raw);
     if (session.live && G.mode === 'run' && !session.waiting) {
       if (hosting()) {
@@ -142,6 +148,7 @@ export const net = {
 function tell() {
   beats = (beats + 1) % 30000;
   fast(encode([HERO, ...packHero(beats)]));
+  if (here() >= 0) for (const m of packThralls(beats)) fast(encode([THRALLS, ...m]));
   if (hosting() && here() > 0) {
     for (const m of foes.packFoes(beats)) fast(encode([FOES, ...m]));
     foes.sendPushes();
@@ -160,6 +167,7 @@ link.onFast = (p, bytes) => {
   const kind = m.shift();
   if (kind === HERO) readHero(f, m, (uid) => (uid === 0 ? f : foes.foeBy(uid)));
   else if (kind === FOES && p.id === link.host) foes.readFoes(m);
+  else if (kind === THRALLS) readThralls(f, m);
 };
 
 const CHAT = 160; // letters in one line
@@ -200,6 +208,7 @@ link.onLeave = (p, reason) => {
 link.onEnd = (reason) => {
   for (const f of session.friends.values()) f.free();
   session.friends.clear();
+  forgetThralls();
   tape.on = false;
   rewind();
   const back = comeback.ended(reason);

@@ -6,7 +6,7 @@
 import { angDiff, angOf, clamp } from '../../core/utils.js';
 
 /** second effects */
-export const PROC = new Set(['dot', 'arc', 'surge', 'hex', 'zone', 'thorns', 'burst']);
+export const PROC = new Set(['dot', 'arc', 'surge', 'hex', 'zone', 'thorns', 'burst', 'thrall']);
 
 /** a value that only counts under a condition */
 const when = (is, value) => (is ? value : 0);

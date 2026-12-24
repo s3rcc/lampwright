@@ -338,7 +338,7 @@
       "armoury": {
         "0": "Heroes",
         "2": "Who goes down tonight?",
-        "3": "Seven Lampwrights, one weapon each. No two fight alike."
+        "3": "Eight Lampwrights, one weapon each. No two fight alike."
       },
       "cards": {
         "0": "Orrery",
@@ -735,6 +735,15 @@
       },
       "f_cold": {
         "1": "The wave chills"
+      },
+      "f_wax": {
+        "1": "Candle time"
+      },
+      "f_brisk": {
+        "1": "Haste of the dead"
+      },
+      "thrall": {
+        "1": "Damage of the dead"
       },
       "critDmg": {
         "1": "Crit damage"

@@ -85,6 +85,9 @@ const COUNTRY = {
   pike_base: 'tide',
   pike_whaler: 'frost',
   pike_moon: 'night',
+  crook_base: 'night',
+  crook_hunt: 'moth',
+  crook_barrow: 'ember',
 };
 
 /** the Lampwright's own card. Every weapon has one: its stance, its country, its name */

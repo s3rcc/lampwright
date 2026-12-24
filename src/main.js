@@ -46,6 +46,7 @@ import { tickSwap, transition } from './game/scene.js';
 import { updateWorld } from './game/world.js';
 import { DEF } from './game/foes/registry.js';
 import { spawnFoe } from './game/foes/spawn.js';
+import { updateThralls } from './game/thralls/thralls.js';
 import { updateFoes } from './game/foes/update.js';
 import { gainBoon, BOONS } from './game/boons.js';
 import { afflict, cure } from './game/afflict.js';
@@ -79,7 +80,7 @@ let held = false;
 let frames = 0;
 let still = false;
 
-/** Order: clock, input, cutscene, player, foes, shots, hazards, world, camera, effects, draw, HUD. */
+/** Order: clock, input, cutscene, player, thralls, foes, shots, hazards, world, camera, effects, draw, HUD. */
 function sim(raw) {
   G.real += raw;
   let dt = raw;
@@ -105,6 +106,7 @@ function sim(raw) {
     tickCutscene(dt);
     net.roll();
     G.player.update(dt);
+    updateThralls(dt);
     updateFoes(dt);
     updateProj(dt);
     updateHaz(dt);

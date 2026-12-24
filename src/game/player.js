@@ -28,6 +28,7 @@ export const S0 = () => ({
   cast: 0,
   dash: 0,
   nova: 0,
+  thrall: 0,
   omega: 0,
   omCost: 0,
   crit: 0.03,
@@ -171,6 +172,7 @@ export class Player {
     this.veil = 0; // how far a move has made them fade
     this.twirl = 0;
     this.riteZ = this.wreckZ = this.line = this.hauled = null;
+    this.marked = null; // the foe their thralls go for first
     resetAff(this);
   }
 

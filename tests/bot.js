@@ -198,7 +198,7 @@ export async function play({
           tgt = e;
         }
       }
-      const want = hero === 'ilse' ? 6 : hero === 'nerys' ? 3.3 : 1.9;
+      const want = hero === 'ilse' ? 6 : hero === 'nerys' ? 3.3 : hero === 'morrow' ? 2.4 : 1.9;
       const see = G.arena.sees(p.x, p.z, tgt.x, tgt.z, p.gy);
       const s = b > want + (tgt.r || 0) || !see ? 1 : b < want * 0.5 ? -1 : 0;
       gx = ((tgt.x - p.x) / b) * s;

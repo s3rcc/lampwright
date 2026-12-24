@@ -33,6 +33,7 @@
  * @property {string[]} steps
  * @property {string|null} path the Calling they chose
  * @property {Record<string, {t: number, d: number}>} aff afflictions: time left, and how long in all
+ * @property {Foe|null} marked the foe their thralls go for first
  * @property {number} tr the gauge of their own trick, up to trMax
  * @property {number} trMax
  * @property {Function[]} onHit called for every blow that lands: (foe, damage, src, options, backstab, crit)
@@ -125,6 +126,33 @@
  * @property {boolean} tok holds one of the few permits to attack, so that not all strike at once; see token()
  * @property {object} rig the model
  * @property {boolean} [net] lives in a friend's game: show it, decide nothing about it
+ */
+
+/**
+ * One of the dead who walk with the Necromancer, made by raiseThrall(). Not a foe's minion: it belongs to a hero.
+ * @typedef {object} Thrall
+ * @property {number} uid
+ * @property {string} kind in THRALL
+ * @property {object} def its entry there
+ * @property {Hero} owner
+ * @property {number} x
+ * @property {number} z
+ * @property {number} yaw
+ * @property {number} r
+ * @property {string} phase what it is doing: rise, go, wind, leap or fall
+ * @property {number} phaseAge seconds it has been doing it, in its own time
+ * @property {number} wax countdown: how long its candle still burns
+ * @property {number} fullWax how long it burnt when it was new
+ * @property {number} restTime countdown until it may strike again
+ * @property {number} swiftTime countdown: it hurries
+ * @property {number} tiredTime countdown until it can be sent again
+ * @property {number} strikeTime countdown: its arm is still out from the last blow
+ * @property {number} fed how often it has grown
+ * @property {boolean} extra on top of the usual number
+ * @property {boolean} guest the same, called by a death
+ * @property {Foe|null} quarry whom it is after
+ * @property {object|null} leap from where to where, and what happens there
+ * @property {object} rig the model
  */
 
 /**

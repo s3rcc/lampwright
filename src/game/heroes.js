@@ -1,4 +1,4 @@
-// The seven Lampwrights. One hero, one weapon: each has its own numbers, trait, moves, Novas, Aspects,
+// The eight Lampwrights. One hero, one weapon: each has its own numbers, trait, moves, Novas, Aspects,
 // Techniques, Callings and Mastery.
 // heroes/<id>.js holds everything about one of them; this file knows which are awake, what they have learned,
 // and how to read an old save.
@@ -10,6 +10,7 @@ import ilse from './heroes/ilse.js';
 import odo from './heroes/odo.js';
 import tove from './heroes/tove.js';
 import nerys from './heroes/nerys.js';
+import morrow from './heroes/morrow.js';
 import marenForms from './heroes/forms/maren.js';
 import sorrelForms from './heroes/forms/sorrel.js';
 import bramForms from './heroes/forms/bram.js';
@@ -17,9 +18,10 @@ import ilseForms from './heroes/forms/ilse.js';
 import odoForms from './heroes/forms/odo.js';
 import toveForms from './heroes/forms/tove.js';
 import nerysForms from './heroes/forms/nerys.js';
+import morrowForms from './heroes/forms/morrow.js';
 import { tr, has } from '../lang/index.js';
 
-export const HEROES = { maren, sorrel, bram, ilse, odo, tove, nerys };
+export const HEROES = { maren, sorrel, bram, ilse, odo, tove, nerys, morrow };
 /** how each Aspect fights: heroes/forms/<id>.js. The first Aspect fights as the hero file says */
 const FORMS = {
   maren: marenForms,
@@ -29,6 +31,7 @@ const FORMS = {
   odo: odoForms,
   tove: toveForms,
   nerys: nerysForms,
+  morrow: morrowForms,
 };
 /** every calling and every step of one, by id */
 export const CALLINGS = {};

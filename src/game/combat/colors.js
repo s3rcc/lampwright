@@ -16,9 +16,13 @@ export const C = {
   dawn: rgb(0xffa6c8),
   gold: rgb(0xffc65a),
   heal: rgb(0x6affa0),
+  ally: rgb(0x5fdc6e), // the bar of whoever is on your side; --ally in ui/style.css is the same
   dark: rgb(0x1a1020),
   grey: rgb(0x9aa0b0),
   armor: rgb(0xffd060),
+  wake: rgb(0xc6f25a), // the candles of the Necromancer's thralls, by kind
+  bone: rgb(0xe8c46c),
+  tallow: rgb(0xffb878),
 };
 
 /** which blast goes with which colour */

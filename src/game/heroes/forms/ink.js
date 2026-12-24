@@ -18,6 +18,8 @@ export const DEEP = {
   plum: [0.17, 0.02, 0.16],
   sea: [0.005, 0.07, 0.26],
   rust: [0.24, 0.045, 0.012],
+  soul: [0.02, 0.1, 0.03],
+  earth: [0.11, 0.055, 0.03],
 };
 
 /** what a shot looks like on its way. o: deep, spin (turns by itself), at (one moment of the art only), also(q, dt) */
@@ -63,5 +65,27 @@ export const puffs = (x, z, r, n, c, deep, size = 1.2) => {
     const a = ((i + rand()) / n) * TAU;
     const d = r * (n > 1 ? 0.35 + rand() * 0.45 : 0);
     fx.art('puff', x + S(a) * d, 0.1, z + K(a) * d, c, size * rand(0.8, 1.2), 0, deep, rand() < 0.5, rand(0.8, 1.15));
+  }
+};
+
+/** three hands out of the ground, none of them the size of the next */
+export const hands = (x, z, r, c, deep) => {
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.1 + Math.random() * 1.2;
+    fx.art(
+      'hand',
+      x + S(a) * r * 0.55,
+      0,
+      z + K(a) * r * 0.55,
+      c,
+      0.62 + i * 0.16,
+      0,
+      deep,
+      i & 1,
+      0.75,
+      null,
+      0,
+      i * 0.05,
+    );
   }
 };

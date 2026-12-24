@@ -38,7 +38,7 @@ Where it is called: hits and wounds in `src/game/combat/feedback.js`, attacks of
 1. Say what it is made of, where it comes from, how long it lasts, and when it is strongest. Nearly always it is there at once and fades slowly.
 2. Draw it in `tools/art` with the helpers in `tools/art/kit.mjs`. It is painted in eight greys; the game adds the colour, so one drawing serves every star. How it stands is part of the drawing: `lay`, `along`, `stand` or `wall`.
 3. Look at a sheet: `SHEET=out.png ONLY=name node tools/bake-art.mjs`. Improve it, look again. The first draft is never the final one.
-4. Bake, then look at it in the game: `LIST=hero.aspect` with `tests/formsheet.mjs`, `TH=hall` with `tests/bosssheet.mjs`.
+4. Add a new drawing at the end of the list in `tools/bake-art.mjs`: co-op sends drawings by number. Bake, run Prettier on `src/render/art-data.js`, then look at it in the game: `LIST=hero.aspect` with `tests/formsheet.mjs`, `TH=hall` with `tests/bosssheet.mjs`.
 5. In co-op friends see it too. Check with `tests/arttape.mjs`.
 
 Never edit `src/assets/art.png`, `src/assets/pixelfx.png` or the `-data.js` files beside `src/render/art.js` by hand.

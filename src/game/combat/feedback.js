@@ -1,5 +1,6 @@
 // What the player sees, hears and feels when a blow lands. No rule is decided here: leave any of it out and the fight
 // goes the same way. Called by blows.js at the right moment, because the order of effects is part of a recording.
+import { Vector3 } from 'three';
 import { G, hitstop } from '../../core/state.js';
 import { audio } from '../../core/audio.js';
 import { input } from '../../core/input.js';
@@ -175,4 +176,86 @@ export function showHeal(hero, life) {
   fx.px('heal', x, 0.1, z, C.heal, 0.036, undefined, hero);
   fx.burst({ n: 16, x, z, y: 0.3, rad: 0.7, c: C.heal, sp: 1, up: 5, grav: -1, kind: 0, size: 0.1 });
   audio.play('heal', { v: 0.6 });
+}
+
+// ------------------------------------------------------------ thralls (game/thralls)
+const v3 = new Vector3();
+/** the shadows in the light of each kind */
+const GLOOM = { walker: [0.03, 0.1, 0.02], hound: [0.12, 0.07, 0.03], warden: [0.2, 0.06, 0.015] };
+const gloomOf = (thrall) => GLOOM[thrall.kind] || GLOOM.walker;
+
+/** the floor opens, and somebody climbs out */
+export function showRise(thrall) {
+  const { x, z, def } = thrall;
+  const k = def.size;
+  fx.art('grave', x, 0, z, def.c, 1.25 * k, 0, gloomOf(thrall));
+  for (const s of [-1, 1]) fx.art('hand', x + s * 0.4 * k, 0, z + 0.2, def.c, 0.55 * k, 0, gloomOf(thrall), s > 0);
+  fx.light(x, 1, z, def.c, 4, 0.4, 1.6);
+  audio.play('spawn', { x, z, v: 0.45, p: 1.5 / k });
+}
+
+/** a candle put on again */
+export function showKindled(thrall) {
+  const { x, z, def } = thrall;
+  fx.art('snuff', x, 0.4, z, def.c, 0.8 * def.size, 0, gloomOf(thrall));
+  fx.wave(x, z, 1.4 * def.size, def.c, 0.35, 0.12);
+  audio.play('fire', { x, z, v: 0.3, p: 1.6 });
+}
+
+/** a thrall's blow, at the end of its arm. A big one shakes the floor */
+export function showBite(thrall) {
+  const { def, yaw } = thrall;
+  const ahead = (def.reach + thrall.r) * 0.8;
+  const x = thrall.x + Math.sin(yaw) * ahead;
+  const z = thrall.z + Math.cos(yaw) * ahead;
+  if (!def.wide) {
+    fx.art('claw', thrall.x, 0.9, thrall.z, def.c, ahead + 0.25, yaw, gloomOf(thrall), thrall.uid & 1);
+    audio.play('swing2', { x, z, v: 0.16, p: 1.5, gap: 0.06 });
+    return;
+  }
+  fx.art('grave', x, 0, z, def.c, def.wide, yaw, gloomOf(thrall));
+  audio.play('slam', { x, z, v: 0.45, p: 1.5 - def.size * 0.35, gap: 0.05 });
+  if (def.wide > 3) fx.shake(0.25);
+}
+
+/** it has jumped, and comes down */
+export function showLanding(thrall, r) {
+  const { x, z, def } = thrall;
+  fx.art('grave', x, 0, z, def.c, r, thrall.yaw, gloomOf(thrall));
+  audio.play('hit1', { x, z, v: 0.35, p: 1.2 / def.size, gap: 0.05 });
+}
+
+/** its candle has burnt down */
+export function showSnuffed(thrall) {
+  const { x, z, def } = thrall;
+  fx.art('puff', x, 0.3, z, def.c, 0.8 * def.size, 0, gloomOf(thrall));
+  audio.play('die', { x, z, v: 0.2, p: 1.7 });
+}
+
+/** all of its light at once */
+export function showBurst(thrall, r) {
+  const { x, z, def } = thrall;
+  fx.art('grave', x, 0, z, def.c, r, 0, gloomOf(thrall));
+  fx.art('snuff', x, 0, z, def.c, r * 0.8, 0, gloomOf(thrall));
+  fx.light(x, 1.2, z, def.c, r * 2, 0.35, 2.4);
+  audio.play('boom', { x, z, v: 0.5, p: 1.3, gap: 0.04 });
+  fx.shake(0.2);
+}
+
+/** the candle on its head: the lower the wax, the smaller the flame. It gutters before it goes out */
+export function showCandle(thrall) {
+  const { def, rig, wax, fullWax, swiftTime } = thrall;
+  const left = clamp(wax / fullWax, 0, 1);
+  const gutter = wax < 3 ? 0.55 + 0.45 * Math.sin(G.time * 22 + thrall.uid) : 1;
+  rig.at('candle', v3);
+  const size = (0.26 + 0.2 * left) * def.size * gutter * (swiftTime > 0 ? 1.35 : 1);
+  fx.glow(v3.x, v3.y - fx.H(v3.x, v3.z), v3.z, size, def.c, 0.6);
+  fx.pool(thrall.x, thrall.z, thrall.r * 3.4, def.c, 0.14 + 0.1 * left);
+  showTimeLeft(rig, def.size, left);
+}
+
+/** the bar over a thrall, green like that of every ally. left: share of its candle, 0 to 1 */
+export function showTimeLeft(rig, size, left) {
+  rig.at('candle', v3);
+  fx.bar(v3.x, v3.y - fx.H(v3.x, v3.z) + 0.42, v3.z, 0.26 + 0.14 * size, 0.05, C.ally, left, 0);
 }

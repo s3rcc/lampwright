@@ -12,6 +12,7 @@ import { FOES } from '../models/foes.js';
 import { clearCombat } from './combat/hazards.js';
 import { DEF } from './foes/registry.js';
 import { clearFoes } from './foes/spawn.js';
+import { clearThralls } from './thralls/thralls.js';
 import { clearFolk } from './folk.js';
 import { clearChests } from './chests.js';
 import { clearSet } from './setpieces.js';
@@ -20,6 +21,7 @@ export function setArena(opt) {
   G.arena?.dispose();
   clearCombat();
   clearFoes();
+  clearThralls();
   clearFolk();
   clearChests();
   clearSet();

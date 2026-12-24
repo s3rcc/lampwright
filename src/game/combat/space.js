@@ -23,6 +23,17 @@ export const gap = (e, x, z) => {
   return d;
 };
 
+/** the closest thing to strike of a foe: its body, or for the giants a limb on the floor. All of them have x, z and r */
+export function closestPart(e, x, z) {
+  let best = e;
+  let least = hypot(e.x - x, e.z - z) - e.r;
+  for (const q of e.limbs || []) {
+    const d = hypot(q.x - x, q.z - z) - q.r;
+    if (d < least) [best, least] = [q, d];
+  }
+  return best;
+}
+
 export function eachIn(x, z, r, f) {
   const E = G.enemies;
   for (let i = 0; i < E.length; i++) {

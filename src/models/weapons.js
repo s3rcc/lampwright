@@ -1,4 +1,4 @@
-// The arsenal: seven weapons, three forms each, every form with its own silhouette.
+// The arsenal: eight weapons, three forms each, every form with its own silhouette.
 // A weapon hangs from the wrist and points along +z, blades lie flat in x, fists point down the arm (-y).
 // Budget: 450 triangles for everything Maren holds. It is a hundred pixels long on screen and drawn three
 // times (body, ink, shadow),
@@ -986,7 +986,89 @@ const pike = {
   },
 };
 
-const ALL = { staff, daggers, cleaver, bow, censers, fists, pike };
+// ------------------------------------------------------------ CROOK
+const candleOn = (g, x, y, z, h, c, r = 0.05) => {
+  g.cyl(r * 0.85, r, h, { c: 0xf2e6c4, c2: 0xb09a6c, p: [x, y, z + h / 2], r: FWD }, 6);
+  g.oct(r * 0.95, { c, glow: 2.3, p: [x, y, z + h + r * 1.3], s: [0.7, 0.7, 2] });
+};
+
+const crook = {
+  // a shepherd's crook with the bend of a question, and a light in the bend
+  base(g, c) {
+    g.cyl(0.036, 0.03, 2.15, { c: WOOD, c2: WOOD2, p: [0, 0, 0.32], r: FWD }, 6);
+    g.cone(0.05, 0.16, { c: IRON, p: [0, 0, -0.83], r: [-H, 0, 0] }, 5);
+    wrap(g, 0.042, -0.16, 0.2, 2, LEA);
+    for (const z of [0.5, 1.1]) g.sph(0.055, { c: WOOD, c2: WOOD2, p: [0, 0, z], s: [1, 1, 1.5] }, 6);
+    const bend = [];
+    for (let i = 0; i <= 8; i++) {
+      const a = -H - 0.35 + (i / 8) * 4.5;
+      const r = 0.33 - i * 0.012;
+      bend.push([-0.3 - S(a) * r * 1.02 + 0.02, 0, 1.72 + K(a) * r]);
+    }
+    bend.unshift([0, 0, 1.36]);
+    g.tube(bend, 0.05, { c: 0xc89a62, c2: WOOD }, 13, 0.022);
+    g.tor(0.055, 0.02, { c: GOLD, p: [0, 0, 1.36] }, 7);
+    // hangs in the bend, whichever way it is swung
+    g.lathe(
+      [
+        [0.02, -0.07],
+        [0.1, 0],
+        [0.09, 0.03],
+      ],
+      { c: 0x9a8a5a, c2: BRONZE, p: [-0.29, 0, 1.57], r: FWD },
+      6,
+    );
+    candleOn(g, -0.29, 0, 1.58, 0.15, c, 0.062);
+  },
+
+  // a short staff with a dog's skull for a head, and the lash wound round it
+  hunt(g, c) {
+    g.cyl(0.036, 0.03, 1.65, { c: 0x6a4a3c, c2: 0x2e1e1a, p: [0, 0, 0.3], r: FWD }, 6);
+    g.sph(0.06, { c: BONE, p: [0, 0, -0.55] }, 6);
+    g.tube(helix(0.055, 0.25, 0.95, 3, 12), 0.017, { c: 0xa85a38, c2: 0x5a2a1c }, 12);
+    g.sph(0.125, { c: BONE, c2: 0x9a8a6a, p: [0, 0, 1.2], s: [0.95, 0.85, 1.15] }, 8);
+    g.box(0.12, 0.09, 0.3, { c: BONE, c2: 0x9a8a6a, p: [0, 0.02, 1.43], t: [0.8, 0.8] });
+    g.box(0.07, 0.035, 0.2, { c: 0xc8b894, p: [0, -0.085, 1.36], r: [0.22, 0, 0] });
+    g.box(0.035, 0.12, 0.05, { c: DARK, p: [0, 0.02, 1.57] });
+    for (const s of [-1, 1]) {
+      g.oct(0.05, { c, glow: 2, p: [s * 0.1, 0, 1.27] });
+      g.cone(0.05, 0.24, { c: 0x6a4a3c, c2: 0x2e1e1a, p: [s * 0.12, 0.05, 1.05], r: [-H - 0.3, 0, s * 0.5] }, 4);
+      g.cone(0.02, 0.08, { c: BONE, p: [s * 0.045, -0.04, 1.55], r: [Math.PI, 0, 0] }, 3);
+    }
+    // the loose end
+    g.tube(
+      [
+        [0, -0.05, 0.95],
+        [0.16, -0.22, 0.86],
+        [0.1, -0.5, 0.95],
+        [0.2, -0.75, 0.84],
+      ],
+      0.024,
+      { c: 0xa85a38, c2: 0x5a2a1c },
+      7,
+      0.008,
+    );
+    candleOn(g, 0, 0.1, 1.12, 0.05, c, 0.045);
+  },
+
+  // the knocker of a door nobody has opened for a long time, still on its stone
+  barrow(g, c) {
+    g.cyl(0.048, 0.042, 2, { c: 0x5a4838, c2: 0x2a2018, p: [0, 0, 0.35], r: FWD }, 6);
+    for (const z of [-0.6, 0.55, 1.05]) band(g, 0.066, z, 0.09, IRON, 6);
+    g.box(0.44, 0.24, 0.56, { c: 0x9a96a0, c2: 0x4a4854, p: [0, 0, 1.6], t: [0.86, 0.9] });
+    for (const z of [1.36, 1.82]) g.box(0.48, 0.28, 0.07, { c: IRON, c2: DARK, p: [0, 0, z] });
+    for (const s of [-1, 1]) {
+      // the sign on the door: a candle
+      g.box(0.075, 0.02, 0.17, { c, glow: 1.5, p: [0, s * 0.128, 1.53] });
+      g.oct(0.05, { c, glow: 2.1, p: [0, s * 0.128, 1.7], s: [0.8, 0.3, 1.7] });
+      g.tor(0.13, 0.028, { c: GOLD, p: [s * 0.27, 0, 1.53], r: [0, H, 0] }, 9);
+    }
+    candleOn(g, 0.1, 0, 1.86, 0.12, c, 0.055);
+    candleOn(g, -0.1, 0, 1.86, 0.06, c, 0.055);
+  },
+};
+
+const ALL = { staff, daggers, cleaver, bow, censers, fists, pike, crook };
 const PAIR = { daggers: 1, censers: 1, fists: 1 };
 
 /** add one weapon to a geometry; R and L are the wrist bones */

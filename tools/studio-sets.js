@@ -15,6 +15,7 @@ const LAY = {
   staff: { roll: -0.62, R: [-H, 0, 0], crop: [0.3, 0, 1, 0.7] },
   pike: { roll: -0.62, R: [-H, 0, 0], crop: [0.42, 0, 1, 0.58] },
   cleaver: { roll: -0.62, R: [-H, 0, 0] },
+  crook: { roll: -0.62, R: [-H, 0, 0], crop: [0.36, 0, 1, 0.64] },
   bow: { roll: 0.35, L: [0, H, 0] },
   daggers: { roll: 0, R: [-H, 0.0, -0.62, -0.3, -0.36], L: [-H, 0, 0.62, 0.3, -0.36] },
   censers: { roll: 0, R: [H, 0, -0.45, -0.12, 0.62], L: [H, 0, 0.42, 0.12, 0.42] },
@@ -184,7 +185,7 @@ const folk = (id, w, h) => {
   });
 };
 
-/** the seven: h_ from the chest up, f_ the whole figure with each weapon (STANCE). How each likes to be looked at */
+/** the eight: h_ from the chest up, f_ the whole figure with each weapon (STANCE). How each likes to be looked at */
 const down = (r) => {
   r.set('armR', 0.1, 0, -0.16);
   r.set('armL', 0.1, 0, 0.16);
@@ -259,6 +260,21 @@ const SIT = {
       r.set('foreL', -1.5, 0, -0.5);
     },
   },
+  // the crook planted, a hand round the flame that nobody may blow out
+  morrow: {
+    yaw: -0.4,
+    fy: 0.4,
+    bust: [0.0, 0.0, 1, 0.46],
+
+    pose: (r) => {
+      r.set('head', 0.08, 0.12, 0.04);
+      r.set('armR', -0.8, 0, -0.5);
+      r.set('foreR', -0.9);
+      r.set('wR', 0.12, 0, 0.1);
+      r.set('armL', -0.75, 0, 0.3);
+      r.set('foreL', -1.5, 0, -0.5);
+    },
+  },
 };
 
 /** bones by name: [x, y, z] turns them, "at" lowers or shifts the hips */
@@ -274,6 +290,42 @@ const lay = (o) => (r) => {
  * fy: turn towards the camera. Arms: x forward is minus, z outward is minus for the right and plus for the left
  */
 const STANCE = {
+  // the hounds are already running: the lash thrown back over the shoulder, a finger pointing after them
+  morrow_hunt: {
+    fy: 0.55,
+    b: {
+      at: [0, -0.1, 0],
+      hips: [0.05, 0.2, 0],
+      torso: [0.16, -0.35, 0],
+      head: [-0.12, 0.2, 0],
+      armR: [-2.2, 0, -0.75],
+      foreR: -0.75,
+      wR: [-0.7, 0, 0],
+      armL: [-1.5, 0, 0.25],
+      foreL: -0.05,
+      legL: [-0.75, 0.1, 0.08],
+      shinL: 0.6,
+      legR: [0.5, -0.2, -0.1],
+      shinR: 0.35,
+    },
+  },
+  // leaning on the stone, both hands on the shaft: it will be answered in its own time
+  morrow_barrow: {
+    fy: 0.35,
+    b: {
+      torso: [0.14, 0.1, 0],
+      head: [0.12, -0.05, 0.06],
+      armR: [-1.15, 0, 0.1],
+      foreR: -0.85,
+      wR: [0.45, 0, 0],
+      armL: [-1.1, 0, -0.1],
+      foreL: -1.05,
+      legL: [-0.2, 0.3, 0.14],
+      shinL: 0.15,
+      legR: [0.1, -0.35, -0.14],
+      shinR: 0.1,
+    },
+  },
   // the taper asks for patience: a hand up to the moon, the staff planted wide
   maren_moon: {
     fy: 0.3,

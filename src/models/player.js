@@ -1,4 +1,4 @@
-// How the seven Lampwrights move. A motion set: hold (the arms at rest), idle, run, dash, cast, nova, dead,
+// How the eight Lampwrights move. A motion set: hold (the arms at rest), idle, run, dash, cast, nova, dead,
 // and how loud the feet are.
 // Attack poses live with the moves themselves (game/heroes/*.js) and are laid on top through p.pose.
 export { heroDef, BODY } from './heroes.js';
@@ -680,6 +680,99 @@ export const MOTION = {
     },
 
     step: { t: 0.28, v: 0.6, p: 0.8 },
+  },
+  /** walks slowly and evenly, as in front of a procession: nobody behind may fall back, no candle may go out */
+  morrow: {
+    hold(r, p, t, m) {
+      // upright beside them, like a walking stick; carried a little forward on the way
+      r.set('armR', -0.95 - m * 0.15, 0, -0.38);
+      r.set('foreR', -0.75);
+      r.set('wR', 0.2 + m * 0.3, 0, 0.1);
+      r.set('armL', -0.35, 0, 0.2);
+      r.set('foreL', -1.25, 0, -0.35);
+    },
+
+    idle(r, p, t) {
+      const s = S(t * 0.9);
+      stand({
+        rate: 1.5,
+        breath: 0.014,
+        torso: [0.06, -0.1, s * 0.02],
+        turn: -0.1,
+        legL: [-0.06, 0.2, 0.05],
+        legR: [0.05, -0.22, -0.05],
+        knee: [0.08, 0.06],
+        head: [0.1, 0.1, s * 0.03],
+      })(r, p, t);
+      // the hand that keeps the wind off a flame
+      r.set('armL', -0.85, 0, 0.1);
+      r.set('foreL', -1.2 + s * 0.05, 0, -0.45);
+    },
+
+    run: stride({
+      f: 10.4,
+      a: 0.74,
+      lift: 0.8,
+      bob: 0.045,
+      lean: 0.15,
+      sway: 0.1,
+      twist: 0.12,
+      arm: 0.1,
+      armL: 1.6,
+      fore: 0.1,
+      open: 0.03,
+      chest: 0.12,
+    }),
+
+    dash: (r) => {
+      r.set('hips', 0.55, 0.2, 0);
+      r.set('torso', 0.5, -0.3, 0);
+      r.set('head', -0.7);
+      r.set('armR', 0.9, 0, -0.5);
+      r.set('foreR', -0.2);
+      r.set('wR', 2, 0, 0);
+      r.set('armL', 0.8, 0, 0.7);
+      r.set('foreL', -0.3);
+      r.set('legL', 0.5);
+      r.set('legR', 0.9);
+      r.set('shinL', 0.7);
+      r.set('shinR', 0.5);
+      r.set('skB', 1.1);
+    },
+
+    cast: (r) => {
+      r.set('hips', 0.2);
+      r.set('torso', 0.45, -0.35, 0);
+      r.set('head', -0.25, 0.2, 0);
+      r.set('armL', -1.7, 0, 0.15);
+      r.set('foreL', -0.1);
+      r.set('armR', -1.1, 0, -0.5);
+      r.set('foreR', -0.5);
+      r.set('legL', -0.5);
+      r.set('shinL', 0.5);
+      r.set('legR', 0.45);
+    },
+
+    nova: (r) => {
+      r.set('torso', -0.3);
+      r.set('head', -0.35);
+      r.set('armL', -2.5, 0, 0.8);
+      r.set('foreL', -0.2);
+      r.set('armR', -2.5, 0, -0.8);
+      r.set('foreR', -0.2);
+      r.set('wR', 0.3);
+    },
+
+    dead: (r, t) => {
+      kneel(r, t);
+      r.set('head', 0.8);
+      r.set('armR', -1.3, 0, 0.1);
+      r.set('foreR', -0.6);
+      r.set('wR', 0.5);
+    },
+
+    step: { t: 0.34, v: 0.55, p: 0.95 },
+    scarf: [0.7, 1.1],
   },
 };
 
