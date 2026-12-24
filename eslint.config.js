@@ -18,6 +18,7 @@ export default [
     },
   },
   { files: ['*.config.js', 'tests/unit/**'], languageOptions: { globals: { ...globals.node } } },
+  { files: ['supabase/functions/**'], languageOptions: { globals: { Deno: 'readonly' } } },
   layer(
     ['src/core/**'],
     '/(game|ui|net|render|world|models)/',

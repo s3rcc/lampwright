@@ -45,7 +45,7 @@ The public skills the game was built with, and which one wins if they disagree, 
 - **Change the order of random numbers** unless that is the task. No new `rnd()`, `rand()`, `chance()` or `pick()` in the middle of existing rules; new entries go at the end of a registry.
 - **Remove `!e.net` or `G.net.guest` checks.** In co-op only the host decides.
 - **Weaken a check to make it pass:** no disabled lint rules, no deleted tests, no new golden recording unless the change in play was asked for. Then say so in the commit.
-- **Run a test against the real server without asking:** `tests/live.mjs`, `tests/progress.mjs`, `tests/comeback.mjs` and `tests/site.mjs`. Run `tests/account.mjs` and `tests/onlineui.mjs` only against `tests/standin.mjs` on port 5301. A dev server uses the real one as soon as there is an `.env`.
+- **Run a test against the real server without asking:** `tests/live.mjs`, `tests/progress.mjs`, `tests/comeback.mjs`, `tests/relay.mjs` and `tests/site.mjs`. Run `tests/account.mjs` and `tests/onlineui.mjs` only against `tests/standin.mjs` on port 5301. A dev server uses the real one as soon as there is an `.env`.
 - **Bring in finished assets:** no downloaded models, pictures or sounds and no generators for them. Everything is made by code, or from CC0 recordings. No hand edits to baked files.
 - **Commit `.env`,** keys, passwords, personal details or paths of somebody's computer.
 
