@@ -1274,6 +1274,22 @@ input[type='range']:focus-visible {
   }
   .diffs .dcard {
     border-width: 14px !important;
+    gap: 1px;
+  }
+  .diffs .dcard .flames {
+    height: 18px;
+  }
+  .diffs .dcard .flames .ic {
+    width: 19px;
+    height: 19px;
+    margin-right: -4px;
+  }
+  .diffs .dcard .st div {
+    line-height: 18px;
+  }
+  .diffs .dcard .st .ic {
+    width: 17px;
+    height: 17px;
   }
   .title nav .btn {
     width: auto;

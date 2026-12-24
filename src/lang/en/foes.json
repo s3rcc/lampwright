@@ -2,10 +2,12 @@
   "foes": {
     "husk": {
       "note": "Two swipes, then a breath. Take the breath.",
+      "trick": "It may hold the second swipe. Watch the light on the floor, not its arm.",
       "name": "Husk"
     },
     "sporecap": {
       "note": "Lobs spores where you are going.",
+      "trick": "Two more spores may follow late: one where you are, one where you are running to. Turn.",
       "name": "Sporecap"
     },
     "wisp": {
@@ -34,6 +36,7 @@
     },
     "hound": {
       "note": "Charges into walls. Let it.",
+      "trick": "It can brake behind you and charge twice more. Stand with your back to a wall.",
       "name": "Sawhound"
     },
     "priest": {
@@ -42,6 +45,7 @@
     },
     "duelist": {
       "note": "Appears behind you. Three thrusts, the last one long.",
+      "trick": "One more thrust may follow from your other side, when you think it is over.",
       "name": "Glass Duelist"
     },
     "cogwheel": {
@@ -58,10 +62,12 @@
     },
     "jelly": {
       "note": "Drifts close and shocks the ring around it.",
+      "trick": "It can drift after you while it shocks. Leave sooner.",
       "name": "Lantern Jelly"
     },
     "harpooner": {
       "note": "The hook drags you to it.",
+      "trick": "If the hook misses, a second may follow, thrown where you are heading.",
       "name": "Harpooner"
     },
     "watcher": {

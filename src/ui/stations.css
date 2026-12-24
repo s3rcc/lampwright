@@ -1205,15 +1205,15 @@ aside.detail p {
 .dcard {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
   text-align: left;
 }
 .flames {
   display: flex;
 }
 .dcard .flames .ic {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   margin-right: -9px;
 }
 .dcard h3 {
@@ -1243,8 +1243,8 @@ aside.detail p {
   font-size: 16.5px;
 }
 .st div .ic {
-  width: 23px;
-  height: 23px;
+  width: 20px;
+  height: 20px;
 }
 .st div span {
   flex: 1;

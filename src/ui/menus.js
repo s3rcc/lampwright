@@ -355,6 +355,7 @@ export const PAGES = {
           n
             ? markup`
               <p>${d.note || ''}</p>
+              ${d.trick ? `<div class="does">${img('mark')}<span><b>${tr('menus.ledger.trick')}</b>${d.trick}</span></div>` : ''}
               ${bar('heart', tr('menus.ledger.life'), d.hp, 300)}${bar('claw', tr('menus.ledger.damage'), d.dmg, 20)}${bar('speed', tr('menus.ledger.speed'), d.sp, 6)}${a ? `<div class="does">${img(a.icon)}<span><b>${a.name}</b>${a.d}</span></div>` : ''}
               <div class="count">${img('skull')}${tr('menus.ledger.felled', { n })}</div>
             `
@@ -571,6 +572,16 @@ export function nightView() {
         <b>${pct(v)}</b>
       </div>
     `;
+  const tricks = (from) => {
+    const [cls, when] = from === 1 ? ['bad', 'always'] : from > 4 ? ['good', 'never'] : ['', 'together'];
+    return markup`
+      <div class="${cls}">
+        ${img('mark')}
+        <span>${tr('menus.nightView.tricks')}</span>
+        <b>${tr(`menus.nightView.tricksWhen.${when}`)}</b>
+      </div>
+    `;
+  };
   const kit = (ic, a, b, k = '') => `<span class="kit ${k}">${ic}<span><small>${a}</small>${b}</span></span>`;
   const rel = s.relic && RELICS[s.relic];
   return markup`
@@ -592,7 +603,7 @@ export function nightView() {
                   <p>${D.sub}</p>
                   <div class="st">
                     <h5>${tr('menus.ledger.foes')}</h5>
-                    ${row('toughness', tr('menus.ledger.life'), D.hp)}${row('claw', tr('menus.ledger.damage'), D.dmg)}${row('crowd', tr('menus.nightView.numbers'), D.count)}${row('elite', tr('menus.nightView.rareFoes'), D.rare)}${row('gloom', tr('menus.nightView.afflictions'), D.aff)}
+                    ${row('toughness', tr('menus.ledger.life'), D.hp)}${row('claw', tr('menus.ledger.damage'), D.dmg)}${row('crowd', tr('menus.nightView.numbers'), D.count)}${row('elite', tr('menus.nightView.rareFoes'), D.rare)}${row('gloom', tr('menus.nightView.afflictions'), D.aff)}${tricks(D.tricks)}
                   </div>
                   <div class="st pay">
                     <h5>${tr('menus.nightView.reward')}</h5>

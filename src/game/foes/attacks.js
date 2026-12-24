@@ -30,6 +30,9 @@ export function* token(e, near = 3.5, far = 6.5) {
   G.atk++;
 }
 
+/** does it use its trick this time? A foe that knows none draws no random number, so its fights stay as they were */
+export const tricky = (e) => e.sharp && chance(0.5);
+
 export function done(e) {
   if (e.tok) {
     e.tok = false;

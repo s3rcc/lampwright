@@ -425,6 +425,7 @@
       "notMetYet": "Not met yet",
       "anywhere": "Anywhere",
       "onlyTogether": "For two or more",
+      "trick": "On Hard, Hell and in co-op",
       "life": "Life",
       "damage": "Damage",
       "speed": "Speed",
@@ -462,6 +463,12 @@
       "numbers": "Numbers",
       "rareFoes": "Rare foes",
       "afflictions": "Afflictions",
+      "tricks": "Extra tricks",
+      "tricksWhen": {
+        "never": "None",
+        "together": "In co-op",
+        "always": "Yes"
+      },
       "reward": "Reward",
       "ash": "Ash",
       "glints": "Glints",

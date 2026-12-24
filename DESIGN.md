@@ -285,8 +285,20 @@ Every chamber is built from a seed: realm -> theme -> pattern -> terraces and st
 | Foe count | -20% | 100% | +20% | +40% |
 | Dread and Crowned | -40% | 100% | +50% | +120% |
 | Affliction length | -40% | 100% | +20% | +40% |
+| Extra tricks | none | in co-op | yes | yes |
 | Ash earned | -20% | 100% | +35% | +80% |
 | Glints earned | 100% | 100% | +15% | +30% |
+
+**Sharper foes.** Six common foes know one trick more on Hard, on Hell and for two heroes or more on Medium. They use it about every second time, their numbers stay the same, and each trick is shown on the floor before it hits. The Ledger tells it.
+
+| Foe | Its trick | The answer |
+|---|---|---|
+| Husk | holds the second swipe twice as long | watch the light on the floor |
+| Sporecap | two late spores: where the hero is, and where they are running to | turn |
+| Sawhound | brakes just behind the hero and charges twice more, ahead of them | stand with your back to a wall |
+| Glass Duelist | steps to the hero's other side after its long thrust and gives one more | do not run in at once |
+| Harpooner | a second hook after a miss, ahead of the hero | turn |
+| Jelly | drifts after the hero while it shocks, four times instead of three | leave sooner |
 
 About half of eligible doors carry an **omen**, a harder chamber that pays more: Eclipse, Swarm, Gilded, Blood Moon, The Hunt, Brittle.
 

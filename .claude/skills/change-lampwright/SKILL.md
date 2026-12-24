@@ -44,7 +44,7 @@ Always `npm run check`. Then start the dev server with `npm run dev -- --port 51
 | Changed | Also run |
 |---|---|
 | anything in `src` | `npm run test:golden` |
-| combat, foes | `PLAYERS=2 PART=fight node tests/together.mjs`, and `PART=boss`; `PART=seize` for foes that hold a hero |
+| combat, foes | `PLAYERS=2 PART=fight node tests/together.mjs`, and `PART=boss`; `PART=seize` for foes that hold a hero; `tests/tricks.mjs` for the tricks of sharper foes |
 | rooms, rewards, doors | co-op parts `gate` and `quiet`, `roads` and `alone` for Two Roads; `tests/chest.mjs`, `tests/errands.mjs`, `tests/resume.mjs` |
 | modes, end of a run | co-op parts `climb`, `win`, `home` and `fall`; `tests/climb.mjs`, `tests/death.mjs`, `tests/exit.mjs` |
 | bosses | co-op part `boss`; `tests/bossflow.mjs`, `tests/intro.mjs` |

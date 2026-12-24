@@ -73,6 +73,8 @@
  * @property {number} [grip] metres in front of it where it holds a hero it has seized; 0 is inside it
  * @property {number} [from] first room of a realm it may stand in
  * @property {number} [cost] what it takes from a wave's budget
+ * @property {string} [trick] what it can also do when foes are sharper (sharp() in rules.js), as the Ledger tells it. Its
+ *   ai asks tricky(e)
  * @property {number} [mass] 1 is a person; heavier ones are pushed less
  * @property {number} [r]
  * @property {number} [h]
@@ -111,6 +113,7 @@
  * @property {boolean} dead
  * @property {boolean} ghost still appearing: nothing touches it
  * @property {boolean} elite wears a crown
+ * @property {boolean} sharp knows its trick; ask with tricky() in foes/attacks.js
  * @property {object} [crown] its entry in AFFIX
  * @property {boolean} boss
  * @property {boolean} mini

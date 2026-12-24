@@ -72,6 +72,7 @@ export function rankWeights(depth, room, D = DIFF.med) {
 export const crownChance = (depth, D, vow = 0) =>
   depth < (D.rare > 1.5 ? 2 : 3) ? 0 : (0.025 + depth * 0.005) * D.rare * (1 + vow * 0.6);
 
+/** tricks: from how many heroes on foes use the trick some of them have (trick in FoeDef) */
 export const DIFF = {
   easy: {
     name: tr('rules.diff.easy.name'),
@@ -84,6 +85,7 @@ export const DIFF = {
     aff: 0.6,
     atk: -1,
     rare: 0.6,
+    tricks: Infinity,
     ash: 0.8,
     gold: 1,
   },
@@ -98,6 +100,7 @@ export const DIFF = {
     aff: 1,
     atk: 0,
     rare: 1,
+    tricks: 2,
     ash: 1,
     gold: 1,
   },
@@ -112,6 +115,7 @@ export const DIFF = {
     aff: 1.2,
     atk: 1,
     rare: 1.5,
+    tricks: 1,
     ash: 1.35,
     gold: 1.15,
   },
@@ -126,12 +130,16 @@ export const DIFF = {
     aff: 1.4,
     atk: 2,
     rare: 2.2,
+    tricks: 1,
     ash: 1.8,
     gold: 1.3,
   },
 };
 
 export const diff = () => DIFF[G.run?.diff] || DIFF.med;
+
+/** do foes know their tricks in this run? */
+export const sharp = (night = diff(), heads = G.net.heads) => heads >= night.tricks;
 
 /** A door may carry an omen: the next chamber is harder in one way and pays for it. */
 export const OMEN = {

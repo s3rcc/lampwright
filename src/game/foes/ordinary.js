@@ -8,7 +8,7 @@ import { eachHero, alive } from '../combat/space.js';
 import { hurtHero, killEnemy } from '../combat/blows.js';
 import { rgb, rand, chance, clamp, hypot, angOf, angTo, angDiff, lerp, TAU } from '../../core/utils.js';
 import { DEF } from './registry.js';
-import { RED, dmgOf, snd, token, done, strike, rush, shot, shockring, blink, v3 } from './attacks.js';
+import { RED, dmgOf, snd, token, done, strike, rush, shot, shockring, blink, tricky, v3 } from './attacks.js';
 import { dist, aimAt, turn, move, steer, wait, approach, strafe } from './steering.js';
 import { go, hum, wob } from './poses.js';
 import { spawnFoe } from './spawn.js';
@@ -69,6 +69,7 @@ export function lob(e, x, z, o) {
 D('husk', {
   rank: 1,
   note: tr('foes.husk.note'),
+  trick: tr('foes.husk.trick'),
   name: tr('foes.husk.name'),
   realm: 'wood',
   hp: 92,
@@ -94,13 +95,15 @@ D('husk', {
     yield* approach(e, 2.4, 3.5, 1.15);
     yield* strike(e, { r: 2.3, half: 0.75, t: 0.5, lunge: 9, rec: 0.12 });
     if (dist(e) < 3.6 && chance(0.6)) {
+      const held = tricky(e); // whoever dashes at the usual moment dashes too early
       yield* strike(e, {
         wind: 'wind2',
         hit: 'hit2',
         r: 2.4,
         half: 0.8,
-        t: 0.42,
-        lunge: 8,
+        t: held ? 0.85 : 0.42,
+        track: held ? 0.8 : 0.65,
+        lunge: held ? 12 : 8,
         rec: 0.1,
         dir: -1,
       });
@@ -114,6 +117,7 @@ D('sporecap', {
   rank: 1,
   from: 1,
   note: tr('foes.sporecap.note'),
+  trick: tr('foes.sporecap.trick'),
   name: tr('foes.sporecap.name'),
   realm: 'wood',
   hp: 72,
@@ -163,6 +167,14 @@ D('sporecap', {
       });
     }
     yield* wait(e, 0.5);
+    if (tricky(e)) {
+      // two late ones: where the hero is, and where they will be if they keep running
+      const t = 0.85;
+      for (const lead of [0.1, t]) {
+        lob(e, p.x + p.vx * lead, p.z + p.vz * lead, { t, r: 1.8, c: rgb(0xff70a0) });
+      }
+      yield* wait(e, 0.3);
+    }
     done(e);
     yield* strafe(e, rand(1, 1.8), 5.5, 9);
   },
@@ -507,6 +519,7 @@ D('hound', {
   rank: 1,
   from: 2,
   note: tr('foes.hound.note'),
+  trick: tr('foes.hound.trick'),
   name: tr('foes.hound.name'),
   realm: 'brass',
   hp: 110,
@@ -545,8 +558,10 @@ D('hound', {
   *ai(e) {
     yield* strafe(e, rand(0.4, 1), 4.5, 7);
     yield* token(e, 4.5, 7);
+    const trick = tricky(e); // brakes just behind the hero, turns and comes twice more; only a wall close by stops it
     yield* rush(e, {
       t: 0.6,
+      stop: trick && 2,
       len: 12,
       v: 18,
       w: 0.65,
@@ -571,7 +586,13 @@ D('hound', {
         }
       },
     });
-    if (chance(0.5)) yield* rush(e, { t: 0.45, len: 9, v: 18, w: 0.65, wall: 1.6, rec: 0.4 });
+    if (trick) {
+      for (const rec of [0.1, 0.5]) {
+        yield* rush(e, { t: 0.45, len: 11, v: 18, w: 0.65, wall: 1.6, rec, lead: 0.4, tr: 14, stop: 2 });
+      }
+    } else if (chance(0.5)) {
+      yield* rush(e, { t: 0.45, len: 9, v: 18, w: 0.65, wall: 1.6, rec: 0.4 });
+    }
     done(e);
     yield* strafe(e, rand(0.6, 1.2), 4.5, 7);
   },
@@ -649,6 +670,7 @@ D('duelist', {
   rank: 2,
   from: 3,
   note: tr('foes.duelist.note'),
+  trick: tr('foes.duelist.trick'),
   name: tr('foes.duelist.name'),
   realm: 'brass',
   hp: 130,
@@ -694,6 +716,24 @@ D('duelist', {
         track: 0.8,
         lunge: i === n - 1 ? 14 : 8,
         m: i === n - 1 ? 1.2 : 0.8,
+        rec: 0.08,
+        snd: 'swing1',
+      });
+    }
+    if (tricky(e)) {
+      // one more from the hero's other side, when they think it is over
+      const a = aimAt(e);
+      yield* blink(e, p.x + Math.sin(a) * 2.8, p.z + Math.cos(a) * 2.8, 0.15);
+      e.yaw = aimAt(e);
+      yield* strike(e, {
+        shape: 'line',
+        wind: 'aimback',
+        hit: 'point',
+        len: 5,
+        w: 0.42,
+        t: 0.45,
+        track: 0.8,
+        lunge: 14,
         rec: 0.08,
         snd: 'swing1',
       });
@@ -921,6 +961,7 @@ D('jelly', {
   rank: 1,
   fly: true,
   note: tr('foes.jelly.note'),
+  trick: tr('foes.jelly.trick'),
   name: tr('foes.jelly.name'),
   realm: 'abyss',
   hp: 105,
@@ -953,11 +994,12 @@ D('jelly', {
     }
     yield* token(e, 2, 5);
     snd(e, 'charge', 0.35, 1.5);
+    const drifts = tricky(e); // after its first shock it comes along
     yield* wait(e, 0.75, (q) => {
       e.fuse = q;
       fx.circ(e.x, e.z, 3, RED, 0.95, q);
     });
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < (drifts ? 4 : 3); i++) {
       eachHero((hero) => dist(e, hero) < 3.15 && hurtHero(hero, dmgOf(e, 0.8), e));
       fx.wave(e.x, e.z, 3, C.storm, 0.28, 0.2);
       for (let j = 0; j < 4; j++) {
@@ -966,16 +1008,57 @@ D('jelly', {
       }
       fx.light(e.x, 1.3, e.z, C.moth, 6, 0.2, 3);
       snd(e, 'zap', 0.5);
-      yield* wait(e, 0.32, (q) => fx.circ(e.x, e.z, 3, RED, 0.8, q));
+      yield* wait(e, 0.32, (q) => {
+        if (drifts) move(e, steer(e, aimAt(e)), 4.6);
+        fx.circ(e.x, e.z, 3, RED, 0.8, q);
+      });
     }
     e.fuse = 0;
     done(e);
     yield* strafe(e, rand(1.2, 2), 3, 7);
   },
 });
+/** throws its hook. t: how long it aims, quick: how fast it follows the hero, lead: seconds ahead of them */
+function* hook(e, t, quick = 5, lead = 0.2) {
+  go(e, 'aimback', 9);
+  yield* wait(e, t, (k) => {
+    if (k < 0.8) turn(e, quick, lead);
+    fx.line(e.x, e.z, e.yaw, 11, 0.35, RED, 0.9, k);
+  });
+  go(e, 'point', 44);
+  let live = true;
+  const q = shot(e, {
+    ang: e.yaw,
+    sp: 24,
+    life: 0.48,
+    r: 0.35,
+    size: 0.6,
+    style: 'blade',
+    c: rgb(0xd8f4ff),
+    m: 0.8,
+    snd: 'throw',
+    draw: (q) => {
+      if (alive(e)) fx.beam(e.x, 1.1, e.z, q.x, 1, q.z, 0.07, rgb(0xc89050), 1);
+    },
+    onEnd: () => {
+      live = false;
+    },
+
+    onHit: (p) => {
+      if (alive(e) && !p.dead) {
+        p.pull = { e, t: 0.45, v: 17 };
+        snd(e, 'gear', 0.6);
+        e.hooked = true;
+      }
+    },
+  });
+  while (live && q) yield;
+}
+
 D('harpooner', {
   rank: 2,
   note: tr('foes.harpooner.note'),
+  trick: tr('foes.harpooner.trick'),
   name: tr('foes.harpooner.name'),
   realm: 'abyss',
   hp: 140,
@@ -1003,39 +1086,9 @@ D('harpooner', {
     if (dist(e) < 3) {
       yield* strike(e, { r: 2.8, half: 0.9, t: 0.5, lunge: 5, rec: 0.6 });
     } else {
-      go(e, 'aimback', 9);
-      yield* wait(e, 0.75, (k) => {
-        if (k < 0.8) turn(e, 5, 0.2);
-        fx.line(e.x, e.z, e.yaw, 11, 0.35, RED, 0.9, k);
-      });
-      go(e, 'point', 44);
-      let live = true;
-      const q = shot(e, {
-        ang: e.yaw,
-        sp: 24,
-        life: 0.48,
-        r: 0.35,
-        size: 0.6,
-        style: 'blade',
-        c: rgb(0xd8f4ff),
-        m: 0.8,
-        snd: 'throw',
-        draw: (q) => {
-          if (alive(e)) fx.beam(e.x, 1.1, e.z, q.x, 1, q.z, 0.07, rgb(0xc89050), 1);
-        },
-        onEnd: () => {
-          live = false;
-        },
-
-        onHit: (p) => {
-          if (alive(e) && !p.dead) {
-            p.pull = { e, t: 0.45, v: 17 };
-            snd(e, 'gear', 0.6);
-            e.hooked = true;
-          }
-        },
-      });
-      while (live && q) yield;
+      yield* hook(e, 0.75);
+      // missed: once more at once, toward where the hero is heading
+      if (!e.hooked && tricky(e)) yield* hook(e, 0.55, 9, 0.35);
       yield* wait(e, 0.3);
       if (e.hooked) {
         e.hooked = false;

@@ -238,6 +238,10 @@ try {
         s.every((q) => q.foes.join() === s[0].foes.join()),
         s.map((q) => q.foes),
       );
+      const keen = await host.eval(
+        "const e=g.spawnFoe('husk', G.player.x+4, G.player.z, {quick:true}); return [G.run.diff, net.heads, e.sharp]",
+      );
+      check('foes know their tricks together, also on Medium', keen[0] === 'med' && keen[2] === true, keen);
       // the dead of one are seen by all, and are as many
       await host.eval(
         "const p=G.player; const {raiseThrall}=await import('/src/game/thralls/thralls.js'); for (let i=0;i<3;i++) raiseThrall(p,'walker',{x:p.x+i-1,z:p.z+1})",
