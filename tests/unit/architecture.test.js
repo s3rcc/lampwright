@@ -83,3 +83,13 @@ test('G.player is set only where a hero is made', () => {
   const setters = files.filter((f) => /\bG\.player ?=[^=]/.test(readFileSync(f, 'utf8')));
   expect(setters.map(name).sort()).toEqual(['game/checkpoint.js', 'game/hub.js', 'game/run/new-run.js']);
 });
+
+test('every field described in types.js is still used', () => {
+  const code = files
+    .filter((f) => !f.endsWith('types.js'))
+    .map((f) => readFileSync(f, 'utf8'))
+    .join('\n');
+  const words = new Set(code.match(/[A-Za-z_]\w*/g));
+  const described = readFileSync(join(SRC, 'game/types.js'), 'utf8').matchAll(/@property \{.*\} \[?(\w+)/g);
+  expect([...described].map((m) => m[1]).filter((field) => !words.has(field))).toEqual([]);
+});

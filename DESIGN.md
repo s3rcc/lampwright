@@ -298,7 +298,7 @@ Black iron, old bone and fire from below. Every floor is a boss, and the order i
 - The halls change as you climb: the Bone Gallery, the Furnace Heart, the Crown.
 - Bosses have 90% of their life on floor 1 and 20 points more on each floor after it. Best floor and best time are kept for each climb.
 - Falling or giving up sets you down at the Spire's door.
-- Code: `src/game/run/spire.js` (rules), `src/world/spire.js` (rooms), `src/ui/home.js` and `spire.css` (menus).
+- Code: `src/game/run/spire.js` (rules), `src/world/spire.js` (rooms), `src/ui/screens/home.js` and `spire.css` (menus).
 
 ## 8c. Saving
 - **What is kept**: everything permanent, and one run under way. It lives in this browser; the player can save it to a file and load it on another machine (Settings).
@@ -502,7 +502,7 @@ Everything that is a list over the game (friends, errands, chat, the keys) is on
 - `tests/panels.mjs` measures every block on the screen and fails when two of them touch.
 
 ### On a phone
-The game owns the screen (`src/ui/touch.css`, all of it under `.touch`; the logic is `touch()` and `thumbs()` in `src/ui/ui.js`).
+The game owns the screen (`src/ui/touch.css`, all of it under `.touch`; the logic is `touch()` and `thumbs()` in `src/ui/touch.js`).
 
 - Nothing sits in the middle and nothing has a frame. Life, Lumen and level are three thin lines in the top corner.
 - The stick appears under the thumb, anywhere on the lower left, and follows it. At rest it is not drawn (a faint one shows during the first two descents).
@@ -578,7 +578,7 @@ recordings of real instruments; every effect is made from recordings of real thi
   an elite or something heavy has a sound of its own. Common ones have 3 to 6 takes. Materials are steel, oak,
   stone, water and flame. Rewards are a folk harp, chimes and a wine glass; they are played in D and follow the key of the music.
 - **Choosing.** A window with cards is quiet: what still rings from the fight fades, the deck comes to the table, and each card is
-  heard as it turns. The sound is called by the card's own animation (`animationstart` in `ui.js`), so a slow frame moves both and a
+  heard as it turns. The sound is called by the card's own animation (`animationstart` in `ui/listen.js`), so a slow frame moves both and a
   closed window is silent. Real cards on oak, two harp strings for the pick, a glass for a rare one, a soft drum and an open chord
   for a calling. No combat sound belongs here. `tests/cardsound.mjs` measures loudness and timing.
 - **Place.** A quiet looping bed for each realm: hearth, wind and drips, furnace, deep water.

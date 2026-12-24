@@ -32,7 +32,7 @@
   transition:
     transform 0.16s,
     filter 0.16s;
-  /* each one calls its own sound as it starts (ui.js) */
+  /* each one calls its own sound as it starts (listen.js) */
   animation: turn 0.42s calc(110ms + var(--i) * 95ms) backwards cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 .tarot:hover,

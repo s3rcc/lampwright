@@ -35,7 +35,7 @@ No file may import itself in a circle, by any number of steps. `tests/unit/archi
 **News** (`src/core/events.js`) when something happened and others may care. The one who tells does not know who listens:
 
 ```js
-emit('foeKilled', foe, src, angle); // combat.js
+emit('foeKilled', foe, src, angle); // combat/blows.js
 on('foeKilled', (foe) => { … });    // growth.js counts it
 ```
 
@@ -60,11 +60,64 @@ isle (hub.js)
 
 `run/descent.js` holds the normal run, `run/spire.js` the Ninefold Spire.
 
+## A blow, step by step
+
+```
+hitArc(), shoot(), …     combat/blows.js, projectiles.js   whom it touches
+  damageEnemy()          combat/blows.js      does it: life, knockback, the hero's gifts
+    strengthOf(), withstand()   combat/damage.js     only sums; no fight needed to test them
+    showHit()            combat/feedback.js   numbers, sparks, sound; decides nothing
+    killEnemy()          combat/blows.js      tells the news: foeKilled
+```
+
+The other way round it is `hurtHero(hero, …)`. Always say which hero: in co-op a foe may be busy with a friend.
+
+## A foe's frame
+
+`updateFoes()` in `foes/update.js` takes each foe through short steps: how fast its time runs, whether it is held, what it plans, where it walks, walls, landing, looks. What makes one foe different from another is in its definition, above all in `ai`:
+
+```js
+*ai(e) {
+  yield* approach(e, 2.4, 3.5);                     // foes/steering.js
+  yield* strike(e, { r: 2.3, t: 0.5, lunge: 9 });   // foes/attacks.js: warn, then hit
+  yield* wait(e, 0.45);
+}
+```
+
+That is a generator: each `yield` waits for the next frame. Whoever the foe is dealing with is `e.target`, never `G.player`.
+
+## The interface
+
+`src/ui/ui.js` only puts `G.ui` together, from groups of methods:
+
+| Where | What |
+|---|---|
+| `ui/screens/` | windows, one file for each kind |
+| `ui/hud/` | what stays on screen in a fight; `hud.js` has one function for each part of it |
+| `ui/windows.js`, `ui/listen.js` | opening and closing; clicks, keys, gamepad |
+| `ui/parts.js`, `ui/panel.js`, `ui/page.js` | the reusable pieces: icons, cards, prices; folding panels; what several files share |
+
+The rules open a window through `G.ui` and hand over what happens next as a function, so they never know what it looks like.
+
+## Shapes
+
+`src/game/types.js` describes hero, foe, foe definition, blow and run. The editor shows it if you write `/** @param {import('./types.js').Foe} e */`. A test checks that every field in it is still used.
+
 ## How to add…
 
 **…a reward.** One entry in `src/game/rewards/registry.js`: `name`, `icon`, `c`, `d`, `weight(p, r)` and `give({ p, r, reward, bonus }, done)`. Always call `done()`. Add the texts to `src/lang/en/game.json`. Doors and chests find it by themselves; the ferry sells it once it is on the shelf in `buildShop()`.
 
-**…a crown for elite foes.** One entry in `src/game/affixes.js` with a colour, a text, and any of `onSpawn`, `onHitPlayer`, `afterHitPlayer`, `onDeath`.
+**…a crown for elite foes.** One entry in `src/game/foes/affixes.js` with a colour, a text, and any of `onSpawn`, `onHitPlayer`, `afterHitPlayer`, `onDeath`.
+
+**…a foe.** `D('name', { … })` at the end of `src/game/foes/ordinary.js` or `tricksters.js`, with `realm`, `rank`, `from` and `cost` for the planner in `rules.js`, and `ai` and `pose`. Its model is an entry in `src/models/foes.js`. `FoeDef` in `types.js` lists the fields. `tests/unit/content.test.js` tells you what is missing.
+
+**…a new kind of attack.** A generator in `src/game/foes/attacks.js` that warns before it hits. Ask `eachHero((hero) => …)` whom it touches.
+
+**…a bonus to damage.** A number in `S0()` in `src/game/player.js`, one line at the end of a list in `src/game/combat/damage.js`, and a test beside the others in `tests/unit/damage.test.js`.
+
+**…a screen.** A file in `src/ui/screens/` that exports an object with one method calling `this.open(html, { button: action })`, and its name in the list in `src/ui/ui.js`. Two parts with the same method name are refused at the start.
+
+**…something on the display.** A function in `src/ui/hud/hud.js`, called from `tick()`. Write to the page only inside `set(name, value, …)`, which runs when the value has changed.
 
 **…something for sale.** Prices are in `PRICES` in `src/game/shop.js`. Services both traders offer are small functions such as `warmBroth()`.
 
@@ -112,9 +165,7 @@ It is always *foe*, never *enemy*. `G`, `fx` and `tr` stay as short as they are;
 
 Every push to `main` is published, so work on a branch.
 
-## Not done yet
+## Known limits
 
-- **Combat** (`combat.js`): working out damage and showing it are still one function.
-- **Foes** (`updateFoes` in `foekit.js`): one long function, and co-op swaps `G.player` while foes think.
-- **Interface** (`ui/ui.js`): the display in a fight and all windows are one file.
-- **Types**: hero, foe and run have no written shape yet.
+- **One stream of random numbers** serves the rules and the effects. A new effect that uses `rnd()` therefore changes what comes after it in a seeded run. Separating them would change every saved seed and the recordings, so it needs a decision of its own.
+- **`ui/menus.js`, `ui/heroes.js`, `game/foes/ordinary.js` and the bosses** are long, but they are lists of separate pieces. Take one out when you work on it.

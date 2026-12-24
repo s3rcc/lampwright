@@ -11,7 +11,10 @@ import { Player } from '../player.js';
 import { thanked } from '../quests.js';
 import { DIFF } from '../rules.js';
 
-/** a fresh hero with nothing but their own weapon and what the house has taught them */
+/**
+ * a fresh hero with nothing but their own weapon and what the house has taught them
+ * @returns {import('../types.js').Run}
+ */
 export function newRun(level) {
   if (DIFF[level]) G.save.difficulty = level;
   const s = G.save;

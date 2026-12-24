@@ -1,0 +1,191 @@
+// The shape of the things that are passed around, for whoever reads the code and for the editor, which shows it as you
+// type. Nothing here runs. In a function: /** @param {import('./types.js').Foe} e */
+// Only what other files use is listed. Letters that seem too short: x, z are the floor in metres, yaw is a direction in
+// radians, r a radius, h a height, and a number that runs down to zero in seconds is a countdown.
+
+/**
+ * Somebody foes can go for: the hero at this screen (class Player in player.js), or in co-op a friend's
+ * stand-in (class Friend in net/coop/friend.js, with remote set). Hurt one with hurtHero(hero, …), whichever it is.
+ * @typedef {object} Hero
+ * @property {number} x
+ * @property {number} z
+ * @property {number} vx speed along x; foes aim ahead with it
+ * @property {number} vz
+ * @property {number} yaw where they look
+ * @property {number} r
+ * @property {number} gy height of the floor under them
+ * @property {number} hp
+ * @property {number} maxHp
+ * @property {number} lumen what casting costs
+ * @property {number} maxLumen
+ * @property {number} nova 0 to 100; at 100 the nova is ready
+ * @property {number} wicks lives left
+ * @property {boolean} dead
+ * @property {number} inv countdown: nothing can hurt them
+ * @property {number} barrier blows it still swallows
+ * @property {boolean} guard holds a shield up
+ * @property {string} hid id in HEROES
+ * @property {object} hero the entry in HEROES
+ * @property {object} moves what their buttons do, from the weapon in hand
+ * @property {Stats} st everything gifts have changed, added up by recalc()
+ * @property {Boon[]} boons
+ * @property {object[]} sparks
+ * @property {string[]} steps
+ * @property {string|null} path the Calling they chose
+ * @property {Record<string, {t: number, d: number}>} aff afflictions: time left, and how long in all
+ * @property {number} tr the gauge of their own trick, up to trMax
+ * @property {number} trMax
+ * @property {Function[]} onHit called for every blow that lands: (foe, damage, src, options, backstab, crit)
+ * @property {Function[]} onCrit (foe, damage, src, options)
+ * @property {object} rig the model
+ * @property {boolean} [remote] a friend: their own game decides what becomes of them
+ */
+
+/**
+ * Numbers that gifts add to. All start in S0() in player.js; most are shares, so 0.2 is 20% more.
+ * @typedef {Record<string, number>} Stats
+ */
+
+/**
+ * A gift of a star in somebody's hands.
+ * @typedef {object} Boon
+ * @property {string} id in BOONS
+ * @property {number} rar RARITY
+ * @property {number} lvl
+ */
+
+/**
+ * What makes one kind of foe different from another: an entry in DEF. ai is a generator. It runs from yield to
+ * yield, once a frame, so that "wind up, strike, step back" can be written down in that order.
+ * @typedef {object} FoeDef
+ * @property {string} name
+ * @property {string} [realm] where it lives: wood, brass or abyss
+ * @property {number} hp
+ * @property {number} dmg
+ * @property {number} sp walking speed
+ * @property {number} [armor]
+ * @property {number} [rank] 1 common to 3 rare: how often it comes and how many share a wave (RANK in rules.js).
+ *   Without a rank it is never part of a wave
+ * @property {number} [from] first room of a realm it may stand in
+ * @property {number} [cost] what it takes from a wave's budget
+ * @property {number} [mass] 1 is a person; heavier ones are pushed less
+ * @property {number} [r]
+ * @property {number} [h]
+ * @property {number} [soul] the colour it leaves, 0xrrggbb
+ * @property {string} [model] in FOES, if it is not the foe's own id
+ * @property {[string, number]} [aff] affliction its blows leave, and for how long
+ * @property {boolean} [boss]
+ * @property {boolean} [mini] a guardian halfway through a realm
+ * @property {boolean} [fixed] never moves
+ * @property {boolean} [fly]
+ * @property {boolean} [free] walks through walls and off edges
+ * @property {(e: Foe) => Generator} ai
+ * @property {(rig: object, e: Foe, dt: number) => void} pose
+ * @property {(e: Foe) => void} [init] right after it was made
+ * @property {(e: Foe, dt: number) => void} [tick] every frame, also while it is stunned
+ */
+
+/**
+ * One foe in the world, made by spawnFoe().
+ * @typedef {object} Foe
+ * @property {number} uid
+ * @property {string} id in DEF
+ * @property {FoeDef} def
+ * @property {Hero} target whom it is dealing with. Use this in all it does, never G.player
+ * @property {number} x
+ * @property {number} z
+ * @property {number} yaw
+ * @property {number} r
+ * @property {number} h
+ * @property {number} gy height of the floor under it
+ * @property {number} hp
+ * @property {number} maxHp
+ * @property {number} armor has to be worn down before life
+ * @property {number} shield blows it still softens
+ * @property {boolean} guard stops blows from the front
+ * @property {boolean} dead
+ * @property {boolean} ghost still appearing: nothing touches it
+ * @property {boolean} elite wears a crown
+ * @property {object} [crown] its entry in AFFIX
+ * @property {boolean} boss
+ * @property {boolean} mini
+ * @property {number} [minion] uid of whoever called it
+ * @property {number} dt seconds of its own time that passed in this frame; slowed by cold. Count with this in ai
+ * @property {number} mvx where it wants to go; set by move()
+ * @property {number} mvz
+ * @property {number} kx where it is being thrown
+ * @property {number} kz
+ * @property {number} stun countdown, like stagger, freeze, inv, mark, vuln, snare and dazzle
+ * @property {number} stagger
+ * @property {number} freeze
+ * @property {number} chill how cold it is
+ * @property {number} burn how much it burns
+ * @property {Generator|null} gen its plan under way
+ * @property {string|null} pn its pose; set by go()
+ * @property {boolean} tok holds one of the few permits to attack, so that not all strike at once; see token()
+ * @property {object} rig the model
+ * @property {boolean} [net] lives in a friend's game: show it, decide nothing about it
+ */
+
+/**
+ * One blow on its way to a foe, as damage.js wants it.
+ * @typedef {object} Blow
+ * @property {Foe} foe
+ * @property {Hero} hero
+ * @property {Stats} st
+ * @property {string} src attack, special, cast, dash, nova, or a second effect such as dot or arc
+ * @property {boolean} proc a second effect: gains nothing from how the hero stands
+ * @property {HitOptions} o
+ * @property {Run|null} run
+ * @property {number} ang its direction
+ * @property {number} away how far the hero is from what was struck
+ * @property {boolean} backstab
+ */
+
+/**
+ * The last argument of damageEnemy(), hitArc(), hitCircle() and hitLine(). All of it may be left out.
+ * @typedef {object} HitOptions
+ * @property {number[]} [c] colour
+ * @property {number} [kb] how hard it pushes; 5 if left out
+ * @property {number} [stag] how long it staggers
+ * @property {number} [crit] added to the chance of a critical blow
+ * @property {boolean} [heavy]
+ * @property {boolean} [om] a held, stronger move
+ * @property {boolean} [soft] no shaking
+ * @property {boolean} [noProc] sets off no gifts
+ * @property {boolean} [unblock] goes through a guard
+ * @property {string} [snd]
+ * @property {number} [ox] where it comes from, if not from the hero
+ * @property {number} [oz]
+ */
+
+/**
+ * A run under way: G.run, made by newRun(). It is saved, so a field keeps its name.
+ * @typedef {object} Run
+ * @property {string} diff in DIFF
+ * @property {number} realm 0 to 2
+ * @property {number} room 0 to 7
+ * @property {string} type ROOM_TYPE
+ * @property {string} state ROOM_STATE
+ * @property {string} [mode] GAME_MODE; the first two modes are told apart by rush
+ * @property {object} [rush] the climb: how many floors and which bosses
+ * @property {number} gold
+ * @property {number} lvl
+ * @property {number} xp
+ * @property {number[]} owed levels whose choice is still to be made
+ * @property {object|null} due the gift this place owes, until its chest has landed
+ * @property {object|null} taking the gift being chosen from right now
+ * @property {object[]} carry gifts left behind when the others went on
+ * @property {number} streak foes felled in a row
+ * @property {number} hpScale
+ * @property {number} foeDmg
+ * @property {number} haste
+ * @property {number} dmgScale
+ * @property {number} healScale
+ * @property {boolean} roomHurt
+ * @property {number} rerolls
+ * @property {object} [omenD] the omen over this place
+ * @property {string[][]} themes the halls of each realm, in the order they come
+ */
+
+export {};

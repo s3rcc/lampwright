@@ -1,7 +1,7 @@
 """The Ninefold Spire as a two-colour block print: a hand-cut key block, one crimson and one ochre block, pulled on parchment.
 Tone is only ever the width and spacing of cuts; nothing here is a gradient, a bevel or a glow.
     python tools/print/spire.py            writes src/assets/ui/spire.webp (every window dark) and spireLit.webp (the windows alone, burning)
-src/ui/home.js lays the second over the first one floor at a time, so floor_y() here and floorAt() there must agree.
+src/ui/screens/home.js lays the second over the first one floor at a time, so floor_y() here and floorAt() there must agree.
 linocut.py and core.py are from https://github.com/cloveric/claude-drawing-skill (MIT, see LICENSE)."""
 import os
 import sys

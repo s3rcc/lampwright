@@ -1,10 +1,8 @@
 // Working out blows. Nothing here draws, sounds or changes anything: a blow goes in, numbers come out, so a test can
 // ask it whatever it likes. blows.js carries the answer out.
 //
-// A blow: { foe, hero, st, src, proc, o, run, ang, away, backstab }
-//   st      the hero's stats        src   what it was dealt with: attack, special, dot, ...
-//   proc    a second effect of another blow: it gains nothing from how the hero stands
-//   ang     its direction           away  how far the hero is from the place that was struck
+// What a blow is made of: Blow in types.js.
+/** @typedef {import('../types.js').Blow} Blow */
 import { angDiff, angOf, clamp } from '../../core/utils.js';
 
 /** second effects */
@@ -37,6 +35,7 @@ const BONUS_BLOW = [
   ({ st, away }) => (away > 6.5 ? st.far : when(away < 3, st.near)),
 ];
 
+/** all of them together, as a share: 0.2 is 20% more. @param {Blow} blow */
 export function bonusOf(blow) {
   const { st, src, o, proc } = blow;
   let sum = st.all + (st[src] || 0) + (o.om ? st.omega : 0);
@@ -57,7 +56,10 @@ const FACTORS = [
   ({ foe }) => (foe.vuln > 0 ? 1.3 : 1),
 ];
 
-/** what the blow would do to somebody without armour. luck: a little more or less every time */
+/**
+ * what the blow would do to somebody without armour. luck: a little more or less every time
+ * @param {Blow} blow
+ */
 export function strengthOf(blow, base, luck = 1) {
   let d = base * (1 + bonusOf(blow)) * luck;
   for (const factor of FACTORS) d *= factor(blow);
@@ -97,6 +99,8 @@ export const guards = ({ foe, proc, o, ang }) =>
  * a blow of strength d against ward, guard, shield and armour, in this order.
  * damage: what is left of it     life: how much of that the foe itself loses     set: what changes about the foe
  * blocked: it was mostly held    guardBroke, shieldBroke, armorBroke: what gave way
+ * @param {Blow} blow
+ * @param {number} d
  */
 export function withstand(blow, d) {
   const { foe, proc } = blow;

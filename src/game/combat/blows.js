@@ -85,7 +85,14 @@ export function hitLine(x, z, ang, len, w, dmg, src, o) {
   return n;
 }
 
-// ------------------------------------------------------------ damage to enemies
+// ------------------------------------------------------------ damage to foes
+/**
+ * one blow: works out what it does, does it, shows it, and tells the hero's gifts. Returns the damage
+ * @param {import('../types.js').Foe} e
+ * @param {number} base before any bonus
+ * @param {string} src attack, special, cast, dash, nova, or a second effect such as dot
+ * @param {import('../types.js').HitOptions} [o]
+ */
 export function damageEnemy(e, base, src, o = {}) {
   const proc = PROC.has(src);
   if (e.dead || e.inv > 0) {
@@ -164,7 +171,13 @@ export function killEnemy(e, src, ang = 0) {
 }
 
 // ------------------------------------------------------------ damage to the player
-/** p: the hero who is struck. Returns true if it cost them life */
+/**
+ * a foe's blow against a hero. Returns true if it cost them life
+ * @param {import('../types.js').Hero} p
+ * @param {number} dmg
+ * @param {import('../types.js').Foe|null} from
+ * @param {{dot?: boolean}} [o] dot: a little at a time, from standing in something
+ */
 export function hurtHero(p, dmg, from, o = {}) {
   if (p.remote) return G.net.hurt(p, dmg, from, o);
   if (p.dead || p.inv > 0 || G.mode !== 'run' || p.god) return false;

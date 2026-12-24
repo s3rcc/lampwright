@@ -8,9 +8,12 @@ export const G = {
   slow: 1,
   slowT: 0,
   hitstop: 0,
+  /** @type {import('../game/types.js').Hero} only ever the one at this screen; what a foe does uses e.target */
   player: null,
+  /** @type {import('../game/types.js').Foe[]} */
   enemies: [],
   arena: null,
+  /** @type {import('../game/types.js').Run|null} */
   run: null,
   interact: null, // nearest interactable
   interactables: [],

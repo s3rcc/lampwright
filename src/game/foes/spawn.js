@@ -9,6 +9,13 @@ import { rgb, rand, pick, TAU } from '../../core/utils.js';
 import { DEF, AFFIX } from './registry.js';
 import { sync } from './looks.js';
 
+/**
+ * @param {string} id in DEF
+ * @param {{elite?: boolean, affix?: string, minion?: number, quick?: boolean, scale?: number, hpm?: number,
+ *   def?: import('../types.js').FoeDef}} [o] elite: with a crown, affix: which one; minion: uid of whoever called it;
+ *   quick: appears faster; hpm: times as much life
+ * @returns {import('../types.js').Foe}
+ */
 export function spawnFoe(id, x, z, o = {}) {
   const d = o.def || DEF[id];
   const RN = G.run;
