@@ -478,7 +478,6 @@ body.cine .dock :is(.pn, .pn-h, button) {
   width: 34px;
   height: 34px;
   opacity: 0.85;
-  box-shadow: 0 0 0 1.5px #c08a3e;
 }
 .touch .marks .far > .ic:first-child {
   width: 23px;
@@ -492,7 +491,6 @@ body.cine .dock :is(.pn, .pn-h, button) {
 .touch .marks .foe {
   width: 28px;
   height: 28px;
-  box-shadow: 0 0 0 1.5px #e0503e;
 }
 .touch .marks .foe > .ic:first-child {
   width: 19px;

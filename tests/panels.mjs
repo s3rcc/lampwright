@@ -24,6 +24,8 @@ export default async (p) => {
         const w = Math.min(A.r, B.r) - Math.max(A.l, B.l), h = Math.min(A.b, B.b) - Math.max(A.t, B.t);
         if (w > 1.5 && h > 1.5) bad.push(A.n + ' x ' + B.n + ' ' + Math.round(w) + 'x' + Math.round(h));
       }
+      // a badge is round: any line the page draws around it would be a square
+      for (const A of b) if (A.e.matches('.marks .far')) { const s = getComputedStyle(A.e); if (s.boxShadow !== 'none' || s.borderTopWidth !== '0px' || s.outlineStyle !== 'none') bad.push('a box around ' + A.n); }
       for (const A of b) if (A.l < -1 || A.t < -1 || A.r > innerWidth + 1 || A.b > innerHeight + 1) bad.push(A.n + ' leaves the screen');
       return bad;`);
     if (l.length) out.bad.push(`${n}: ${l.join(', ')}`);

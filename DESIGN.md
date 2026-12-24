@@ -566,7 +566,7 @@ Nine characters stand in the world (`src/models/folk.js` and `folk2.js` for the 
 - The camera leans toward the person waiting and comes a little closer once you stand together.
 
 ### Finding the way
-- If you can see a thing it needs no label. If you stand beside it, the one prompt names it. If it is off screen, one round badge with an arrow points to it.
+- If you can see a thing it needs no label. If you stand beside it, the one prompt names it. If it is off screen, one round badge with an arrow points to it. The ring in its picture is its whole frame: no border or outline, which would be square.
 - Exceptions: a ware shows its price (red when you cannot pay) and a Lamphouse station shows its name.
 - When three foes or fewer remain, red skull badges point at the ones you cannot see.
 - One banner at a time; toasts queue behind it. The place name fades after a few seconds and the depth track stays.
