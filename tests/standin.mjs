@@ -17,10 +17,11 @@ await build({ build: { outDir: dir, emptyOutDir: true }, logLevel: 'error' });
 
 const users = new Map(); // id -> { id, email, password, name, guest, save, rev }
 const scores = [];
+let stale = 0; // tokens made before this moment are refused
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const token = (u) =>
-  `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: u.id, exp: (Date.now() / 1000 + 3600) | 0, role: 'authenticated' })}.c2ln`;
+  `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: u.id, exp: (Date.now() / 1000 + 3600) | 0, made: Date.now(), role: 'authenticated' })}.c2ln`;
 const shown = (u) => ({
   id: u.id,
   aud: 'authenticated',
@@ -42,7 +43,8 @@ const session = (u) => ({
 });
 const who = (q) => {
   try {
-    return users.get(JSON.parse(Buffer.from(q.headers.authorization.split('.')[1], 'base64url')).sub);
+    const t = JSON.parse(Buffer.from(q.headers.authorization.split('.')[1], 'base64url'));
+    return t.made > stale ? users.get(t.sub) : null;
   } catch {
     return null;
   }
@@ -114,9 +116,13 @@ const server = createServer(async (q, r) => {
   let body = '';
   for await (const c of q) body += c;
   // for tests: /test/down makes every answer to this browser fail, /test/up ends that. /test/age is for a server that
-  // counts seconds
+  // counts seconds. /test/stale: every sign-in so far has run out, as for a device whose clock is slow. /test/forget:
+  // nobody has an account any more
   if (url.pathname.startsWith('/test/')) {
-    if (url.pathname !== '/test/age') r.setHeader('set-cookie', `down=${+(url.pathname === '/test/down')}; path=/`);
+    const what = url.pathname.slice(6);
+    if (what === 'up' || what === 'down') r.setHeader('set-cookie', `down=${+(what === 'down')}; path=/`);
+    if (what === 'stale') stale = Date.now();
+    if (what === 'forget') users.clear();
     say(200, {});
     return;
   }

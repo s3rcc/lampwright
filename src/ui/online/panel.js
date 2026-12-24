@@ -18,6 +18,7 @@ import {
   forgot,
   newPassword,
   signOut,
+  forget,
   setName,
   deleteMe,
   board,
@@ -107,13 +108,19 @@ const seg = (a, l, v) =>
 
 /** says up front why something is closed, and offers the way out */
 const notice = (why) => {
+  const sure = why === 'server' && V.sure === 'drop';
   const way =
     why === 'run' && canLeave()
       ? btn('away', tr('online.notice.run.way'), { cls: 'sm' })
       : why === 'server'
-        ? btn('retry', tr('online.notice.server.way'), { cls: 'sm' })
+        ? btn('retry', tr('online.notice.server.way'), { cls: 'sm' }) +
+          btn('drop', sure ? tr('online.notice.server.reallyDrop') : tr('online.me.out'), { cls: 'sm warn' })
         : '';
-  const text = why === 'run' && !canLeave() ? tr('online.notice.run.textOver') : tr(`online.notice.${why}.text`);
+  const text = sure
+    ? tr('online.notice.server.dropIs')
+    : why === 'run' && !canLeave()
+      ? tr('online.notice.run.textOver')
+      : tr(`online.notice.${why}.text`);
   return markup`
     <div class="notice" role="status">
       <div><b>${tr(`online.notice.${why}.title`)}</b><p>${text}</p></div>
@@ -668,6 +675,16 @@ export function open(tab) {
       },
       again: read,
       out: () => act('out', signOut),
+      drop: () => {
+        if (V.sure === 'drop') {
+          V.sure = '';
+          V.note = null;
+          forget();
+        } else {
+          V.sure = 'drop';
+          redraw();
+        }
+      },
       erase: () => {
         if (V.sure !== 'erase') {
           V.sure = 'erase';

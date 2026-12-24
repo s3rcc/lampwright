@@ -32,7 +32,8 @@ const sb = createClient('https://p.example', 'key', {
   realtime: { transport: Socket },
   auth: { persistSession: false },
 });
-vi.mock('../../src/net/cloud.js', () => ({ client: async () => sb, cloud: {} }));
+const awake = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('../../src/net/cloud.js', () => ({ client: async () => sb, cloud: {}, awake }));
 vi.mock('../../src/net/relay.js', () => ({ routes: async () => [] }));
 
 const cut = () => Socket.all.forEach((s) => (s.dead = true));
@@ -63,6 +64,13 @@ it('opens the same room again after the network has changed', async () => {
   expect(await attempt(link.create('Mira', 'ABCDEF'))).toBe('serverSilent');
   reachable = true;
   expect(await attempt(link.create('Mira', 'ABCDEF'))).toBe(true);
+});
+
+it('makes sure of the sign-in before it asks for a room', async () => {
+  awake.mockRejectedValueOnce(Object.assign(new Error('run out'), { code: 'signedOut' }));
+  const lines = Socket.all.length;
+  expect(await attempt(link.join('ABCDEF', 'Mira'))).toBe('signedOut');
+  expect(Socket.all.length).toBe(lines);
 });
 
 it('does not lose a try to a line that died without a word', async () => {

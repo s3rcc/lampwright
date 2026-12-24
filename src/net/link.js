@@ -2,7 +2,7 @@
 // find one another; after that nothing passes through a server, except where a network allows no direct line: then the
 // relay passes it on, sealed (relay.js).
 // Each pair has two lanes: 'r' (every message, in order) and 'u' (newest wins, may be lost), and one voice line.
-import { client, cloud } from './cloud.js';
+import { awake, client, cloud } from './cloud.js';
 import { Fault } from './fault.js';
 import { routes } from './relay.js';
 import { tr } from '../lang/index.js';
@@ -67,6 +67,7 @@ async function openChannel(code, hear) {
     b.onmessage = (e) => hear(e.data);
     return { send: (o) => b.postMessage(o), close: () => b.close() };
   }
+  await awake();
   const found = routes();
   const sb = await client();
   await clearLine(sb);

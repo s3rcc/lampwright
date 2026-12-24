@@ -34,6 +34,7 @@
     "unknown": "That did not work. Try again in a moment.",
     "offline": "You seem to be offline. Check your connection and try again.",
     "serverSilent": "The server did not answer. Check your connection and try again.",
+    "signedOut": "Your sign-in has run out. Sign in again.",
     "roomRefused": "The room could not be opened. Try again in a moment.",
     "roomFull": "That room already has four players.",
     "roomNone": "No room has that code. Check it with your friend, and that their room is still open.",
@@ -102,7 +103,9 @@
       "server": {
         "title": "The server cannot be reached",
         "text": "You can play alone in the meantime. Your progress is kept in this browser.",
-        "way": "Try again"
+        "way": "Try again",
+        "reallyDrop": "Really sign out",
+        "dropIs": "This browser forgets who is playing. You can sign in to an account again later, but not to a guest: what a guest has on the server is lost. Your progress in this browser stays."
       },
       "browser": {
         "title": "This browser cannot join rooms",
