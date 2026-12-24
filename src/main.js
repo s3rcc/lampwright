@@ -21,11 +21,13 @@ import { emit } from './core/events.js';
 import { loadSave, store, saving, pack, unpack } from './core/save.js';
 import { input, initInput } from './core/input.js';
 import { audio, music } from './core/audio.js';
+import { openAhead } from './core/ahead.js';
 import { seedRandom, clamp } from './core/utils.js';
 import { R } from './render/renderer.js';
 import { pfx } from './render/pixelfx.js';
 import { art } from './render/art.js';
 import { flow } from './render/flow.js';
+import { readyPrograms } from './render/ready.js';
 import { fx } from './render/fx.js';
 import { U } from './render/materials.js';
 import { setRigScene } from './render/rig.js';
@@ -185,6 +187,11 @@ async function boot() {
   await step(66, tr('main.boot.wakingTheLamphouse'));
   enterHub(true);
   await step(84, tr('main.boot.warmingTheGlass'));
+  // the graphics driver builds the programs while the pictures are still on their way
+  for (const on of [true, false]) {
+    fx.warm(on);
+    R.r.compile(R.scene, R.cam);
+  }
   // a slow line does not hold up the door
   await Promise.race([art.loaded, new Promise((r) => setTimeout(r, 4000))]);
   const gold = [1, 0.7, 0.3];
@@ -224,6 +231,8 @@ async function boot() {
   setTimeout(() => document.querySelector('#load')?.remove(), 600);
   lastT = performance.now();
   requestAnimationFrame(frame);
+  openAhead();
+  readyPrograms().catch(() => {}); // then the first boss takes a moment longer
 }
 
 // ----------------------------------------------- diagnostics and test hooks (the QA contract from threejs-game-skills)

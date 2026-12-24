@@ -1,6 +1,7 @@
 // Small pieces every screen is made of. Rule of the house: picture first, number second, sentence last.
 import { G } from '../core/state.js';
 import { input } from '../core/input.js';
+import { fetchAhead, SOON, SOMEDAY } from '../core/ahead.js';
 import { icon, dressAtlas } from './icons.js';
 import { tr } from '../lang/index.js';
 
@@ -107,25 +108,38 @@ export const pic = (id, k = '') =>
 export const scene = (id, k = 'sc') =>
   `<img class="${k}" alt="" draggable="false" decoding="async" src="${SCENES['scene-' + id]}">`;
 
-/** fetch icons while nothing is happening, so no menu ever opens with holes in it */
-export const warm = () => {
-  const l = [
-    ...Object.values(ICONS),
-    ...Object.keys(PICS)
-      .filter((k) => k[1] === '_')
-      .map((k) => PICS[k]),
-    ...Object.values(SCENES),
-  ];
-  const next = () => {
-    for (const u of l.splice(0, 12)) new Image().src = u;
-    if (l.length) setTimeout(next, 120);
-  };
-  setTimeout(next, 400);
+/** pictures fetched before they are shown. Held on to, or a browser lets go of them and asks the server again */
+let held = new Map();
+const hold = (url, fetchPriority = 'low') => {
+  if (!held.has(url)) {
+    const m = Object.assign(new Image(), { fetchPriority });
+    const done = new Promise((r) => {
+      m.onload = r;
+      m.onerror = () => {
+        held.delete(url);
+        r();
+      };
+    });
+    m.src = url;
+    held.set(url, { m, done });
+  }
+  return held.get(url).done;
 };
 
-/** a star is near: fetch the cards of that suit */
+/** fetch the pictures of the pack in use, so no menu ever opens with holes in it: first what menus are made of, then the rest */
+export const warm = () => {
+  const mine = (held = new Map()); // another pack: what still waits of the old one is not fetched any more
+  const face = (k) => k[1] === '_'; // heroes and the people of the isle
+  const all = Object.keys(PICS);
+  const soon = [...Object.values(ICONS), ...all.filter(face).map((k) => PICS[k]), ...Object.values(SCENES)];
+  const rest = [...Object.values(ARCANA), ...all.filter((k) => !face(k)).map((k) => PICS[k])];
+  for (const u of soon) fetchAhead(SOON, () => mine === held && hold(u));
+  for (const u of rest) fetchAhead(SOMEDAY, () => mine === held && hold(u));
+};
+
+/** a star is near: fetch the cards of that suit now */
 export const warmStar = (id) => {
-  for (const k in ARCANA) if (k.startsWith(id + '-')) new Image().src = ARCANA[k];
+  for (const k in ARCANA) if (k.startsWith(id + '-')) hold(ARCANA[k], 'auto');
 };
 
 export const time = (s) => `${(s / 60) | 0}:${String((s % 60) | 0).padStart(2, '0')}`;

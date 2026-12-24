@@ -1,5 +1,6 @@
 import { G } from './state.js';
 import { rand, clamp } from './utils.js';
+import { fetchAhead, SOON, NEXT, SOMEDAY } from './ahead.js';
 import lib from '../audio/library.json';
 
 // Everything heard is a recording: see tools/audio. Files are fetched when a place needs them and decoded
@@ -14,25 +15,26 @@ const live = {};
 const ringing = new Set();
 let voices = 0;
 
+const load = async (f, o) => {
+  const r = await fetch(`${import.meta.env.BASE_URL}audio/${f}.mp3`, o);
+  if (!r.ok) throw new Error(f + ' ' + r.status);
+  return r.arrayBuffer();
+};
+
 const fetched = (f) => {
   if (!raw.has(f)) {
     raw.set(
       f,
-      fetch(`${import.meta.env.BASE_URL}audio/${f}.mp3`)
-        .then((r) => {
-          if (!r.ok) throw new Error(f + ' ' + r.status);
-          return r.arrayBuffer();
-        })
-        .catch((e) => {
-          raw.delete(f);
-          throw e;
-        }),
+      load(f).catch((e) => {
+        raw.delete(f);
+        throw e;
+      }),
     );
   }
   return raw.get(f);
 };
 
-const ahead = (l) => l.forEach((f) => fetched(f).catch(() => {}));
+const ahead = (l, when = NEXT) => l.forEach((f) => fetchAhead(when, () => sheets[f] || fetched(f)));
 const decode = async (f) => ctx.decodeAudioData((await fetched(f)).slice(0));
 // harp, glass and bells, played in D: they follow the key of the music
 const KEYED = new Set([
@@ -376,7 +378,7 @@ export const music = {
     if (!SONG(id) || this.want === id) return;
     this.want = id;
     if (lib.beds[id]) audio.air(id);
-    ahead(SONG(id).files);
+    for (const f of SONG(id).files) fetched(f).catch(() => {});
     if (audio.ready) this.open(id);
   },
 
@@ -477,4 +479,12 @@ export const music = {
   },
 };
 
-ahead(['fx', 'cards', 'hub', 'bed_hub', 'fall']);
+ahead(['fx', 'cards'], SOON);
+ahead(['hub', 'bed_hub', 'fall']);
+// the music of the whole way down goes into the browser's own store, not into memory: nobody waits for it later
+for (const f of new Set([
+  ...Object.values(lib.songs).flatMap((s) => s.files),
+  ...Object.keys(lib.beds).map((k) => 'bed_' + k),
+])) {
+  fetchAhead(SOMEDAY, () => raw.has(f) || load(f, { priority: 'low' }));
+}

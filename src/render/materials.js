@@ -346,6 +346,7 @@ export function floorMaterial(map, ornament, zones = false) {
       uTone: { value: new THREE.Color(1, 1, 1) },
       uWet: { value: 0 },
     }),
+    side: THREE.DoubleSide,
     stencilWrite: true,
     stencilFunc: THREE.AlwaysStencilFunc,
     stencilRef: 1,

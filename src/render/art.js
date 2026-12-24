@@ -12,7 +12,7 @@ import { fx, PREMUL } from './fx.js';
 import { U } from './materials.js';
 import { TONE } from './tone.js';
 import { ART, AW, AH } from './art-data.js';
-import url from '../assets/art.png';
+import url from '../assets/art.webp';
 
 const MAX = 1500;
 const LIVE = 340;

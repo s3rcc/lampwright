@@ -3,7 +3,7 @@
 // B = light. The same as tools/bake-art.mjs; the game tints them, so one bake serves every colour.
 import { lookDown } from './look-down.mjs';
 import { deflateSync } from 'node:zlib';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const { createFx, createFrame, clearFrame } = await import('pixelfx');
 const { stockActor } = await import('pixelfx/core/actor');
@@ -160,7 +160,9 @@ const png = Buffer.concat([
 ]);
 
 const at = (p) => fileURLToPath(new URL('../src/' + p, import.meta.url));
-writeFileSync(at('assets/pixelfx.png'), png);
+const sheets = fileURLToPath(new URL('../node_modules/.cache/sheets/', import.meta.url));
+mkdirSync(sheets, { recursive: true });
+writeFileSync(sheets + 'pixelfx.png', png); // squeeze.py makes src/assets/pixelfx.webp of it
 writeFileSync(
   at('render/pixelfx-data.js'),
   `

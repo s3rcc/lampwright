@@ -5,7 +5,7 @@ import { fx, Batch, PREMUL } from './fx.js';
 import { TONE } from './tone.js';
 import { G } from '../core/state.js';
 import { FX, W, H } from './pixelfx-data.js';
-import url from '../assets/pixelfx.png';
+import url from '../assets/pixelfx.webp';
 
 // The bake draws the blasts from the game's camera angle (tools/look-down.mjs), so the origin of a frame is the
 // middle of the blast on the floor. SPAN: how many pixels from there to its shock ring; fit() sizes the art with

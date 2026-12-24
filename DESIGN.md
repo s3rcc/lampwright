@@ -553,7 +553,7 @@ The beast says which power the card changes; the colours say which star gave it.
 | Legendary | Winged sun lion |
 | Duo | The fox, half in each star's colours |
 
-`tools/arcana-forge.js` draws 8 beasts for 7 stars (56 images, about 1.5 MB; only the three on offer are loaded). `npm run bake:arcana` writes them; `ONLY=a,b` limits a `bake:ui` or `bake:arcana` run to the names given.
+`tools/arcana-forge.js` draws 8 beasts for 7 stars (56 images, about 1.5 MB; those of a star are fetched when it is near, the rest in the background). `npm run bake:arcana` writes them; `ONLY=a,b` limits a `bake:ui` or `bake:arcana` run to the names given.
 
 ### The people
 Nine characters stand in the world (`src/models/folk.js` and `folk2.js` for the bodies, `src/game/folk.js` for who they are, what they say and where they live).
@@ -614,7 +614,7 @@ PixelFX is the look of every hit, blast, death and heal. Follow its own guide, `
 
 A light that marks a place (a gate, a gift, a spire, a friend's ping) is `fx.shaft`: dithered light standing on a round foot with sparks rising in it. Gates and stations use `gateLight` in `src/game/lights.js`, which adds the pool on the floor and the lamp.
 
-Weapon moves and boss attacks have pixel art of their own, drawn in `tools/art` with PixelFX's painter and baked by `npm run bake:art` into one sheet (`src/assets/art.png`, about 1.3 MB). Each channel is a layer: red is brightness (upper half takes the effect's colour, lower half is smoke, stone or bone), green is how solid it is, blue is the light around it. `src/render/art.js` sets it into the world in one draw call: `fx.art` plays a picture once, `fx.show` draws it this frame, `fx.row` plays several along a line. How it stands belongs to the drawing: `lay` is flat (slashes at blade height, pools on the floor), `along` runs from hand to point (stabs, arrows, ropes), `stand` faces the camera from its floor spot, `wall` stands across the aim.
+Weapon moves and boss attacks have pixel art of their own, drawn in `tools/art` with PixelFX's painter and baked by `npm run bake:art` into one sheet (`src/assets/art.webp`, about 1 MB; `tools/squeeze.py` packs it without changing a pixel). Each channel is a layer: red is brightness (upper half takes the effect's colour, lower half is smoke, stone or bone), green is how solid it is, blue is the light around it. `src/render/art.js` sets it into the world in one draw call: `fx.art` plays a picture once, `fx.show` draws it this frame, `fx.row` plays several along a line. How it stands belongs to the drawing: `lay` is flat (slashes at blade height, pools on the floor), `along` runs from hand to point (stabs, arrows, ropes), `stand` faces the camera from its floor spot, `wall` stands across the aim.
 
 Rings, beams and breaths that change size are worked out per pixel in `src/render/flow.js` (`fx.band`, `fx.ray`, `fx.gout`; `fx.ripple` and `fx.flare` play by themselves). Everything, base weapons included, shares the pixel size, colour ramp, dither and glow steps of `src/render/tone.js`: change the look there.
 
@@ -682,7 +682,7 @@ recordings of real instruments; every effect is made from recordings of real thi
 - **Place.** A quiet looping bed for each realm: hearth, wind and drips, furnace, deep water.
 - **Mix.** Music, effects and air buses, and a small stone room for distant effects. Big sounds push the music back; a heavy blow does so for a fifth of a second, which is what makes it land. Menus muffle
   it. Sliders are squared so they feel even.
-- **Loading.** Music is fetched when a place needs it and decoded when it is about to play; only the current piece stays in memory.
+- **Loading.** The sounds and the music of the isle come right after the start, all other music later in the background, into the browser's store and not into memory (section 11). A piece is decoded when it is about to play; only the current piece stays in memory.
 
 `listen.html` is a listening room for every track and effect. [tools/audio](tools/audio/README.md) has the scores and the way to
 render them again.
@@ -704,7 +704,11 @@ render them again.
 | Pooled entities, no per-frame allocation in hot paths | No GC stutter |
 | Dynamic resolution + 3 quality tiers (`src/render/sharpness.js`) | Holds frame rate on weak GPUs. A tier is limited by the number of pixels, never by a fixed device pixel ratio, so phones and scaled desktops can reach every pixel they have. What a device manages is remembered on that device, not in the save |
 | A chamber's foe models are built behind the closed iris | No hitch when a wave arrives |
+| Everything is fetched before it is needed (`src/core/ahead.js`), but only once the title screen is up: first sounds and menus, then the rest, one file at a time | The start waits for nothing it does not show, and later nothing waits. On mobile data, a slow line or with data saving on, as far as the browser tells, the rest is fetched when needed; while friends play, it waits |
+| Shader programs of floors and bosses are built and used once behind the title screen (`src/render/ready.js`) | The first boss came with a stop of half a second |
 | Interface art is baked to 30 small images (715 KB), and the fight HUD uses no CSS filters | HUD repaints stay cheap |
+
+`tests/load.mjs` times the start with an empty cache on a slow line (`MBIT`, `PING`, `CPU`), `tests/hitch.mjs` finds the frames that take too long on entering every hall and boss room.
 
 ```
 src/constants  names and numbers shared by all
@@ -735,5 +739,5 @@ Voice acting, languages other than English (the texts are ready for them: `src/l
 
 [threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills) is the anchor for this project: its game-feel timings, render budgets, UI rules and QA checklist decide what counts as finished. Results are in `artifacts/final-evidence.md`.
 
-[PixelFX](https://github.com/patch-gg/pixelfx) (MIT) 0.3.1 supplies the pixel-art accents: 15 effects on hits, crits, blocks, blasts, deaths, heals and star powers. `npm run bake:fx` bakes them into one 2048x1204 atlas (`src/assets/pixelfx.png`), storing brightness, coverage and glow so the shader can tint one bake to any star's colour. The whole layer is one draw call, no PixelFX code ships in the game, and Settings > Pixel effects turns it off.
+[PixelFX](https://github.com/patch-gg/pixelfx) (MIT) 0.3.1 supplies the pixel-art accents: 15 effects on hits, crits, blocks, blasts, deaths, heals and star powers. `npm run bake:fx` bakes them into one 2048x1204 atlas (`src/assets/pixelfx.webp`), storing brightness, coverage and glow so the shader can tint one bake to any star's colour. The whole layer is one draw call, no PixelFX code ships in the game, and Settings > Pixel effects turns it off.
 

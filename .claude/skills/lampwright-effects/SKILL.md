@@ -41,11 +41,12 @@ Where it is called: hits and wounds in `src/game/combat/feedback.js`, attacks of
 4. Add a new drawing at the end of the list in `tools/bake-art.mjs`: co-op sends drawings by number. Bake, run Prettier on `src/render/art-data.js`, then look at it in the game: `LIST=hero.aspect` with `tests/formsheet.mjs`, `TH=hall` with `tests/bosssheet.mjs`.
 5. In co-op friends see it too. Check with `tests/arttape.mjs`.
 
-Never edit `src/assets/art.png`, `src/assets/pixelfx.png` or the `-data.js` files beside `src/render/art.js` by hand.
+Never edit `src/assets/art.webp`, `src/assets/pixelfx.webp` or the `-data.js` files beside `src/render/art.js` by hand.
 
 ## Speed and seeds
 
 - One draw call serves all effects of a kind. Do not create meshes, materials or arrays for each effect or frame.
 - `tests/framecost.mjs` times the same fight frame by frame. Compare before and after.
+- `tests/hitch.mjs` finds the frames that take too long on entering a place. A new shader program that a run needs and the isle does not belongs in `src/render/ready.js`.
 - `fx.burst` takes numbers from the same random stream as the rules, so a new one in a fight changes the golden recording. If that was asked for, record again and say so. For chance in new drawing code use `Math.random()`, never `rnd()`.
 - Respect the setting for reduced motion: shake and stopping time only through `fx.shake` and `hitstop`.

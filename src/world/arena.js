@@ -503,7 +503,6 @@ export class Arena extends Field {
     if (zones.length) fg.setAttribute('zone', new THREE.BufferAttribute(new Float32Array(ZN), 4));
     const fm = floorMaterial(groundTex(realm.tex, realm), ornament(), zones.length > 0);
     const fu = fm.uniforms;
-    fm.side = THREE.DoubleSide;
     const oc = rgb(realm.orn);
     const mk0 = this.mark || [0, 0];
     fu.uOrnCol.value.setRGB(...oc);
