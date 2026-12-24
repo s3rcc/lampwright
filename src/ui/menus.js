@@ -15,7 +15,7 @@ import { BOSSES, MINIS, bossInfo } from '../game/bosses.js';
 import { THEMES } from '../world/themes.js';
 import { input } from '../core/input.js';
 import { css, clamp } from '../core/utils.js';
-import { errandPage } from './home.js';
+import { errandPage } from './screens/home.js';
 import { img, pic, purse, chip, chips, studs, price, bold, time, markup } from './parts.js';
 import { tr } from '../lang/index.js';
 
