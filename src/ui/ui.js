@@ -20,6 +20,7 @@ import { STATION } from './screens/station.js';
 import { PAUSE } from './screens/pause.js';
 import { SETTINGS } from './screens/settings.js';
 import { SUMMARY } from './screens/summary.js';
+import { VERSION } from './version.js';
 
 export const ui = (G.ui = combine(
   {
@@ -39,6 +40,7 @@ export const ui = (G.ui = combine(
       });
       listen(this);
       this.touch();
+      this.watchVersion();
     },
   },
   WINDOWS,
@@ -56,4 +58,5 @@ export const ui = (G.ui = combine(
   SETTINGS,
   SUMMARY,
   HOME_UI,
+  VERSION,
 ));
