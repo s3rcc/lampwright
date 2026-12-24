@@ -1305,7 +1305,7 @@ export const fx = {
   },
 
   glyph: () => null,
-  booms: new Map(), // colour -> pixel explosion, filled by combat.js
+  booms: new Map(), // colour -> pixel explosion, filled by game/combat/colors.js
   fit: () => 0.04,
   px: () => false, // replaced by render/pixelfx.js
   // both replaced by render/art.js

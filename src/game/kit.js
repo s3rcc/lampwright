@@ -4,7 +4,11 @@ import { G, later } from '../core/state.js';
 import { fx } from '../render/fx.js';
 import { audio } from '../core/audio.js';
 import { angOf, clamp, hypot } from '../core/utils.js';
-import { C, hitArc, hitCircle, hitLine, shoot, zone, nearest, alive, gap, damageEnemy } from './combat.js';
+import { C } from './combat/colors.js';
+import { hitArc, hitCircle, hitLine, damageEnemy } from './combat/blows.js';
+import { shoot } from './combat/projectiles.js';
+import { zone } from './combat/hazards.js';
+import { nearest, alive, gap } from './combat/space.js';
 
 /** techniques learned in this run */
 export const T = (p) => p.tmp;

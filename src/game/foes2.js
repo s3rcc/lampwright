@@ -3,7 +3,11 @@
 import { G, later } from '../core/state.js';
 import { fx } from '../render/fx.js';
 import { FLOW } from '../render/flow.js';
-import { C, hazard, eachHero, hurtPlayer, zone, shoot } from './combat.js';
+import { C } from './combat/colors.js';
+import { hazard, zone } from './combat/hazards.js';
+import { eachHero } from './combat/space.js';
+import { hurtPlayer } from './combat/blows.js';
+import { shoot } from './combat/projectiles.js';
 import { rgb, rand, chance, hypot, angOf, angDiff, clamp, TAU } from '../core/utils.js';
 import {
   DEF,

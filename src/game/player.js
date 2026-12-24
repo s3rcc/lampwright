@@ -14,7 +14,10 @@ import { BOONS, STARS, boonValue } from './boons.js';
 import { CARDS, RELICS } from './meta.js';
 import { applyGrowth } from './growth.js';
 import { bend, resetAff, tickAff } from './afflict.js';
-import { C, nearest, status, hitCircle, heal } from './combat.js';
+import { C } from './combat/colors.js';
+import { nearest } from './combat/space.js';
+import { status } from './combat/status.js';
+import { hitCircle, heal } from './combat/blows.js';
 import { rnd, rgb, clamp, damp, hypot, angOf, angDiff, lerp, rand, TAU } from '../core/utils.js';
 import { tr } from '../lang/index.js';
 

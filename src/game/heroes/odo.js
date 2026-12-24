@@ -3,7 +3,11 @@ import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
 import { rnd, rand, TAU, angOf, hypot } from '../../core/utils.js';
-import { C, hitCircle, hazard, zone, eachIn, heal, alive, damageEnemy, status, gap } from '../combat.js';
+import { C } from '../combat/colors.js';
+import { hitCircle, heal, damageEnemy } from '../combat/blows.js';
+import { hazard, zone } from '../combat/hazards.js';
+import { eachIn, alive, gap } from '../combat/space.js';
+import { status } from '../combat/status.js';
 import {
   T,
   w,

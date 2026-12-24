@@ -3,7 +3,7 @@ import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { Rig } from '../../render/rig.js';
 import { heroDef } from '../../models/player.js';
-import { C } from '../../game/combat.js';
+import { C } from '../../game/combat/colors.js';
 import { HEROES } from '../../game/heroes.js';
 import { S0 } from '../../game/player.js';
 import { clamp, damp, hypot, angDiff, rgb } from '../../core/utils.js';

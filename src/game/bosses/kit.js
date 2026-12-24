@@ -5,7 +5,9 @@ import * as THREE from 'three';
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
-import { hazard, eachHero, hurtPlayer, zone, alive, inLine, playerInside } from '../combat.js';
+import { hazard, zone, playerInside } from '../combat/hazards.js';
+import { eachHero, alive, inLine } from '../combat/space.js';
+import { hurtPlayer } from '../combat/blows.js';
 import { rgb, rand, chance, clamp, hypot, angOf, angDiff, weighted, TAU } from '../../core/utils.js';
 import {
   DEF,

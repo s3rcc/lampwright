@@ -4,7 +4,7 @@ import { G, later } from '../../core/state.js';
 import { audio, music } from '../../core/audio.js';
 import { ROOM_STATE } from '../../constants/rooms.js';
 import { cure } from '../afflict.js';
-import { heal } from '../combat.js';
+import { heal } from '../combat/blows.js';
 import { grade, tickGrowth } from '../growth.js';
 import { addAsh } from '../purse.js';
 import { placeGift, safeSpot } from '../rewards/gifts.js';

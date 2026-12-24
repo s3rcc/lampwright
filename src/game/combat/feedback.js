@@ -1,13 +1,13 @@
 // What the player sees, hears and feels when a blow lands. No rule is decided here: leave any of it out and the fight
-// goes the same way. Called by combat.js at the right moment, because the order of effects is part of a recording.
-import { G, hitstop } from '../core/state.js';
-import { audio } from '../core/audio.js';
-import { input } from '../core/input.js';
-import { chance, clamp, rgb } from '../core/utils.js';
-import { fx } from '../render/fx.js';
-import { R } from '../render/renderer.js';
+// goes the same way. Called by blows.js at the right moment, because the order of effects is part of a recording.
+import { G, hitstop } from '../../core/state.js';
+import { audio } from '../../core/audio.js';
+import { input } from '../../core/input.js';
+import { chance, clamp, rgb } from '../../core/utils.js';
+import { fx } from '../../render/fx.js';
+import { R } from '../../render/renderer.js';
 import { C } from './colors.js';
-import { tr } from '../lang/index.js';
+import { tr } from '../../lang/index.js';
 
 const soulOf = (foe) => rgb(foe.def?.soul || 0xffa050);
 const heightOf = (foe) => (foe.def?.h || 1.6) * (foe.scale || 1);

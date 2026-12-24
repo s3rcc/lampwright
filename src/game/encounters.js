@@ -3,7 +3,7 @@ import { G } from '../core/state.js';
 import { audio } from '../core/audio.js';
 import { pick } from '../core/utils.js';
 import { BOONS } from './boons.js';
-import { heal } from './combat.js';
+import { heal } from './combat/blows.js';
 import { addFolk, meet, react } from './folk.js';
 import { addInteractable, removeInteractable } from './interactables.js';
 import { addAsh, addGold, addShard } from './purse.js';

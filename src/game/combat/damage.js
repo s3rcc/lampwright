@@ -1,11 +1,11 @@
 // Working out blows. Nothing here draws, sounds or changes anything: a blow goes in, numbers come out, so a test can
-// ask it whatever it likes. combat.js carries the answer out.
+// ask it whatever it likes. blows.js carries the answer out.
 //
 // A blow: { foe, hero, st, src, proc, o, run, ang, away, backstab }
 //   st      the hero's stats        src   what it was dealt with: attack, special, dot, ...
 //   proc    a second effect of another blow: it gains nothing from how the hero stands
 //   ang     its direction           away  how far the hero is from the place that was struck
-import { angDiff, angOf, clamp } from '../core/utils.js';
+import { angDiff, angOf, clamp } from '../../core/utils.js';
 
 /** second effects */
 export const PROC = new Set(['dot', 'arc', 'surge', 'hex', 'zone', 'thorns', 'burst']);

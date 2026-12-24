@@ -5,7 +5,7 @@ import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
 import { rgb, rand, chance } from '../../core/utils.js';
 import { ROOM_STATE, ROOM_TYPE } from '../../constants/rooms.js';
-import { C } from '../combat.js';
+import { C } from '../combat/colors.js';
 import { addInteractable } from '../interactables.js';
 import { gateLight } from '../lights.js';
 import { currentMode } from '../modes.js';

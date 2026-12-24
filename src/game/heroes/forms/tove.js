@@ -3,7 +3,9 @@ import { G } from '../../../core/state.js';
 import { fx } from '../../../render/fx.js';
 import { audio } from '../../../core/audio.js';
 import { TAU, rand, hypot } from '../../../core/utils.js';
-import { hitCircle, eachIn, zone } from '../../combat.js';
+import { hitCircle } from '../../combat/blows.js';
+import { eachIn } from '../../combat/space.js';
+import { zone } from '../../combat/hazards.js';
 import { T, w, col, face, swing, bolt, pose, duo, low, stab, chain, front, stun } from '../../kit.js';
 import { DEEP, flash, fling, puffs, shot } from './ink.js';
 

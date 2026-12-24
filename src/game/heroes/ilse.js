@@ -4,7 +4,12 @@ import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
 import { rnd, rand, TAU, angOf } from '../../core/utils.js';
-import { C, hitCircle, hazard, zone, nearest, alive, status, gap, shoot } from '../combat.js';
+import { C } from '../combat/colors.js';
+import { hitCircle } from '../combat/blows.js';
+import { hazard, zone } from '../combat/hazards.js';
+import { nearest, alive, gap } from '../combat/space.js';
+import { status } from '../combat/status.js';
+import { shoot } from '../combat/projectiles.js';
 import { T, w, col, face, bolt, pose, lamp, gain, tm, aspect, node } from '../kit.js';
 import { tr } from '../../lang/index.js';
 

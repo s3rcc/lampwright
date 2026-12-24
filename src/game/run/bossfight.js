@@ -9,7 +9,7 @@ import { ROOM_STATE } from '../../constants/rooms.js';
 import { cure } from '../afflict.js';
 import { bossInfo, summonBoss } from '../bosses.js';
 import { playIntro, skipIntro, tickIntro } from '../bosses/intro.js';
-import { clearCombat } from '../combat.js';
+import { clearCombat } from '../combat/hazards.js';
 import { v3 } from '../foekit.js';
 import { grade } from '../growth.js';
 import { heat } from '../meta.js';

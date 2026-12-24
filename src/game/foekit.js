@@ -5,18 +5,12 @@ import { R } from '../render/renderer.js';
 import { audio } from '../core/audio.js';
 import { Rig } from '../render/rig.js';
 import { FOES } from '../models/foes.js';
-import {
-  C,
-  damageEnemy,
-  drawShape,
-  eachHero,
-  hurtPlayer,
-  playerInside,
-  shoot,
-  tickStatus,
-  zone,
-  nextId,
-} from './combat.js';
+import { C } from './combat/colors.js';
+import { damageEnemy, hurtPlayer, nextId } from './combat/blows.js';
+import { drawShape, playerInside, zone } from './combat/hazards.js';
+import { eachHero } from './combat/space.js';
+import { shoot } from './combat/projectiles.js';
+import { tickStatus } from './combat/status.js';
 import { party } from './party.js';
 import { rgb, rand, chance, clamp, damp, hypot, angOf, angTo, angDiff, pick, TAU } from '../core/utils.js';
 import { RARITY, RARITY_COLORS } from '../constants/rarity.js';

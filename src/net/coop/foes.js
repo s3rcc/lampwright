@@ -2,7 +2,8 @@
 // the host what its hero did to them. No foe, boss or blessing needs code of its own here.
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
-import { hurtPlayer, killEnemy, tickStatus } from '../../game/combat.js';
+import { hurtPlayer, killEnemy } from '../../game/combat/blows.js';
+import { tickStatus } from '../../game/combat/status.js';
 import { DEF, spawnFoe, plate, seeThrough } from '../../game/foekit.js';
 import { afflict, AFF } from '../../game/afflict.js';
 import { clamp, damp, hypot, angDiff, rgb, pick } from '../../core/utils.js';

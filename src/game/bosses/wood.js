@@ -3,7 +3,10 @@ import { afflict } from '../afflict.js';
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
-import { C, hazard, eachHero, hurtPlayer, alive } from '../combat.js';
+import { C } from '../combat/colors.js';
+import { hazard } from '../combat/hazards.js';
+import { eachHero, alive } from '../combat/space.js';
+import { hurtPlayer } from '../combat/blows.js';
 import { rgb, rand, chance, clamp, hypot, angOf, TAU } from '../../core/utils.js';
 import {
   RED,

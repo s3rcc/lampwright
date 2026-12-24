@@ -5,7 +5,7 @@ import { audio } from '../../core/audio.js';
 import { fx } from '../../render/fx.js';
 import { R } from '../../render/renderer.js';
 import { hypot } from '../../core/utils.js';
-import { C } from '../../game/combat.js';
+import { C } from '../../game/combat/colors.js';
 import { link } from '../link.js';
 import { session, on } from './session.js';
 import { hear, tellAll, num } from './messages.js';

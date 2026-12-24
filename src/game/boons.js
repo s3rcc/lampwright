@@ -2,7 +2,12 @@ import { G } from '../core/state.js';
 import { fx } from '../render/fx.js';
 import { audio } from '../core/audio.js';
 import { rnd, rgb, chance, hypot, angOf, rand, shuffle, weighted, pick, TAU } from '../core/utils.js';
-import { C, status, damageEnemy, eachIn, hitCircle, zone, heal, nearest, shoot, alive, hazard } from './combat.js';
+import { C } from './combat/colors.js';
+import { status } from './combat/status.js';
+import { damageEnemy, hitCircle, heal } from './combat/blows.js';
+import { eachIn, nearest, alive } from './combat/space.js';
+import { zone, hazard } from './combat/hazards.js';
+import { shoot } from './combat/projectiles.js';
 import { tr } from '../lang/index.js';
 
 export const STARS = {

@@ -4,7 +4,10 @@ import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
 import { rand, clamp, hypot, angOf } from '../../core/utils.js';
-import { C, hitCircle, hitLine, inLine, zone, alive, gap, damageEnemy, heal } from '../combat.js';
+import { C } from '../combat/colors.js';
+import { hitCircle, hitLine, damageEnemy, heal } from '../combat/blows.js';
+import { inLine, alive, gap } from '../combat/space.js';
+import { zone } from '../combat/hazards.js';
 import {
   T,
   w,

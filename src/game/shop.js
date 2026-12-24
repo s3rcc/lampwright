@@ -5,7 +5,7 @@ import { fx } from '../render/fx.js';
 import { audio } from '../core/audio.js';
 import { pick } from '../core/utils.js';
 import { STARS } from './boons.js';
-import { heal } from './combat.js';
+import { heal } from './combat/blows.js';
 import { addFolk, lineOf, react } from './folk.js';
 import { buySpark } from './growth.js';
 import { addInteractable, removeInteractable } from './interactables.js';

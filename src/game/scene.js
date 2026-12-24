@@ -9,7 +9,7 @@ import { G, later, every } from '../core/state.js';
 import { audio } from '../core/audio.js';
 import { Arena } from '../world/arena.js';
 import { FOES } from '../models/foes.js';
-import { clearCombat } from './combat.js';
+import { clearCombat } from './combat/hazards.js';
 import { DEF, clearFoes } from './foekit.js';
 import { clearFolk } from './folk.js';
 import { clearChests } from './chests.js';

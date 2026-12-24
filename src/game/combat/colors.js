@@ -1,6 +1,6 @@
 // The colours of the game world, as numbers for drawing.
-import { fx } from '../render/fx.js';
-import { rgb } from '../core/utils.js';
+import { fx } from '../../render/fx.js';
+import { rgb } from '../../core/utils.js';
 
 export const C = {
   white: rgb(0xfff2dc),

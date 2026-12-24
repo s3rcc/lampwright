@@ -1,6 +1,8 @@
 import { G } from '../core/state.js';
 import { fx } from '../render/fx.js';
-import { C, eachHero, hurtPlayer } from './combat.js';
+import { C } from './combat/colors.js';
+import { eachHero } from './combat/space.js';
+import { hurtPlayer } from './combat/blows.js';
 import { rgb, rand, chance, TAU } from '../core/utils.js';
 import {
   DEF,

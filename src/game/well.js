@@ -2,7 +2,8 @@
 import { G } from '../core/state.js';
 import { fx } from '../render/fx.js';
 import { cure } from './afflict.js';
-import { C, heal } from './combat.js';
+import { C } from './combat/colors.js';
+import { heal } from './combat/blows.js';
 import { addInteractable, removeInteractable } from './interactables.js';
 import { gateLight } from './lights.js';
 import { tr } from '../lang/index.js';

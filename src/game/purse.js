@@ -3,7 +3,7 @@ import { G } from '../core/state.js';
 import { store } from '../core/save.js';
 import { fx } from '../render/fx.js';
 import { audio } from '../core/audio.js';
-import { C } from './combat.js';
+import { C } from './combat/colors.js';
 import { heat } from './meta.js';
 import { diff } from './rules.js';
 import { found } from './checkpoint.js';

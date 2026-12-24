@@ -11,7 +11,7 @@ import {
   weakened,
   withstand,
   woundOf,
-} from '../../src/game/damage.js';
+} from '../../src/game/combat/damage.js';
 import '../../src/game/content.js';
 import { S0 } from '../../src/game/player.js';
 

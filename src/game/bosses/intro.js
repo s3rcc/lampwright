@@ -5,7 +5,7 @@ import { fx } from '../../render/fx.js';
 import { R } from '../../render/renderer.js';
 import { audio } from '../../core/audio.js';
 import { input } from '../../core/input.js';
-import { C } from '../combat.js';
+import { C } from '../combat/colors.js';
 import { rgb, rand, chance, clamp, angOf, TAU } from '../../core/utils.js';
 import { T, FI, IC, AQ, PK, GO, BN, crash, rock, root } from './kit.js';
 import { surface, layTrail } from './abyss.js';

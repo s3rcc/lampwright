@@ -5,7 +5,8 @@
 //   onDeath(e)       it has fallen. Not called for a friend's foe: only their own game decides what comes of it
 import { rand } from '../core/utils.js';
 import { afflict } from './afflict.js';
-import { C, hazard } from './combat.js';
+import { C } from './combat/colors.js';
+import { hazard } from './combat/hazards.js';
 import { AFFIX, spawnFoe } from './foekit.js';
 import { tr } from '../lang/index.js';
 

@@ -5,7 +5,8 @@ import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
 import { irand, rgb, chance, shuffle } from '../../core/utils.js';
 import { STARS, BOONS, gainBoon, offers } from '../boons.js';
-import { C, heal } from '../combat.js';
+import { C } from '../combat/colors.js';
+import { heal } from '../combat/blows.js';
 import { addAsh, addGold, addShard } from '../purse.js';
 import { tr } from '../../lang/index.js';
 

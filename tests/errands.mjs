@@ -20,7 +20,7 @@ export default async (p) => {
         'game/run/spire',
         'game/growth',
         'game/player',
-        'game/combat',
+        'game/combat/blows',
         'game/setpieces',
         'game/folk',
         'ui/ui',

@@ -4,7 +4,7 @@
 import { G } from '../../core/state.js';
 import { audio } from '../../core/audio.js';
 import { fx } from '../../render/fx.js';
-import { C } from '../../game/combat.js';
+import { C } from '../../game/combat/colors.js';
 import { ROOM_STATE } from '../../constants/rooms.js';
 import { keepGifts } from '../../game/rewards/gifts.js';
 import { goThrough } from '../../game/run/doors.js';

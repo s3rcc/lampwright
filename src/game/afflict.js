@@ -5,7 +5,7 @@ import { on } from '../core/events.js';
 import { fx } from '../render/fx.js';
 import { R } from '../render/renderer.js';
 import { audio } from '../core/audio.js';
-import { C } from './combat.js';
+import { C } from './combat/colors.js';
 import { diff } from './rules.js';
 import { rgb, rand, chance, damp, hypot } from '../core/utils.js';
 import { tr } from '../lang/index.js';
