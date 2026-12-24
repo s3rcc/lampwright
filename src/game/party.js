@@ -70,6 +70,8 @@ export const SOLO = {
   lamp: nothing, // (which, 'clear' | 'lit'): the host's word on it
   /** a lamp is used. true: the host has been asked to light it */
   light: () => false,
+
+  emoji: nothing, // (id): this player shows one over their head
 };
 
 G.net = SOLO;

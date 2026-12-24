@@ -57,7 +57,17 @@ Heartwick (+max life), Lumen Vial (+max Lumen), Glints (gold), Ash / Starshard (
 | Nova (ultimate) | F | RT |
 | Interact | E | RB |
 | Build / pause | Tab / Esc | Start |
+| Emote wheel: hold, point, let go; or tap, then pick | B, mouse | D-pad down, right stick |
 | With friends: chat, voice, point | Enter, V, G | |
+
+### Emotes and emoji
+Two ways to say something without words, alone or with friends. Neither changes a fight.
+
+- **Nine emotes** the hero acts out, turned to the camera with empty hands: wave, bow, cheer, applaud, laugh, sit down, the Lamplighter's jig, whirl and slow sway. Walking, any move, being hit or being held ends one at once. It protects nobody.
+- **Nine emoji**, a picture for 2.6 seconds over the head: grin, tears of laughter, weeping, rage, gasp, asleep, in love, cool and thumbs up. The hero goes on fighting meanwhile. Half a second has to pass between two.
+- **The wheel** has eight places for any mix of the eighteen. It opens under the mouse, so every place is equally near, and in the middle of the screen for a finger or a stick. The game goes on under it.
+- **Each player fills their own wheel**: *Change* in its middle, or *Emotes* in the pause menu. Pick a place, then what goes there. A sign that already lies on the wheel changes places with the one it replaces. The choice is kept with the settings; *Reset wheel* brings the first one back.
+- **The look is flat on purpose**, unlike the rest of the interface: plain colour without texture, shine, outline or frame, the same in both packs, on a plain dark disc. What is pointed at gets a lighter circle. The figures are drawn in `tools/signs/signs.js`. The emoji are the one set of finished pictures in the game, from Google's Noto Emoji (`npm run bake:signs`).
 
 ---
 
@@ -424,7 +434,7 @@ Bosses gain more than others because four heroes can all strike one body, and th
 | A friend leaves | The next place is balanced for those who remain. |
 | The host leaves the room | This is said out loud, so nobody waits: the run ends for everybody; what was earned is kept. After the last boss has fallen it still counts as won. |
 | The host opens another tab | A clock in the background keeps the run going. |
-| Playing without talking | G points at the ground or at a foe. |
+| Playing without talking | G points at the ground or at a foe. The emote wheel (section 3) works in the house and in a run: friends see the hero act, and an emoji on the name tag, also from somebody who is down. |
 | How everybody is doing | A card for each player, your own first: face, life, damage dealt, kills / deaths / assists in this run. |
 | Who gets a kill, who an assist | The last blow is the kill. Everybody else who wounded that foe gets an assist. Every fall counts as a death, also if a friend raises you. |
 | Something happens to somebody | Their card shows it: fire, frost or blood over the picture, motes for the other afflictions, a fire along the edge that grows with their Blaze, ash when they are down, and gold rising while they are raised. |
@@ -460,7 +470,7 @@ What was taken from where: striking a fallen friend to raise them, and each fall
 | `coop/lamps.js` | The lamps of Two Roads; the rule itself is `src/game/run/two-roads.js` |
 | `coop/journey.js` | Starting, places, winning, losing, coming back |
 | `coop/comeback.js` | What happens after a lost line, and which room this tab belongs to |
-| `coop/gates.js`, `coop/rescue.js`, `coop/ping.js` | One rule each |
+| `coop/gates.js`, `coop/rescue.js`, `coop/ping.js`, `coop/emoji.js` | One rule each |
 | `coop/index.js` | The one object the game talks to |
 
 **Rules for adding to it**
@@ -593,6 +603,7 @@ The game owns the screen (`src/ui/touch.css`, all of it under `.touch`; the logi
 - One thumb cannot walk one way and aim another. So while a move lasts (attack, special, lantern, Nova, charging included) the hero stays turned to a foe in reach, wherever the stick leads: the one closest to where the stick points, and once chosen it is not left for a mere tremble. With nobody in reach the stick aims, and between moves the hero looks where they walk. The sums are in `src/game/combat/aiming.js`; `tests/aim.mjs` runs away from a foe with every move.
 - Buttons are flat and see-through. Settings has a slider for how strongly they show.
 - *Settings > Button layout* (`src/ui/screens/arrange.js`) lets a player drag the stick and every button on the game itself, and set the size (70 to 180%) and opacity of one, or of all with none picked. The board with the sliders keeps to the half of the screen the picked button is not in. A phone held upright has a layout of its own. A stick that rests on the right is called from the right half. The first places are in `touch.css`; `settings.layout` keeps only what was changed, counted from the nearer side so that it fits another phone (`src/ui/controls.js`). A new button needs its place in `touch.css` and its name in `CONTROLS`. `tests/arrange.mjs` does all of it with a finger.
+- The emote wheel has a small button in the top corner beside pause. A tap opens the wheel, a second one takes a place, and a tap beside it closes it.
 - Only what can be used is drawn: special and lantern leave between fights, the Nova button exists only when the ring is full.
 - Beside a person, a ware, a gift or a door, the attack button turns into that thing. It waits for half a second without an attack, so a hammering thumb never picks a door by accident.
 - A boss entrance hides the whole interface, and a tap anywhere skips it. Bosses speak in subtitles.

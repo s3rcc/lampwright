@@ -7,7 +7,7 @@
 // gates.js     choosing a door together    rescue.js    falling and being raised
 // ping.js      pointing at something       comeback.js  after a lost line
 // thralls.js   the dead who follow a friend  captive.js   being held by a foe until a friend frees you
-// lamps.js     the lamps of Two Roads
+// lamps.js     the lamps of Two Roads    emoji.js     a picture over a player's head
 //
 // This file answers what the game asks (SOLO in src/game/party.js) and keeps the beat.
 import { G } from '../../core/state.js';
@@ -25,6 +25,7 @@ import * as captive from './captive.js';
 import * as lamps from './lamps.js';
 import * as journey from './journey.js';
 import * as pings from './ping.js';
+import { emoji } from './emoji.js';
 import * as comeback from './comeback.js';
 import { packThralls, readThralls, showThralls, forgetThralls } from './thralls.js';
 
@@ -59,6 +60,7 @@ export const net = {
   freeing: captive.freeing,
   lamp: lamps.lamp,
   light: lamps.light,
+  emoji,
   get on() {
     return link.on;
   },

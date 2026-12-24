@@ -20,6 +20,7 @@ const CTRL = [
   ['dash', tr('ui.ctrl.5.1'), tr('ui.ctrl.5.2'), 'A'],
   ['nova', tr('ui.ctrl.6.1'), 'F', 'RT'],
   ['gate', tr('ui.ctrl.7.1'), 'E', 'RB'],
+  ['emo-grin', tr('ui.ctrl.10.1'), 'B', tr('ui.ctrl.10.3')],
   ['dust', tr('ui.ctrl.8.1'), tr('ui.ctrl.8.2'), tr('ui.ctrl.8.3')],
   ['settings', tr('ui.ctrl.9.1'), tr('ui.ctrl.9.2'), tr('ui.ctrl.9.3')],
 ];
@@ -99,6 +100,7 @@ export const PAUSE = {
               ${this.renewButton()}
               <button class="btn" data-a="net">${img('twins')}${G.net.on ? tr('ui.pause.yourRoom') : tr('ui.title.playOnline')}</button>
               <button class="btn" data-a="set">${img('settings')}${tr('ui.title.settings')}</button>
+              <button class="btn" data-a="emotes">${img('emo-grin')}${tr('ui.emotes.title')}</button>
               <button class="btn" data-a="how">${img('controls')}${tr('ui.title.controls')}</button>
               ${
                 r && r.state !== ROOM_STATE.WON && G.save.run && !G.net.live
@@ -179,6 +181,7 @@ export const PAUSE = {
       {
         renew: (v, b) => this.renew(v, b),
         set: () => this.settings(),
+        emotes: () => this.emotes(),
         how: () => this.controls(),
         net: () => this.online('room'),
 

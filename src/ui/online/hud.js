@@ -9,6 +9,7 @@ import { ui } from '../ui.js';
 import { $, el, markup } from '../parts.js';
 import { change } from '../page.js';
 import { panel } from '../panel.js';
+import { drawEmoji } from '../hud/emoji.js';
 import { free, box } from '../room.js';
 import { input } from '../../core/input.js';
 import { buildCards, drawCards, forgetCard } from './cards.js';
@@ -67,6 +68,7 @@ function nameTag(f, put) {
   change(t, 'dead', f.dead, (v) => t.tag.classList.toggle('down', v));
   change(t, 'loud', !!hearFrom(f), (v) => t.tag.classList.toggle('loud', v));
   change(t, 'seen', f.seen && !G.cine, (v) => (t.tag.hidden = !v));
+  drawEmoji(t, t.tag, f);
   if (!f.seen) return;
   // the interface is drawn larger on big screens, and a tag waits at the edge for a friend who is out of sight
   const z = ui.zoom || 1;

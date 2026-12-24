@@ -67,6 +67,8 @@ export function listen(ui) {
         audio.play('ui', { v: 0.4 });
         ui.close();
       }
+    } else if (ui.wheelOpen) {
+      ui.closeWheel();
     } else if (G.mode === 'run' || G.mode === 'hub') {
       if (!G.player.dead && !G.cutscene && !G.swap && G.run?.state !== ROOM_STATE.WON) ui.pause(a === 'build');
     }

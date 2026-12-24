@@ -109,6 +109,7 @@ They strike with `damageEnemy()` and the source `thrall`. A hero hears of them t
 | `ui/hud/` | what stays on screen in a fight; `hud.js` has one function for each part of it |
 | `ui/windows.js`, `ui/listen.js` | opening and closing; clicks, keys, gamepad |
 | `ui/touch.js`, `ui/controls.js` | the stick and buttons of a phone; where a player has put them |
+| `ui/wheel.js` | the emote wheel; `ui/screens/emotes.js` fills it, `ui/hud/emoji.js` draws the picture over a head |
 | `ui/version.js` | asks the server for a newer version when the page wakes, and the button that loads it |
 | `ui/parts.js`, `ui/panel.js`, `ui/page.js` | the reusable pieces: icons, cards, prices; folding panels; what several files share |
 
@@ -137,6 +138,8 @@ The rules open a window through `G.ui` and hand over what happens next as a func
 **…a screen.** A file in `src/ui/screens/` that exports an object with one method calling `this.open(html, { button: action })`, and its name in the list in `src/ui/ui.js`. Two parts with the same method name are refused at the start.
 
 **…something on the display.** A function in `src/ui/hud/hud.js`, called from `tick()`. Write to the page only inside `set(name, value, …)`, which runs when the value has changed.
+
+**…an emote or an emoji.** One entry in `EMOTES` or `EMOJI` in `src/game/emotes.js`, its name in `src/lang/en/game.json`, and a flat picture `act-…` (a figure in `tools/signs/signs.js`) or `emo-…` (an svg beside it), written by `npm run bake:signs`. An emote also needs its pose in `src/models/emotes.js`. Never rename an id: saved wheels and friends know it. `tests/emotes.mjs` takes a picture of every emote.
 
 **…something for sale.** Prices are in `PRICES` in `src/game/shop.js`. Services both traders offer are small functions such as `warmBroth()`.
 

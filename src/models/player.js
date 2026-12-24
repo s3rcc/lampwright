@@ -1,6 +1,7 @@
 // How the eight Lampwrights move. A motion set: hold (the arms at rest), idle, run, dash, cast, nova, dead,
 // and how loud the feet are.
 // Attack poses live with the moves themselves (game/heroes/*.js) and are laid on top through p.pose.
+import { poseEmote } from './emotes.js';
 export { heroDef, BODY } from './heroes.js';
 const S = Math.sin;
 const K = Math.cos;
@@ -787,13 +788,17 @@ export function posePlayer(r, p, dt) {
     r.rate = 9;
     return;
   }
-  Z.hold(r, p, t, m);
-  if (m > 0.1) {
-    Z.run(r, p, t, m);
+  if (p.emote) {
+    poseEmote(r, p.emote);
   } else {
-    Z.idle(r, p, t);
+    Z.hold(r, p, t, m);
+    if (m > 0.1) {
+      Z.run(r, p, t, m);
+    } else {
+      Z.idle(r, p, t);
+    }
+    Z.after?.(r, p, t, m);
   }
-  Z.after?.(r, p, t, m);
   p.float = Z.float || 0;
   const v = Math.min(1, p.speedNow / 12);
   const w = S(t * 6);

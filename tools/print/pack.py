@@ -33,6 +33,7 @@ def HOW(kind, name):
 
 # parchment is the paper itself and leather is a texture, the pointers must stay crisp, and the last six are cut by spire.py and slots.py
 KEEP = {'leather', 'leaf', 'gilt', 'scroll', 'cursor', 'cursor2', 'aim', 'aim2', 'spire', 'spireLit', 'slot', 'slotRed', 'slotGilt', 'bezel'}
+SHARED = ('act-', 'emo-')  # the emote wheel is flat in both packs (tools/signs)
 
 
 def pull(job):
@@ -66,7 +67,7 @@ if __name__ == '__main__':
         for f in sorted(glob.glob(os.path.join(ROOT, kind, '**', '*.webp'), recursive=True)):
             n = os.path.basename(f)[:-5]
             done = os.environ.get('NEW') and os.path.exists(os.path.join(ROOT, 'print', os.path.relpath(f, ROOT)))
-            if not (kind == 'ui' and n in KEEP) and not done and (not only or n in only):
+            if not (kind == 'ui' and n in KEEP) and not (kind == 'icons' and n.startswith(SHARED)) and not done and (not only or n in only):
                 jobs.append((kind, f))
     jobs.sort(key=lambda j: -os.path.getsize(j[1]))
     tot = {}

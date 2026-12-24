@@ -37,6 +37,7 @@ export class Friend {
     for (const k in TALLY) this[k] = 0;
     this.dead = this.safe = this.busy = this.seen = false;
     this.captor = null; // the foe that holds them
+    this.emoji = null;
     this.place = -1;
     this.last = -1; // number of the newest message heard
     this.shapes = null;

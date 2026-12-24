@@ -21,6 +21,7 @@ import { nearest } from './combat/space.js';
 import { status } from './combat/status.js';
 import { hitCircle, heal } from './combat/blows.js';
 import { struggle } from './foes/seize.js';
+import { updateEmote, stopEmote } from './emotes.js';
 import { rnd, rgb, clamp, damp, hypot, angOf, angDiff, lerp, rand, TAU } from '../core/utils.js';
 import { tr } from '../lang/index.js';
 
@@ -154,6 +155,7 @@ export class Player {
     this.charge = null;
     this.dead = false;
     this.captor = null;
+    this.emote = this.emoji = null; // emotes.js
     this.rage = 0;
     this.stillT = 0;
     this.barrier = 0;
@@ -378,6 +380,7 @@ export class Player {
     this.free = 0;
     this.charge = null;
     this.leap = this.veil = 0;
+    stopEmote(this);
   }
 
   *omega(kind, cost, time, fire) {
@@ -870,6 +873,7 @@ export class Player {
     if (!this.act && this.dashT <= 0 && ml > 0.1) {
       this.yaw += clamp(angDiff(this.yaw, angOf(mv[0], mv[1])), -18 * dt, 18 * dt);
     }
+    if (this.emote) updateEmote(this, dt, ml > 0.1);
     if (this.moveAmt > 0.5 && this.dashT <= 0) {
       this.step -= dt * (this.sprint ? 1.35 : 1);
       if (this.step <= 0) {

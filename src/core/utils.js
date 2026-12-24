@@ -51,6 +51,9 @@ export const angDiff = (a, b) => {
   return d;
 };
 
+/** which of n equal parts of a circle a direction on the screen (y down) lies in: 0 is at the top, then clockwise */
+export const sector = (dx, dy, n) => (Math.round((Math.atan2(dx, -dy) / TAU) * n) + n) % n;
+
 export const angTo = (a, b, max) => a + clamp(angDiff(a, b), -max, max);
 
 export function shuffle(a) {

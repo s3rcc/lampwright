@@ -1,0 +1,231 @@
+/* The emote wheel (wheel.js), the screen that fills it (screens/emotes.js) and the picture over a head (hud/emoji.js) */
+#wheel {
+  position: fixed;
+  inset: 0;
+  touch-action: none;
+  cursor: var(--point);
+}
+#ui #wheel {
+  pointer-events: auto;
+}
+#wheel[hidden] {
+  display: none;
+}
+.dial {
+  --w: 340px;
+  --s: 74px;
+  position: relative;
+  width: var(--w);
+  height: var(--w);
+  border-radius: 50%;
+  background: #160c0ed9;
+}
+#wheel .dial {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  animation: fade 0.1s;
+}
+.dial .sign {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.dial .sign .ic {
+  width: 74%;
+  height: 74%;
+}
+/* an empty place, on the screen that fills it */
+.dial button.sign.none {
+  background: #ffffff12;
+}
+.dial button.sign:is(:hover, :focus-visible) {
+  outline: none;
+  background: #ffffff24;
+}
+.dial .sign.on,
+.dial button.sign.on {
+  background: #ffffff38;
+}
+.dial .hub {
+  position: absolute;
+  inset: 33%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  color: #ffe9bd;
+}
+.dial .hub small {
+  font-size: 15px;
+}
+.dial .hub b {
+  font-size: 18px;
+  line-height: 1.1;
+}
+.dial .hub.named small {
+  display: none;
+}
+
+/* choosing what lies on it */
+.cols.emotes {
+  grid-template-columns: 340px minmax(0, 1fr);
+}
+.emotes .turn {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+}
+.emotes .turn p {
+  max-width: 300px;
+  text-align: center;
+  text-wrap: balance;
+  color: #ecdcc0;
+}
+.signs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+.signs + h3 {
+  margin-top: 16px;
+}
+.emt {
+  background: #2a1714;
+  border-radius: 10px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 10px 6px 9px;
+  color: #ffe9bd;
+  text-align: center;
+}
+.emt:is(:hover, :focus-visible) {
+  outline: none;
+  background: #46281f;
+}
+.emt.on {
+  background: #8a2a22;
+}
+.emt .ic {
+  width: 52px;
+  height: 52px;
+}
+.emt b {
+  font-size: 15.5px;
+  line-height: 1.1;
+}
+
+/* over a head */
+.overhead {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.emo {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 66px;
+  height: 66px;
+  margin-left: -33px;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  animation: emo 2.6s both;
+}
+.emo .ic {
+  width: 100%;
+  height: 100%;
+}
+/* what they say at the same time stays readable */
+.tag2 span:not([hidden]) ~ .emo {
+  margin-bottom: 38px;
+}
+@keyframes emo {
+  0% {
+    transform: scale(0);
+  }
+  7% {
+    transform: scale(1.25);
+  }
+  12%,
+  88% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+.calm .emo {
+  animation: none;
+}
+
+/* the button for a finger; a key does it elsewhere */
+.ibtn.emo0 {
+  display: none;
+}
+.touch .ibtn.emo0 {
+  display: flex;
+}
+.ibtn.emo0 .ic {
+  width: 30px;
+  height: 30px;
+}
+
+@media (max-width: 900px), (max-height: 560px) {
+  .dial {
+    --w: min(310px, 86vh, 92vw);
+    --s: 66px;
+  }
+  .cols.emotes {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+  }
+  .emotes .dial {
+    --w: min(250px, 100vh - 170px);
+    --s: 54px;
+  }
+  .emotes .dial .hub b {
+    font-size: 15px;
+  }
+  .emotes .turn p {
+    display: none;
+  }
+  .signs {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 6px;
+  }
+  .emt .ic {
+    width: 42px;
+    height: 42px;
+  }
+  .emt b {
+    font-size: 14px;
+  }
+  .emo {
+    width: 54px;
+    height: 54px;
+    margin-left: -27px;
+  }
+}
+/* upright: the wheel over the list */
+@media (max-width: 700px) {
+  .wheeling footer {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+  }
+  .emotes .turn {
+    margin-bottom: 10px;
+  }
+  .emotes .dial {
+    --w: 240px;
+  }
+}

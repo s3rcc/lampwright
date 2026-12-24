@@ -10,9 +10,11 @@ import { buildBanners, BANNERS } from './hud/banners.js';
 import { HOME_UI } from './screens/home.js';
 import { WINDOWS } from './windows.js';
 import { TOUCH } from './touch.js';
+import { EMOTE_WHEEL } from './wheel.js';
 import { MARKS } from './hud/marks.js';
 import { ERRANDS } from './hud/errands.js';
 import { SPEECH } from './hud/speech.js';
+import { EMOJI_MARK } from './hud/emoji.js';
 import { CHOICES } from './screens/choices.js';
 import { MEETINGS } from './screens/meetings.js';
 import { TITLE } from './screens/title.js';
@@ -20,6 +22,7 @@ import { STATION } from './screens/station.js';
 import { PAUSE } from './screens/pause.js';
 import { SETTINGS } from './screens/settings.js';
 import { ARRANGE } from './screens/arrange.js';
+import { EMOTE_SCREEN } from './screens/emotes.js';
 import { SUMMARY } from './screens/summary.js';
 import { VERSION } from './version.js';
 
@@ -41,6 +44,7 @@ export const ui = (G.ui = combine(
       });
       listen(this);
       this.touch();
+      this.buildWheel();
       this.watchVersion();
     },
   },
@@ -50,6 +54,8 @@ export const ui = (G.ui = combine(
   MARKS,
   ERRANDS,
   SPEECH,
+  EMOJI_MARK,
+  EMOTE_WHEEL,
   BANNERS,
   CHOICES,
   MEETINGS,
@@ -58,6 +64,7 @@ export const ui = (G.ui = combine(
   PAUSE,
   SETTINGS,
   ARRANGE,
+  EMOTE_SCREEN,
   SUMMARY,
   HOME_UI,
   VERSION,

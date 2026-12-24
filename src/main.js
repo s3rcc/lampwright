@@ -13,6 +13,7 @@ import './ui/heroes.css';
 import './ui/touch.css';
 import './ui/online.css';
 import './ui/panel.css';
+import './ui/wheel.css';
 import './ui/slots.css';
 import './ui/print.css';
 import { G, later, tickLater } from './core/state.js';

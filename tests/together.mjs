@@ -1,5 +1,5 @@
 // Co-op in several tabs of one browser, joined over ?localnet (no server needed; works on the dev server only).
-// PART=meet,fight,seize,roads,alone,gate,quiet,late,boss,win,home,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
+// PART=meet,emote,fight,seize,roads,alone,gate,quiet,late,boss,win,home,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
 import { enterBoss } from './bossrooms.mjs';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
@@ -208,6 +208,44 @@ try {
     await wait(300);
   }
 
+  // what the host picks on the wheel, seen by everybody else
+  const signs = async (where) => {
+    const pick = (i) =>
+      host.eval(`G.settings.wheel=[]; u.guard=0; u.openWheel(); const e=document.querySelectorAll('#wheel .sign')[${i}], r=e.getBoundingClientRect();
+        const o={clientX:r.x+r.width/2, clientY:r.y+r.height/2, bubbles:true};
+        for (const k of ['pointerdown','pointerup']) document.querySelector('#wheel').dispatchEvent(new PointerEvent(k,o)); return [G.player.emote?.id, G.player.emoji?.id]`);
+    const friend = `[...net.friends.values()].find(f=>f.hid==='${HEROES[0]}')`;
+    const all = async (e) => (await Promise.all(guests.map((p) => p.until(e, 2300)))).every(Boolean);
+    await wait(700);
+    check(`${where}: the host shows an emoji`, (await pick(1))[1] === 'grin');
+    check(`${where}: friends see it on the name tag`, await all("document.querySelector('.tag2 .emo .ic')"));
+    if (where === 'house') await guests[0].shot('t-emoji');
+    check(`${where}: the host waves`, (await pick(0))[0] === 'wave');
+    check(
+      `${where}: friends see the arm go up and the weapon put away`,
+      await all(
+        `(()=>{ const f=${friend}, b=f?.rig?.bones, x=f?.rig?.ix; return b && b[x.armR].r[2] < -1.8 && b[x.wR].s < 0.2 })()`,
+      ),
+    );
+    if (where === 'house') await guests[0].shot('t-emote');
+    await host.eval("G.player.stop?.(); dispatchEvent(new KeyboardEvent('keydown',{code:'KeyD',bubbles:true}))");
+    await wait(250);
+    await host.eval("dispatchEvent(new KeyboardEvent('keyup',{code:'KeyD',bubbles:true}))");
+    check(`${where}: walking ends it for friends too`, await all(`${friend}?.rig?.bones[${friend}.rig.ix.wR].s > 0.9`));
+    check(`${where}: the emoji goes away`, await guests[0].until("!document.querySelector('.tag2 .emo')", 4000));
+    // a stranger's junk
+    const before = problems.length;
+    await host.eval(
+      "for (const e of ['__proto__','wave',7,null,{a:1}]) net.friends.forEach(f=>f.peer.r.send(JSON.stringify({t:'emoji',e})))",
+    );
+    await wait(400);
+    check(
+      `${where}: junk shows nothing`,
+      problems.length === before && !(await guests[0].eval("return !!document.querySelector('.tag2 .emo')")),
+    );
+  };
+  if (PARTS.includes('emote')) await signs('house');
+
   const watch = `const seen=new Set(); const look=()=>{ requestAnimationFrame(look);
     const l=[...G.enemies.map(e=>[e.id,e,e.rig]), ...[...net.friends.values()].map(f=>['friend',f,f.rig]), ['me',G.player,G.player.rig]];
     for (const [n,e,r] of l) if (r && !seen.has(r)) { const a=r.u.uBones.value; let i=0; while(i<r.bones.length*16 && a[i]===a[i]) i++; if (i<r.bones.length*16) { seen.add(r);
@@ -217,6 +255,10 @@ try {
   if (PARTS.some((k) => k !== 'meet' && k !== 'climb')) {
     await host.eval("g.start('med')");
     await every('all in the first room', "G.mode==='run' && net.serial===1 && !G.swap && net.here===1", 15000);
+    if (PARTS.includes('emote')) {
+      await Promise.all(P.map((p) => p.eval('u.close(true)')));
+      await signs('run');
+    }
     if (PARTS.includes('fight')) {
       const heal =
         'if(!window.__h) window.__h=setInterval(()=>{ if(!window.__mortal && !G.player.dead) G.player.hp=G.player.maxHp },100);';

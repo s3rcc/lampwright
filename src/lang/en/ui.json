@@ -40,6 +40,10 @@
         "1": "Pause",
         "2": "Esc",
         "3": "Start"
+      },
+      "10": {
+        "1": "Emote wheel: hold, point, let go",
+        "3": "D-pad down"
       }
     },
     "word": {
@@ -358,6 +362,17 @@
       "chamberStartsAgain": "Restart chamber?",
       "loading": "Loading",
       "noLine": "No connection"
+    },
+    "emotes": {
+      "title": "Emotes",
+      "change": "Change",
+      "nothing": "Empty",
+      "how": "Pick a place on the wheel, then what goes there.",
+      "emotes": "Emotes",
+      "emoji": "Emoji",
+      "place": "Place {n}: {name}",
+      "clear": "Empty this place",
+      "reset": "Reset wheel"
     }
   },
   "menus": {

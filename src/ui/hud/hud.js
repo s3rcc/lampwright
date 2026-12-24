@@ -31,10 +31,12 @@ export function buildHud() {
             <span class="purse shard">${img('shard', '#8affe0')}<b>0</b><small>${tr('ui.init.shards')}</small></span>
           </div>
           <button class="ibtn net0" data-a="net" aria-label="${tr('ui.title.playOnline')}">${img('twins')}</button>
+          <button class="ibtn emo0" aria-label="${tr('ui.emotes.title')}">${img('emo-grin')}</button>
           <button class="ibtn" data-a="pause" aria-label="${tr('ui.init.pause')}"><i></i><i></i></button>
         </div>
         <div class="boss"></div>
         <div class="marks"></div>
+        <div class="overhead"></div>
         <div class="voice" hidden><b></b><span></span></div>
         <div class="abil">
           ${['attack', 'special', 'cast', 'dash', 'lumen']
@@ -83,6 +85,7 @@ export function buildHud() {
     place: '.place',
     where: '.where',
     say: '.voice',
+    own: '.overhead',
     ash0: '.purse.ash',
     shard0: '.purse.shard',
     blaze: '.blaze',
@@ -477,6 +480,8 @@ export const HUD = {
     gifts(p, r);
     this.marks();
     this.voice();
+    this.tickEmoji();
+    this.tickWheel();
     this.thumbs(p, r);
     this.promises();
     prompt();

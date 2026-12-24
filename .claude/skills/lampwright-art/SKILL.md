@@ -38,7 +38,7 @@ An illuminated book with forged fittings, lit from the upper left. One material 
 | Woodcut (the default) | Knife contours, tapered gouge strokes in from the dark edge, bare paper where light falls, flat pigments from `tools/print/pigments.py`. **No gradients, no glow, no bevel.** Tone is made of lines | `tools/print` |
 | Forged | Lit metal, enamel and cloth | `tools/ui-forge.js`, `tools/icon-forge.js`, `tools/arcana-forge.js` |
 
-Nearly every picture exists in both; `tools/print/pack.py` names the few that both share. The idea is drawn in the forge; the cutter makes the woodcut from its shapes. Never edit a finished image in `src/assets` by hand: the next bake replaces it.
+Nearly every picture exists in both; `tools/print/pack.py` names the few that both share, among them the flat signs of the emote wheel (`tools/signs`, `npm run bake:signs`). The idea is drawn in the forge; the cutter makes the woodcut from its shapes. Never edit a finished image in `src/assets` by hand: the next bake replaces it.
 
 An icon is one object in two or three materials with one bright accent, and can be recognised as a black shape at 24 pixels.
 

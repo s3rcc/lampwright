@@ -42,6 +42,8 @@
  * @property {number} trMax
  * @property {Function[]} onHit called for every blow that lands: (foe, damage, src, options, backstab, crit)
  * @property {Function[]} onCrit (foe, damage, src, options)
+ * @property {{id: string, t: number, beat: number}|null} emote what they are acting out (emotes.js), and for how long
+ * @property {{id: string, at: number}|null} emoji the picture over their head, and since when (G.real)
  * @property {object} rig the model
  * @property {boolean} [remote] a friend: their own game decides what becomes of them
  */

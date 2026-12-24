@@ -77,7 +77,7 @@ node tests/cdp.mjs tests/resume.mjs --url "http://localhost:5199/?debug"
 
 `tests/onlineui.mjs`, `tests/account.mjs` and `tests/stale.mjs` walk through the Online window against `tests/standin.mjs`, a small server that forgets everything when it stops, so no real account is touched. `tests/phone.mjs` checks zoom and full screen on phones, `tests/sharp.mjs` that the picture uses every pixel of phones and scaled desktops, `tests/newversion.mjs` the button that loads a newer version.
 
-`PART` is any of meet, fight, gate, quiet, late, boss, win, climb, fall, part. Each opens its own browser, so two or three can run side by side.
+`PART` is any of meet, emote, fight, gate, quiet, late, boss, win, climb, fall, part. Each opens its own browser, so two or three can run side by side.
 
 ## Code style
 
@@ -93,6 +93,7 @@ The code is laid out by [Prettier](https://prettier.io); `.prettierrc.json` hold
 - Pixel effects baked from [PixelFX](https://github.com/patch-gg/pixelfx), MIT
 - Instrument recordings: [VSCO 2 Community Edition and VCSL](https://versilian-studios.com) by Versilian Studios, Karoryfer Samples (cello, bass, drums, voice) and FreePats electric guitar, all CC0; University of Iowa Musical Instrument Samples, free for any use
 - Sound effects from CC0 recordings in [FSD50K](https://zenodo.org/records/4060432) and Freesound
+- Nine emoji from [Noto Emoji](https://github.com/googlefonts/noto-emoji) by Google, Apache License 2.0. In love, rage and cool were changed: without glow and shine, and rage is red
 - Grenze Gotisch and Alegreya Sans fonts, SIL Open Font License 1.1
 
-Licence texts are in `public/` and ship with the game. Models and interface art are made by code in this repository. The music is written note by note and the effects are designed layer by layer in [tools/audio](tools/audio/README.md).
+Licence texts are in `public/` and ship with the game. Models and all other interface art are made by code in this repository. The music is written note by note and the effects are designed layer by layer in [tools/audio](tools/audio/README.md).

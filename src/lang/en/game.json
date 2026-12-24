@@ -673,5 +673,29 @@
     "hurtPlayer": {
       "dodge": "DODGE"
     }
+  },
+  "emotes": {
+    "act": {
+      "wave": "Wave",
+      "bow": "Bow",
+      "cheer": "Cheer",
+      "clap": "Applaud",
+      "laugh": "Laugh",
+      "sit": "Sit down",
+      "jig": "Lamplighter's jig",
+      "whirl": "Whirl",
+      "sway": "Slow sway"
+    },
+    "emoji": {
+      "grin": "Grin",
+      "tears": "Tears of joy",
+      "weep": "Weep",
+      "rage": "Rage",
+      "gasp": "Gasp",
+      "sleep": "Asleep",
+      "love": "In love",
+      "cool": "Cool",
+      "thumb": "Thumbs up"
+    }
   }
 }
