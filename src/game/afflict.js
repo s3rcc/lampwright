@@ -11,6 +11,7 @@ import { rgb, rand, chance, damp, hypot } from '../core/utils.js';
 import { tr } from '../lang/index.js';
 import { ROOM_STATE } from '../constants/rooms.js';
 
+/** co-op sends them by their place in this list: a new one goes at the end */
 export const AFF = {
   gloom: {
     name: tr('afflict.aff.gloom.name'),

@@ -6,10 +6,11 @@ import { heroDef } from '../../models/player.js';
 import { C } from '../../game/combat/colors.js';
 import { HEROES } from '../../game/heroes.js';
 import { S0 } from '../../game/player.js';
+import { TALLY } from '../../game/tally.js';
 import { clamp, damp, hypot, angDiff, rgb } from '../../core/utils.js';
 import { draw, replay, posed, pose, tape } from '../stage.js';
 import { session, here } from './session.js';
-import { own } from './messages.js';
+import { num, own } from './messages.js';
 import { tr } from '../../lang/index.js';
 
 const nothing = () => {};
@@ -33,6 +34,7 @@ export class Friend {
     this.inv = this.dashT = this.dashHot = this.lift = this.barrier = 0;
     this.hp = this.maxHp = 100;
     this.diss = this.raised = 0;
+    for (const k in TALLY) this[k] = 0;
     this.dead = this.safe = this.busy = this.seen = false;
     this.place = -1;
     this.last = -1; // number of the newest message heard
@@ -113,7 +115,9 @@ const NUMBERS = [
   ['maxHp', (p) => p.maxHp],
   ['diss', (p) => p.rig.u.uDiss.value],
   ['raised', (p) => p.raised || 0], // how far a fallen hero has been raised, 0 to 1
+  ...Object.entries(TALLY), // what their card shows
 ];
+const MOST = 1e9; // of anything that is counted
 const FLAGS = [
   ['dash', (p) => p.dashT > 0],
   ['safe', (p) => p.inv > 0],
@@ -161,6 +165,7 @@ export function readHero(f, m, who) {
   const is = Object.fromEntries(FLAGS.map(([k], i) => [k, !!(flags & (1 << i))]));
   f.maxHp = Math.max(1, f.maxHp);
   f.raised = clamp(f.raised, 0, 1);
+  for (const k in TALLY) f[k] = Math.floor(num(f[k], 0, MOST));
   f.dashT = is.dash ? 0.1 : 0;
   f.barrier = is.shell ? 1 : 0;
   f.safe = is.safe;

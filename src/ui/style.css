@@ -1260,16 +1260,20 @@ input[type='range']:focus-visible {
   background: var(--k);
   transform-origin: right;
 }
-.blaze[data-t='1'] {
+.blaze[data-t='1'],
+.mate[data-t='1'] {
   --k: #ffc65a;
 }
-.blaze[data-t='2'] {
+.blaze[data-t='2'],
+.mate[data-t='2'] {
   --k: #ff9440;
 }
-.blaze[data-t='3'] {
+.blaze[data-t='3'],
+.mate[data-t='3'] {
   --k: #ff5a3a;
 }
-.blaze[data-t='4'] {
+.blaze[data-t='4'],
+.mate[data-t='4'] {
   --k: #bfe0ff;
 }
 .blaze[data-t='3'] > b,

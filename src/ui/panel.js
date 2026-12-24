@@ -11,10 +11,12 @@ import { G } from '../core/state.js';
 import { store } from '../core/save.js';
 import { input } from '../core/input.js';
 import { audio } from '../core/audio.js';
-import { $, el, img, markup } from './parts.js';
+import { $, el, img, markup, press } from './parts.js';
 import { patch } from './patch.js';
 
 const all = [];
+/** a phone, or a window so low that one side has no room for all lists at once */
+const cramped = () => input.touch || innerHeight < 700;
 const beside = (p) => all.filter((o) => o !== p && o.el.parentNode === p.el.parentNode);
 
 /** one line of a panel: a picture, words, a number, and a bar under them when bar is given (0 to 1) */
@@ -22,11 +24,15 @@ export const row = ({ icon, text, value = '', k = '' }) => markup`
   <div class="pn-r ${k}">${icon ? img(icon) : ''}<span>${text}</span><b>${value}</b></div>
 `;
 
-/** small: folded on a phone until it is opened there, where the view is worth more than the list */
-export function panel(id, { icon, title, small = false }) {
+/**
+ * small: folded on a phone until it is opened there, where the view is worth more than the list.
+ * fixed: it never folds, so its head is no button
+ */
+export function panel(id, { icon, title, small = false, fixed = false }) {
+  const tag = fixed ? 'div' : 'button type="button"';
   const e = el(markup`
     <section class="pn ${id}" hidden>
-      <button type="button" class="pn-h" aria-label="${title}">${img(icon)}<b>${title}</b><small></small><i></i></button>
+      <${tag} class="pn-h" aria-label="${title}">${img(icon)}<b>${title}</b><small></small>${fixed ? '' : '<i></i>'}</${tag.split(' ')[0]}>
       <div class="pn-b"></div>
     </section>
   `);
@@ -39,6 +45,7 @@ export function panel(id, { icon, title, small = false }) {
 
   const p = {
     id,
+    fixed,
     el: e,
     body,
 
@@ -47,8 +54,8 @@ export function panel(id, { icon, title, small = false }) {
     },
 
     get folded() {
-      if (p.peeking) return false;
-      if (input.touch && beside(p).some((o) => o.peeking)) return true;
+      if (fixed || p.peeking) return false;
+      if (cramped() && beside(p).some((o) => o.peeking)) return true;
       return G.settings.folds[id] ?? (small && input.touch);
     },
 
@@ -71,7 +78,7 @@ export function panel(id, { icon, title, small = false }) {
       G.settings.folds[id] = on;
       // a phone has the height for one open list, so the others in the same place give way
       if (!on && input.touch) {
-        for (const o of beside(p)) if (!o.folded) o.fold(true);
+        for (const o of beside(p)) if (!o.fixed && !o.folded) o.fold(true);
       }
       store();
       p.sync();
@@ -89,16 +96,18 @@ export function panel(id, { icon, title, small = false }) {
       if (f === was) return;
       was = f;
       e.classList.toggle('folded', f);
-      head.setAttribute('aria-expanded', !f);
+      if (!fixed) head.setAttribute('aria-expanded', !f);
       moved();
     },
   };
 
-  head.onclick = () => {
-    p.fold(!p.folded);
-    audio.play('ui', { v: 0.4 });
-    head.blur(); // the next Space or Enter belongs to the game
-  };
+  if (!fixed) {
+    press(head, () => {
+      p.fold(!p.folded);
+      audio.play('ui', { v: 0.4 });
+      head.blur(); // the next Space or Enter belongs to the game
+    });
+  }
   all.push(p);
   p.sync();
   return p;

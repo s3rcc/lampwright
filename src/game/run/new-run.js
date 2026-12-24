@@ -53,6 +53,8 @@ export function newRun(level) {
     carry: [], // gifts left behind when the others went on; they are opened after the next fight
     streak: 0,
     streakT: 0,
+    downs: 0,
+    assists: 0,
     realm: 0,
     room: 0,
     gold: s.equipped.reduce((a, c) => a + (CARDS[c].gold || 0), 0) + (thanked('wherry') ? 60 : 0),

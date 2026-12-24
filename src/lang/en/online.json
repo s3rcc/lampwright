@@ -237,7 +237,9 @@
       "trouble": "That did not work"
     },
     "hud": {
-      "friends": "Friends",
+      "party": "Party",
+      "kda": "K/D/A",
+      "tally": "{dealt} damage, {kills} kills, {downs} deaths, {assists} assists",
       "write": "Write",
       "say": "Say something",
       "chat": "Chat",

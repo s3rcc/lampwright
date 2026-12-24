@@ -4,7 +4,7 @@ import { audio } from '../../core/audio.js';
 import { hypot, clamp } from '../../core/utils.js';
 import { link, speak } from '../../net/link.js';
 import { tr } from '../../lang/index.js';
-import { $ } from '../parts.js';
+import { $, press } from '../parts.js';
 import { add, onKey } from './chat.js';
 
 const NEAR = 16; // metres at which a voice is at full strength
@@ -137,6 +137,6 @@ async function toggle() {
 
 export function init(root) {
   button = $('[data-n=mic]', root);
-  button.onclick = toggle;
+  press(button, toggle);
   onKey('KeyV', toggle);
 }

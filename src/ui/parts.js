@@ -64,6 +64,19 @@ export const usePack = (k) => {
 
 export const $ = (s, r = document) => r.querySelector(s);
 
+/**
+ * f when b is pressed, by mouse, key or finger. A phone sends no click for a finger that comes down while another holds
+ * the stick, nor for the first one after a drag, so a button used in a fight listens to the finger itself
+ */
+export const press = (b, f) => {
+  b.onclick = f;
+  b.addEventListener('touchend', (e) => {
+    e.preventDefault(); // no click on top of it
+    const t = e.changedTouches[0];
+    if (b.contains(document.elementFromPoint(t.clientX, t.clientY))) f(e);
+  });
+};
+
 const tidy = new WeakMap();
 
 /** page markup laid out over several lines. Line breaks and indents in the source never reach the page */
