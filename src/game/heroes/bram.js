@@ -25,6 +25,7 @@ import {
   node,
 } from '../kit.js';
 import { tr } from '../../lang/index.js';
+import { ROOM_STATE } from '../../constants/rooms.js';
 
 /** call in every grudge at once: how much harder this blow lands */
 export const settle = (p) => {
@@ -721,7 +722,7 @@ export default {
           tick: (p, dt) => {
             if (p.barrier > 0) {
               p.barT = 0;
-            } else if (G.run?.state === 'fight' && (p.barT = (p.barT || 0) + dt) > 12) {
+            } else if (G.run?.state === ROOM_STATE.FIGHT && (p.barT = (p.barT || 0) + dt) > 12) {
               p.barT = 0;
               p.barrier = 1;
               audio.play('ready', { v: 0.5 });

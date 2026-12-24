@@ -29,6 +29,7 @@ import { comeback, openRoom, enterRoom, goodbye } from '../../net/coop/comeback.
 import { tr, num, lang } from '../../lang/index.js';
 import { ui } from '../ui.js';
 import { el, img, pic, time, markup } from '../parts.js';
+import { ROOM_STATE } from '../../constants/rooms.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -62,7 +63,7 @@ const barred = () => {
   return window.RTCPeerConnection ? '' : 'browser';
 };
 
-const canLeave = () => G.run && G.run.state !== 'won' && G.save.run && !net.live;
+const canLeave = () => G.run && G.run.state !== ROOM_STATE.WON && G.save.run && !net.live;
 
 // ------------------------------------------------------------ pieces
 const spin = '<i class="spin"></i>';

@@ -112,7 +112,6 @@ export const RAR = [
   tr('boons.rar.4'),
   tr('boons.rar.5'),
 ];
-export const RCOL = ['#d8d4cc', '#5fb4ff', '#c07aff', '#ff6a5a', '#ffb03a', '#a4f06a'];
 export const RM = [1, 1.35, 1.75, 2.3, 1, 1];
 export const SLOTS = {
   attack: tr('boons.slots.attack'),

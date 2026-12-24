@@ -8,6 +8,7 @@ import { TAU, angOf, hypot } from '../../core/utils.js';
 import { C, hitCircle, hitLine, hazard, zone, eachIn, heal, nearest, alive, gap } from '../combat.js';
 import { T, w, col, face, swing, bolt, pose, both, lamp, gain, spend, tm, aspect, node } from '../kit.js';
 import { tr } from '../../lang/index.js';
+import { ROOM_STATE } from '../../constants/rooms.js';
 
 export default {
   name: tr('heroes.maren.name'),
@@ -662,7 +663,7 @@ export default {
           tick: (p, dt) => {
             if (p.barrier > 0) {
               p.barT = 0;
-            } else if (G.run?.state === 'fight' && (p.barT = (p.barT || 0) + dt) > 20) {
+            } else if (G.run?.state === ROOM_STATE.FIGHT && (p.barT = (p.barT || 0) + dt) > 20) {
               p.barT = 0;
               p.barrier = 1;
               audio.play('ready', { v: 0.5 });

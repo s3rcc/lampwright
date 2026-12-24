@@ -10,6 +10,7 @@ import { RANK, rankOf, diff } from './rules.js';
 import { dropGold, dropEmber } from './setpieces.js';
 import { rgb, chance, irand, rnd, weighted, shuffle } from '../core/utils.js';
 import { tr } from '../lang/index.js';
+import { ROOM_STATE, ROOM_TYPE } from '../constants/rooms.js';
 
 const pc = (v) => Math.round(v * 100) + '%';
 const n1 = (v) => (Math.round(v * 10) / 10).toString();
@@ -445,7 +446,7 @@ G.onFelled = (e, src, ang) => {
 export function tickGrowth(dt) {
   const r = G.run;
   if (!r) return;
-  if (r.streak > 0 && r.state === 'fight' && G.enemies.some((e) => !e.dead && !e.ghost)) {
+  if (r.streak > 0 && r.state === ROOM_STATE.FIGHT && G.enemies.some((e) => !e.dead && !e.ghost)) {
     r.streakT -= dt;
     if (r.streakT <= 0) {
       r.streak = 0;
@@ -468,7 +469,7 @@ export function grade() {
   const r = G.run;
   const p = G.player;
   const g = [];
-  if (r.type === 'shop' || r.type === 'event') return;
+  if (r.type === ROOM_TYPE.SHOP || r.type === ROOM_TYPE.EVENT) return;
   G.track('room', { hurt: r.roomHurt, omen: !!r.omenD, hero: p.hid, type: r.type });
   let v = 0;
   if (!r.roomHurt) {
@@ -479,7 +480,10 @@ export function grade() {
     G.save.flawless = (G.save.flawless || 0) + 1;
     addXp(8 + r.realm * 4);
   }
-  if ((r.fightT || 99) < 11 * (r.waves || 1) + (r.type === 'mini' ? 24 : 0) + (r.type === 'boss' ? 80 : 0)) {
+  if (
+    (r.fightT || 99) <
+    11 * (r.waves || 1) + (r.type === ROOM_TYPE.GUARDIAN ? 24 : 0) + (r.type === ROOM_TYPE.BOSS ? 80 : 0)
+  ) {
     g.push(tr('growth.grade.swift'));
     v += 6 + r.realm * 3;
   }

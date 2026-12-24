@@ -7,11 +7,12 @@ import { audio } from '../core/audio.js';
 import { C, damageEnemy, hazard, hitCircle, hurtPlayer, inLine, heal } from './combat.js';
 import { afflict } from './afflict.js';
 import { rgb, rand, chance, hypot, angOf, irand, TAU } from '../core/utils.js';
+import { ROOM_STATE } from '../constants/rooms.js';
 
 const RED = C.enemy;
 const TONE = { wood: C.thorn, brass: C.ember, abyss: C.tide };
 const tone = () => TONE[G.arena.opt.realm] || C.ember;
-const fight = () => G.run?.state === 'fight';
+const fight = () => G.run?.state === ROOM_STATE.FIGHT;
 // ------------------------------------------------------------ coins and embers
 const drops = (G.drops = []);
 let chain = 0;
@@ -64,7 +65,7 @@ function tickDrops(dt) {
   const p = G.player;
   const r = G.run;
   const A = G.arena;
-  const all = r && ['clear', 'quiet', 'down', 'won'].includes(r.state);
+  const all = r && [ROOM_STATE.CLEAR, ROOM_STATE.QUIET, ROOM_STATE.DOWN, ROOM_STATE.WON].includes(r.state);
   const reach = 3 + (p.st.magnet || 0);
   chainT -= dt;
   if (chainT <= 0) chain = 0;

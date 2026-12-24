@@ -19,6 +19,7 @@ import {
 } from './combat.js';
 import { party } from './party.js';
 import { rgb, rand, chance, clamp, damp, hypot, angOf, angTo, angDiff, pick, TAU } from '../core/utils.js';
+import { RARITY, RARITY_COLORS } from '../constants/rarity.js';
 import { tr } from '../lang/index.js';
 import { stuff, soul, flying, gash, smash, vanish, level } from './bosses/ink.js';
 
@@ -664,7 +665,8 @@ G.affixAff = (n) => AFFIX[n]?.aff;
 G.spawnFoe = spawnFoe;
 G.atk = 0;
 const TELE = rgb(0xff4060);
-const PIP = [null, null, rgb(0x5fb4ff), rgb(0xc07aff), rgb(0xffb03a)];
+/** the mark on a foe's plate, by rank; the lowest has none */
+const PIP = [null, null, ...[RARITY.RARE, RARITY.EPIC, RARITY.LEGENDARY].map((r) => rgb(RARITY_COLORS[r]))];
 
 // ------------------------------------------------------------ per-frame
 function sync(e, dt) {

@@ -64,6 +64,7 @@ import * as account from './net/cloud.js';
 import * as line from './net/link.js';
 import { initOnline, tickOnline, forTests } from './ui/online/index.js';
 import { tr } from './lang/index.js';
+import { ROOM_STATE } from './constants/rooms.js';
 
 const bar = document.querySelector('#load i');
 const msg = document.querySelector('#load p');
@@ -251,7 +252,7 @@ window.__THREE_GAME_DIAGNOSTICS__ = {
       floor: r?.floor,
       room: r?.room,
       roomState: r?.state,
-      complete: r?.state === 'won',
+      complete: r?.state === ROOM_STATE.WON,
       failed: !!p?.dead,
     };
   },

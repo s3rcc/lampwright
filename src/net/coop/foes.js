@@ -11,6 +11,7 @@ import { tape, posed, pose, glide } from '../stage.js';
 import { hosting, guesting, here, on } from './session.js';
 import { hear, tell, tellAll, tellHost, num, own, list } from './messages.js';
 import { newer } from './friend.js';
+import { ROOM_STATE } from '../../constants/rooms.js';
 
 /** what a guest's blow may leave on a foe, and the longest it may last */
 const MARKS = { stun: 4, freeze: 3, snare: 6, stagger: 1.5, dazzle: 8, vuln: 8, chill: 14 };
@@ -279,7 +280,7 @@ export function readFoes(m) {
   if (!guesting() || place !== here() || !Array.isArray(l) || (n !== last && !newer(n, last))) return;
   last = n;
   heardAt = G.real;
-  if (G.run?.state === 'fight') G.darkT = num(dark, 0, 1);
+  if (G.run?.state === ROOM_STATE.FIGHT) G.darkT = num(dark, 0, 1);
   for (const a of l) {
     const e = known.get(a[0]);
     if (!e || e.dead) continue;

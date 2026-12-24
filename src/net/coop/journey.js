@@ -16,6 +16,7 @@ import { hear, tell, tellAll, catchUp, num, own, list } from './messages.js';
 import { foeBy } from './foes.js';
 import { raise, rested, LIFE } from './rescue.js';
 import { tr } from '../../lang/index.js';
+import { ROOM_STATE, ROOM_TYPE } from '../../constants/rooms.js';
 
 /** what a place is built from, besides its seed */
 const SHARED = ['realm', 'room', 'floor', 'order', 'kinds', 'themes', 'lastOmen', 'pat', 'used', 'depth', 'bossId'];
@@ -116,9 +117,9 @@ export function lead(dt) {
   if (r.done) drop();
   if (r.state !== state) {
     state = r.state;
-    if (state === 'clear' || state === 'down') raise(LIFE.won);
-    if (state === 'down') rested();
-    if (['fight', 'clear', 'down'].includes(state)) {
+    if (state === ROOM_STATE.CLEAR || state === ROOM_STATE.DOWN) raise(LIFE.won);
+    if (state === ROOM_STATE.DOWN) rested();
+    if ([ROOM_STATE.FIGHT, ROOM_STATE.CLEAR, ROOM_STATE.DOWN].includes(state)) {
       tellAll('state', { v: state, w: r.waves, b: G.bosses?.map((e) => e.uid) });
     }
   }
@@ -292,9 +293,9 @@ hear('doors', { from: 'host' }, (m) => {
 
 hear('state', { from: 'host' }, (m) => {
   const r = G.run;
-  if (m.v !== 'fight') {
+  if (m.v !== ROOM_STATE.FIGHT) {
     raise(LIFE.won);
-    if (m.v === 'clear') {
+    if (m.v === ROOM_STATE.CLEAR) {
       clearRoom();
     } else {
       rested();
@@ -302,13 +303,13 @@ hear('state', { from: 'host' }, (m) => {
     }
     return;
   }
-  r.state = 'fight';
+  r.state = ROOM_STATE.FIGHT;
   r.t = 0;
   r.waves = num(m.w, 0, 99, 1);
   const l = list(m.b, 4).map(foeBy).filter(Boolean);
   G.bosses = l.length ? l : null;
   music.target = 1;
-  if (r.type === 'boss') {
+  if (r.type === ROOM_TYPE.BOSS) {
     const id = bossOf(r);
     const i = bossInfo(id);
     music.set(id);

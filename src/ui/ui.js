@@ -3,7 +3,8 @@ import { store, wipe, pack, unpack } from '../core/save.js';
 import { input } from '../core/input.js';
 import { audio, music } from '../core/audio.js';
 import { R } from '../render/renderer.js';
-import { STARS, RAR, RCOL, BOONS, SLOTS, boonText, boonValue } from '../game/boons.js';
+import { RARITY_CSS, SPARK_CSS } from '../constants/rarity.js';
+import { STARS, RAR, BOONS, SLOTS, boonText, boonValue } from '../game/boons.js';
 import { quitRun, leaveRun, resumeRun, transition, enterHub, ORDER } from '../game/run.js';
 import { waiting } from '../game/checkpoint.js';
 import { REALMS } from '../world/realms.js';
@@ -22,6 +23,7 @@ import { suits, SPARK, sparkText, TIER, tier, blazeT, goldMul, need } from '../g
 import { tr, num, short, someone, lang, LANGS, speakLanguage } from '../lang/index.js';
 import { patch } from './patch.js';
 import { screenWay, toggleScreen, onScreenChange, holdStill } from './device.js';
+import { ROOM_STATE, ROOM_TYPE } from '../constants/rooms.js';
 
 const CTRL = [
   ['speed', tr('ui.ctrl.0.1'), 'W A S D', tr('ui.ctrl.0.3')],
@@ -65,7 +67,7 @@ const boonCard = (b, o = {}) => {
     badge: d.slot || (d.leg ? 'crown' : d.duo ? 'twins' : 'passive'),
     no: NUM[b.id],
     name: d.name,
-    c: RCOL[b.rar],
+    c: RARITY_CSS[b.rar],
     r: b.rar,
     rank: `${RAR[b.rar]}${b.lvl > 1 ? ` ${tr('ui.boonCard.level', { lvl: b.lvl })}` : ''}`,
     d: boonText(b),
@@ -105,7 +107,6 @@ let H = {};
 let stack = [];
 let last = {};
 const SRAR = [tr('ui.srar.0'), tr('ui.srar.1'), tr('ui.srar.2'), tr('ui.srar.3')];
-const SCOL = ['#d8d4cc', '#5fb4ff', '#c07aff', '#ffb03a'];
 
 const set = (k, v, f) => {
   if (last[k] !== v) {
@@ -317,7 +318,7 @@ export const ui = (G.ui = {
           this.close();
         }
       } else if (G.mode === 'run' || G.mode === 'hub') {
-        if (!G.player.dead && !G.cutscene && !G.swap && G.run?.state !== 'won') this.pause(a === 'build');
+        if (!G.player.dead && !G.cutscene && !G.swap && G.run?.state !== ROOM_STATE.WON) this.pause(a === 'build');
       }
     };
     input.onNav = (d) => this.nav(d);
@@ -338,7 +339,14 @@ export const ui = (G.ui = {
     };
     input.onBlur = () => {
       if (G.net.live) return;
-      if (G.mode === 'run' && !stack.length && !G.player.dead && !G.cutscene && !G.swap && G.run.state === 'fight') {
+      if (
+        G.mode === 'run' &&
+        !stack.length &&
+        !G.player.dead &&
+        !G.cutscene &&
+        !G.swap &&
+        G.run.state === ROOM_STATE.FIGHT
+      ) {
         this.pause();
       }
     };
@@ -687,7 +695,7 @@ export const ui = (G.ui = {
                 icon: S.icon,
                 no: Object.keys(SPARK).indexOf(k.id),
                 name: S.name,
-                c: SCOL[k.rar],
+                c: SPARK_CSS[k.rar],
                 r: k.rar,
                 rank: SRAR[k.rar],
                 d: sparkText(k),
@@ -1054,7 +1062,7 @@ export const ui = (G.ui = {
           const d = BOONS[b.id];
           const S = STARS[d.star];
           return markup`
-            <li style="--c:${RCOL[b.rar]}">
+            <li style="--c:${RARITY_CSS[b.rar]}">
               ${img(d.slot || d.star || 'dust', css(S.hex))}
               <span>
                 <b>${d.name}</b> <em>${RAR[b.rar]}${b.lvl > 1 ? ` ${tr('ui.boonCard.level', { lvl: b.lvl })}` : ''}</em>
@@ -1095,8 +1103,8 @@ export const ui = (G.ui = {
       .map(([k, l]) => {
         const m = Math.max(...l.map((q) => q.rar));
         return markup`
-          <span style="--c:${SCOL[m]}">
-            ${img(SPARK[k].icon, SCOL[m])}${SPARK[k].name}${l.length > 1 ? ` ×${l.length}` : ''}
+          <span style="--c:${SPARK_CSS[m]}">
+            ${img(SPARK[k].icon, SPARK_CSS[m])}${SPARK[k].name}${l.length > 1 ? ` ×${l.length}` : ''}
           </span>
         `;
       })
@@ -1123,7 +1131,7 @@ export const ui = (G.ui = {
               <button class="btn" data-a="set">${img('settings')}${tr('ui.title.settings')}</button>
               <button class="btn" data-a="how">${img('controls')}${tr('ui.title.controls')}</button>
               ${
-                r && r.state !== 'won' && G.save.run && !G.net.live
+                r && r.state !== ROOM_STATE.WON && G.save.run && !G.net.live
                   ? `<button class="btn" data-a="leave">${img('gate')}${tr('ui.pause.saveAndLeave')}</button>`
                   : ''
               }
@@ -1137,7 +1145,7 @@ export const ui = (G.ui = {
                 r && G.save.run && !G.net.live
                   ? markup`
                     <p class="d note">
-                      ${tr(`ui.pause.savedAt.${r.rush ? (r.type === 'boss' ? 'floor' : 'landing') : 'chamber'}`)}
+                      ${tr(`ui.pause.savedAt.${r.rush ? (r.type === ROOM_TYPE.BOSS ? 'floor' : 'landing') : 'chamber'}`)}
                     </p>
                   `
                   : ''
@@ -1727,7 +1735,7 @@ export const ui = (G.ui = {
             const f = r.rush.n > 9 ? Math.floor(Math.max(0, r.floor - 1) / 9) * 9 + i + 1 : i + 1;
             return markup`
               <i class="${
-                f < r.floor || (f === r.floor && r.type !== 'boss')
+                f < r.floor || (f === r.floor && r.type !== ROOM_TYPE.BOSS)
                   ? 'd'
                   : f === r.floor
                     ? 'n'
@@ -1887,7 +1895,7 @@ export const ui = (G.ui = {
     const run = G.mode === 'run' && G.run;
     const still = G.swap || G.cine || G.player?.dead;
     const l = G.mode === 'hub' || (run && !still) ? G.interactables.filter((i) => i.mark) : [];
-    if (run && !still && run.state === 'fight') {
+    if (run && !still && run.state === ROOM_STATE.FIGHT) {
       const f = G.enemies.filter((e) => !e.dead && e.def);
       if (f.length < 4) l.push(...f);
     }
@@ -2126,7 +2134,7 @@ export const ui = (G.ui = {
     const it = G.interact;
     const now = performance.now();
     const fight =
-      G.mode === 'run' && (r?.state === 'fight' || G.enemies.some((e) => !e.dead && !e.fixed && e.def?.dmg));
+      G.mode === 'run' && (r?.state === ROOM_STATE.FIGHT || G.enemies.some((e) => !e.dead && !e.fixed && e.def?.dmg));
     if (it !== this.useIt) {
       this.useIt = it;
       this.useAt = now;

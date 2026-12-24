@@ -24,6 +24,7 @@ import {
   node,
 } from '../kit.js';
 import { tr } from '../../lang/index.js';
+import { ROOM_STATE } from '../../constants/rooms.js';
 
 export const blaze = (z, r, c, a) => {
   fx.pool(z.x, z.z, r * 1.2, c, 0.45 * a);
@@ -806,7 +807,7 @@ export default {
             s.near += 0.15;
           },
           tick: (p, dt) => {
-            if (G.run?.state === 'fight') draw(p.x, p.z, 6.5, 5 * dt);
+            if (G.run?.state === ROOM_STATE.FIGHT) draw(p.x, p.z, 6.5, 5 * dt);
           },
         },
         dr3: {

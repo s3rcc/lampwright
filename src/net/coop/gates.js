@@ -5,6 +5,7 @@ import { G } from '../../core/state.js';
 import { audio } from '../../core/audio.js';
 import { fx } from '../../render/fx.js';
 import { C } from '../../game/combat.js';
+import { ROOM_STATE } from '../../constants/rooms.js';
 import { transition, enterRoom, keepGifts } from '../../game/run.js';
 import { link } from '../link.js';
 import { session, hosting, on } from './session.js';
@@ -14,7 +15,7 @@ import { tr } from '../../lang/index.js';
 const WAIT = 30; // seconds the last ones get once at least half are ready
 const PATIENT = 1 / 3; // speed of the countdown while one of them has a gift or a menu open
 const SETTLE = 0.6; // everybody has chosen: a breath, so the last vote is seen
-const OPEN = ['clear', 'quiet', 'down']; // states of a place in which it may be left
+const OPEN = [ROOM_STATE.CLEAR, ROOM_STATE.QUIET, ROOM_STATE.DOWN]; // states of a place in which it may be left
 
 /** what the interface shows: who chose which door, how many there are, and the seconds left (null: no hurry) */
 export const gate = { votes: new Map(), of: 0, left: null };

@@ -8,6 +8,7 @@ import { C } from './combat.js';
 import { diff } from './rules.js';
 import { rgb, rand, chance, damp, hypot } from '../core/utils.js';
 import { tr } from '../lang/index.js';
+import { ROOM_STATE } from '../constants/rooms.js';
 
 export const AFF = {
   gloom: {
@@ -156,7 +157,7 @@ export function tickAff(dt) {
       im[k] = 4;
     }
   }
-  const om = G.run?.omenD?.dark && G.run.state === 'fight' ? G.run.omenD.dark : 0;
+  const om = G.run?.omenD?.dark && G.run.state === ROOM_STATE.FIGHT ? G.run.omenD.dark : 0;
   const rd = G.settings.reduced;
   S.dark = damp(S.dark, Math.max(A.gloom ? 1 : 0, om), 4, dt);
   R.gloom = S.dark;

@@ -4,6 +4,8 @@ import { chance, pick, shuffle, weighted } from '../core/utils.js';
 import { DEF } from './foekit.js';
 import { THEMES } from '../world/themes.js';
 import { PARTY, CROWD } from './party.js';
+import { RARITY, RARITY_COLORS } from '../constants/rarity.js';
+import { REALM_ORDER, ROOM_TYPE } from '../constants/rooms.js';
 import { tr } from '../lang/index.js';
 
 /**
@@ -25,7 +27,7 @@ export const RANK = [
   },
   {
     name: tr('rules.rank.2.name'),
-    c: 0x5fb4ff,
+    c: RARITY_COLORS[RARITY.RARE],
     cap: 4,
     share: 29,
     from: 1,
@@ -35,7 +37,7 @@ export const RANK = [
   },
   {
     name: tr('rules.rank.3.name'),
-    c: 0xc07aff,
+    c: RARITY_COLORS[RARITY.EPIC],
     cap: 2,
     share: 9,
     from: 3,
@@ -45,7 +47,7 @@ export const RANK = [
   },
   {
     name: tr('rules.rank.4.name'),
-    c: 0xffb03a,
+    c: RARITY_COLORS[RARITY.LEGENDARY],
     cap: 1,
     share: 6,
     from: 3,
@@ -213,7 +215,7 @@ export function plan(o) {
   const D = DIFF[o.diff] || DIFF.med;
   const P = PARTY[(o.heads || 1) - 1];
   const C = cast(realm, theme, room, depth);
-  const R = ['wood', 'brass', 'abyss'].indexOf(realm);
+  const R = REALM_ORDER.indexOf(realm);
   const W = rankWeights(depth, room, D);
   const waves = depth === 1 ? 2 : room > 3 ? 3 : 2;
   const out = [];
@@ -250,14 +252,14 @@ export function plan(o) {
       }
       g.push({ id, elite: el });
     }
-    if (type === 'elite' || (omen?.crown && i === waves - 1)) {
-      const need = type === 'elite' ? (i ? 2 : 1) : 1;
+    if (type === ROOM_TYPE.ELITE || (omen?.crown && i === waves - 1)) {
+      const need = type === ROOM_TYPE.ELITE ? (i ? 2 : 1) : 1;
       for (const q of shuffle(g.filter((e) => !e.elite && DEF[e.id].cost >= 1))) {
         if (g.filter((e) => e.elite).length >= need) break;
         q.elite = true;
       }
     }
-    if (!i && (omen?.magpie || (depth > 1 && type === 'combat' && chance(0.09)))) {
+    if (!i && (omen?.magpie || (depth > 1 && type === ROOM_TYPE.COMBAT && chance(0.09)))) {
       g.push({ id: 'magpie', elite: false });
     }
     out.push(g);
