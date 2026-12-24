@@ -16,6 +16,7 @@ import { ERRANDS } from './hud/errands.js';
 import { SPEECH } from './hud/speech.js';
 import { EMOJI_MARK } from './hud/emoji.js';
 import { CHOICES } from './screens/choices.js';
+import { GROWTH } from './screens/growth.js';
 import { MEETINGS } from './screens/meetings.js';
 import { TITLE } from './screens/title.js';
 import { STATION } from './screens/station.js';
@@ -58,6 +59,7 @@ export const ui = (G.ui = combine(
   EMOTE_WHEEL,
   BANNERS,
   CHOICES,
+  GROWTH,
   MEETINGS,
   TITLE,
   STATION,

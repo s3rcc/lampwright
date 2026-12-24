@@ -135,7 +135,7 @@ export default async (p) => {
     );
     if (await run(`return G.interactables.some((i) => i.gift)`)) break;
     await screen(n);
-    await p.wait(60);
+    await p.wait(450); // what is chosen is struck before its window goes
   }
   const chest = await until(`G.interactables.some((i) => i.gift)`);
   if (chest) {

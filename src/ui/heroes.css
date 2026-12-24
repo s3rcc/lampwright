@@ -959,17 +959,6 @@
     grid-template-columns: 1fr;
   }
 }
-/* two Callings, side by side: wide cards, small pictures */
-@media (min-width: 701px) and (min-height: 561px) {
-  .path .hand:has(.capd) {
-    --w: 430px;
-    gap: 28px;
-  }
-  .path .hand:has(.capd) .face {
-    width: 56%;
-  }
-}
-
 /* eight faces in a row, four branches of Mastery, and the numbers under a dash */
 .cast6 button {
   gap: 7px;

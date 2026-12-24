@@ -510,11 +510,13 @@ One material means one kind of thing, and every piece is lit from the upper left
 |---|---|
 | Leather board, iron edge, gilt filigree corners | Every panel |
 | Torn parchment, dark ink | Anything you read or choose |
-| Tarot card, crimson and gilt | Anything you choose between: Kindlings, Callings, Techniques, trades |
+| Tarot card, crimson and gilt | Anything you choose between: Kindlings, Callings, Techniques, trades. Cards are turned over as they are dealt |
 | Wax seal | Rarity, by colour, with the word beside it |
 | Forged mounts and rings | Life, Lumen, Wick, Nova, Cast, afflictions, touch buttons |
 | Scroll | "Press E" prompts |
 | Small box of tooled leather with a gold fillet | Every row, tab and tile: dark to press, red when chosen or worn, gold leaf for the tab that is open. All of them are set in `slots.css`; a new box joins the list there |
+
+Each way to grow in a run is dealt in a place of its own (`src/ui/screens/growth.js`, `growth.css`), so a player knows what kind of gift it is before reading a word: a Technique in a smithy with the hero's own weapon on the anvil, Stardust on a chart of the sky, a Calling in a chapel with the hero between the two cards, a lesson in the book of the Calling. The chosen card is struck for a third of a second before the window goes; in the smithy it drops to the anvil and the hammer falls. With reduced motion the window goes at once. `tests/growthfit.mjs` measures all of it for every hero.
 
 The Ninefold Spire is a page of the same book: a block print of the tower on a leaf, its windows lit as far as you have climbed.
 
@@ -531,7 +533,7 @@ Settings > Artwork chooses between them. Only the pack in use is downloaded, and
 - Words never stand on strokes: parchment stays bare, and on button plates the strokes stay short.
 - Small black things are printed in slate or violet, or they are lost on dark leather. Eyes and lamps get a heavy line.
 - The sun disc behind heroes and Techniques stays calm, so the figure in front reads first. It is the lost Sun.
-- `tools/print/spire.py` and `slots.py` cut the tower and the small boxes from nothing; both packs share them. The cutting tools (`core.py`, `linocut.py`) come from [claude-drawing-skill](https://github.com/cloveric/claude-drawing-skill), MIT.
+- `tools/print/spire.py`, `slots.py` and `windows.py` cut the tower, the small boxes and the chart, chapel and book from nothing; both packs share them. The smithy is drawn like the scenes on the cards (`tools/smithy.js`) and exists in both. Hood, hearth and anvil have to stay where `growth.css` expects them. The cutting tools (`core.py`, `linocut.py`) come from [claude-drawing-skill](https://github.com/cloveric/claude-drawing-skill), MIT.
 - After changing an icon, card, frame or model: `npm run bake:plates` or `bake:figures`, then `python tools/print/pack.py icons` (or `arcana`, `ui`, `portraits`). `ONLY=a,b` limits both, `NEW=1` prints only what is missing. Icons come before the cards that carry them. All of it takes about 5 minutes and needs Python with numpy and Pillow.
 - The pixel-art effects belong to neither pack and never change.
 
@@ -722,7 +724,7 @@ src/game    player, kit, heroes/ (one file each), blessings, combat, enemies, bo
             run/ (the ways to play, rooms, doors, waves), rewards/, shop, encounters,
             rules (ranks, difficulty, omens), party (what more players change), afflict, setpieces, growth, checkpoint
 src/net     accounts and saves on the server, links between players, coop/ (see 8d)
-src/ui      online/ (rooms, chat, voice, friends on screen), HUD, menus, icons, portraits (style.css = layout, skin.css = materials, heroes.css = the hero pages, stations.css = stations and shared parts, cards.css = tarot cards, signposts, speech and the trade panel, slots.css = the small boxes, print.css = the woodcut pack, touch.css = everything about phones)
+src/ui      online/ (rooms, chat, voice, friends on screen), HUD, menus, icons, portraits (style.css = layout, skin.css = materials, heroes.css = the hero pages, stations.css = stations and shared parts, cards.css = tarot cards, signposts, speech and the trade panel, slots.css = the small boxes, growth.css = the places where a hero grows, print.css = the woodcut pack, touch.css = everything about phones)
 tools       ui-forge.js draws the interface art; `npm run bake:ui` writes src/assets/ui; bake:arcana, bake:icons and bake:portraits write their folders
             (needs the dev server on port 5199)
 ```

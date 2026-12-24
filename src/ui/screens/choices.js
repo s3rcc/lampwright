@@ -1,12 +1,11 @@
-// Choosing one of several cards: gifts of the stars, techniques, stardust, Sparks, Callings and Steps.
+// A star speaks and lays out her cards. What else a hero gains in a run is in growth.js.
 import { G } from '../../core/state.js';
 import { store } from '../../core/save.js';
 import { audio } from '../../core/audio.js';
 import { RARITY_CSS } from '../../constants/rarity.js';
-import { STARS, RAR, BOONS, SLOTS, boonText, boonValue } from '../../game/boons.js';
-import { img, key, warmStar, bold, hand, markup } from '../parts.js';
+import { STARS, RAR, BOONS, SLOTS, boonText } from '../../game/boons.js';
+import { img, key, warmStar, hand, markup } from '../parts.js';
 import { css, pick } from '../../core/utils.js';
-import { CALLINGS, STEP, inWords } from '../../game/heroes.js';
 import { tr } from '../../lang/index.js';
 
 /** one line for each star's trick, shown with its gifts */
@@ -31,7 +30,7 @@ for (const k in BOONS) {
 }
 
 /** one Kindling as a card */
-const boonCard = (b, o = {}) => {
+export const boonCard = (b, o = {}) => {
   const d = BOONS[b.id];
   const pose = d.slot || (d.leg ? 'leg' : NUM[b.id] % 2 ? 'boon' : 'omen');
   return {
@@ -111,139 +110,4 @@ export const CHOICES = {
 
   /** her gift lies on the floor: fetch her cards */
   near: warmStar,
-
-  choose({ title, sub, icon: ic, items }) {
-    this.open(
-      markup`
-        <div class="panel pick">
-          <header>${img(ic, '#ffc65a', 'big')}<h2>${title}</h2><p>${sub}</p></header>
-          ${hand(items)}
-        </div>
-      `,
-      {
-        t: (i) => {
-          this.close();
-          items[+i].act();
-        },
-      },
-      { close: false },
-    );
-  },
-
-  temper(h, l, cb) {
-    this.choose({
-      title: tr('ui.temper.aNewTechnique'),
-      sub: tr('ui.temper.stillHotWhatDoes', { weapon: h.weapon, name: h.name }),
-      icon: 'temper',
-      items: l.map((t) => ({
-        scene: 'forge',
-        icon: t.icon,
-        no: h.techs.findIndex((q) => q.id === t.id),
-        name: t.name,
-        d: bold(inWords(G.player.moves, t.d)),
-        c: '#ff9a5a',
-        rank: h.weapon,
-        act: () => cb(t),
-      })),
-    });
-  },
-
-  dust(l, cb) {
-    const next = (b) => BOONS[b.id].d(boonValue({ ...b, lvl: b.lvl + 1 }));
-    this.choose({
-      title: tr('ui.dust.stardust'),
-      sub: tr('ui.dust.chooseAKindlingTo'),
-      icon: 'dust',
-      items: l.map((b) =>
-        boonCard(b, {
-          rank: tr('ui.dust.level', { lvl: b.lvl, lvl2: b.lvl + 1 }),
-          d: `<s>${boonText(b)}</s>${next(b)}`,
-          seal: 0,
-          act: () => cb(b),
-        }),
-      ),
-    });
-  },
-
-  paths(lvl, h, cb) {
-    this.open(
-      markup`
-        <div class="panel wide path">
-          <header>
-            <h2>${tr('ui.paths.whatDoesBecome', { name: h.name })}</h2>
-            <p>${tr('ui.paths.wickChooseACalling', { lvl })}</p>
-          </header>
-          ${hand(
-            Object.entries(h.callings).map(([k, q], i) => {
-              const s = Object.values(q.steps);
-              const f = s[0];
-              const c = s.find((o) => o.cap);
-              return {
-                v: k,
-                snd: 'oath',
-                scene: q.scene,
-                icon: q.icon,
-                no: i,
-                name: q.name,
-                c: css(q.c),
-                r: 4,
-                rank: `“${q.line}”`,
-                d: `<b>${f.name}</b><br>${f.d}<span class="capd">${tr('ui.paths.atWick12', { name: c.name, d: c.d })}</span>`,
-              };
-            }),
-          )}
-        </div>
-      `,
-      {
-        t: (k) => {
-          this.close();
-          cb(k);
-        },
-      },
-      { close: false, cls: 'growm' },
-    );
-  },
-
-  steps(lvl, path, list, cb) {
-    const P = CALLINGS[path];
-    const S = Object.keys(P.steps);
-    this.open(
-      markup`
-        <div class="panel pick">
-          <header>
-            ${img(P.icon, css(P.c), 'big')}
-            <h2>${P.name}</h2>
-            <p>
-              ${
-                list.some((k) => STEP[k].cap)
-                  ? tr('ui.steps.wickTheCallingEnds', { lvl })
-                  : tr('ui.steps.wickLearnOne', { lvl })
-              }
-            </p>
-          </header>
-          ${hand(
-            list.map((k) => ({
-              v: k,
-              snd: 'oath',
-              scene: CALLINGS[STEP[k].path].scene,
-              icon: STEP[k].icon,
-              no: S.includes(k) ? S.indexOf(k) : 9,
-              name: STEP[k].name,
-              c: css(CALLINGS[STEP[k].path].c),
-              rank: S.includes(k) ? '' : tr('ui.steps.aLessonFrom', { name: CALLINGS[STEP[k].path].name }),
-              r: STEP[k].cap ? 4 : 2,
-              d: inWords(G.player.moves, STEP[k].d),
-            })),
-          )}
-        </div>
-      `,
-      {
-        t: (k) => {
-          this.close();
-          cb(k);
-        },
-      },
-      { close: false, cls: 'growm' },
-    );
-  },
 };

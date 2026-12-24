@@ -28,7 +28,8 @@ export default async (p) => {
   await shot('tech');
   await p.eval(`const g=${T}; g.ui.close(true); g.ui.paths(3,g.G.player.hero,(k)=>{window.K=k})`);
   await shot('calling');
-  await p.eval(`document.querySelector('#modals [data-a=t]').click()`);
+  await p.eval(`document.querySelector('#modals .modal:not(.out) [data-a=t]').click()`);
+  await p.wait(500); // it is struck first
   res.call = await p.eval('return window.K');
   await p.eval(
     `

@@ -23,6 +23,8 @@ def HOW(kind, name):
     """how each kind is cut (cut.py)"""
     if kind == 'arcana':
         return dict(unit=6.2, gap=2.5, line=0.62, wob=0.3, rays=(0.5, 0.42, 120), solid=True)
+    if name == 'scene-smithy':  # the rays come from the fire
+        return dict(unit=1.15, gap=4.4, line=0.95, rays=(0.5, 0.6, 130, 0.95), solid=True)
     if name.startswith('scene-'):
         return dict(unit=2.0, gap=4.2, line=0.8, rays=(0.5, 0.44, 90), solid=True, calm=(0.5, 0.515, 0.262, 'straw'))
     if kind == 'ui':
@@ -31,8 +33,9 @@ def HOW(kind, name):
     return dict(reverse=name in ('eclipse', 'orrery', 'gloom'))  # small black things would be lost on dark leather
 
 
-# parchment is the paper itself and leather is a texture, the pointers must stay crisp, and the last six are cut by spire.py and slots.py
-KEEP = {'leather', 'leaf', 'gilt', 'scroll', 'cursor', 'cursor2', 'aim', 'aim2', 'spire', 'spireLit', 'slot', 'slotRed', 'slotGilt', 'bezel'}
+# parchment is the paper itself and leather is a texture, the pointers must stay crisp, and the rest are cut by spire.py, slots.py and windows.py
+KEEP = {'leather', 'leaf', 'gilt', 'scroll', 'cursor', 'cursor2', 'aim', 'aim2', 'spire', 'spireLit', 'slot', 'slotRed', 'slotGilt', 'bezel',
+        'scene-chart', 'scene-chapel', 'scene-book'}
 SHARED = ('act-', 'emo-')  # the emote wheel is flat in both packs (tools/signs)
 
 

@@ -8,6 +8,7 @@ import './ui/style.css';
 import './ui/skin.css';
 import './ui/stations.css';
 import './ui/cards.css';
+import './ui/growth.css';
 import './ui/spire.css';
 import './ui/heroes.css';
 import './ui/touch.css';

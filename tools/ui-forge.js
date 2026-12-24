@@ -1,6 +1,7 @@
 // The forge: draws every piece of the interface art as a height field and lights it from one direction (upper left),
 // so gold, iron, wax and parchment all belong to the same set. Run with:  npm run bake:ui   (needs the dev server)
 import { Tracing } from './plates.js';
+import { SMITHY, smithy } from './smithy.js';
 
 const S = 2;
 const TAU = Math.PI * 2;
@@ -191,14 +192,15 @@ const blurF = (h, W, H, r) => {
 };
 
 export class Piece {
-  constructor(w, h) {
+  /** k: how much larger than the drawing its tracing is */
+  constructor(w, h, k = Math.max(2, Math.min(6, 1100 / Math.max(w, h)))) {
     this.w = w;
     this.h = h;
     this.W = w * S;
     this.H = h * S;
     this.c = canvas(this.W, this.H);
     this.x = this.c.getContext('2d');
-    if (window.PLATES) this.t = new Tracing(w, h, Math.max(2, Math.min(6, 1100 / Math.max(w, h))));
+    if (window.PLATES) this.t = new Tracing(w, h, k);
   }
 
   mask(f) {
@@ -1863,6 +1865,7 @@ const scene = (k) => () => {
 };
 
 for (const k in SKY) P['scene-' + k] = scene(k);
+P['scene-smithy'] = () => new Piece(...SMITHY, 4).paint((x) => smithy(x, at, H2));
 /** tiling tooled leather */
 P.leather = () => {
   const w = 256;

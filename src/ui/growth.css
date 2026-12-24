@@ -1,0 +1,512 @@
+/* The places where a hero grows during a run (screens/growth.js): the hand of cards.css, dealt in a place of its own. Every ground
+   is a print of 1400 x 820 (tools/smithy.js, tools/print/windows.py); the numbers in % below are places in it: the hood and the
+   hearth, the face of the anvil, the niche, the two pages. */
+.stage {
+  position: relative;
+  width: min(1180px, 100%);
+  height: min(691px, 100%);
+  color: var(--bone);
+  filter: drop-shadow(0 18px 34px #000b);
+  animation: rise 0.2s;
+}
+.stage .ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stage header {
+  position: absolute;
+  z-index: 1;
+  text-align: center;
+}
+.stage h2 {
+  font-size: 46px;
+  line-height: 1.05;
+  color: #ffdf92;
+  text-shadow:
+    0 3px 0 #1a0708,
+    0 0 10px #000;
+}
+.stage header p {
+  margin: 4px auto 0;
+  font-size: 18px;
+  text-wrap: balance;
+  color: #e6d3b2;
+}
+.stage .hand {
+  position: absolute;
+  padding: 0;
+  gap: 24px;
+}
+.chosen .tarot:not(.struck) {
+  opacity: 0.35;
+  transition: opacity 0.2s;
+}
+.tarot.struck {
+  z-index: 1;
+  transform: scale(1.06);
+  filter: brightness(1.1) drop-shadow(0 0 22px color-mix(in oklab, var(--c) 60%, #ffb84a));
+  transition:
+    transform 0.2s,
+    filter 0.2s;
+}
+
+/* ------------------------------------------------------------ the smithy */
+.smithy header {
+  top: 2.2%;
+  left: 12%;
+  right: 12%;
+}
+/* the cards stand on the hearth, however long their words are */
+.smithy .hand {
+  left: 6%;
+  right: 6%;
+  bottom: 25.5%;
+}
+.smithy .struck {
+  transform: translateY(46px) scale(0.95);
+  transition-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4);
+}
+.anvil {
+  position: absolute;
+  left: 50%;
+  top: 83.4%; /* its face */
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.anvil .pic {
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  left: -125px;
+  top: -140px;
+  object-fit: contain;
+  rotate: 47deg;
+  transition: filter 0.22s;
+}
+/* a bow lies on its back, string towards the smith */
+.anvil.a-bow .pic {
+  rotate: -70deg;
+}
+.anvil:is(.a-daggers, .a-fists, .a-censers) .pic {
+  width: 150px;
+  height: 150px;
+  left: -75px;
+  top: -122px;
+  rotate: 0deg;
+}
+.smithy:has(.tarot:is(:hover, :focus-visible, .struck)) .anvil .pic {
+  filter: drop-shadow(0 0 9px #ff9a3c);
+}
+.anvil .hammer {
+  position: absolute;
+  left: 142px;
+  top: -80px;
+  width: 104px;
+  height: 104px;
+  transform-origin: 20% 90%;
+  rotate: 14deg;
+}
+.chosen .hammer {
+  animation: hammer 0.34s both;
+}
+.spk {
+  position: absolute;
+  left: 60px;
+  top: -14px;
+  width: 9px;
+  height: 9px;
+  background: #ffd36a;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+}
+.chosen .spk {
+  animation: spk 0.24s 0.17s both ease-out;
+}
+@keyframes hammer {
+  30% {
+    transform: rotate(34deg);
+  }
+  52%,
+  100% {
+    transform: rotate(-78deg);
+  }
+}
+@keyframes spk {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(calc(-150deg + var(--k) * 15deg)) translateX(calc(70px + var(--k) * 9px)) scale(1.8);
+  }
+}
+
+/* ------------------------------------------------------------ the sky */
+.heaven header {
+  top: 9%;
+  left: 27%;
+  right: 27%;
+}
+.heaven .hand {
+  --w: 262px;
+  --ph: 164px;
+  left: 9%;
+  right: 9%;
+  top: 23%;
+}
+.lv {
+  display: flex;
+  gap: 5px;
+}
+.lv i {
+  width: 19px;
+  height: 19px;
+  background: #b8741a;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+.lv .new {
+  background: #5a3c2673;
+}
+.tarot:is(:hover, :focus-visible, .struck) .new {
+  background: #d9651f;
+  scale: 1.45;
+}
+.struck .new {
+  animation: born 0.34s both;
+}
+@keyframes born {
+  from {
+    transform: translateY(-90px) scale(3) rotate(-180deg);
+  }
+}
+
+/* ------------------------------------------------------------ the chapel: the hero stands between two Callings */
+.chapel header {
+  top: 1.8%;
+  left: 14%;
+  right: 14%;
+}
+.chapel .hand {
+  --w: 384px;
+  inset: 14.5% 2.5% 2%;
+  justify-content: space-between;
+  align-items: center;
+}
+.chapel .face {
+  width: 58%;
+}
+.stage .who-am-i {
+  position: absolute;
+  left: 50%;
+  bottom: 13.5%;
+  width: 300px;
+  height: 398px;
+  margin-left: -150px;
+  object-fit: contain;
+  object-position: 50% 100%;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------ the book */
+.tome {
+  color: #2a160b;
+}
+.tome header {
+  left: 8%;
+  top: 12.5%;
+  width: 36%;
+  bottom: 14.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tome h2 {
+  font-size: 48px;
+  color: var(--cd);
+  text-shadow: none;
+}
+.tome header p {
+  color: #4a2d1a;
+  font-size: 19px;
+}
+.vow1 {
+  font-size: 20px;
+  color: var(--cd);
+  text-align: center;
+  text-wrap: balance;
+}
+.plate1 {
+  position: relative;
+  flex: none;
+  width: 244px;
+  aspect-ratio: 240 / 232;
+  margin-bottom: 14px;
+  box-shadow:
+    0 0 0 3px #1d1110,
+    0 0 0 8px #d39a3a,
+    0 0 0 11px #1d1110;
+}
+.plate1 .sc {
+  width: 100%;
+  height: 100%;
+}
+.plate1 .em {
+  position: absolute;
+  left: 31%;
+  top: 31%;
+  width: 38%;
+  height: 39%;
+  object-fit: contain;
+}
+.mile {
+  display: flex;
+  gap: 16px;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mile li {
+  display: grid;
+  justify-items: center;
+  opacity: 0.4;
+}
+.mile .lit {
+  opacity: 1;
+}
+.mile .ic {
+  width: 40px;
+  height: 40px;
+}
+.mile b {
+  font-size: 17px;
+  line-height: 1.2;
+  padding: 0 7px;
+}
+.mile .now b {
+  color: #f7e3bd;
+  background: #8a1c14;
+}
+.tome .hand {
+  left: 55.6%;
+  width: 37.6%;
+  top: 9%;
+  bottom: 11%;
+  gap: 12px;
+  flex-direction: column;
+  justify-content: center;
+}
+/* on a page the cards lie on their side: picture left, words right */
+.tome:not(.capstone) .tarot {
+  flex: none;
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  gap: 2px 14px;
+  min-height: 160px;
+  padding: 0;
+  text-align: left;
+  justify-items: start;
+}
+.tome:not(.capstone) .face {
+  grid-row: 1 / 9;
+  align-self: start;
+  margin: 0;
+}
+.tome .face .no {
+  text-align: center;
+}
+.tome:not(.capstone) .tarot :is(.nm, .d) {
+  text-wrap: pretty;
+}
+/* they are close together there: the one you point at slides out instead of rising onto the next */
+.tome:not(.capstone) .tarot:is(:hover, :focus-visible, .struck) {
+  transform: translateX(-10px);
+}
+.tome.capstone .hand {
+  --w: 310px;
+  flex-direction: row;
+  align-items: center;
+}
+
+@media (max-width: 900px), (max-height: 560px) {
+  .stage h2 {
+    font-size: 30px;
+  }
+  .stage header p {
+    font-size: 15.5px;
+    margin-top: 0;
+  }
+  .lv i {
+    width: 14px;
+    height: 14px;
+  }
+  .stage .who-am-i {
+    display: none;
+  }
+  .vow1 {
+    font-size: 16px;
+  }
+  .mile {
+    gap: 8px;
+  }
+  .mile .ic {
+    width: 26px;
+    height: 26px;
+  }
+  .mile b {
+    font-size: 14.5px;
+  }
+}
+/* phone on its side: the grounds are pressed flat, so the places in % stay */
+@media (max-height: 560px) and (min-width: 701px) {
+  .smithy .ground,
+  .heaven .ground,
+  .tome .ground {
+    object-fit: fill;
+  }
+  .stage header p {
+    text-wrap: nowrap;
+  }
+  .stage .hand {
+    gap: 8px;
+  }
+  /* the title stays on the hood */
+  .smithy header {
+    top: 0;
+  }
+  .smithy h2 {
+    font-size: 27px;
+  }
+  .smithy header p {
+    font-size: 14.5px;
+    line-height: 1.15;
+  }
+  .smithy .hand {
+    left: 2%;
+    right: 2%;
+    bottom: 28%;
+  }
+  .anvil {
+    scale: 0.6;
+  }
+  .heaven header {
+    top: 10%;
+    left: 20%;
+    right: 20%;
+  }
+  .heaven .hand {
+    left: 3%;
+    right: 3%;
+    top: 27%;
+  }
+  .chapel .ground {
+    object-position: 50% 0;
+  }
+  .chapel .hand {
+    --w: 392px;
+    inset: 18% 1% 1%;
+    justify-content: center;
+  }
+  .chapel .face {
+    width: 100%;
+  }
+  .plate1 {
+    width: 108px;
+    margin-bottom: 10px;
+  }
+  .tome header p {
+    text-wrap: balance;
+  }
+  .stage.tome .hand {
+    gap: 5px;
+  }
+  .tome:not(.capstone) .tarot {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 0 9px;
+    min-height: 0;
+    border-width: 10px;
+    border-image-width: 18px;
+  }
+  .tome:not(.capstone) .d {
+    grid-column: 2;
+    padding: 0;
+    font-size: 14.5px;
+    line-height: 1.12;
+  }
+}
+/* phone held upright: title, then the cards one under the other as in cards.css */
+@media (max-width: 700px) {
+  .stage {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .stage header,
+  .stage .hand {
+    position: relative;
+    inset: auto;
+    width: auto;
+    height: auto;
+  }
+  .stage header {
+    flex: none;
+    padding: 16px 20px 12px;
+  }
+  .stage .hand {
+    flex: 0 1 auto;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 10px;
+    padding: 6px 12px;
+  }
+  .smithy .hand {
+    margin-bottom: 20vh;
+  }
+  .anvil {
+    scale: 0.8;
+  }
+  .anvil .hammer {
+    left: 104px;
+  }
+  .stage.heaven header {
+    padding-top: 12.5vh;
+  }
+  /* one leaf of the book */
+  .tome {
+    border: 30px solid transparent;
+    border-image: var(--leaf) 68 fill / 34px round;
+    height: auto;
+    max-height: 100%;
+  }
+  .tome .ground {
+    display: none;
+  }
+  .stage.tome header {
+    padding: 4px 4px 10px;
+  }
+  .plate1 {
+    width: 118px;
+    margin-bottom: 14px;
+  }
+  .mile {
+    margin-top: 8px;
+  }
+  .stage.tome .hand {
+    flex-direction: column;
+    margin: 6px -14px 0;
+    padding: 0;
+  }
+  .tome:not(.capstone) .tarot {
+    grid-template-columns: 86px minmax(0, 1fr);
+    min-height: 0;
+  }
+}
+.calm .stage,
+.calm .stage * {
+  animation: none !important;
+  transition: none !important;
+}

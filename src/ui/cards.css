@@ -272,14 +272,6 @@
   gap: 24px;
   padding: 14px 0 26px;
 }
-.panel.pick .hand:has(.fig) {
-  --ph: clamp(170px, calc(100vh / var(--zoom, 1) - 566px), 290px);
-  --w: 270px;
-}
-.panel.pick:has(.fig) {
-  padding-top: 26px;
-  padding-bottom: 22px;
-}
 .fig:has(.seal) {
   padding-bottom: 30px;
 }
@@ -330,7 +322,6 @@
 .panel.pick {
   width: min(900px, 100%);
 }
-.panel.pick:has(.capd),
 .panel.pick:has(.tarot:nth-child(4)) {
   width: min(1100px, 100%);
 }
@@ -340,9 +331,6 @@
 .panel.pick .hand {
   padding-bottom: 18px;
   overflow: visible;
-}
-.panel.path {
-  width: min(1120px, 100%);
 }
 .hand:has(.capd) .face {
   width: 84%;

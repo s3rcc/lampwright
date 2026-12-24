@@ -160,7 +160,7 @@ def read(base):
 
 def cut(base, size, unit=1.0, gap=4.6, line=1.0, comb=1.0, wob=0.45, seed=1, bare=1.0, rays=None, solid=False, reverse=True, calm=None):
     """size: of the finished picture; unit: how thick a line of 1 is, in units of the drawing; gap: between gouge strokes; comb: how far they reach;
-    rays: (x, y, n) lines run out from there over the ground; solid: no edge of its own, colours stay in register;
+    rays: (x, y, n) lines run out from there over the ground, and a fourth number is how far off they are thick (0.62 heights); solid: no edge of its own, colours stay in register;
     calm: (x, y, r, pigment) a disc left without strokes, for somebody to stand in front of;
     reverse: iron and night are cut as black with the light taken out"""
     k, lst, ids, pics = read(base)
@@ -250,9 +250,9 @@ def cut(base, size, unit=1.0, gap=4.6, line=1.0, comb=1.0, wob=0.45, seed=1, bar
 
     if rays:  # the sky: lines run out from the light, thickening towards the corners
         r = np.hypot(yy - rays[1] * H, xx - rays[0] * W)
-        an = np.arctan2(yy - rays[1] * H, xx - rays[0] * W) / (2 * np.pi) * rays[2] + N(26) * 0.7
+        an = np.arctan2(yy - rays[1] * H, xx - rays[0] * W) / (2 * np.pi) * rays[2] + N(26) * 0.7 * 0.62 / (*rays, 0.62)[3]
         tri = np.abs(an - np.floor(an) - 0.5) * 2
-        t = np.clip((r / (0.62 * H) - 0.42) * 1.35, 0, 0.9) * (1 + 0.7 * N(7))
+        t = np.clip((r / ((*rays, 0.62)[3] * H) - 0.42) * 1.35, 0, 0.9) * (1 + 0.7 * N(7))
         key = np.maximum(key, smoothstep(-0.12, 0.12, t - tri) * (kind[reg] == 'ground') * (t > 0.1))
 
     # ---- the light: bare paper along lit edges
