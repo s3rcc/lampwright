@@ -4,8 +4,9 @@ import { fx } from '../../render/fx.js';
 import { Rig } from '../../render/rig.js';
 import { FOES } from '../../models/foes.js';
 import { nextId } from '../combat/blows.js';
+import { isUnbowed } from '../combat/poise.js';
 import { party } from '../party.js';
-import { sharp } from '../rules.js';
+import { diff, sharp } from '../rules.js';
 import { rgb, rand, pick, TAU } from '../../core/utils.js';
 import { DEF, AFFIX } from './registry.js';
 import { sync } from './looks.js';
@@ -65,6 +66,10 @@ export function spawnFoe(id, x, z, o = {}) {
     dm: (RN?.foeDmg || 1) * P.dmg * (elite ? 1.2 : 1),
     haste: 1 + (RN?.haste || 0) + P.haste,
     sharp: !!d.trick && sharp(),
+    poise: diff().poise,
+    steady: 0,
+    firm: false,
+    unbowed: isUnbowed(d, G.net.heads),
     boss: !!d.boss,
     mini: !!d.mini,
     minion: o.minion,

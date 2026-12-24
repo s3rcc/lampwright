@@ -23,12 +23,13 @@ export const status = {
     const need = (e.boss ? 14 : 8) - G.player.st.freezeEarly;
     if (e.chill >= need) {
       e.chill = 0;
-      e.freeze = e.boss ? 0.7 : 1.6 + G.player.st.freezeDur;
+      const held = e.unbowed ? 0 : e.boss ? 0.7 : 1.6 + G.player.st.freezeDur;
+      e.freeze = held;
       audio.play('ice', { x: e.x, z: e.z, v: 0.8 });
       fx.burst({ n: 16, x: e.x, z: e.z, y: 1, c: C.frost, sp: 5, up: 4 });
       fx.wave(e.x, e.z, 2, C.frost, 0.3);
       fx.px('snow', e.x, 0.1, e.z, C.frost, 0.038);
-      fx.shards(e.x, e.z, 9, { r: e.r + 0.35, h: 1.5, w: 0.2, c: C.frost, d: e.freeze, lean: -0.15 });
+      fx.shards(e.x, e.z, 9, { r: e.r + 0.35, h: 1.5, w: 0.2, c: C.frost, d: held || 0.4, lean: -0.15 });
       const v = 40 + G.player.st.shatter;
       damageEnemy(e, v, 'burst', { c: C.frost });
       for (const h of G.player.onFreeze) h(e);

@@ -171,6 +171,8 @@
     "controls": {
       "gamepad": "Gamepad",
       "holdAttackSpecialOr": "<b>Hold</b> Attack, Special or Cast for its Ω form. It spends Lumen, the blue bar.",
+      "specialsComeBack": "<b>Specials</b> come back one by one. The dots over the button show how many are ready.",
+      "glowsStands": "A foe that <b>flashes gold</b> cannot be stopped by an Attack. A Special, a Cast or an Ω move still stops it.",
       "strikingFromBehindDeals": "Striking from <b>behind</b> deals 20% more.",
       "youCanDashThrough": "You can <b>Dash through</b> rings and shots.",
       "close": "Close",
@@ -603,6 +605,10 @@
       "paces": "paces",
       "toComeBack": "to come back",
       "untouchable": "untouchable"
+    },
+    "chargeChips": {
+      "inARow": "in a row",
+      "forOne": "for one to come back"
     },
     "heroPage": {
       "trait": "Trait",

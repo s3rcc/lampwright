@@ -81,6 +81,7 @@ export default {
   combo: 3,
   range: 13,
   castCd: 3.2,
+  charges: { n: 3, cd: 1.6 }, // the volley is what keeps them away from her
   sk: {
     attack: [tr('heroes.ilse.sk.attack.0'), tr('heroes.ilse.sk.attack.1')],
     special: [tr('heroes.ilse.sk.special.0'), tr('heroes.ilse.sk.special.1')],

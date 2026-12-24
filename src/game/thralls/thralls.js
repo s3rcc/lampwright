@@ -6,6 +6,7 @@ import { angOf, damp, hypot } from '../../core/utils.js';
 import { THRALLS, poseThrall } from '../../models/thralls.js';
 import { Rig } from '../../render/rig.js';
 import { damageEnemy, hitCircle, nextId } from '../combat/blows.js';
+import { stun } from '../combat/poise.js';
 import { closestPart, gap } from '../combat/space.js';
 import {
   showBite,
@@ -250,7 +251,7 @@ function bite(t) {
 }
 
 function stunIn(x, z, r, seconds) {
-  for (const e of G.enemies) if (!e.boss && inBlow(e, x, z, r)) e.stun = Math.max(e.stun || 0, seconds);
+  for (const e of G.enemies) if (inBlow(e, x, z, r)) stun(e, seconds);
 }
 
 const inBlow = (e, x, z, r) => !e.dead && !e.ghost && gap(e, x, z) < r;

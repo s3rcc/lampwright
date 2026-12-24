@@ -65,10 +65,12 @@ Heartwick (+max life), Lumen Vial (+max Lumen), Glints (gold), Ash / Starshard (
 
 - **Life** 80 to 140 by hero. No natural regeneration. **Second Wick** revives once per charge.
 - **Lumen** 50 to 80 by hero. Ω moves spend it; it refills slowly, faster once out of combat.
+- **Specials** cost nothing but come in charges: two, each back after 2.5 s, one after the other (`src/game/combat/charges.js`). Bram's Turning Guard has three at 1.8 s, one for each turn, and Ilse's Cone Volley three at 1.6 s, because it is what keeps foes away from her. Before, a Special used 150 times a minute was worth more than all other moves together. Its Ω form needs a charge and Lumen. Dots over the button show what is ready.
 - **Dash**: cancels any action and cannot be hit while it lasts. Style, distance and cooldown belong to the hero (see 5). Sprint while held.
 - **Defense**: a share taken off every blow, 0 to 14% by hero, raised by Mastery, Kindlings and Callings, 60% at most. Shown on the hero page and the pause page.
 - **Ω moves**: hold to channel. Movement slows, a ring fills, release at full to unleash.
 - **Nova**: charges from damage dealt. Each hero has two of their own.
+- **Standing firm** (`src/game/combat/poise.js`): a foe whose turn it is to attack, or that was staggered within the last 2 s, is not stopped by an Attack; it flashes gold and goes on. Everything with a limit still stops it: Special, Cast, Dash, Nova and every Ω move. So a charge is worth keeping for the blow that must not land. Not on Easy.
 - **Armour** (gold bar) prevents stagger until broken. Bosses never stagger, they have phases.
 - **Backstab** gives bonus damage. **Wall slam** hits for 18 and stuns for 0.6 s.
 
@@ -222,7 +224,7 @@ They come from chamber 2 on, at most one in a wave: in the last wave for two her
 
 Rules: one sight affliction at a time, then 4 s of immunity to it. A cleared chamber cures everything.
 
-**Enemy rules:** every attack has a red telegraph; at most ~4 foes attack at once on Medium; off-screen foes never shoot. Ranged foes prefer high ground.
+**Enemy rules:** every attack has a red telegraph; at most 4 foes attack at once on Medium, one more in each realm; off-screen foes never shoot. Ranged foes prefer high ground.
 
 ---
 
@@ -286,6 +288,8 @@ Every chamber is built from a seed: realm -> theme -> pattern -> terraces and st
 | Dread and Crowned | -40% | 100% | +50% | +120% |
 | Affliction length | -40% | 100% | +20% | +40% |
 | Extra tricks | none | in co-op | yes | yes |
+| Stand firm (section 4) | no | yes | yes | yes |
+| Foes attacking at once, first realm | 2 | 4 | 5 | 6 |
 | Ash earned | -20% | 100% | +35% | +80% |
 | Glints earned | 100% | 100% | +15% | +30% |
 
@@ -383,6 +387,8 @@ Up to four players share a run. One opens a room and gives the others its six-le
 | Attack speed | 100% | 105% | 109% | 113% |
 | Crowned foes | 100% | 130% | 160% | 190% |
 | Foes attacking at the same time | base | +2 | +4 | +6 |
+
+**Nobody holds a boss or a guardian in co-op.** Heroes cannot stun, stagger or freeze them, or several could do it in turns for good; cold still slows and shatters. Alone, a guardian can be stunned, a boss only frozen for a moment. What a boss does to itself, like charging into a wall, leaves it open in every case. The host has the last word (`unbowed`).
 
 Bosses gain more than others because four heroes can all strike one body, and they choose a new target for every move. For comparison: Soul Knight adds 50% foe life for each player and more foes; Nightreign's bosses are reported at about three times their solo life for three.
 

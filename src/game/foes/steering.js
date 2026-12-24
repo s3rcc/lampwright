@@ -1,6 +1,7 @@
 // Finding the way to somebody, keeping a distance, and waiting. Whoever a foe is dealing with is in e.target: the hero,
 // or a friend in co-op. Never use G.player in what a foe does.
 import { go } from './poses.js';
+import { brace } from '../combat/poise.js';
 import { G } from '../../core/state.js';
 import { chance, hypot, angOf, angTo, angDiff } from '../../core/utils.js';
 
@@ -47,13 +48,17 @@ export function steer(e, ang) {
   return ang;
 }
 
+/** f draws something meanwhile. In somebody whose turn it is to attack, that is a wind-up; without f it is a rest */
 export function* wait(e, t, f) {
+  const winding = !!f && e.tok;
   let k = 0;
   while (k < t) {
     k += e.dt;
+    if (winding) brace(e);
     f?.(Math.min(1, k / t));
     yield;
   }
+  if (winding) e.firm = false;
 }
 
 export function* approach(e, r, max = 3, sp = 1) {

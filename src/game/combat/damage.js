@@ -4,6 +4,7 @@
 // What a blow is made of: Blow in types.js.
 /** @typedef {import('../types.js').Blow} Blow */
 import { angDiff, angOf, clamp } from '../../core/utils.js';
+import { canStun } from './poise.js';
 
 /** second effects */
 export const PROC = new Set(['dot', 'arc', 'surge', 'hex', 'zone', 'thorns', 'burst', 'thrall']);
@@ -130,7 +131,7 @@ export function withstand(blow, d) {
     if (out.set.armor <= 0) {
       out.set.armor = 0;
       out.armorBroke = true;
-      stun = Math.max(stun, foe.boss ? 0 : 0.8);
+      stun = Math.max(stun, canStun(foe) ? 0.8 : 0);
     }
   }
   if (stun !== foe.stun) out.set.stun = stun;

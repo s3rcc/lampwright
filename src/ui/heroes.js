@@ -16,6 +16,7 @@ import {
   nodeState,
   NODES,
 } from '../game/heroes.js';
+import { CHARGES } from '../game/combat/charges.js';
 import { css } from '../core/utils.js';
 import { $, img, pic, scene, key, chip, chips, studs, price, bold, markup } from './parts.js';
 import { tr } from '../lang/index.js';
@@ -59,6 +60,14 @@ const dashChips = (D) =>
         tr('parts.seconds', { n: D.inv.toFixed(2) }),
         tr('heroPages.dashChips.untouchable'),
       )}
+    </span>
+  `;
+
+/** how many Specials in a row, and how soon one is back */
+const chargeChips = ({ n, cd }) =>
+  markup`
+    <span class="chs">
+      ${chip('special', n, tr('heroPages.chargeChips.inARow'))}${chip('clock', tr('parts.seconds', { n: cd.toFixed(1) }), tr('heroPages.chargeChips.forOne'))}
     </span>
   `;
 
@@ -138,7 +147,7 @@ export function heroPage(draw) {
       <div>
         <h3>${m.sk[k][0]}</h3>
         <p>${bold(m.sk[k][1])}</p>
-        ${k === 'dash' ? `${dashChips(h.dash)}<p class="om">${tr('heroPages.heroPage.outOfDash', { key: key('attack'), d: m.strike })}</p>` : ''}${o ? `<p class="om">${tr('heroPages.heroPage.holdFor', { o: o[0], img: img('lumen'), o2: o[1], o3: bold(o[3]) })}</p>` : ''}
+        ${k === 'special' ? chargeChips(m.charges || CHARGES) : ''}${k === 'dash' ? `${dashChips(h.dash)}<p class="om">${tr('heroPages.heroPage.outOfDash', { key: key('attack'), d: m.strike })}</p>` : ''}${o ? `<p class="om">${tr('heroPages.heroPage.holdFor', { o: o[0], img: img('lumen'), o2: o[1], o3: bold(o[3]) })}</p>` : ''}
       </div>
     `;
   };

@@ -4,6 +4,7 @@ import { fx } from '../../../render/fx.js';
 import { audio } from '../../../core/audio.js';
 import { TAU } from '../../../core/utils.js';
 import { hitArc, hitCircle, heal } from '../../combat/blows.js';
+import { CHARGES } from '../../combat/charges.js';
 import { eachIn } from '../../combat/space.js';
 import { zone } from '../../combat/hazards.js';
 import { T, w, col, face, swing, bolt, pose, both, gain, draw, stun, front } from '../../kit.js';
@@ -56,6 +57,7 @@ const quake = (p, dmg = 26) => {
 const bulwark = {
   rate: [4, 2, 3, 3],
   combo: 4,
+  charges: CHARGES,
   range: 2.9,
 
   /** bash, chop, bash, gate. While he draws back for a bash the blade is a shield */
@@ -280,6 +282,7 @@ const bulwark = {
 const red = {
   rate: [4, 2, 4, 5],
   combo: 3,
+  charges: CHARGES,
   range: 3.6,
 
   /** pull, pull, reap: each one brings them closer to the last */

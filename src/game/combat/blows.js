@@ -22,9 +22,11 @@ import {
   showGuarded,
   showHeal,
   showHit,
+  showStands,
   showUntouched,
   showWound,
 } from './feedback.js';
+import { canStun, isSkill, shake, stands, stun } from './poise.js';
 import { inArc, inLine, alive } from './space.js';
 
 let uid = 1;
@@ -126,7 +128,7 @@ export function damageEnemy(e, base, src, o = {}) {
   }
   showHit(blow, out, { at, crit, heavy });
   if (!proc) {
-    if (!out.blocked) knockBack(e, ang, heavy, o);
+    if (!out.blocked) knockBack(e, ang, heavy, isSkill(src, o.om), o);
     if (!o.noProc) for (const h of p.onHit) h(e, d, src, o, blow.backstab, crit);
     if (crit) for (const h of p.onCrit) h(e, d, src, o);
   }
@@ -139,14 +141,16 @@ export function damageEnemy(e, base, src, o = {}) {
 }
 
 /** armour and great size keep a foe where it is */
-function knockBack(e, ang, heavy, o) {
+function knockBack(e, ang, heavy, skill, o) {
   if (e.boss || e.armor > 0 || e.def?.fixed) return;
   const mass = e.def?.mass || 1;
   const k = ((o.kb ?? 5) * (1 + G.player.st.kb)) / mass;
   e.kx += Math.sin(ang) * k;
   e.kz += Math.cos(ang) * k;
   e.kbHit = k > 9 ? 0.3 : 0;
-  if (mass < 2.4 || heavy) e.stagger = Math.max(e.stagger, (o.stag ?? 0.2) / mass);
+  if (mass >= 2.4 && !heavy) return;
+  if (!skill && canStun(e) && stands(e)) showStands(e);
+  shake(e, (o.stag ?? 0.2) / mass, skill);
 }
 
 export function killEnemy(e, src, ang = 0) {
@@ -209,9 +213,7 @@ export function hurtHero(p, dmg, from, o = {}) {
     showBarrier(p, S.barrierBlast);
     if (S.barrierBlast) {
       for (const e of G.enemies) {
-        if (!e.dead && !e.ghost && hypot(e.x - p.x, e.z - p.z) < 4.6 && !e.boss) {
-          e.stun = Math.max(e.stun, 1.6);
-        }
+        if (!e.dead && !e.ghost && hypot(e.x - p.x, e.z - p.z) < 4.6) stun(e, 1.6);
       }
       hitCircle(p.x, p.z, 4.6, S.barrierBlast, 'thorns', { c: C.gold });
     }

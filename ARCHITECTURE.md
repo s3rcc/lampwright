@@ -67,6 +67,7 @@ hitArc(), shoot(), …     combat/blows.js, projectiles.js   whom it touches
   damageEnemy()          combat/blows.js      does it: life, knockback, the hero's gifts
     strengthOf(), withstand()   combat/damage.js     only sums; no fight needed to test them
     showHit()            combat/feedback.js   numbers, sparks, sound; decides nothing
+    shake()              combat/poise.js      does it stop what the foe is doing? stun() asks the same
     killEnemy()          combat/blows.js      tells the news: foeKilled
 ```
 
@@ -84,7 +85,7 @@ The other way round it is `hurtHero(hero, …)`. Always say which hero: in co-op
 }
 ```
 
-That is a generator: each `yield` waits for the next frame. Whoever the foe is dealing with is `e.target`, never `G.player`.
+That is a generator: each `yield` waits for the next frame. `token()` waits for its turn. From then until the blow has landed the foe stands firm (`brace()` in `combat/poise.js`); a `wait()` that draws a warning counts as a wind-up, one without is a rest. Whoever the foe is dealing with is `e.target`, never `G.player`.
 
 ## A thrall's frame
 

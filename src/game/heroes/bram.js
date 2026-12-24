@@ -74,6 +74,7 @@ export default {
   combo: 3,
   range: 3.4,
   castCd: 3,
+  charges: { n: 3, cd: 1.8 }, // one is a single turn: held, he goes on turning until they are used up
   sk: {
     attack: [tr('heroes.bram.sk.attack.0'), tr('heroes.bram.sk.attack.1')],
     special: [tr('heroes.bram.sk.special.0'), tr('heroes.bram.sk.special.1')],

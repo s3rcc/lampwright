@@ -6,6 +6,7 @@ import { fx, warnWith } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
 import { C } from '../combat/colors.js';
 import { hurtHero } from '../combat/blows.js';
+import { brace } from '../combat/poise.js';
 import { drawShape, heroInside, zone } from '../combat/hazards.js';
 import { eachHero } from '../combat/space.js';
 import { shoot } from '../combat/projectiles.js';
@@ -27,6 +28,7 @@ export const snd = (e, n, v = 0.6, p = 1) => audio.play(n, { x: e.x, z: e.z, v, 
 export function* token(e, near = 3.5, far = 6.5) {
   while (G.atk >= (G.maxAtk || 4)) yield* strafe(e, rand(0.35, 0.7), near, far);
   e.tok = true;
+  brace(e);
   G.atk++;
 }
 
@@ -34,6 +36,7 @@ export function* token(e, near = 3.5, far = 6.5) {
 export const tricky = (e) => e.sharp && chance(0.5);
 
 export function done(e) {
+  e.firm = false;
   if (e.tok) {
     e.tok = false;
     G.atk--;
@@ -74,6 +77,7 @@ export function* strike(e, o) {
   go(e, o.wind || 'wind', 11);
   while (k < T) {
     k += e.dt;
+    brace(e);
     if (k < T * (o.track ?? 0.65)) turn(e, o.tr ?? 6);
     place(s, e, o);
     drawShape(s, Math.min(1, k / T));
@@ -121,6 +125,7 @@ export function* strike(e, o) {
     fx.shards(s.x, s.z, 6, { r: s.r * 0.6, h: 0.7, w: 0.2, c: [0.25, 0.2, 0.22], d: 0.55, lean: 0.8 });
   }
   o.fn?.(s, hit);
+  e.firm = false;
   yield* wait(e, o.rec ?? 0.35);
 }
 
@@ -132,6 +137,7 @@ export function* rush(e, o) {
   go(e, o.wind || 'wind', 11);
   while (k < T) {
     k += e.dt;
+    brace(e);
     if (k < T * (o.track ?? 0.75)) turn(e, o.tr ?? 7, o.lead || 0);
     fx.line(e.x, e.z, e.yaw, o.len, o.w || e.r + 0.3, RED, 0.95, Math.min(1, k / T));
     yield;
@@ -176,6 +182,7 @@ export function* rush(e, o) {
     yield;
   }
   o.end?.(e);
+  e.firm = false;
   yield* wait(e, o.rec ?? 0.35);
 }
 

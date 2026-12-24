@@ -7,6 +7,7 @@ import { TAU } from '../../../core/utils.js';
 import { C } from '../../combat/colors.js';
 import { hitCircle, damageEnemy } from '../../combat/blows.js';
 import { zone } from '../../combat/hazards.js';
+import { shake } from '../../combat/poise.js';
 import { alive, gap } from '../../combat/space.js';
 import { T, w, col, face, swing, bolt, pose, both, low, gain, draw, stun } from '../../kit.js';
 import { breaks, hooked, roll, thrust } from '../nerys.js';
@@ -160,7 +161,7 @@ const whaler = {
       for (const e of stuck) {
         if (!alive(e)) continue;
         cable(p, e);
-        e.stagger = Math.max(e.stagger || 0, 0.15);
+        shake(e, 0.15);
       }
       yield;
     }

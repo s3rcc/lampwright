@@ -3,6 +3,7 @@ import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { C } from '../combat/colors.js';
 import { damageEnemy } from '../combat/blows.js';
+import { shake, stun } from '../combat/poise.js';
 import { tickStatus } from '../combat/status.js';
 import { rgb, rand, chance, clamp, damp, hypot } from '../../core/utils.js';
 import { sync, shine, plate } from './looks.js';
@@ -88,6 +89,9 @@ function isHeld(e, dt) {
     }
   }
   if (e.stagger > 0) e.stagger -= dt;
+  // afterwards it keeps its feet for a while, so nobody can hit it for ever
+  if (held) e.steady = e.poise;
+  else if (e.steady > 0) e.steady -= dt;
   if (held && !e.boss && e.gen && !e.unstop) {
     e.gen = null;
     done(e);
@@ -153,9 +157,9 @@ function hitWall(e, dt) {
   if (!e.free && G.arena.collide(e, Math.min(e.r, 1.4)) && e.kbHit > 0 && thrown > 6) {
     const { wallSlam } = G.player.st;
     e.kbHit = 0;
-    e.stagger = Math.max(e.stagger, 0.45);
+    shake(e, 0.45);
     damageEnemy(e, 18 + (wallSlam || 0), 'burst', { c: C.white });
-    if (wallSlam && !e.boss) e.stun = Math.max(e.stun, 0.6);
+    if (wallSlam) stun(e, 0.6);
     snd(e, 'slam', 0.45, 1.3);
     fx.burst({ n: 8, x: e.x, z: e.z, y: 0.5, c: C.grey, sp: 5 });
     e.rig.squash(0.78);
@@ -188,7 +192,7 @@ function land(e, dt) {
     a: 0.4,
   });
   if (G.time - (e.lastHit || -9) < 0.8 && !e.boss) {
-    e.stagger = Math.max(e.stagger, 0.6);
+    shake(e, 0.6);
     damageEnemy(e, 30 * fall, 'burst', { c: C.white });
     snd(e, 'slam', 0.5, 1.1);
   }

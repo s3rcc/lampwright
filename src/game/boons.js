@@ -148,7 +148,7 @@ const leg = { leg: true };
 add('ember', 'em_a', tr('boons.em_a.name'), 'attack', 16, (v) => tr('boons.em_a.d', { v: I(v) }), {
   on: on('attack', (e, v) => status.burn(e, v)),
 });
-add('ember', 'em_s', tr('boons.em_s.name'), 'special', 24, (v) => tr('boons.em_s.d', { v: I(v) }), {
+add('ember', 'em_s', tr('boons.em_s.name'), 'special', 34, (v) => tr('boons.em_s.d', { v: I(v) }), {
   on: on('special', (e, v) => status.burn(e, v)),
 });
 add('ember', 'em_c', tr('boons.em_c.name'), 'cast', 20, (v) => tr('boons.em_c.d', { v: I(v) }), {
@@ -227,7 +227,7 @@ add('tide', 'ti_a', tr('boons.ti_a.name'), 'attack', 12, (v) => tr('boons.ti_a.d
     (o.pc ?? 1) > 0.3 || chance(0.5) ? status.surge(e, v, angOf(e.x - G.player.x, e.z - G.player.z)) : 0,
   ),
 });
-add('tide', 'ti_s', tr('boons.ti_s.name'), 'special', 18, (v) => tr('boons.ti_s.d', { v: I(v) }), {
+add('tide', 'ti_s', tr('boons.ti_s.name'), 'special', 26, (v) => tr('boons.ti_s.d', { v: I(v) }), {
   on: on('special', (e, v, d, o) =>
     (o.pc ?? 1) > 0.5 || chance(0.5) ? status.surge(e, v, angOf(e.x - G.player.x, e.z - G.player.z)) : 0,
   ),
@@ -333,7 +333,7 @@ add('storm', 'st_a', tr('boons.st_a.name'), 'attack', 13, (v) => tr('boons.st_a.
       status.arc(e, v / Math.min(1, 0.35 + (o.pc ?? 1) * 0.5), 3, G.player),
   ),
 });
-add('storm', 'st_s', tr('boons.st_s.name'), 'special', 17, (v) => tr('boons.st_s.d', { v: I(v) }), {
+add('storm', 'st_s', tr('boons.st_s.name'), 'special', 25, (v) => tr('boons.st_s.d', { v: I(v) }), {
   on: on(
     'special',
     (e, v, d, o) =>
@@ -503,7 +503,7 @@ add('moth', 'mo_a', tr('boons.mo_a.name'), 'attack', 38, (v) => tr('boons.mo_a.d
     },
   }),
 });
-add('moth', 'mo_s', tr('boons.mo_s.name'), 'special', 48, (v) => tr('boons.mo_s.d', { v: I(v) }), {
+add('moth', 'mo_s', tr('boons.mo_s.name'), 'special', 70, (v) => tr('boons.mo_s.d', { v: I(v) }), {
   on: (v) => ({
     hit: (e, d, src) => {
       if (src === 'special') status.hex(e, v);

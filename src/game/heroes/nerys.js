@@ -6,6 +6,7 @@ import { audio } from '../../core/audio.js';
 import { rand, clamp, hypot, angOf } from '../../core/utils.js';
 import { C } from '../combat/colors.js';
 import { hitCircle, hitLine, damageEnemy, heal } from '../combat/blows.js';
+import { shake } from '../combat/poise.js';
 import { inLine, alive, gap } from '../combat/space.js';
 import { zone } from '../combat/hazards.js';
 import {
@@ -167,7 +168,7 @@ function reel(p, e, c, line = rope) {
   if (light(e)) {
     const x0 = e.x;
     const z0 = e.z;
-    e.stagger = Math.max(e.stagger || 0, 0.4);
+    shake(e, 0.4);
     zone({
       x: e.x,
       z: e.z,

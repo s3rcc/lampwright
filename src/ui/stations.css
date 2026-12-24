@@ -1435,6 +1435,27 @@ aside.detail p {
   background: #0c0507d0;
   transform-origin: bottom;
 }
+/* Specials that are ready, over the top of the ring, and of the button on a phone */
+.uses {
+  position: absolute;
+  top: -5px;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.uses b {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid #1a0d10;
+  background: #4a2c2a;
+}
+.uses b.on {
+  background: #ffc65a;
+}
 .abil u,
 .nova u {
   position: absolute;

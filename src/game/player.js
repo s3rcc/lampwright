@@ -14,6 +14,7 @@ import { BOONS, STARS, boonValue } from './boons.js';
 import { CARDS, RELICS } from './meta.js';
 import { applyGrowth } from './growth.js';
 import { bend, resetAff, tickAff } from './afflict.js';
+import { CHARGES, full, refilled, spent } from './combat/charges.js';
 import { C } from './combat/colors.js';
 import { nearest } from './combat/space.js';
 import { status } from './combat/status.js';
@@ -189,9 +190,15 @@ export class Player {
     this.path = null;
     this.tr = 0;
     this.trMax = h.trait.max;
+    this.charges = full(this.chargesOf());
     this.rig?.free();
     this.rig = Rig.get(`hero_${h.id}_${this.aspect.id}`, heroDef(h.id, this.aspect));
     this.combo = 0;
+  }
+
+  /** how many Specials the weapon in hand holds, and how soon one is back */
+  chargesOf() {
+    return this.moves.charges || CHARGES;
   }
 
   /** a new chamber: barrier back up, and whatever the gauge should start with */
@@ -676,6 +683,7 @@ export class Player {
       this.syncRig(dt);
       return;
     }
+    this.charges = refilled(this.charges, this.chargesOf(), dt);
     if (this.captor) struggle(this, dt);
     // aim
     if (input.pad) {
@@ -742,7 +750,8 @@ export class Player {
           } else {
             this.start(this.attackSeq(), 'attack');
           }
-        } else if (input.take('special')) {
+        } else if (this.charges.left > 0 && input.take('special')) {
+          this.charges = spent(this.charges, this.chargesOf());
           this.start(this.specialSeq(), 'special');
         } else if (this.castCd <= 0 && input.take('cast')) {
           this.start(this.castSeq(), 'cast');

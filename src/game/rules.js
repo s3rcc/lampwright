@@ -72,7 +72,10 @@ export function rankWeights(depth, room, D = DIFF.med) {
 export const crownChance = (depth, D, vow = 0) =>
   depth < (D.rare > 1.5 ? 2 : 3) ? 0 : (0.025 + depth * 0.005) * D.rare * (1 + vow * 0.6);
 
-/** tricks: from how many heroes on foes use the trick some of them have (trick in FoeDef) */
+/**
+ * tricks: from how many heroes on foes use the trick some of them have (trick in FoeDef).
+ * poise: seconds a foe keeps its feet after it was staggered. 0: any blow stops what it is about to do
+ */
 export const DIFF = {
   easy: {
     name: tr('rules.diff.easy.name'),
@@ -86,6 +89,7 @@ export const DIFF = {
     atk: -1,
     rare: 0.6,
     tricks: Infinity,
+    poise: 0,
     ash: 0.8,
     gold: 1,
   },
@@ -98,9 +102,10 @@ export const DIFF = {
     count: 1,
     haste: 0,
     aff: 1,
-    atk: 0,
+    atk: 1,
     rare: 1,
     tricks: 2,
+    poise: 2,
     ash: 1,
     gold: 1,
   },
@@ -113,9 +118,10 @@ export const DIFF = {
     count: 1.2,
     haste: 0.08,
     aff: 1.2,
-    atk: 1,
+    atk: 2,
     rare: 1.5,
     tricks: 1,
+    poise: 2,
     ash: 1.35,
     gold: 1.15,
   },
@@ -128,9 +134,10 @@ export const DIFF = {
     count: 1.4,
     haste: 0.15,
     aff: 1.4,
-    atk: 2,
+    atk: 3,
     rare: 2.2,
     tricks: 1,
+    poise: 2,
     ash: 1.8,
     gold: 1.3,
   },

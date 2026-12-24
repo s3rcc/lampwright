@@ -18,6 +18,7 @@
  * @property {number} maxHp
  * @property {number} lumen what casting costs
  * @property {number} maxLumen
+ * @property {{left: number, wait: number}} charges Specials that are ready, and seconds until the next (combat/charges.js)
  * @property {number} nova 0 to 100; at 100 the nova is ready
  * @property {number} wicks lives left
  * @property {boolean} dead
@@ -125,6 +126,10 @@
  * @property {number} kz
  * @property {number} stun countdown, like stagger, freeze, inv, mark, vuln, snare and dazzle
  * @property {number} stagger
+ * @property {number} poise how long it keeps its feet after that, from the difficulty (combat/poise.js)
+ * @property {number} steady countdown of it
+ * @property {boolean} firm its own blow is on the way: an Attack does not stop it, a skill does
+ * @property {boolean} unbowed nobody stuns, staggers or freezes it: a boss or guardian in co-op
  * @property {number} freeze
  * @property {number} chill how cold it is
  * @property {number} burn how much it burns

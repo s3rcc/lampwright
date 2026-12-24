@@ -42,7 +42,8 @@ export function buildHud() {
               (k) =>
                 markup`
                   <span data-k="${k}">
-                    ${img(k)}${k === 'cast' || k === 'dash' ? '<i class="cd"></i>' : ''}
+                    ${img(k)}${['special', 'cast', 'dash'].includes(k) ? '<i class="cd"></i>' : ''}
+                    ${k === 'special' ? '<i class="uses"></i>' : ''}
                     <i class="bdg"></i>
                     ${k === 'lumen' ? '' : `<u data-key-of="${k}"></u>`}
                     <em>${SLOTS[k]}</em>
@@ -112,6 +113,8 @@ export function buildHud() {
     lum: '.lum',
     lumF: '.lum .f',
     lumT: '.lum span',
+    usesI: '.abil [data-k=special] .cd',
+    uses: '.abil .uses',
     cast: '.abil [data-k=cast]',
     castI: '.abil [data-k=cast] .cd',
     dash: '.abil [data-k=dash]',
@@ -163,6 +166,17 @@ function abilities(p) {
     H.novaP.style.strokeDasharray = `${v} 100`;
     H.nova.classList.toggle('full', v >= 100);
     H.tb.nova.classList.toggle('full', v >= 100);
+  });
+  const { n, cd } = p.chargesOf();
+  const { left, wait } = p.charges;
+  set('uses', `${left}/${n}`, () => {
+    const dots = Array.from({ length: n }, (_, i) => `<b class="${i < left ? 'on' : ''}"></b>`).join('');
+    H.uses.innerHTML = dots;
+    H.tb.special.querySelector('.uses').innerHTML = dots;
+    H.tb.special.classList.toggle('wait', !left);
+  });
+  set('usescd', left ? 0 : Math.ceil(clamp(wait / cd, 0, 1) * 20), (v) => {
+    H.usesI.style.transform = `scaleY(${v / 20})`;
   });
   set('cast', Math.ceil(clamp(p.castCd / (p.castMax || 3), 0, 1) * 20), (v) => {
     H.castI.style.transform = `scaleY(${v / 20})`;

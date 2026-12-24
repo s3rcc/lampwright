@@ -3,6 +3,7 @@
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { hurtHero, killEnemy } from '../../game/combat/blows.js';
+import { stands } from '../../game/combat/poise.js';
 import { tickStatus } from '../../game/combat/status.js';
 import { DEF } from '../../game/foes/registry.js';
 import { spawnFoe } from '../../game/foes/spawn.js';
@@ -19,6 +20,8 @@ import { ROOM_STATE } from '../../constants/rooms.js';
 /** what a guest's blow may leave on a foe, and the longest it may last */
 const MARKS = { stun: 4, freeze: 3, snare: 6, stagger: 1.5, dazzle: 8, vuln: 8, chill: 14 };
 const MARK = Object.keys(MARKS);
+/** and what it may not leave on a boss or a guardian (combat/poise.js) */
+const HOLDS = new Set(['stun', 'freeze', 'stagger']);
 const PART = 5; // foes in one message
 const LOST = 1.5; // seconds without word of a foe, while others are heard of, after which it is gone
 
@@ -157,7 +160,7 @@ export function packFoes(n) {
       e.shield,
       e.vy || 0,
       g.y,
-      (e.ghost ? 1 : 0) | (e.inv > 0 ? 2 : 0) | (e.guard ? 4 : 0),
+      (e.ghost ? 1 : 0) | (e.inv > 0 ? 2 : 0) | (e.guard ? 4 : 0) | (stands(e) ? 8 : 0),
       g.u.uDiss.value,
       Math.max(0, e.stun),
       Math.max(0, e.freeze),
@@ -192,6 +195,7 @@ hear('hit', { from: 'guest' }, (m, f) => {
     e.armor = Math.max(0, e.armor - num(h[2], 0, 1e5));
     e.shield = Math.max(0, e.shield - num(h[3], 0, 9));
     MARK.forEach((k, i) => {
+      if (e.unbowed && HOLDS.has(k)) return;
       e[k] = Math.max(e[k] || 0, num(h[6 + i], 0, MARKS[k]));
     });
     if (h[6 + MARK.indexOf('chill')] > 0) e.chillT = 4;
@@ -303,6 +307,7 @@ export function readFoes(m) {
     e.ghost = !!(a[9] & 1);
     e.inv = a[9] & 2 ? 0.2 : 0;
     e.guard = !!(a[9] & 4);
+    e.firm = !!(a[9] & 8);
     e.diss = a[10];
     e.stun = Math.max(a[11], hits.get(e.uid)?.m.stun || 0);
     e.freeze = Math.max(a[12], hits.get(e.uid)?.m.freeze || 0);

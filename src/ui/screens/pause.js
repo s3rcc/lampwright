@@ -224,6 +224,8 @@ export const PAUSE = {
                 ${img('omega')}
                 <span>${tr('ui.controls.holdAttackSpecialOr')}</span>
               </p>
+              <p>${img('special')}<span>${tr('ui.controls.specialsComeBack')}</span></p>
+              <p>${img('shield')}<span>${tr('ui.controls.glowsStands')}</span></p>
               <p>${img('thief')}<span>${tr('ui.controls.strikingFromBehindDeals')}</span></p>
               <p>${img('dash')}<span>${tr('ui.controls.youCanDashThrough')}</span></p>
             </div>

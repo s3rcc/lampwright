@@ -315,9 +315,7 @@ export function draw(x, z, r, k, f) {
   }
 }
 
-export const stun = (e, t) => {
-  if (!e.boss) e.stun = Math.max(e.stun || 0, t);
-};
+export { stun } from './combat/poise.js';
 
 // ------------------------------------------------------------ shorthand for the data
 export const tm = (id, icon, name, d) => ({ id, icon, name, d });

@@ -242,6 +242,22 @@ try {
         "const e=g.spawnFoe('husk', G.player.x+4, G.player.z, {quick:true}); return [G.run.diff, net.heads, e.sharp]",
       );
       check('foes know their tricks together, also on Medium', keen[0] === 'med' && keen[2] === true, keen);
+      // a boss or guardian is held by nobody, whatever a guest's machine says; an ordinary foe still is
+      const pair = await host.eval(
+        "const p=G.player; return ['rootmother','brute'].map((id,i)=>{ const e=g.spawnFoe(id,p.x+3+i*2,p.z+3,{quick:true}); e.def=Object.assign(Object.create(e.def),{ai:null}); e.armor=0; return e.uid })",
+      );
+      await wait(1200);
+      await guests[0].eval(
+        `const {tellHost}=await import('/src/net/coop/messages.js'); tellHost('hit',{l:${JSON.stringify(pair)}.map(u=>[u,0,0,0,0,0,4,0,0,0,0,0,0])})`,
+      );
+      await wait(400);
+      const held = await host.eval(
+        `return ${JSON.stringify(pair)}.map(u=>{ const e=G.enemies.find(q=>q.uid===u); return [e.unbowed, e.stun>0] })`,
+      );
+      check('a friend can stun a foe but no guardian', held.join() === 'true,false,false,true', held);
+      const firm = await guests[0].until(`G.enemies.find(q=>q.uid===${pair[1]})?.firm`, 4000);
+      check('a guest sees which foes keep their feet', !!firm);
+      await host.eval(`for (const e of G.enemies) if (${JSON.stringify(pair)}.includes(e.uid)) e.hp = e.maxHp = 1`);
       // the dead of one are seen by all, and are as many
       await host.eval(
         "const p=G.player; const {raiseThrall}=await import('/src/game/thralls/thralls.js'); for (let i=0;i<3;i++) raiseThrall(p,'walker',{x:p.x+i-1,z:p.z+1})",

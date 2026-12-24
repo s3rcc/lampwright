@@ -16,7 +16,10 @@ export const TOUCH = {
           <div class="pad"><div class="stick"><i></i></div></div>
           <div class="acts">
             ${['attack', 'special', 'cast', 'dash', 'nova', 'interact']
-              .map((k) => `<button data-t="${k}" aria-label="${k}">${flat(k === 'interact' ? 'event' : k)}</button>`)
+              .map(
+                (k) =>
+                  `<button data-t="${k}" aria-label="${k}">${flat(k === 'interact' ? 'event' : k)}${k === 'special' ? '<i class="uses"></i>' : ''}</button>`,
+              )
               .join('')}
           </div>
         </div>

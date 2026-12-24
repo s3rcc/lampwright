@@ -19,6 +19,14 @@ export function showUntouched(foe) {
   audio.play('block', { v: 0.3 });
 }
 
+/** an Attack that does not stop it. Shown now and then: a flurry would hide the foe */
+export function showStands(foe) {
+  if (foe.stoodAt > G.time - 0.35) return;
+  foe.stoodAt = G.time;
+  fx.glow(foe.x, heightOf(foe) * 0.6, foe.z, 1.7, C.armor, 1.1, 7);
+  audio.play('block', { x: foe.x, z: foe.z, v: 0.22, p: 1.25 });
+}
+
 /** guard, shield or armour has given way */
 function showBroken({ x, z }, { guardBroke, shieldBroke, armorBroke }) {
   if (guardBroke) {

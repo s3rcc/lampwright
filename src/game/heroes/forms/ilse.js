@@ -5,6 +5,7 @@ import { audio } from '../../../core/audio.js';
 import { rand, TAU, hypot, angOf } from '../../../core/utils.js';
 import { C } from '../../combat/colors.js';
 import { hitCircle } from '../../combat/blows.js';
+import { CHARGES } from '../../combat/charges.js';
 import { hazard, zone } from '../../combat/hazards.js';
 import { nearest, alive, gap } from '../../combat/space.js';
 import { status } from '../../combat/status.js';
@@ -25,6 +26,7 @@ const bramble = (x, z, size) => fx.art('thorns', x, 0, z, BRIER, size, 0, WOOD, 
 const hunter = {
   rate: [5, 2, 5, 2],
   combo: 2,
+  charges: CHARGES,
   range: 7,
 
   /** one breath, one arrow. The second one marks what it hits */
@@ -256,6 +258,7 @@ const hunter = {
 const hail = {
   rate: [2, 5, 4, 3],
   combo: 5,
+  charges: CHARGES,
   range: 6.5,
 
   /** four flicks of the wrist while she walks, then a handful of ice */
