@@ -1,5 +1,5 @@
 // The shape of the code: who may know whom. The layers themselves are checked by eslint.config.js.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { expect, test } from 'vitest';
 
@@ -92,4 +92,16 @@ test('every field described in types.js is still used', () => {
   const words = new Set(code.match(/[A-Za-z_]\w*/g));
   const described = readFileSync(join(SRC, 'game/types.js'), 'utf8').matchAll(/@property \{.*\} \[?(\w+)/g);
   expect([...described].map((m) => m[1]).filter((field) => !words.has(field))).toEqual([]);
+});
+
+test('the guides name only files that exist', () => {
+  const root = join(SRC, '..');
+  const guides = ['AGENTS.md', 'ARCHITECTURE.md', '.claude/skills/change-lampwright/SKILL.md'];
+  const missing = guides.flatMap((guide) =>
+    [...readFileSync(join(root, guide), 'utf8').matchAll(/\b(?:src|tests)\/[\w/.-]*\w/g)]
+      .map((m) => m[0])
+      .filter((path) => !existsSync(join(root, path)))
+      .map((path) => `${guide}: ${path}`),
+  );
+  expect(missing).toEqual([]);
 });

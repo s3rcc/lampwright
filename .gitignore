@@ -2,8 +2,9 @@ node_modules/
 dist/
 # test captures, about 80 MB
 artifacts/shots/
-# local editor and tool settings
-.claude/
+# local editor and tool settings; the skills are for everybody
+.claude/*
+!.claude/skills/
 *.log
 .DS_Store
 # keys for the online part; .env.example is the blank form
