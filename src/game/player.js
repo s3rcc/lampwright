@@ -914,7 +914,7 @@ export class Player {
     const f = 0.9 + 0.1 * Math.sin(G.time * 9) * Math.sin(G.time * 5.3);
     r.at('lamp', v3, 0, -0.2, 0);
     fx.glow(v3.x, v3.y - fx.H(v3.x, v3.z), v3.z, 0.5 * f, C.gold, 0.9);
-    fx.pool(this.x, this.z, 3.6 * f, C.gold, 0.2);
+    fx.ambient(this.x, this.z, 3.6 * f, C.gold, 0.2);
     fx.lamp(
       this.x,
       1.9,

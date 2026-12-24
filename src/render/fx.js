@@ -7,6 +7,16 @@ import { G } from '../core/state.js';
 
 const FMAX = 16;
 
+/** how solid effects are drawn, by the setting Effect quality. brief: what flashes by, a blow, a blast, sparks.
+ *  lasting: a hero's own shots and places. What a foe threatens with is never thinned.
+ *  light: what only makes the place glow, pools of lamplight and bloom. It costs the most, so the lowest level has none */
+const SOLID = {
+  high: { brief: 1, lasting: 1, light: 1 },
+  medium: { brief: 0.6, lasting: 0.8, light: 1 },
+  low: { brief: 0.3, lasting: 0.55, light: 1 },
+  minimal: { brief: 0.15, lasting: 0.45, light: 0 },
+};
+
 export class Batch {
   // immediate-mode instanced quads, rebuilt every frame
   constructor(max, mat, order) {
@@ -32,7 +42,7 @@ export class Batch {
   }
 
   push(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p) {
-    if (this.n >= this.max) return;
+    if (this.n >= this.max || !fx.veil) return;
     const A = this.a;
     const q = this.n++ * FMAX;
     A[q] = a;
@@ -46,7 +56,7 @@ export class Batch {
     A[q + 8] = i;
     A[q + 9] = j;
     A[q + 10] = k;
-    A[q + 11] = l;
+    A[q + 11] = l * fx.veil;
     A[q + 12] = m;
     A[q + 13] = n;
     A[q + 14] = o;
@@ -396,7 +406,7 @@ const PN = 6000;
 
 const partMat = new THREE.ShaderMaterial({
   ...PREMUL,
-  uniforms: { uT: { value: 0 } },
+  uniforms: { uT: { value: 0 }, uSolid: { value: 1 } },
   vertexShader:
     SAFE +
     /* glsl */ `
@@ -452,6 +462,7 @@ const partMat = new THREE.ShaderMaterial({
       varying vec2 v;
       varying float vA, vK, vY, vF;
       varying vec3 vZ;
+      uniform float uSolid;
       void main() {
         vec2 px = min(vec2(PX*.8), vZ.xy*.4), i = floor(v*vZ.xy/px), g = (i+.5)*px/vZ.xy;
         float r = length(g), w = weave(i), m = max(vC.r, max(vC.g, vC.b));
@@ -468,7 +479,7 @@ const partMat = new THREE.ShaderMaterial({
           /* soft against the flat floor: exact, and needs no depth pass */
           c = vC.rgb*(.72+(n-hi)*3.+g.y*.35+(1.-vF)*.25);
           if (a<.01) discard;
-          gl_FragColor = vec4(max(c, 0.)*a, a*(1.-vA*.6));
+          gl_FragColor = vec4(max(c, 0.)*a, a*(1.-vA*.6))*uSolid;
           return;
         }
         // a spark: a hot pixel with a tail that cools, and a little light round it
@@ -479,13 +490,13 @@ const partMat = new THREE.ShaderMaterial({
         if (vA<.5) {
           // not light but matter: leaves, splinters, drops of blood
           if (on<.5) discard;
-          gl_FragColor = vec4(vC.rgb*(.6+f*.6)*vC.a, vC.a);
+          gl_FragColor = vec4(vC.rgb*(.6+f*.6)*vC.a, vC.a)*uSolid;
           return;
         }
         c = mix(hue(vC.rgb)*gl*gl*.35, heat(clamp(.35+f*.7, 0., 1.), vC.rgb, shade(hue(vC.rgb))), on)*min(1., .35+m)*vC.a;
         a = on*vC.a;
         if (a+gl<.01) discard;
-        gl_FragColor = vec4(c, a*(1.-vA*.4));
+        gl_FragColor = vec4(c, a*(1.-vA*.4))*uSolid;
       }
     `,
 });
@@ -571,6 +582,7 @@ const slashMat = () =>
       uP: { value: new THREE.Vector4() },
       uQ: { value: new THREE.Vector4() },
       uC: { value: new THREE.Color() },
+      uSolid: { value: 1 },
       uO: { value: new THREE.Vector4() },
     },
     vertexShader: /* glsl */ `
@@ -592,6 +604,7 @@ const slashMat = () =>
       /* glsl */ `
         uniform vec4 uP, uQ, uO;
         uniform vec3 uC;
+        uniform float uSolid;
         varying vec2 v;
         void main() {
           float t = uP.z, size = uP.y-uP.x;
@@ -622,7 +635,7 @@ const slashMat = () =>
           if (on+glow<.01) discard;
           vec3 l = hue(uC);
           vec3 c = mix(l*glow, heat(clamp(.3+f*.7, 0., 1.), uC, shade(l)), on);
-          gl_FragColor = vec4(c*uP.w, on*min(1., uP.w));
+          gl_FragColor = vec4(c*uP.w, on*min(1., uP.w))*uSolid;
         }
       `,
   });
@@ -689,6 +702,14 @@ let lit = 0; // the way on the floor that is up and left on the screen, where th
 const camRight = new THREE.Vector3();
 
 export const fx = {
+  /** what is drawn now is this solid, 1 to 0: see thin() */
+  veil: 1,
+  solid: (kind) => (SOLID[G.settings.effects] || SOLID.high)[kind],
+  /** draws one kind of effect as solid as the setting allows. Call it again with nothing when that is done */
+  thin(kind) {
+    this.veil = kind ? this.solid(kind) : 1;
+  },
+
   init(scene) {
     this.ground = new Batch(900, groundFlat, 2);
     this.air = new Batch(1600, airMat, 6);
@@ -813,6 +834,12 @@ export const fx = {
 
   pool(x, z, r, c, a = 1) {
     this.ground.push(x, 0.02, z, 0, r, r, 0, 0, c[0], c[1], c[2], a, 4, 0, 0, 0);
+  },
+  /** a pool that says nothing, it is only the light of a lamp, a hero, a foe: the first to go when speed counts */
+  ambient(x, z, r, c, a) {
+    this.thin('light');
+    this.pool(x, z, r, c, a);
+    this.thin();
   },
   rune(x, z, r, c, a = 1, vis = 1, spin = 0.5) {
     this.ground.push(x, 0.015, z, 0, r, r, 0, 0, c[0], c[1], c[2], a, 5, vis, spin, 0);
@@ -1143,10 +1170,14 @@ export const fx = {
     const flat = Math.hypot(m[4], m[6]) || 1;
     lit = Math.atan2(m[4] / flat - m[0], m[6] / flat - m[2]);
     camRight.setFromMatrixColumn(cam.matrixWorld, 0);
+    const solid = this.solid('brief');
+    partMat.uniforms.uSolid.value = solid;
+    this.thin('brief');
     for (const m of this.slashes) {
       if (m.visible) {
         m.t += dt;
         const u = m.material.uniforms;
+        u.uSolid.value = solid;
         u.uP.value.z = m.t / m.d;
         if (m.f) {
           u.uO.value.x = m.f.x + m.ox;
@@ -1184,9 +1215,11 @@ export const fx = {
         l.t += dt;
         const f = Math.min(1, l.t / l.d);
         const k = 1 - (1 - f) * (1 - f);
+        this.thin(l.c === warning ? null : 'brief');
         this.ring(l.x, l.z, l.r * (0.15 + k * 0.85), l.c, l.a * (1 - f) * 1.6, l.th * (1.2 - f * 0.5));
       }
     }
+    this.thin('brief');
     for (const l of this.bolts) {
       if (l.t < l.d) {
         l.t += dt;
@@ -1204,6 +1237,7 @@ export const fx = {
         );
       }
     }
+    this.thin();
     for (const l of this.nums) {
       if (l.t < l.d) {
         l.t += dt;
@@ -1246,7 +1280,7 @@ export const fx = {
     for (const l of this.lights) {
       if (l.t > 0) {
         l.t -= dt;
-        this.addL(l.x, l.y, l.z, l.c, l.r, l.p * Math.max(0, l.t / l.d));
+        this.addL(l.x, l.y, l.z, l.c, l.r, l.p * solid * Math.max(0, l.t / l.d));
       }
     }
     const L = this.L;

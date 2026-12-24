@@ -65,6 +65,7 @@ const fresh = () => ({
     sfx: 0.8,
     voice: 0.8,
     quality: 'auto',
+    effects: 'high', // how solid the effects of a fight are: high, medium, low or minimal (render/fx.js)
     shake: 1,
     reduced: false,
     pixelfx: true,

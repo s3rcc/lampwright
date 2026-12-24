@@ -411,6 +411,6 @@ function follow(e, g, dt) {
     g.update(dt);
   }
   e.hpG = damp(e.hpG, e.hp, 7, dt);
-  fx.pool(e.x, e.z, e.r * 1.6, rgb(e.def.soul), 0.12);
+  fx.ambient(e.x, e.z, e.r * 1.6, rgb(e.def.soul), 0.12);
   plate(e, dt);
 }

@@ -95,7 +95,7 @@ const quad = (o, u, v, uv, c, a, deep) => {
   arr[q + 12] = c[0];
   arr[q + 13] = c[1];
   arr[q + 14] = c[2];
-  arr[q + 15] = a;
+  arr[q + 15] = a * fx.veil;
   arr[q + 16] = deep[0];
   arr[q + 17] = deep[1];
   arr[q + 18] = deep[2];
@@ -380,6 +380,7 @@ export const art = {
 
   update(dt, cam) {
     if (!mesh) return;
+    fx.thin('brief');
     if (ready) {
       for (const l of live) {
         if (!l.k) continue;
@@ -394,6 +395,7 @@ export const art = {
         put(l.k, i, l.x + (l.e?.x || 0), l.y, l.z + (l.e?.z || 0), l.c, l.s, l.a, 1, l.deep, l.m, l.p, l.gy);
       }
     }
+    fx.thin();
     geo.instanceCount = n;
     mesh.visible = n > 0;
     if (n) {

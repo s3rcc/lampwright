@@ -88,7 +88,7 @@ export class Friend {
     r.rate = 24;
     r.u.uDiss.value = this.diss;
     r.update(dt);
-    fx.pool(this.x, this.z, 3.2, this.col, 0.22);
+    fx.ambient(this.x, this.z, 3.2, this.col, 0.22);
     if (!this.dead) fx.mark(this.x, this.z, 1.3, 0, this.col, 0.6, 0);
     // side by side, two lanterns would wash both heroes out
     const by = clamp(hypot(this.x - G.player.x, this.z - G.player.z) / 6, 0.15, 1);

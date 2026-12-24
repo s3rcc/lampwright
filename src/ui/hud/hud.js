@@ -426,7 +426,11 @@ function speed() {
     set(
       'fps',
       G.settings.fps
-        ? tr('ui.tick.fpsDraws', { fps: Math.round(R.fps), calls: G.calls || 0, scale: Math.round(R.scale * 100) })
+        ? tr('ui.tick.fpsDraws', {
+            fps: Math.round(R.fps),
+            calls: G.calls || 0,
+            scale: Math.round((R.scale / devicePixelRatio) * 100),
+          })
         : '',
       (v) => {
         H.fps.textContent = v;

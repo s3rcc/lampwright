@@ -559,6 +559,7 @@ Rules for an effect:
 - White is for the core only. Many hits at once must not add up to a white blob: give a new hit effect a limit in `CAP` (`src/render/pixelfx.js`).
 - Its size is the area that hits. Red warnings stay plain, so that they never look like an effect.
 - Earth, wood and bone take their own colour (`DUST`, `WOOD` in `bosses/ink.js`) and give no light.
+- **Settings > Effect quality** (High, Medium, Low, Minimal) makes effects thinner, and play is the same (`SOLID` in `src/render/fx.js`). Minimal also leaves out bloom and the pools of light that say nothing (`fx.ambient`): they cost the most, so a weak device can spend that time on a sharper picture. What flashes by thins most, a hero's own shots and places a little. Whatever a foe threatens with stays whole: draw it outside `fx.thin()`.
 
 Look at new art first as a sheet (`SHEET=out.png ONLY=name node tools/bake-art.mjs`), then in the game (`tests/formsheet.mjs` with `LIST=hero.aspect`, `tests/bosssheet.mjs` with `TH=hall`). `tests/framecost.mjs` times the same fight frame by frame.
 
@@ -636,7 +637,7 @@ render them again.
 | Instanced props, one merged floor | Whole arena in ~15 draws |
 | 6 shared light slots, picked per frame | No shader recompiles when lights change |
 | Pooled entities, no per-frame allocation in hot paths | No GC stutter |
-| Dynamic resolution + 3 quality tiers | Holds frame rate on weak GPUs; the last good resolution is remembered |
+| Dynamic resolution + 3 quality tiers (`src/render/sharpness.js`) | Holds frame rate on weak GPUs. A tier is limited by the number of pixels, never by a fixed device pixel ratio, so phones and scaled desktops can reach every pixel they have. What a device manages is remembered on that device, not in the save |
 | A chamber's foe models are built behind the closed iris | No hitch when a wave arrives |
 | Interface art is baked to 30 small images (715 KB), and the fight HUD uses no CSS filters | HUD repaints stay cheap |
 
