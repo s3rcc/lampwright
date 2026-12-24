@@ -133,7 +133,7 @@ export function damageEnemy(e, base, src, o = {}) {
   if (e.hp <= 0) {
     killEnemy(e, src, ang);
   } else if (e.onDamage) {
-    e.onDamage(e);
+    e.onDamage(e, src);
   }
   return d;
 }

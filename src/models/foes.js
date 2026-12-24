@@ -22,7 +22,7 @@ const HB = (o = {}) => {
   };
 };
 
-const mk = (bones, f, outline = 0.035) => ({
+export const mk = (bones, f, outline = 0.035) => ({
   bones,
   outline,
   f,
@@ -34,7 +34,7 @@ const mk = (bones, f, outline = 0.035) => ({
   },
 });
 
-const ringN = (n, f) => {
+export const ringN = (n, f) => {
   for (let i = 0; i < n; i++) f((i / n) * TAU, i);
 };
 
@@ -43,7 +43,7 @@ const LR = [
   ['R', -1],
 ];
 
-const eyes = (g, x, y, z, s, c, k = 2.2) => {
+export const eyes = (g, x, y, z, s, c, k = 2.2) => {
   for (const q of [-1, 1]) g.sph(s, { c, glow: k, p: [q * x, y, z] }, 6);
 };
 

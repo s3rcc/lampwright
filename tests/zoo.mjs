@@ -13,9 +13,9 @@ export default async (p) => {
     `,
   );
   const L = {
-    wood: [0, ['mireling', 'hazecap', 'snuffer', 'lullaby', 'rootsnare', 'magpie']],
-    brass: [1, ['razorcog', 'sootpriest', 'scalder', 'bellwarden', 'executioner']],
-    abyss: [2, ['inkling', 'frostlancer', 'siren', 'urchin', 'blindeye']],
+    wood: [0, ['mireling', 'hazecap', 'snuffer', 'lullaby', 'rootsnare', 'bindweed', 'magpie']],
+    brass: [1, ['razorcog', 'sootpriest', 'scalder', 'bellwarden', 'executioner', 'gaoler']],
+    abyss: [2, ['inkling', 'frostlancer', 'siren', 'urchin', 'blindeye', 'swallower']],
   };
   if (!process.env.NOPIC) {
     for (const [n, [r, l]] of Object.entries(L)) {

@@ -178,7 +178,7 @@ Nine **Duo** Kindlings need two stars. 79 in total, each in Common / Rare / Epic
 
 ## 7. Foes, ranks and afflictions
 
-33 ranked foes, 3 minibosses, 18 boss encounters (two per theme, three met per run).
+36 ranked foes, three of them only in co-op, 3 minibosses, 18 boss encounters (two per theme, three met per run).
 
 | Rank | Share on Medium | Most per wave | Appears from | Glints |
 |---|---|---|---|---|
@@ -196,6 +196,16 @@ Shares are measured over 600 planned chambers (`tests/ranks.mjs`). They shift to
 **The Tidal Abyss** — Drowned Knight, Eelcaster, Jelly, Harpooner, Watcher, Reaver Crab, Inkling, Frostfin, Siren, Urchin, The Blind Watcher. *Miniboss:* The Maw. **Bosses:** Ormgrath, Ygrith, Orrhal, Ysmere, Holm, Vael.
 
 **Anywhere** — Gilt Magpie, a thief that flees with coins. In about 9% of combat chambers.
+
+**Only for two heroes or more** — the snatchers. Each seizes one hero until a friend strikes it (8d). Their outline shows where the hero ends up.
+
+| Foe | Realm | How it takes somebody |
+|---|---|---|
+| Bindweed | Sunken Wood | Throws a vine 9.5 metres along a line and reels them in |
+| Gaoler | Brass Necropolis | A cage that charges with open doors, shuts, and walks away from the others |
+| Swallower | Tidal Abyss | Hangs over a hero, stands still for the last moment, then drops; drifts away with them |
+
+They come from chamber 2 on, at most one in a wave: in the last wave for two heroes, in the last two for three or four, each time with a chance of 75%. One takes the place of another foe, so a wave is no larger for it. The planner draws them after everything else and never for a hero alone, so a solo run is what it was.
 
 **Afflictions**
 
@@ -375,6 +385,11 @@ Bosses gain more than others because four heroes can all strike one body, and th
 | Moved on with a gift untaken | Nothing is lost: the gift comes along and is opened after the next fight. Of three landing gifts where one may be taken, one comes along. |
 | The next place loads slowly for one | The fight waits for them, 6 seconds at most. |
 | A hero falls | They are down, not out. Foes leave them alone. |
+| A foe seizes a hero | They can do nothing; the foe squeezes them once a second for 35% of its blow. Any friend's own blow frees them, also from afar. Fires that still burn and thralls do not count. Everybody else sees a light over that foe and a line that says what to strike. |
+| Nobody frees them | It lets go after 7 seconds. It also lets go when it dies, when they fall, and when nobody is left who could help. |
+| After being freed | A second of safety, and nobody seizes them again for 8 seconds. A foe struck off its prey reels for 1.2 seconds and takes nobody for 6. |
+| Who can be seized | Nobody in the middle of a dash, and never the last hero who could help. Such a hero is hurt instead. If the host says somebody is taken who had already dashed on their own screen, their screen is right. |
+| Other foes while somebody is held | They go for the heroes who can still act. |
 | Raising a friend | Stand within 2.8 metres: 3 seconds for the first fall, 5 for the second, 8 after that. A second helper adds 60%. Striking at them helps too, also from afar. They stand up with 40% life and 2.5 seconds of safety. |
 | Nobody helps | The progress fades slowly. Winning the fight raises everybody with 35% life, the next gate with 50%. |
 | A boss is beaten | Old falls are forgotten, so the next one takes 3 seconds again. |
@@ -420,6 +435,7 @@ What was taken from where: striking a fallen friend to raise them, and each fall
 | `coop/messages.js` | Which messages exist, who may send them and when they count |
 | `coop/friend.js`, `coop/foes.js` | Friends and foes on every screen |
 | `coop/thralls.js` | The dead who follow a friend |
+| `coop/captive.js` | Being held by a foe, and freeing a friend; the rule itself is `src/game/foes/seize.js` |
 | `coop/journey.js` | Starting, places, winning, losing, coming back |
 | `coop/comeback.js` | What happens after a lost line, and which room this tab belongs to |
 | `coop/gates.js`, `coop/rescue.js`, `coop/ping.js` | One rule each |

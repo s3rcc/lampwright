@@ -132,6 +132,18 @@
       "name": "The Blind Watcher",
       "note": "It cannot see. It makes sure you cannot either."
     },
+    "bindweed": {
+      "name": "Bindweed",
+      "note": "Throws a vine and reels you in. Only a friend can cut you loose."
+    },
+    "gaoler": {
+      "name": "Gaoler",
+      "note": "A cage that runs. It shuts on you and walks away from your friends."
+    },
+    "swallower": {
+      "name": "Swallower",
+      "note": "Hangs over you, then drops. A friend has to strike it to get you out."
+    },
     "magpie": {
       "name": "Gilt Magpie",
       "note": "Drops coins when struck and a hoard when felled. Leaves after 16 seconds.",

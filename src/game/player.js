@@ -18,6 +18,7 @@ import { C } from './combat/colors.js';
 import { nearest } from './combat/space.js';
 import { status } from './combat/status.js';
 import { hitCircle, heal } from './combat/blows.js';
+import { struggle } from './foes/seize.js';
 import { rnd, rgb, clamp, damp, hypot, angOf, angDiff, lerp, rand, TAU } from '../core/utils.js';
 import { tr } from '../lang/index.js';
 
@@ -151,6 +152,7 @@ export class Player {
     this.lantern = null;
     this.charge = null;
     this.dead = false;
+    this.captor = null;
     this.rage = 0;
     this.stillT = 0;
     this.barrier = 0;
@@ -675,6 +677,7 @@ export class Player {
       this.syncRig(dt);
       return;
     }
+    if (this.captor) struggle(this, dt);
     // aim
     if (input.pad) {
       if (hypot(input.aimX, input.aimY) > 0.3) {
@@ -817,7 +820,7 @@ export class Player {
     const A = G.arena;
     A.collide(this, this.r);
     for (const e of G.enemies) {
-      if (!e.dead && !e.ghost && this.dashT <= 0 && this.inv < 0.3) {
+      if (!e.dead && !e.ghost && this.dashT <= 0 && this.inv < 0.3 && e !== this.captor) {
         const dx = this.x - e.x;
         const dz = this.z - e.z;
         const d = hypot(dx, dz);

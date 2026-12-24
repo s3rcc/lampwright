@@ -32,6 +32,8 @@
  * @property {object[]} sparks
  * @property {string[]} steps
  * @property {string|null} path the Calling they chose
+ * @property {Foe|null} captor the foe that holds them (foes/seize.js)
+ * @property {number} [sparedUntil] G.time until which no foe takes them again
  * @property {Record<string, {t: number, d: number}>} aff afflictions: time left, and how long in all
  * @property {Foe|null} marked the foe their thralls go for first
  * @property {number} tr the gauge of their own trick, up to trMax
@@ -67,6 +69,8 @@
  * @property {number} [armor]
  * @property {number} [rank] 1 common to 3 rare: how often it comes and how many share a wave (RANK in rules.js).
  *   Without a rank it is never part of a wave
+ * @property {number} [heads] comes only for this many heroes or more, in the place of another foe
+ * @property {number} [grip] metres in front of it where it holds a hero it has seized; 0 is inside it
  * @property {number} [from] first room of a realm it may stand in
  * @property {number} [cost] what it takes from a wave's budget
  * @property {number} [mass] 1 is a person; heavier ones are pushed less
@@ -125,6 +129,9 @@
  * @property {string|null} pn its pose; set by go()
  * @property {boolean} tok holds one of the few permits to attack, so that not all strike at once; see token()
  * @property {object} rig the model
+ * @property {Hero|null} [captive] the hero it holds; set by take() and drop() in foes/seize.js
+ * @property {number} [holdUntil] G.time at which it lets go by itself
+ * @property {number} [restUntil] G.time until which it takes nobody
  * @property {boolean} [mine] the hero of this screen has wounded it
  * @property {boolean} [net] lives in a friend's game: show it, decide nothing about it
  */

@@ -122,7 +122,7 @@ The rules open a window through `G.ui` and hand over what happens next as a func
 
 **…a crown for elite foes.** One entry in `src/game/foes/affixes.js` with a colour, a text, and any of `onSpawn`, `onHitPlayer`, `afterHitPlayer`, `onDeath`.
 
-**…a foe.** `D('name', { … })` at the end of `src/game/foes/ordinary.js` or `tricksters.js`, with `realm`, `rank`, `from` and `cost` for the planner in `rules.js`, and `ai` and `pose`. Its model is an entry in `src/models/foes.js`. `FoeDef` in `types.js` lists the fields. `tests/unit/content.test.js` tells you what is missing.
+**…a foe.** `D('name', { … })` at the end of `src/game/foes/ordinary.js` or `tricksters.js`, with `realm`, `rank`, `from` and `cost` for the planner in `rules.js`, and `ai` and `pose`. Its model is an entry in `src/models/foes.js`. `FoeDef` in `types.js` lists the fields. `tests/unit/content.test.js` tells you what is missing. With `heads: 2` it only comes for two heroes or more and takes the place of another foe. One that seizes a hero (`foes/snatchers.js`) also needs `grip`, `touch: grab(e, …)` in its attack, `carry()` in its plan and `squeeze` in its `tick`, all from `foes/seize.js`.
 
 **…a boss.** `boss('name', { … })` in a file of `src/game/bosses/`, its model in `src/models/bosses/`, and its id at the end of a hall's list in `BOSSES` in `src/game/bosses.js`; who of the list waits is decided in `run/lairs.js`. It also needs an entrance in `bosses/intro2.js` (tools in `bosses/stage.js`) and a view in `bosses/intro.js`, its words in `TAUNT` and `LAST` in `run/bossfight.js`, its music in `BOSS` in `src/core/audio.js`, texts in `foes.json`, and a portrait in both packs (`BIG` in `tools/studio-sets.js`). `tests/unit/bosses.test.js` tells you what is missing.
 

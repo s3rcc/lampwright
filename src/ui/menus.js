@@ -349,6 +349,7 @@ export const PAGES = {
         <div class="rk">
           <span class="rank" style="--c:${css(R.c)}">${R.name}</span>
           <span>${img('chamber')}${REALM[d.realm] || tr('menus.ledger.anywhere')}</span>
+          ${d.heads ? `<span>${img('twins')}${tr('menus.ledger.onlyTogether')}</span>` : ''}
         </div>
         ${
           n

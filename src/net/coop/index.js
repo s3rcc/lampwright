@@ -6,7 +6,7 @@
 // foes.js      foes on both sides          journey.js   starting, places, winning, losing
 // gates.js     choosing a door together    rescue.js    falling and being raised
 // ping.js      pointing at something       comeback.js  after a lost line
-// thralls.js   the dead who follow a friend
+// thralls.js   the dead who follow a friend  captive.js   being held by a foe until a friend frees you
 //
 // This file answers what the game asks (SOLO in src/game/party.js) and keeps the beat.
 import { G } from '../../core/state.js';
@@ -20,6 +20,7 @@ import { Friend, packHero, readHero } from './friend.js';
 import * as foes from './foes.js';
 import * as gates from './gates.js';
 import * as rescue from './rescue.js';
+import * as captive from './captive.js';
 import * as journey from './journey.js';
 import * as pings from './ping.js';
 import * as comeback from './comeback.js';
@@ -51,6 +52,9 @@ export const net = {
   foes: foes.puppets,
   hurt: foes.hurt,
   afflict: foes.afflictFriend,
+  seized: captive.seized,
+  released: captive.released,
+  freeing: captive.freeing,
   get on() {
     return link.on;
   },
@@ -67,7 +71,7 @@ export const net = {
   // ---------------------------------------------------------- what the interface asks
   friends: session.friends,
   gate: gates.gate,
-  plea: rescue.plea,
+  plea: () => rescue.plea() || captive.plea(),
   ping: pings.ping,
   get comeback() {
     return comeback.comeback();
@@ -132,6 +136,7 @@ export const net = {
         journey.lead(raw);
       }
       rescue.mend(raw);
+      captive.show();
       gates.drawVotes();
       pings.draw(raw);
     } else if (session.live && session.serial && !session.waiting) {

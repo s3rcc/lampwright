@@ -263,6 +263,10 @@
       "raising": "Raising {name}",
       "canRaise": "A friend beside you can raise you. So can winning this fight.",
       "stayClose": "Stay close. Striking at them is faster.",
+      "youAreHeld": "Held by the {foe}",
+      "canFree": "A friend must strike it.",
+      "isHeld": "{name} is held",
+      "strikeIt": "Strike the {foe} to free them.",
       "tooFast": "You are writing too fast. Wait a moment.",
       "micBlocked": "The microphone is blocked. Allow it for this page to talk.",
       "micNone": "No microphone was found."

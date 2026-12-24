@@ -111,12 +111,12 @@ const PARTS = {
          const k = ['attack', 'attack', 'special', 'cast', 'dash', 'nova'][Math.floor(n / 40) % 6]; if (n % 40 === 0) I.down(k); if (n % 40 === ${10 + i * 3}) I.up(k); if (n % 250 === 249) snap(n); });`,
     ]),
   ),
-  // every ordinary foe in every crown; bosses are in 'modes'
+  // every ordinary foe in every crown; bosses are in 'modes', foes for several heroes in tests/together.mjs
   foes: Object.fromEntries(
     ['Volatile', 'Swift', 'Vampiric', 'Warded', 'Splitting', 'Dimming', 'Biting', 'Hushing'].map((a, i) => [
       a,
       `begin(${900 + i}); g.seed(${910 + i}); g.room(${i % 3}, 5, 'combat'); G.run.waves = 0; G.run.state = 'x'; for (const e of G.enemies) e.dead = true; sim(60, alive);
-       const ids = Object.keys(g.DEF).filter((k) => !g.DEF[k].boss && !g.DEF[k].mini && !g.DEF[k].fixed && g.DEF[k].rank && k !== 'dummy').filter((_, n) => n % 8 === ${i});
+       const ids = Object.keys(g.DEF).filter((k) => !g.DEF[k].boss && !g.DEF[k].mini && !g.DEF[k].fixed && g.DEF[k].rank && !g.DEF[k].heads && k !== 'dummy').filter((_, n) => n % 8 === ${i});
        log.push(ids.join());
        for (const id of ids) { g.seed(${920 + i}); const e = g.spawnFoe(id, G.player.x + 3, G.player.z + 3, { elite: true, affix: '${a}' }); sim(420, (n) => { G.player.hp = Math.max(G.player.hp, 60); if (n % 90 === 80) g.hit(e, 12, 'attack', {}); }); snap(id); for (const q of G.enemies.slice()) g.hit(q, 1e6, 'attack', {}); sim(90, alive); for (const q of G.enemies.slice()) g.hit(q, 1e6, 'attack', {}); sim(90, alive); snap(id + ' dead'); }`,
     ]),

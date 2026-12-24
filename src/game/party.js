@@ -60,6 +60,11 @@ export const SOLO = {
   /** a blow or an affliction for a friend's hero */
   hurt: () => false,
   afflict: () => false,
+
+  // foes that hold a hero (foes/seize.js)
+  seized: nothing, // (foe, hero): the host's word that it has them
+  released: nothing, // (foe)
+  freeing: nothing, // (foe): a guest has struck it
 };
 
 G.net = SOLO;

@@ -50,7 +50,8 @@ function place(s, e, o) {
   s.z = e.z + Math.cos(e.yaw) * (o.off || 0);
 }
 
-/** telegraphed melee: o{shape,r,half,len,w,off,t,m,wind,hit,rec,lunge,track,tr,fn(shape, did it hurt anybody),snd,keep} */
+/** telegraphed melee: o{shape,r,half,len,w,off,t,m,wind,hit,rec,lunge,track,tr,fn(shape, did it hurt anybody),snd,keep,
+ * touch(hero) instead of hurting them; true if it did something} */
 export function* strike(e, o) {
   const s = {
     own: 1,
@@ -64,6 +65,7 @@ export function* strike(e, o) {
   };
   const T = o.t;
   const great = e.boss || e.mini;
+  const touch = o.touch || ((hero) => hurtHero(hero, dmgOf(e, o.m), e));
   let k = 0;
   let g = false;
   go(e, o.wind || 'wind', 11);
@@ -86,7 +88,7 @@ export function* strike(e, o) {
     e.kz += Math.cos(e.yaw) * o.lunge;
   }
   place(s, e, o);
-  const hit = eachHero((hero) => heroInside(hero, s) && hurtHero(hero, dmgOf(e, o.m), e));
+  const hit = eachHero((hero) => heroInside(hero, s) && touch(hero));
   snd(e, o.snd || 'swing2', 0.6);
   if (great && o.noSlash) {
     // it draws its own
@@ -119,9 +121,10 @@ export function* strike(e, o) {
   yield* wait(e, o.rec ?? 0.35);
 }
 
-/** telegraphed charge along a line: o{t,len,v,w,m,wall(stun s),wind,run,draw} */
+/** telegraphed charge along a line: o{t,len,v,w,m,wall(stun s),wind,run,draw,touch as in strike} */
 export function* rush(e, o) {
   const T = o.t;
+  const touch = o.touch || ((hero) => hurtHero(hero, dmgOf(e, o.m), e));
   let k = 0;
   go(e, o.wind || 'wind', 11);
   while (k < T) {
@@ -143,7 +146,7 @@ export function* rush(e, o) {
     d += q;
     e.x += s * q;
     e.z += c * q;
-    if (!hit) hit = eachHero((hero) => dist(e, hero) < e.r + 0.75 && hurtHero(hero, dmgOf(e, o.m), e));
+    if (!hit) hit = eachHero((hero) => dist(e, hero) < e.r + 0.75 && touch(hero));
     fx.burst({
       n: 1,
       x: e.x,

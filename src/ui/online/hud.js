@@ -89,17 +89,23 @@ const gateText = () => {
   return near && !net.live ? tr('online.hud.connecting', { name: near.name }) : '';
 };
 
+/** a heading and a line below it: somebody is held by a foe, or has fallen */
+const pleaText = (p) => {
+  if (p.held) {
+    return p.mine
+      ? [tr('online.hud.youAreHeld', { foe: p.foe }), tr('online.hud.canFree')]
+      : [tr('online.hud.isHeld', { name: p.name }), tr('online.hud.strikeIt', { foe: p.foe })];
+  }
+  if (!p.mine) return [tr('online.hud.raising', { name: p.name }), tr('online.hud.stayClose')];
+  return p.helped ? [tr('online.hud.raisedBy'), ''] : [tr('online.hud.youAreDown'), tr('online.hud.canRaise')];
+};
+
 function plea() {
   const p = net.plea();
-  change(L.plea, '_k', p ? `${p.mine}${p.helped}${p.name || ''}` : '', (k) => {
+  change(L.plea, '_k', p ? pleaText(p).join('|') : '', (k) => {
     L.plea.hidden = !k;
     if (!k) return;
-    $('b', L.plea).textContent = p.mine
-      ? p.helped
-        ? tr('online.hud.raisedBy')
-        : tr('online.hud.youAreDown')
-      : tr('online.hud.raising', { name: p.name });
-    $('small', L.plea).textContent = p.mine ? (p.helped ? '' : tr('online.hud.canRaise')) : tr('online.hud.stayClose');
+    [$('b', L.plea).textContent, $('small', L.plea).textContent] = pleaText(p);
   });
   if (p) change(L.plea, '_d', Math.round(p.done * 100), (v) => ($('i', L.plea).style.transform = `scaleX(${v / 100})`));
 }

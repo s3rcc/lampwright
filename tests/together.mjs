@@ -1,5 +1,5 @@
 // Co-op in several tabs of one browser, joined over ?localnet (no server needed; works on the dev server only).
-// PART=meet,fight,gate,quiet,late,boss,win,home,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
+// PART=meet,fight,seize,gate,quiet,late,boss,win,home,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
 import { enterBoss } from './bossrooms.mjs';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
@@ -328,6 +328,75 @@ try {
       }
       await every('the vote moves everybody on', 'net.serial===3 && !G.swap && net.here===3', 15000);
       console.log(JSON.stringify(await states()));
+    }
+    if (PARTS.includes('seize')) {
+      const n = (await host.eval('return net.serial')) + 1;
+      await host.eval("g.room(0,2,'combat')");
+      await every('a room for snatchers', `net.serial===${n} && !G.swap && net.here===${n}`, 15000);
+      await every('and its fight', "G.run.state==='fight'", 15000);
+      // only the one that seizes is left, and it lets nobody go by accident
+      await host.eval(`G.run.plan.length = G.run.wave; G.run.pend++;
+        window.__only=setInterval(()=>{ for (const e of G.enemies) if (!e.def.grip && e.def.grip!==0 && !e.dead) { e.dead=true; e.deadT=9; net.fell(e); } },50)`);
+      await Promise.all(
+        P.map((p) =>
+          p.eval(
+            'window.__h=setInterval(()=>{ if(!window.__mortal && !G.player.dead) G.player.hp=G.player.maxHp },100)',
+          ),
+        ),
+      );
+      const spots = await Promise.all(P.map((p) => p.eval('return [G.player.x, G.player.z]')));
+      const [x, z] = spots[1];
+      const hold = 'const e=G.enemies.find(e=>e.captive && !e.dead)';
+      const strike = `g.later(0, () => { ${hold}; if (e) g.hit(e, 3, 'attack'); });`;
+      for (const [i, id] of ['bindweed', 'gaoler', 'swallower'].entries()) {
+        const [prey, helper] = i % 2 ? [host, guests[0]] : [guests[0], host]; // both sides are seized once at least
+        const [px, pz] = i % 2 ? spots[0] : spots[1];
+        // the others stand a little way off and cannot be taken, so it is clear who will be
+        await Promise.all(P.map((p) => p.eval(`G.player.x=${px}+${p === prey ? 0 : 6}; G.player.z=${pz}`)));
+        await wait(300);
+        const who = await prey.eval("return (await import('/src/net/link.js')).link.me");
+        await host.eval(`const { link } = await import('/src/net/link.js');
+          for (const h of net.heroes) h.sparedUntil = (h.id ?? link.me)==='${who}' ? 0 : 1e9;
+          const e=g.spawnFoe('${id}', ${px + 3}, ${pz}, {hpm:9, quick:true});
+          e.tgt=net.heroes.find(h=>!h.sparedUntil); e.tgtT=1e9;`);
+        check(
+          `${id} seizes a hero`,
+          await prey.until('G.player.captor', 14000),
+          await host.eval(
+            'return G.enemies.map(e=>[e.id,e.pn,e.tgt?.remote,e.captive?.name,+e.x.toFixed(1),+e.z.toFixed(1),e.dead])',
+          ),
+        );
+        await every(`everybody sees who is held by ${id}`, 'G.enemies.some(e=>e.captive)', 2000);
+        check('they are told what to do', await helper.until("!document.querySelector('.plea').hidden", 1500));
+        await wait(500);
+        await Promise.all([prey.shot('t-held-' + id), helper.shot('t-help-' + id)]);
+        await prey.eval(strike);
+        await wait(400);
+        check('the one who is held cannot free themself', await prey.eval('return !!G.player.captor'));
+        const before = await prey.eval(
+          "g.input.press?.('dash'); const p=G.player; return [p.captor.uid, p.act===null]",
+        );
+        check('nor act', before[1], before);
+        await helper.eval(strike);
+        check('one blow of a friend frees them', await prey.until('!G.player.captor', 1500));
+        await every('for all', '!G.enemies.some(e=>e.captive)', 1500);
+        await host.eval("for (const e of G.enemies) if (!e.dead) g.hit(e, 1e6, 'attack')");
+        await every('gone', 'G.enemies.every(e=>e.dead || !e.def.name)', 3000);
+      }
+      // nobody frees them: it lets go by itself
+      await host.eval(
+        `for (const f of net.friends.values()) f.sparedUntil=0; G.player.sparedUntil=0; g.spawnFoe('gaoler', ${x + 3}, ${z}, {hpm:9, quick:true})`,
+      );
+      check('seized once more', await host.until('G.enemies.some(e=>e.captive)', 14000));
+      // counted in the game's own time, which runs slower on a busy computer
+      const from = await host.eval('return G.time');
+      await host.until('!G.enemies.some(e=>e.captive)', 25000);
+      const took = await host.eval(`return G.enemies.some(e=>e.captive) ? 99 : G.time - ${from}`);
+      check('it lets go by itself', took > 5 && took < 8.5, took);
+      await every('and everybody can move', '!G.player.captor && !(G.player.locked>0.2)', 1500);
+      await host.eval(
+        "clearInterval(window.__only); G.run.pend--; for (const e of G.enemies) if (!e.dead) g.hit(e, 1e6, 'attack')",
+      );
     }
     if (PARTS.includes('gate')) {
       const heads = await Promise.all(P.map((p) => p.eval('return [net.heads, g.party().boss]')));

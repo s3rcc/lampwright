@@ -56,12 +56,16 @@ const closest = (x, z, keep, l = G.net.heroes || []) => {
 
 export const near = (x, z) => closest(x, z);
 
-/** ordinary foes keep to whoever is near and think again between moves; a boss picks anew for every move */
+/**
+ * ordinary foes keep to whoever is near and think again between moves; a boss picks anew for every move. Somebody in
+ * another foe's grip can do nothing, so the rest go for those who still can
+ */
 export function target(e) {
   const l = G.net.heroes;
   if (!l) return null;
+  if (e.captive) return e.captive;
   const t = e.tgt;
-  const ok = t && !t.dead && l.includes(t);
+  const ok = t && !t.dead && !t.captor && l.includes(t);
   if (e.boss || e.mini) {
     if (ok && e.tgtFor === e.last) return t;
     const up = l.filter((h) => !h.dead);
@@ -71,7 +75,8 @@ export function target(e) {
     return e.tgt;
   }
   if (ok && (e.gen ? G.time < e.tgtT + 5 : G.time < e.tgtT)) return t;
-  e.tgt = closest(e.x, e.z, t);
+  const loose = l.filter((h) => !h.captor);
+  e.tgt = closest(e.x, e.z, t, loose);
   e.tgtT = G.time + 3;
   return e.tgt;
 }

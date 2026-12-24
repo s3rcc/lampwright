@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import '../../src/game/foes/ordinary.js';
 import '../../src/game/foes/tricksters.js';
+import '../../src/game/foes/snatchers.js';
 import { DEF } from '../../src/game/foes/registry.js';
 import { CROWD } from '../../src/game/party.js';
 import { DIFF, OMEN, plan } from '../../src/game/rules.js';
@@ -25,6 +26,24 @@ describe('waves of a chamber', () => {
           expect(wave.length).toBeLessThanOrEqual(CROWD + 1); // the magpie comes on top
           for (const f of wave) if (f.id !== 'magpie') expect(DEF[f.id].realm).toBe('wood');
         }
+  });
+
+  it('hold foes for several heroes only when there are several, and are no larger for it', () => {
+    const snatchers = (heads, more) => {
+      let n = 0;
+      for (let s = 1; s < 60; s++) {
+        seedRandom(s);
+        const waves = plan({ ...chamber, heads, ...more });
+        const each = waves.map((w) => w.filter((f) => DEF[f.id].heads).length);
+        expect(Math.max(...each)).toBeLessThanOrEqual(1);
+        n += each.reduce((a, b) => a + b);
+      }
+      return n;
+    };
+    expect(snatchers(1)).toBe(0);
+    expect(snatchers(2)).toBeGreaterThan(20);
+    expect(snatchers(4)).toBeGreaterThan(snatchers(2));
+    expect(snatchers(2, { room: 1, depth: 1 })).toBe(0);
   });
 
   it('of an elite chamber always hold a crowned foe', () => {

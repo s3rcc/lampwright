@@ -192,7 +192,7 @@ export const OMEN = {
 /** Which foes a chamber may use: a few per rank, leaning toward the ones its theme favours. */
 export function cast(realm, theme, room, depth) {
   const bias = THEMES[realm][theme].foes || {};
-  const all = Object.keys(DEF).filter((k) => DEF[k].realm === realm && DEF[k].rank);
+  const all = Object.keys(DEF).filter((k) => DEF[k].realm === realm && DEF[k].rank && !DEF[k].heads);
   const out = [null, [], [], []];
   for (const [rank, n] of [
     [1, room > 4 ? 3 : 2],
@@ -264,5 +264,23 @@ export function plan(o) {
     }
     out.push(g);
   }
+  sendSnatchers(out, o);
   return out;
+}
+
+const SNATCH = 0.75; // how likely one is in a wave that may have one
+
+/** Foes for several heroes only. Each takes the place of another foe, so that a wave is no larger for it */
+function sendSnatchers(waves, { realm, room, depth, heads = 1 }) {
+  const ids = Object.keys(DEF).filter((k) => {
+    const d = DEF[k];
+    return d.realm === realm && d.heads <= heads && (d.from || 1) <= (depth > 8 ? 9 : room);
+  });
+  if (!ids.length) return;
+  for (const wave of waves.slice(heads > 2 ? -2 : -1)) {
+    const place = [2, 1]
+      .map((rank) => wave.findLastIndex((f) => !f.elite && DEF[f.id].rank === rank))
+      .find((i) => i >= 0);
+    if (place !== undefined && chance(SNATCH)) wave[place] = { id: pick(ids), elite: false };
+  }
 }

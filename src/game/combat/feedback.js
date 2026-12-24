@@ -170,6 +170,24 @@ export function showWound(hero, dmg, dot) {
   fx.number(hero.x, 2.2, hero.z, dmg, C.enemy, 1.1);
 }
 
+/** a foe has taken hold of somebody */
+export function showSeized(foe, hero) {
+  const { x, z } = hero;
+  audio.play('slam', { x, z, v: 0.8, p: 0.8 });
+  audio.play('gear', { x, z, v: 0.7, p: 0.7 });
+  fx.wave(x, z, 2.6, C.enemy, 0.35);
+  fx.burst({ n: 16, x, z, y: 1, c: soulOf(foe), sp: 6, up: 4 });
+  if (hero === G.player) fx.shake(0.5);
+}
+
+/** and has lost them again */
+export function showFreed(hero) {
+  const { x, z } = hero;
+  audio.play('shatter', { x, z, v: 0.7 });
+  fx.wave(x, z, 3.2, C.gold, 0.45);
+  fx.burst({ n: 18, x, z, y: 1, c: C.gold, sp: 7, up: 5 });
+}
+
 export function showHeal(hero, life) {
   const { x, z } = hero;
   fx.number(x, 2.3, z, 0, C.heal, 1, '+' + Math.round(life));
