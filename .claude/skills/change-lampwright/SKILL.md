@@ -50,6 +50,7 @@ Always `npm run check`. Then start the dev server with `npm run dev -- --port 51
 | bosses | co-op part `boss`; `tests/bossflow.mjs`, `tests/intro.mjs` |
 | interface | `tests/home.mjs`, `tests/panels.mjs`, `tests/marks.mjs`, and look at a screenshot |
 | saves | `tests/oldsave.mjs`, `tests/resume.mjs` |
+| how players connect (`src/net/link.js`, `src/net/relay.js`) | co-op part `fight`. On the real server, only after asking: `tests/relay.mjs`, `tests/comeback.mjs` |
 
 One browser test:
 
