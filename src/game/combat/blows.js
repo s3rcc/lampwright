@@ -164,8 +164,8 @@ export function killEnemy(e, src, ang = 0) {
 }
 
 // ------------------------------------------------------------ damage to the player
-export function hurtPlayer(dmg, from, o = {}) {
-  const p = G.player;
+/** p: the hero who is struck. Returns true if it cost them life */
+export function hurtHero(p, dmg, from, o = {}) {
   if (p.remote) return G.net.hurt(p, dmg, from, o);
   if (p.dead || p.inv > 0 || G.mode !== 'run' || p.god) return false;
   const S = p.st;
@@ -213,8 +213,8 @@ export function hurtPlayer(dmg, from, o = {}) {
     if (from?.def?.name) G.runStats.by = from.def.name;
   }
   showWound(p, dmg, o.dot);
-  emit('playerHurt', from);
-  if (p.hp > 0) from?.crown?.onHitPlayer?.(from);
+  emit('playerHurt', p, from);
+  if (p.hp > 0) from?.crown?.onHitPlayer?.(from, p);
   if (from && !from.dead) {
     for (const h of p.onHurt) h(from, dmg);
     from.crown?.afterHitPlayer?.(from);

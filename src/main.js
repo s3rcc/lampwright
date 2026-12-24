@@ -34,7 +34,7 @@ import { ICONS, usePack } from './ui/parts.js';
 import { ui } from './ui/ui.js';
 import { updateProj } from './game/combat/projectiles.js';
 import { updateHaz, updateZones } from './game/combat/hazards.js';
-import { damageEnemy } from './game/combat/blows.js';
+import { damageEnemy, hurtHero } from './game/combat/blows.js';
 import './game/content.js';
 import { enterRoom } from './game/run/descent.js';
 import { jumpTo } from './game/run/spire.js';
@@ -280,7 +280,8 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
     STEP,
     plan,
     party,
-    afflict,
+    afflict: (id, dur, from) => afflict(G.player, id, dur, from),
+    hurt: (dmg, from = null, o = {}) => hurtHero(G.player, dmg, from, o),
     cure,
     addXp,
     rollSparks,

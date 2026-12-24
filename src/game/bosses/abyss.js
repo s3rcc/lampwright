@@ -5,12 +5,11 @@ import { audio, music } from '../../core/audio.js';
 import { C } from '../combat/colors.js';
 import { hazard, zone } from '../combat/hazards.js';
 import { eachHero, alive, inLine } from '../combat/space.js';
-import { hurtPlayer } from '../combat/blows.js';
+import { hurtHero } from '../combat/blows.js';
 import { rand, chance, clamp, damp, hypot, angOf, angTo, angDiff, TAU } from '../../core/utils.js';
 import {
   DEF,
   RED,
-  P,
   dist,
   aimAt,
   turn,
@@ -70,8 +69,7 @@ const whirl = (e, x, z, dur = 6.5) =>
     from: e,
 
     move: (q, d) => {
-      eachHero(() => {
-        const p = P();
+      eachHero((p) => {
         const dx = q.x - p.x;
         const dz = q.z - p.z;
         const l = hypot(dx, dz);
@@ -312,7 +310,7 @@ const prowl = function* (e, t) {
   go(e, null);
   e.rearT = 4.2;
   e.hot = 0;
-  const p = P();
+  const p = e.target;
   const q = mid();
   const a = angOf(e.x - p.x, e.z - p.z) + rand(-0.7, 0.7);
   let x = p.x + S(a) * 7.5;
@@ -369,7 +367,7 @@ const ORM = [
         let zt = 0;
         yield* swim(e, [[x, 0, z]], 32, {
           f: (d) => {
-            if (!hit) hit = eachHero(() => dist(e) < 2.5 && hurtPlayer(dmgOf(e, 1.3), e));
+            if (!hit) hit = eachHero((hero) => dist(e, hero) < 2.5 && hurtHero(hero, dmgOf(e, 1.3), e));
             if ((zt += d) > 1.3) {
               zt = 0;
               spray(e.x, e.z, 1.6);
@@ -395,7 +393,7 @@ const ORM = [
       yield* under(e);
       const n = 1 + e.phase;
       for (let i = 0; i < n; i++) {
-        const p = P();
+        const p = e.target;
         const a = rand(TAU);
         const A = rimP(a, 21, -13);
         e.x = A[0];
@@ -428,7 +426,7 @@ const ORM = [
         e.hot = 1;
         go(e, 'hit', 30);
         crash(e, tx, tz, 3.4, { c: PK, p: 0.65 });
-        eachHero(() => hypot(P().x - tx, P().z - tz) < 3.7 && hurtPlayer(dmgOf(e, 1.4), e));
+        eachHero((hero) => hypot(hero.x - tx, hero.z - tz) < 3.7 && hurtHero(hero, dmgOf(e, 1.4), e));
         shockring(tx, tz, { r0: 3, r1: 11, v: 9, dmg: dmgOf(e, 0.7), from: e, c: PK });
         const X = tx + S(b) * 34;
         const Z = tz + K(b) * 34;
@@ -536,7 +534,7 @@ const ORM = [
           z += d;
           if (z > 0.55) {
             z = 0;
-            const p = P();
+            const p = e.target;
             spot(e, p.x + rand(-2, 2), p.z + rand(-2, 2), 1.7, {
               delay: 0.9,
               draw: fall('pearl', PK, 0.75, 12),
@@ -565,7 +563,7 @@ const ORM = [
       snd(e, 'shatter', 0.8, 0.7);
       yield* wait(e, 0.6);
       for (let i = 0; i < 16 + e.phase * 5; i++) {
-        const p = P();
+        const p = e.target;
         const a = rand(TAU);
         const d = i % 4 ? rand(1.5, 10) : 0;
         spot(e, p.x + S(a) * d, p.z + K(a) * d, 1.35, {
@@ -653,13 +651,12 @@ boss('ormgrath', {
 
   tick: (e) => {
     if (e.hot > 0) {
-      eachHero(() => {
-        const p = P();
+      eachHero((p) => {
         if (p.inv > 0) return false;
         for (let i = 3; i < SPINE - 1; i++) {
           const q = e.pts[i];
           if (q[1] < 2.2 && q[1] > -0.5 && hypot(q[0] - p.x, q[2] - p.z) < 1.35) {
-            return hurtPlayer(dmgOf(e, 0.8), e);
+            return hurtHero(p, dmgOf(e, 0.8), e);
           }
         }
         return false;
@@ -889,7 +886,7 @@ function* dive(e, to) {
     if (chance(0.2))
       fx.art('gush', e.x + rand(-3, 3), 0, e.z + rand(-3, 3), AQ, rand(1.2, 2.2), 0, deep(AQ), chance(0.5));
   });
-  eachHero(() => dist(e) < 5.9 && hurtPlayer(dmgOf(e, 1.2), e));
+  eachHero((hero) => dist(e, hero) < 5.9 && hurtHero(hero, dmgOf(e, 1.2), e));
   crash(e, e.x + S(e.yaw), e.z + K(e.yaw), 5, { c: AQ });
   plunge(e.x, e.z, 4.4, AQ);
   e.ghost = false;
@@ -921,7 +918,7 @@ const YGR = [
       for (let i = 0; i < n; i++) {
         const a = [0, 1, 3, 2][i % 4];
         const b = side(e, [-3, 3, 5.5, -5.5][i % 4] * -1);
-        const p = P();
+        const p = e.target;
         const an = angOf(p.x + p.vx * 0.25 - b[0], p.z + p.vz * 0.25 - b[1]);
         go(e, i & 1 ? 'hit' : 'wind', 8);
         slam(e, a, b, an, Math.min(24, hypot(p.x - b[0], p.z - b[1]) + 4.5), { t: i ? 0.8 : 1 });
@@ -940,7 +937,7 @@ const YGR = [
       snd(e, 'roar', 0.5, 0.7);
       yield* wait(e, 0.5);
       for (let v = 0; v < e.phase; v++) {
-        const p = P();
+        const p = e.target;
         const o = rand(TAU);
         for (let i = 0; i < 4; i++) {
           const s = rimP(o + (i / 4) * TAU + rand(-0.2, 0.2), 16.2, 0);
@@ -1017,7 +1014,8 @@ const YGR = [
           }
           if (!hit) {
             hit = eachHero(
-              () => inLine({ x: P().x, z: P().z, r: 0.25 }, b[0], b[1], c, L, 1.0) && hurtPlayer(dmgOf(e, 1.1), e),
+              (hero) =>
+                inLine({ x: hero.x, z: hero.z, r: 0.25 }, b[0], b[1], c, L, 1.0) && hurtHero(hero, dmgOf(e, 1.1), e),
             );
           }
         });
@@ -1081,7 +1079,7 @@ const YGR = [
         A.k = 22;
         A.g = null;
         for (let j = 0; j < 4; j++) {
-          const p = P();
+          const p = e.target;
           const a = rand(TAU);
           const d = j ? rand(2, 5.5) : 0;
           lob(e, p.x + p.vx * 0.4 + S(a) * d, p.z + p.vz * 0.4 + K(a) * d, {
@@ -1172,7 +1170,7 @@ const YGR = [
       whirl(e, q[0], q[1], 6.5);
       for (let i = 0; i < 4; i++) {
         const b = side(e, [-3, 3, -5.5, 5.5][i]);
-        const p = P();
+        const p = e.target;
         slam(e, i, b, angOf(p.x - b[0], p.z - b[1]), 22, { t: 1 });
         yield* wait(e, 1.1, () => turn(e, 2));
       }
@@ -1445,9 +1443,9 @@ const ORR = [
         snd(e, 'water', 0.7);
         fx.shake(0.35);
         eachHero(
-          () =>
-            ws.some((o) => inLine({ x: P().x, z: P().z, r: 0.27 }, e.x, e.z, e.yaw + o, 18, 0.7)) &&
-            hurtPlayer(dmgOf(e), e),
+          (hero) =>
+            ws.some((o) => inLine({ x: hero.x, z: hero.z, r: 0.27 }, e.x, e.z, e.yaw + o, 18, 0.7)) &&
+            hurtHero(hero, dmgOf(e), e),
         );
         for (const o of ws) {
           fx.art('lance', e.x + S(e.yaw + o) * 2, 1.2, e.z + K(e.yaw + o) * 2, AQ, 15, e.yaw + o, deep(AQ), false, 0.3);
@@ -1560,7 +1558,7 @@ const ORR = [
       yield* wait(e, 0.4, (k) => {
         e.spinA = k * TAU;
         fx.band(FLOW.surf, e.x, e.z, 5.6 * k + 1, 0.55, AQ, deep(AQ));
-        if (!h) h = eachHero(() => dist(e) < 6.6 && hurtPlayer(dmgOf(e, 1.1), e));
+        if (!h) h = eachHero((hero) => dist(e, hero) < 6.6 && hurtHero(hero, dmgOf(e, 1.1), e));
       });
       e.spinA = 0;
       for (let i = 0; i < 14; i++) shot(e, { ang: (i / 14) * TAU, sp: 7, c: VI, size: 0.48, snd: 'water' });
@@ -1635,7 +1633,7 @@ const ORR = [
         fx.ripple(FLOW.light, q[0], q[1], 2, 17, 0.6, VI, deep(VI), 0.8);
         fx.ripple(FLOW.shock, q[0], q[1], 1, 15, 0.75, VI, deep(VI), 0.9);
         fx.art('volt', q[0], 0, q[1], VI, 7, rand(TAU), deep(VI));
-        eachHero(() => hypot(P().x - s[0], P().z - s[1]) > 3.2 && hurtPlayer(dmgOf(e, 1.5), e));
+        eachHero((hero) => hypot(hero.x - s[0], hero.z - s[1]) > 3.2 && hurtHero(hero, dmgOf(e, 1.5), e));
         yield* wait(e, 0.35);
       }
       G.darkT = pd;
@@ -1691,7 +1689,7 @@ const ORR = [
           });
         }
         if (i % 6 === 0) {
-          const p = P();
+          const p = e.target;
           spot(e, p.x, p.z, 1.9, { delay: 0.85, c: VI });
         }
         yield* wait(e, 0.1);

@@ -2,7 +2,7 @@
 // the host what its hero did to them. No foe, boss or blessing needs code of its own here.
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
-import { hurtPlayer, killEnemy } from '../../game/combat/blows.js';
+import { hurtHero, killEnemy } from '../../game/combat/blows.js';
 import { tickStatus } from '../../game/combat/status.js';
 import { DEF, spawnFoe, plate, seeThrough } from '../../game/foekit.js';
 import { afflict, AFF } from '../../game/afflict.js';
@@ -257,11 +257,11 @@ hear('fell', { from: 'host' }, (m) => {
 });
 
 hear('hurt', { from: 'host' }, (m) => {
-  hurtPlayer(num(m.d, 0, 5000), known.get(m.f) || null, { dot: !!m.dot });
+  hurtHero(G.player, num(m.d, 0, 5000), known.get(m.f) || null, { dot: !!m.dot });
 });
 
 hear('aff', { from: 'host' }, (m) => {
-  if (own(AFF, m.id)) afflict(m.id, num(m.d, 0, 10));
+  if (own(AFF, m.id)) afflict(G.player, m.id, num(m.d, 0, 10));
 });
 
 hear('push', { from: 'host' }, (m) => {

@@ -37,8 +37,8 @@ export const AFF = {
 
 const S = { warp: 0, dark: 0 };
 
-export function afflict(id, dur = 3, from) {
-  const p = G.player;
+/** p: the hero it befalls */
+export function afflict(p, id, dur = 3, from) {
   const a = AFF[id];
   if (p.remote) return G.net.afflict(p, id, dur);
   if (!a || p.dead || p.god === 2 || G.mode !== 'run' || p.affIm?.[id] > 0) return false;
@@ -76,9 +76,9 @@ export function afflict(id, dur = 3, from) {
 }
 
 /** some foes leave more than a wound */
-on('playerHurt', (foe) => {
+on('playerHurt', (hero, foe) => {
   const aff = foe?.def?.aff;
-  if (aff && G.player.hp > 0) afflict(aff[0], aff[1], foe);
+  if (aff && hero.hp > 0) afflict(hero, aff[0], aff[1], foe);
 });
 
 export const has = (id) => !!G.player.aff?.[id];

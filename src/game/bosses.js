@@ -2,12 +2,11 @@ import { G } from '../core/state.js';
 import { fx } from '../render/fx.js';
 import { C } from './combat/colors.js';
 import { eachHero } from './combat/space.js';
-import { hurtPlayer } from './combat/blows.js';
+import { hurtHero } from './combat/blows.js';
 import { rgb, rand, chance, TAU } from '../core/utils.js';
 import {
   DEF,
   RED,
-  P,
   dist,
   aimAt,
   turn,
@@ -76,7 +75,7 @@ mini('rootmother', {
           snd(e, 'slam', 0.9);
           fx.shake(0.6);
           smash(e.x, e.z, 3, C.thorn);
-          eachHero(() => dist(e) < 3.3 && hurtPlayer(dmgOf(e, 1.2), e));
+          eachHero((hero) => dist(e, hero) < 3.3 && hurtHero(hero, dmgOf(e, 1.2), e));
           shockring(e.x, e.z, { r0: 2, r1: 11, v: 8.5, dmg: dmgOf(e), from: e });
           yield* wait(e, 0.5);
         }
@@ -85,7 +84,7 @@ mini('rootmother', {
         yield* wait(e, 0.5);
         go(e, 'hit', 30);
         for (let j = 0; j < 9; j++) {
-          const p = P();
+          const p = e.target;
           const a = rand(TAU);
           const q = j % 3 ? rand(1, 5) : 0;
           lob(e, p.x + Math.sin(a) * q, p.z + Math.cos(a) * q, { t: 1, r: 1.7, y: 3, c: rgb(0xb8f060) });
@@ -107,7 +106,7 @@ mini('rootmother', {
         go(e, 'wind');
         yield* wait(e, 0.6);
         for (let j = 0; j < 4; j++) {
-          const q = G.arena.randomPoint(1, P(), 3);
+          const q = G.arena.randomPoint(1, e.target, 3);
           spawnFoe('thornling', q.x, q.z, { minion: e.uid });
         }
       }
@@ -241,7 +240,7 @@ mini('maw', {
         }
       } else if (k === 2) {
         for (let j = 0; j < 3; j++) {
-          const p = P();
+          const p = e.target;
           const a = rand(TAU);
           yield* blink(e, p.x + Math.sin(a) * 4, p.z + Math.cos(a) * 4, 0.2);
           e.yaw = aimAt(e);
@@ -252,7 +251,7 @@ mini('maw', {
         go(e, 'wind');
         yield* wait(e, 0.5);
         for (let j = 0; j < 2; j++) {
-          const q = G.arena.randomPoint(1, P(), 4);
+          const q = G.arena.randomPoint(1, e.target, 4);
           spawnFoe('jelly', q.x, q.z, { minion: e.uid });
         }
       }

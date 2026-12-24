@@ -1,7 +1,7 @@
 // News from one part of the game for whoever wants it. The teller does not know who listens, so neither has to import
 // the other. Everything is called at once, in the order it was signed up.
 //   foeKilled(foe, src, angle)   a foe has fallen
-//   playerHurt(foe)              the hero of this screen lost life; foe may be missing
+//   playerHurt(hero, foe)        the hero of this screen lost life; foe may be missing
 //   playerDied()                 and has no wick left
 //   runEnded(stats)              a run is over and written down
 //   errandDone(errand)           somebody on the isle can be told

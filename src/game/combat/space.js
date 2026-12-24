@@ -5,20 +5,16 @@ import { angDiff, angOf, hypot } from '../../core/utils.js';
 export const alive = (e) => e && !e.dead && !e.gone;
 
 /**
- * run a foe's test against everyone it could touch. Alone that is the hero; in co-op G.net.heroes also holds the
- * friends, and each of them stands in as G.player for the length of the test
+ * asks f(hero) of everyone a foe could touch: alone that is the hero, in co-op the friends too. True if any answer was.
+ * f must use the hero it is given: G.player is only ever the one at this screen
  */
 export function eachHero(f) {
-  if (!G.net.heroes) return f();
-  const me = G.player;
-  let r = false;
-  for (const h of G.net.heroes) {
-    if (h.dead) continue;
-    G.player = h;
-    r = f() || r;
+  if (!G.net.heroes) return f(G.player);
+  let any = false;
+  for (const hero of G.net.heroes) {
+    if (!hero.dead) any = f(hero) || any;
   }
-  G.player = me;
-  return r;
+  return any;
 }
 
 export const gap = (e, x, z) => {

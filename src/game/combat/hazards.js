@@ -5,7 +5,7 @@ import { audio } from '../../core/audio.js';
 import { hypot, chance } from '../../core/utils.js';
 import { C } from './colors.js';
 import { inArc, inLine, eachHero } from './space.js';
-import { hitCircle, hitLine, hurtPlayer } from './blows.js';
+import { hitCircle, hitLine, hurtHero } from './blows.js';
 import { clearProjectiles } from './projectiles.js';
 
 // ------------------------------------------------------------ hazards (telegraphed strikes) and zones
@@ -23,8 +23,7 @@ export function hazard(o) {
   return o;
 }
 
-export function playerInside(o, pad = 0) {
-  const p = G.player;
+export function heroInside(p, o, pad = 0) {
   const r = p.r * 0.6 + pad;
   if (o.shape === 'line') return inLine({ x: p.x, z: p.z, r }, o.x, o.z, o.ang, o.len, o.w);
   if (o.shape === 'cone') return inArc({ x: p.x, z: p.z, r }, o.x, o.z, o.ang, o.half * 2, o.r);
@@ -66,8 +65,8 @@ export function updateHaz(dt) {
     G.haz.splice(i, 1);
     if (o.dmg) {
       if (o.own) {
-        const f = () => playerInside(o) && hurtPlayer(o.dmg, o.from);
-        o.local ? f() : eachHero(f);
+        const f = (hero) => heroInside(hero, o) && hurtHero(hero, o.dmg, o.from);
+        o.local ? f(G.player) : eachHero(f);
       } else if (o.shape === 'line') {
         hitLine(o.x, o.z, o.ang, o.len, o.w, o.dmg, o.src || 'attack', o.o);
       } else {
@@ -136,7 +135,7 @@ export function updateZones(dt) {
         z.tick(z);
       } else if (z.own) {
         eachHero(
-          () => hypot(G.player.x - z.x, G.player.z - z.z) < z.r + 0.1 && hurtPlayer(z.dmg, z.from, { dot: true }),
+          (hero) => hypot(hero.x - z.x, hero.z - z.z) < z.r + 0.1 && hurtHero(hero, z.dmg, z.from, { dot: true }),
         );
       } else {
         hitCircle(z.x, z.z, z.r, z.dmg, z.src || 'zone', { c: z.c, soft: true, kb: 0, noProc: true });

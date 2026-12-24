@@ -416,7 +416,7 @@ try {
     }
     if (PARTS.includes('fall')) {
       const die =
-        "window.__mortal=1; G.player.inv=0; G.player.hp=1; G.player.barrier=0; G.player.revives=0; const m=await import('/src/game/combat.js'); m.hurtPlayer(999,null,{}); return [G.player.dead,G.player.hp]";
+        'window.__mortal=1; G.player.inv=0; G.player.hp=1; G.player.barrier=0; G.player.revives=0; __THREE_GAME_TEST_HOOKS__.hurt(999); return [G.player.dead,G.player.hp]';
       const alive = guests[0];
       // the others wait a little way off
       await Promise.all(P.filter((p) => p !== alive).map((p) => p.eval('G.player.x-=6;')));
@@ -540,7 +540,7 @@ try {
     if (P.length === 2) {
       await host.until('net.friends.size===0', 9000);
       await host.eval(
-        "window.__mortal=1; G.player.inv=0; G.player.hp=1; G.player.barrier=0; G.player.revives=0; const m=await import('/src/game/combat.js'); m.hurtPlayer(999,null,{})",
+        'window.__mortal=1; G.player.inv=0; G.player.hp=1; G.player.barrier=0; G.player.revives=0; __THREE_GAME_TEST_HOOKS__.hurt(999)',
       );
       check(
         'a host left alone does not lose the run',

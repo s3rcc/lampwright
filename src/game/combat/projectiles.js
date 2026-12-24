@@ -4,7 +4,7 @@ import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
 import { angDiff, angOf, angTo, hypot, clamp } from '../../core/utils.js';
 import { eachHero, gap, nearest } from './space.js';
-import { hitCircle, hurtPlayer, part, damageEnemy } from './blows.js';
+import { hitCircle, hurtHero, part, damageEnemy } from './blows.js';
 
 // ------------------------------------------------------------ projectiles
 G.proj = [];
@@ -61,7 +61,7 @@ function endProj(q, boom) {
     fx.boom(q.x, q.z, q.boom, q.c, 0.6);
     audio.play('boom', { x: q.x, z: q.z, v: 0.45, p: 1.2 });
     if (q.own) {
-      eachHero(() => hypot(G.player.x - q.x, G.player.z - q.z) < q.boom + 0.3 && hurtPlayer(q.dmg, q.from));
+      eachHero((hero) => hypot(hero.x - q.x, hero.z - q.z) < q.boom + 0.3 && hurtHero(hero, q.dmg, q.from));
     } else {
       hitCircle(q.x, q.z, q.boom, q.dmg, q.src, { om: q.om, pc: q.pc, kb: q.kb, soft: true });
     }
@@ -111,8 +111,7 @@ export function updateProj(dt) {
     }
     if (!end) {
       if (q.own) {
-        eachHero(() => {
-          const p = G.player;
+        eachHero((p) => {
           if (end || hypot(p.x - q.x, p.z - q.z) >= q.r + p.r * 0.85) return;
           if (p.inv <= 0 && !p.dead) {
             if (p.guard && !p.remote && Math.abs(angDiff(p.yaw, q.ang + Math.PI)) < 1.7) {
@@ -125,7 +124,7 @@ export function updateProj(dt) {
               q.home = 0;
               audio.play('block');
             } else {
-              if (!q.boom) hurtPlayer(q.dmg, q.from);
+              if (!q.boom) hurtHero(p, q.dmg, q.from);
               q.onHit?.(p, q);
               end = boom = true;
             }

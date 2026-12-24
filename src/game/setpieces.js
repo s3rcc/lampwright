@@ -6,7 +6,7 @@ import { fx } from '../render/fx.js';
 import { FLOW } from '../render/flow.js';
 import { audio } from '../core/audio.js';
 import { C } from './combat/colors.js';
-import { damageEnemy, hitCircle, hurtPlayer, heal } from './combat/blows.js';
+import { damageEnemy, hitCircle, hurtHero, heal } from './combat/blows.js';
 import { hazard } from './combat/hazards.js';
 import { inLine } from './combat/space.js';
 import { afflict } from './afflict.js';
@@ -307,8 +307,8 @@ export function tickSet(dt) {
         const k = st ? 'poof' : 'splash';
         fx.px(k, v.x, 0.1, v.z, c, fx.fit(k, v.r));
         if (live) {
-          if (hypot(p.x - v.x, p.z - v.z) < v.r + 0.2 && hurtPlayer(9 * dm, null) && st) {
-            afflict('scald', 2.5);
+          if (hypot(p.x - v.x, p.z - v.z) < v.r + 0.2 && hurtHero(G.player, 9 * dm, null) && st) {
+            afflict(G.player, 'scald', 2.5);
           }
           hitCircle(v.x, v.z, v.r, 26 * (r?.hpScale || 1), 'burst', { c, kb: 6 });
         }
@@ -359,14 +359,14 @@ export function tickSet(dt) {
         q.in = (q.in || 0) + dt;
         if (q.in > 0.35) {
           q.in = 0;
-          afflict('blur', 2.6);
+          afflict(G.player, 'blur', 2.6);
         }
       } else {
         p.slowT = Math.max(p.slowT, 0.12);
         q.in = (q.in || 0) + dt;
         if (q.in > 0.75) {
           q.in = 0;
-          hurtPlayer(5 * dm, null, { dot: true });
+          hurtHero(G.player, 5 * dm, null, { dot: true });
           fx.burst({ n: 5, x: p.x, z: p.z, y: 0.4, c: k, sp: 4 });
         }
       }
@@ -410,7 +410,7 @@ export function tickSet(dt) {
     };
     if (p.dashT <= 0) {
       const l = drag(p, 1);
-      if (l < 0.75 && hurtPlayer(7 * dm, null)) {
+      if (l < 0.75 && hurtHero(G.player, 7 * dm, null)) {
         const q = rand(TAU);
         p.kx += Math.sin(q) * 13;
         p.kz += Math.cos(q) * 13;
@@ -441,7 +441,7 @@ export function tickSet(dt) {
       p.dashT <= 0 &&
       Math.abs((p.gy || 0) - s.y) < 0.8 &&
       inLine({ x: p.x, z: p.z, r: 0.25 }, x, z, s.ph, L, 0.3) &&
-      hurtPlayer(10 * dm, null)
+      hurtHero(G.player, 10 * dm, null)
     ) {
       p.kx += Math.cos(s.ph) * s.dir * 11;
       p.kz -= Math.sin(s.ph) * s.dir * 11;

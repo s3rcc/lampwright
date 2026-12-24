@@ -1,7 +1,7 @@
 // What a crown gives the foe that wears it. A new one is one more entry here and its words in src/lang.
 //   c, d             colour and what it says about itself
 //   onSpawn(e)       it has just been made
-//   onHitPlayer(e)   its blow has landed          afterHitPlayer(e)   and the hero's own answers to it are done
+//   onHitPlayer(e, hero)   its blow has landed    afterHitPlayer(e)   and the hero's own answers to it are done
 //   onDeath(e)       it has fallen. Not called for a friend's foe: only their own game decides what comes of it
 import { rand } from '../core/utils.js';
 import { afflict } from './afflict.js';
@@ -10,7 +10,7 @@ import { hazard } from './combat/hazards.js';
 import { AFFIX, spawnFoe } from './foekit.js';
 import { tr } from '../lang/index.js';
 
-const leaves = (affliction) => (e) => afflict(affliction, 3, e);
+const leaves = (affliction) => (e, hero) => afflict(hero, affliction, 3, e);
 
 Object.assign(AFFIX, {
   Volatile: {

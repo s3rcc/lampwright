@@ -5,14 +5,13 @@ import * as THREE from 'three';
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
-import { hazard, zone, playerInside } from '../combat/hazards.js';
+import { hazard, zone, heroInside } from '../combat/hazards.js';
 import { eachHero, alive, inLine } from '../combat/space.js';
-import { hurtPlayer } from '../combat/blows.js';
+import { hurtHero } from '../combat/blows.js';
 import { rgb, rand, chance, clamp, hypot, angOf, angDiff, weighted, TAU } from '../../core/utils.js';
 import {
   DEF,
   RED,
-  P,
   dist,
   aimAt,
   turn,
@@ -42,7 +41,7 @@ export const mid = () => G.arena.shapes[0];
 
 export const add = (id, n, e, near = 4, r = 1.2) => {
   for (let i = 0; i < n; i++) {
-    const q = G.arena.randomPoint(r, P(), near);
+    const q = G.arena.randomPoint(r, e.target, near);
     spawnFoe(id, q.x, q.z, { minion: e.uid });
   }
 };
@@ -127,10 +126,9 @@ export function* roar(e, c, line) {
   fx.ripple(FLOW.light, e.x, e.z, 0.5, 11, 0.7, c, deep(c), 0.3);
   smash(e.x, e.z, 4.5, c);
   fx.light(e.x, 3, e.z, c, 16, 0.7, 5);
-  eachHero(() => {
-    const p = P();
+  eachHero((p) => {
     const a = angOf(p.x - e.x, p.z - e.z);
-    if (dist(e) < 11) {
+    if (dist(e, p) < 11) {
       p.kx += Math.sin(a) * 13;
       p.kz += Math.cos(a) * 13;
     }
@@ -171,7 +169,7 @@ export const local = (e, x, y, z) => {
 
 /** jump onto the hero (or o.x, o.z): shadow follows, then locks, then the ground breaks */
 export function* leap(e, o = {}) {
-  const p = P();
+  const p = e.target;
   const H = o.h || 6;
   const R = o.r || 3.8;
   go(e, o.up || 'crouch', 9);
@@ -202,7 +200,7 @@ export function* leap(e, o = {}) {
   go(e, o.land || 'slam', 42);
   e.rig.squash(0.8, 0.3);
   G.crush?.(e);
-  eachHero(() => dist(e) < R + 0.3 && hurtPlayer(dmgOf(e, o.m || 1.3), e));
+  eachHero((hero) => dist(e, hero) < R + 0.3 && hurtHero(hero, dmgOf(e, o.m || 1.3), e));
   o.fn?.(e);
   yield* wait(e, o.rec ?? 0.5);
 }
@@ -266,8 +264,8 @@ export function* breath(e, o) {
     }
     const q = o.len * 0.5;
     fx.lamp(e.x + Math.sin(e.yaw) * q, 1.5, e.z + Math.cos(e.yaw) * q, o.c, 9, 2.4);
-    eachHero(() => {
-      if (playerInside(s) && hurtPlayer(dmgOf(e, o.m || 0.9), e) && o.aff) afflict(o.aff, 3, e);
+    eachHero((hero) => {
+      if (heroInside(hero, s) && hurtHero(hero, dmgOf(e, o.m || 0.9), e) && o.aff) afflict(hero, o.aff, 3, e);
     });
     if (o.zone && (zt += e.dt) > 0.22) {
       zt = 0;
@@ -303,11 +301,10 @@ export function* spinBeams(e, o) {
   const hot = F === FLOW.surf ? 'gush' : stuff(o.c).up === 'icespike' ? 'icespike' : 'blaze';
   const L = (i) => (o.lens?.[i] || 1) * o.L;
   const hit = () =>
-    eachHero(() => {
-      const p = P();
+    eachHero((p) => {
       for (let i = 0; i < o.n; i++) {
         if (inLine({ x: p.x, z: p.z, r: 0.25 }, e.x, e.z, a + (i / o.n) * TAU, L(i), o.w)) {
-          return hurtPlayer(dmgOf(e, o.m || 1), e);
+          return hurtHero(p, dmgOf(e, o.m || 1), e);
         }
       }
       return false;
@@ -508,7 +505,9 @@ export const noose = (e, o = {}) => {
     every: 0.4,
     own: 1,
     tick: (z) => {
-      eachHero(() => hypot(P().x - z.x, P().z - z.z) > r(z.t) + 0.2 && hurtPlayer(dmgOf(e, 0.7), e, { dot: true }));
+      eachHero(
+        (hero) => hypot(hero.x - z.x, hero.z - z.z) > r(z.t) + 0.2 && hurtHero(hero, dmgOf(e, 0.7), e, { dot: true }),
+      );
     },
 
     draw: (z, k, a) => {

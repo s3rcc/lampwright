@@ -6,13 +6,12 @@ import { FLOW } from '../render/flow.js';
 import { C } from './combat/colors.js';
 import { hazard, zone } from './combat/hazards.js';
 import { eachHero } from './combat/space.js';
-import { hurtPlayer } from './combat/blows.js';
+import { hurtHero } from './combat/blows.js';
 import { shoot } from './combat/projectiles.js';
 import { rgb, rand, chance, hypot, angOf, angDiff, clamp, TAU } from '../core/utils.js';
 import {
   DEF,
   RED,
-  P,
   dist,
   aimAt,
   turn,
@@ -52,7 +51,7 @@ const puddle = (x, z, r, dur, id, t, c, kind = 0) =>
     c,
 
     tick: (q) => {
-      eachHero(() => P().dashT <= 0 && hypot(P().x - q.x, P().z - q.z) < q.r && afflict(id, t));
+      eachHero((hero) => hero.dashT <= 0 && hypot(hero.x - q.x, hero.z - q.z) < q.r && afflict(hero, id, t));
     },
 
     draw: (q, k, a) => {
@@ -104,7 +103,7 @@ D('mireling', {
     });
     e.fuse = 0;
     e.rig.squash(0.75);
-    const p = P();
+    const p = e.target;
     lob(e, p.x + p.vx * 0.3, p.z + p.vz * 0.3, {
       t: 0.85,
       r: 1.7,
@@ -168,7 +167,9 @@ D('hazecap', {
         drag: 2,
       });
     }
-    eachHero(() => dist(e) < 5.6 && Math.abs(angDiff(a0, aimAt(e))) < 0.6 && hurtPlayer(dmgOf(e), e));
+    eachHero(
+      (hero) => dist(e, hero) < 5.6 && Math.abs(angDiff(a0, aimAt(e, 0, hero))) < 0.6 && hurtHero(hero, dmgOf(e), e),
+    );
     for (const d of [2.2, 4.2]) {
       const q = { x: e.x + Math.sin(a0) * d, z: e.z + Math.cos(a0) * d };
       if (G.arena.free(q.x, q.z, 0.4)) puddle(q.x, q.z, 1.5, 3, 'blur', 2.5, c, 1);
@@ -201,7 +202,7 @@ D('snuffer', {
   *ai(e) {
     yield* strafe(e, rand(0.6, 1.3), 5, 8);
     yield* token(e, 5, 8);
-    const p = P();
+    const p = e.target;
     if (dist(e) > 4 || chance(0.4)) {
       const a = p.yaw + Math.PI + rand(-1, 1);
       yield* blink(e, p.x + Math.sin(a) * 1.9, p.z + Math.cos(a) * 1.9, 0.25);
@@ -213,7 +214,7 @@ D('snuffer', {
       fx.rune(e.x, e.z, 2.7 * (1.4 - k * 0.4), rgb(0x9a7ad8), k, 1, -4);
     });
     go(e, 'hit', 36);
-    eachHero(() => dist(e) < 2.9 && hurtPlayer(dmgOf(e), e));
+    eachHero((hero) => dist(e, hero) < 2.9 && hurtHero(hero, dmgOf(e), e));
     fx.wave(e.x, e.z, 2.9, rgb(0x9a7ad8), 0.35, 0.3);
     fx.px('dark', e.x, 0.1, e.z, rgb(0x9a7ad8), fx.fit('dark', 2.9));
     snd(e, 'shatter', 0.4, 0.6);
@@ -330,7 +331,10 @@ D('rootsnare', {
               fx.shards(x, z, 5, { r: 0.45, h: 1.5, w: 0.15, c: g, d: 0.9, lean: 0.3 });
               if (!i) snd(e, 'shatter', 0.4, 0.8);
               eachHero(
-                () => hypot(P().x - x, P().z - z) < 1.2 && hurtPlayer(dmgOf(e, 0.55), e) && afflict('root', 1.8),
+                (hero) =>
+                  hypot(hero.x - x, hero.z - z) < 1.2 &&
+                  hurtHero(hero, dmgOf(e, 0.55), e) &&
+                  afflict(hero, 'root', 1.8),
               );
             },
           });
@@ -413,14 +417,14 @@ D('sootpriest', {
   *ai(e) {
     yield* strafe(e, rand(0.7, 1.4), 6, 9.5);
     if (dist(e) < 3.6) {
-      const q = G.arena.randomPoint(1, P(), 7);
+      const q = G.arena.randomPoint(1, e.target, 7);
       yield* blink(e, q.x, q.z);
     }
     yield* token(e, 6, 9.5);
     go(e, 'up');
     yield* wait(e, 0.55, () => turn(e));
     go(e, 'slam', 34);
-    const p = P();
+    const p = e.target;
     const n = e.elite ? 5 : 3;
     const k = rgb(0x4a4058);
     for (let i = 0; i < n; i++) {
@@ -517,11 +521,11 @@ D('scalder', {
         });
       }
       eachHero(
-        () =>
-          dist(e) < L &&
-          Math.abs(angDiff(e.yaw, aimAt(e))) < H + 0.05 &&
-          G.arena.sees(e.x, e.z, P().x, P().z, Math.max(e.gy || 0, P().gy || 0) + 0.6) &&
-          hurtPlayer(dmgOf(e), e),
+        (hero) =>
+          dist(e, hero) < L &&
+          Math.abs(angDiff(e.yaw, aimAt(e, 0, hero))) < H + 0.05 &&
+          G.arena.sees(e.x, e.z, hero.x, hero.z, Math.max(e.gy || 0, hero.gy || 0) + 0.6) &&
+          hurtHero(hero, dmgOf(e), e),
       );
       yield;
     }
@@ -606,7 +610,7 @@ D('executioner', {
   *ai(e) {
     yield* strafe(e, rand(0.6, 1.2), 5, 8);
     yield* token(e, 5, 8);
-    const p = P();
+    const p = e.target;
     go(e, 'point');
     snd(e, 'charge', 0.45, 1.2);
     yield* wait(e, 0.8, (k) => {
@@ -614,7 +618,7 @@ D('executioner', {
       fx.beam(e.x, 1.5, e.z, p.x, 1, p.z, 0.05 + k * 0.08, RED, 1);
       fx.rune(p.x, p.z, 1.6 - k * 0.5, RED, k, 1, 5);
     });
-    if (G.arena.sees(e.x, e.z, p.x, p.z, (e.gy || 0) + 0.6)) afflict('marked', 4);
+    if (G.arena.sees(e.x, e.z, p.x, p.z, (e.gy || 0) + 0.6)) afflict(e.target, 'marked', 4);
     const a = p.yaw + (chance(0.5) ? 1.2 : -1.2);
     yield* blink(e, p.x + Math.sin(a) * 3, p.z + Math.cos(a) * 3, 0.2);
     e.yaw = aimAt(e);
@@ -698,7 +702,7 @@ D('frostlancer', {
   *ai(e) {
     yield* strafe(e, rand(0.6, 1.2), 5.5, 8.5);
     yield* token(e, 5.5, 8.5);
-    const p = P();
+    const p = e.target;
     go(e, 'aimback', 9);
     yield* wait(e, 0.5, () => turn(e, 6));
     go(e, 'point', 40);
@@ -769,10 +773,9 @@ D('siren', {
         fx.ring(e.x, e.z, R * q, c, 0.7 * (1 - q) + 0.15, 0.05 / Math.max(0.15, q));
       }
       fx.circ(e.x, e.z, 2.4, RED, 0.8, t / 2.2);
-      eachHero(() => {
-        const p = P();
-        const a = aimAt(e) + Math.PI;
-        if (dist(e) < R && p.dashT <= 0) {
+      eachHero((p) => {
+        const a = aimAt(e, 0, p) + Math.PI;
+        if (dist(e, p) < R && p.dashT <= 0) {
           p.x += Math.sin(a) * 3.1 * e.dt;
           p.z += Math.cos(a) * 3.1 * e.dt;
         }
@@ -783,7 +786,7 @@ D('siren', {
     snd(e, 'zap', 0.7, 0.8);
     fx.wave(e.x, e.z, 2.6, c, 0.3, 0.3);
     fx.boom(e.x, e.z, 2.2, c, 0.5);
-    eachHero(() => dist(e) < 2.7 && hurtPlayer(dmgOf(e, 1.4), e));
+    eachHero((hero) => dist(e, hero) < 2.7 && hurtHero(hero, dmgOf(e, 1.4), e));
     yield* wait(e, 0.8);
     done(e);
     yield* strafe(e, rand(1.2, 2), 6, 9);
@@ -905,11 +908,11 @@ D('blindeye', {
           const h = fx.H(e.x, e.z);
           fx.ray(FLOW.light, e.x + sx * 0.7, 1.1 + h, e.z + sz * 0.7, e.x + sx * 10, 0.6 + h, e.z + sz * 10, 0.32, c);
           fx.line(e.x, e.z, q, 10, 0.32, RED, 0.6, 1);
-          eachHero(() => {
-            const dx = P().x - e.x;
-            const dz = P().z - e.z;
+          eachHero((hero) => {
+            const dx = hero.x - e.x;
+            const dz = hero.z - e.z;
             const f = dx * sx + dz * sz;
-            return f > 0.5 && f < 10 && Math.abs(dx * sz - dz * sx) < 0.5 && hurtPlayer(dmgOf(e, 0.8), e);
+            return f > 0.5 && f < 10 && Math.abs(dx * sz - dz * sx) < 0.5 && hurtHero(hero, dmgOf(e, 0.8), e);
           });
         }
         yield;
@@ -928,7 +931,7 @@ D('blindeye', {
     e.gl = (e.gl || 0) + dt;
     if (e.gl > 0.5) {
       e.gl = 0;
-      eachHero(() => dist(e) < R && afflict('gloom', 2));
+      eachHero((hero) => dist(e, hero) < R && afflict(hero, 'gloom', 2));
     }
   },
 });

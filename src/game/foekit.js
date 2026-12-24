@@ -6,8 +6,8 @@ import { audio } from '../core/audio.js';
 import { Rig } from '../render/rig.js';
 import { FOES } from '../models/foes.js';
 import { C } from './combat/colors.js';
-import { damageEnemy, hurtPlayer, nextId } from './combat/blows.js';
-import { drawShape, playerInside, zone } from './combat/hazards.js';
+import { damageEnemy, hurtHero, nextId } from './combat/blows.js';
+import { drawShape, heroInside, zone } from './combat/hazards.js';
 import { eachHero } from './combat/space.js';
 import { shoot } from './combat/projectiles.js';
 import { tickStatus } from './combat/status.js';
@@ -21,11 +21,11 @@ export const DEF = {};
 export const v3 = new THREE.Vector3();
 export const RED = C.enemy;
 warnWith(RED);
-export const P = () => G.player;
-export const dist = (e) => hypot(G.player.x - e.x, G.player.z - e.z);
+// Whoever a foe is dealing with is in e.target: the hero, or a friend in co-op. Never use G.player in what a foe does.
+export const dist = (e, hero = e.target) => hypot(hero.x - e.x, hero.z - e.z);
 
-export const aimAt = (e, lead = 0) =>
-  angOf(G.player.x + G.player.vx * lead - e.x, G.player.z + G.player.vz * lead - e.z);
+export const aimAt = (e, lead = 0, hero = e.target) =>
+  angOf(hero.x + hero.vx * lead - e.x, hero.z + hero.vz * lead - e.z);
 
 export const turn = (e, k = 6, lead = 0) => {
   e.yaw = angTo(e.yaw, aimAt(e, lead), k * e.dt);
@@ -59,10 +59,10 @@ export function steer(e, ang) {
   if (!e.fly && !e.boss && Math.abs(angDiff(ang, aimAt(e))) < 0.9) {
     if (!(e.pathT > G.time)) {
       e.pathT = G.time + 0.22 + (e.uid % 5) * 0.02;
-      e.pathed = !A.walkable(e.x, e.z, P().x, P().z, e.gy ?? 0, e.r * 0.7);
+      e.pathed = !A.walkable(e.x, e.z, e.target.x, e.target.z, e.gy ?? 0, e.r * 0.7);
     }
     if (e.pathed) {
-      A.flow(P().x, P().z);
+      A.flow(e.target.x, e.target.z);
       const h = A.heading(e.x, e.z);
       if (h !== null) return h;
     }
@@ -174,7 +174,7 @@ export function* strike(e, o) {
     e.kz += Math.cos(e.yaw) * o.lunge;
   }
   place(s, e, o);
-  eachHero(() => playerInside(s) && hurtPlayer(dmgOf(e, o.m), e));
+  eachHero((hero) => heroInside(hero, s) && hurtHero(hero, dmgOf(e, o.m), e));
   snd(e, o.snd || 'swing2', 0.6);
   if (great && o.noSlash) {
     // it draws its own
@@ -231,7 +231,7 @@ export function* rush(e, o) {
     d += q;
     e.x += s * q;
     e.z += c * q;
-    if (!hit) hit = eachHero(() => dist(e) < e.r + 0.75 && hurtPlayer(dmgOf(e, o.m), e));
+    if (!hit) hit = eachHero((hero) => dist(e, hero) < e.r + 0.75 && hurtHero(hero, dmgOf(e, o.m), e));
     fx.burst({
       n: 1,
       x: e.x,
@@ -304,14 +304,13 @@ export function shockring(x, z, o) {
     move: (q, d) => {
       q.r += (o.v || 8) * d;
       if (q.r > (o.r1 || 9)) q.kill = true;
-      eachHero(() => {
-        const p = G.player;
+      eachHero((p) => {
         const dd = hypot(p.x - x, p.z - z);
         if (
           !q.hit?.has(p) &&
           Math.abs(dd - q.r) < th + 0.2 &&
           !(o.gap && Math.abs(angDiff(o.gap.ang, angOf(p.x - x, p.z - z))) < o.gap.half) &&
-          hurtPlayer(o.dmg, o.from)
+          hurtHero(p, o.dmg, o.from)
         ) {
           (q.hit ||= new Set()).add(p);
         }
@@ -601,6 +600,7 @@ export function spawnFoe(id, x, z, o = {}) {
     mini: !!d.mini,
     minion: o.minion,
     dt: 0,
+    target: G.player,
     spawnT: d.boss ? 0 : o.quick ? 0.45 : 0.85,
     spawnD: 1,
     pn: null,
@@ -739,6 +739,12 @@ export function seeThrough(u) {
   }
 }
 
+/** picks whom to go for. Only a boss goes on when that one has fallen */
+function worthIt(e) {
+  e.target = G.net.target(e) || G.player;
+  return e.boss || !e.target.dead;
+}
+
 export function updateFoes(dt) {
   if (G.net.guest) {
     G.net.foes(dt);
@@ -837,17 +843,15 @@ export function updateFoes(dt) {
         e.hop = 0;
         e.guard = !!d.guard;
       }
-    } else if (!G.cutscene && d.ai && !((G.player = G.net.target(e) || p).dead && !e.boss)) {
+    } else if (!G.cutscene && d.ai && worthIt(e)) {
       if (!e.gen) {
         e.gen = d.ai(e);
         e.pn = null;
       }
       const r = e.gen.next();
       if (r.done) e.gen = null;
-      G.player = p;
       if (e.dead) continue;
     }
-    G.player = p;
     // movement
     const sl = hypot(e.mvx, e.mvz);
     e.moveAmt = damp(e.moveAmt, clamp(sl / Math.max(1, d.sp), 0, 1.2), 9, dt);
@@ -919,9 +923,8 @@ export function updateFoes(dt) {
     e.rig.rate = damp(e.rig.rate, 14, 2, dt);
     sync(e, dt);
     if (d.tick) {
-      G.player = e.tgt || p;
+      e.target = e.tgt || G.player;
       d.tick(e, dt);
-      G.player = p;
     }
     fx.pool(e.x, e.z, e.r * 1.6, rgb(d.soul), 0.1 + (e.elite ? 0.15 : 0));
     if (e.shield > 0) {

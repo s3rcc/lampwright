@@ -77,3 +77,9 @@ test('a callback is news (core/events.js), not a function hung on G', () => {
   const hung = files.filter((f) => /\bG\.on[A-Z]\w* ?(=[^=]|\?\.\()/.test(readFileSync(f, 'utf8')));
   expect(hung.map(name)).toEqual([]);
 });
+
+test('G.player is set only where a hero is made', () => {
+  // it used to be swapped for a friend while a foe was thinking; now foes have e.target, and helpers take the hero
+  const setters = files.filter((f) => /\bG\.player ?=[^=]/.test(readFileSync(f, 'utf8')));
+  expect(setters.map(name).sort()).toEqual(['game/checkpoint.js', 'game/hub.js', 'game/run/new-run.js']);
+});

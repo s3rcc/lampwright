@@ -6,11 +6,10 @@ import { audio } from '../../core/audio.js';
 import { C } from '../combat/colors.js';
 import { hazard } from '../combat/hazards.js';
 import { eachHero, alive } from '../combat/space.js';
-import { hurtPlayer } from '../combat/blows.js';
+import { hurtHero } from '../combat/blows.js';
 import { rgb, rand, chance, clamp, hypot, angOf, TAU } from '../../core/utils.js';
 import {
   RED,
-  P,
   dist,
   aimAt,
   turn,
@@ -351,7 +350,7 @@ const VESPER = [
 
     *f(e) {
       for (let i = 0; i < 1 + e.phase; i++) {
-        const p = P();
+        const p = e.target;
         const a = p.yaw + Math.PI + rand(-0.8, 0.8);
         yield* blink(e, p.x + S(a) * 4.2, p.z + K(a) * 4.2, 0.26);
         e.yaw = aimAt(e);
@@ -387,7 +386,7 @@ const VESPER = [
         const z = q[1] + K(a) * 14;
         later(0.35 + i * 0.32, () => {
           if (!alive(e)) return;
-          const b = angOf(P().x + P().vx * 0.35 - x, P().z + P().vz * 0.35 - z);
+          const b = angOf(e.target.x + e.target.vx * 0.35 - x, e.target.z + e.target.vz * 0.35 - z);
           lane(e, x, z, b, 27, 0.55, {
             delay: 0.8,
             quiet: true,
@@ -647,13 +646,12 @@ const GROTH = [
 
           fn: (s) => {
             const L = 15;
-            eachHero(() => {
-              if (dist(e) >= L || Math.abs(Math.sin(aimAt(e) - e.yaw)) * dist(e) >= 1.6) return;
-              const p = P();
-              const a = aimAt(e) + Math.PI;
+            eachHero((p) => {
+              if (dist(e, p) >= L || Math.abs(Math.sin(aimAt(e, 0, p) - e.yaw)) * dist(e, p) >= 1.6) return;
+              const a = aimAt(e, 0, p) + Math.PI;
               p.kx += S(a) * 20;
               p.kz += K(a) * 20;
-              afflict('slow', 2, e);
+              afflict(p, 'slow', 2, e);
             });
             fx.kick(e.yaw, 0.6);
             e.tg = 0.34;
@@ -719,7 +717,7 @@ const GROTH = [
       snd(e, 'throw', 0.9, 0.6);
       const n = 9 + e.phase * 3;
       for (let i = 0; i < n; i++) {
-        const p = P();
+        const p = e.target;
         const a = rand(TAU);
         const d = i % 3 ? rand(2, 8) : 0;
         lob(e, p.x + S(a) * d, p.z + K(a) * d, {
@@ -784,10 +782,9 @@ const GROTH = [
       yield* wait(e, 0.5, () => turn(e));
       yield* wait(e, 2.3, (k) => {
         turn(e, 2.5);
-        eachHero(() => {
-          const p = P();
-          const d = dist(e);
-          const a = aimAt(e) + Math.PI;
+        eachHero((p) => {
+          const d = dist(e, p);
+          const a = aimAt(e, 0, p) + Math.PI;
           const f = (d < 14 ? 3.4 + k * 1.4 : 1.5) * e.dt;
           if (p.dashT <= 0 && d > 2) {
             p.x += S(a) * f;
@@ -1161,7 +1158,7 @@ const HESK = [
         hoof(e, 0);
         go(e, 'slam', 40);
         crash(e, s.x, s.z, 3.7, { c: T });
-        eachHero(() => hypot(P().x - s.x, P().z - s.z) < 4 && hurtPlayer(dmgOf(e, 1.25), e));
+        eachHero((hero) => hypot(hero.x - s.x, hero.z - s.z) < 4 && hurtHero(hero, dmgOf(e, 1.25), e));
         for (let j = -1; j < 2; j++) {
           lane(e, s.x, s.z, e.yaw + j * 0.5, 11, 0.7, { delay: 0.5, f: root, step: 1.5, m: 0.8, quiet: j });
         }
@@ -1180,7 +1177,7 @@ const HESK = [
       yield* wait(e, 0.5, () => turn(e));
       go(e, 'slam', 36);
       snd(e, 'slam', 0.7);
-      const p = P();
+      const p = e.target;
       const a0 = aimAt(e);
       const n = e.phase > 1 ? 5 : 3;
       for (let i = 0; i < n; i++) {

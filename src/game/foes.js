@@ -5,12 +5,11 @@ import { audio } from '../core/audio.js';
 import { C } from './combat/colors.js';
 import { hazard, zone } from './combat/hazards.js';
 import { eachHero, alive } from './combat/space.js';
-import { hurtPlayer, killEnemy } from './combat/blows.js';
+import { hurtHero, killEnemy } from './combat/blows.js';
 import { rgb, rand, chance, clamp, hypot, angOf, angTo, angDiff, lerp, TAU } from '../core/utils.js';
 import {
   DEF,
   RED,
-  P,
   dist,
   aimAt,
   turn,
@@ -172,7 +171,7 @@ D('sporecap', {
     yield* wait(e, 0.5, () => turn(e));
     go(e, 'hit', 40);
     e.rig.squash(0.8);
-    const p = P();
+    const p = e.target;
     const n = e.elite ? 5 : 3;
     for (let i = 0; i < n; i++) {
       const l = i * 0.35;
@@ -288,7 +287,7 @@ D('thornling', {
       if (e.freeze > 0) k = 0;
       yield;
     }
-    eachHero(() => hypot(P().x - e.x, P().z - e.z) < 2.3 && hurtPlayer(dmgOf(e), e));
+    eachHero((hero) => hypot(hero.x - e.x, hero.z - e.z) < 2.3 && hurtHero(hero, dmgOf(e), e));
     fx.boom(e.x, e.z, 2, rgb(0xb8f060), 0.6);
     fx.shards(e.x, e.z, 8, { r: 1.2, h: 1, w: 0.12, c: rgb(0xb8f060), d: 0.6, lean: 0.9 });
     snd(e, 'boom', 0.6, 1.2);
@@ -634,7 +633,7 @@ D('priest', {
   *ai(e) {
     yield* strafe(e, rand(0.7, 1.4), 5.5, 9);
     if (dist(e) < 4) {
-      const q = G.arena.randomPoint(1, P(), 7);
+      const q = G.arena.randomPoint(1, e.target, 7);
       yield* blink(e, q.x, q.z);
     }
     yield* token(e, 5.5, 9);
@@ -696,7 +695,7 @@ D('duelist', {
   *ai(e) {
     yield* strafe(e, rand(0.6, 1.2), 4, 6.5);
     yield* token(e, 4, 6.5);
-    const p = P();
+    const p = e.target;
     if (chance(0.55)) {
       const a = p.yaw + Math.PI + rand(-0.5, 0.5);
       yield* blink(e, p.x + Math.sin(a) * 2.6, p.z + Math.cos(a) * 2.6, 0.18);
@@ -781,7 +780,7 @@ D('cogwheel', {
         fx.burst({ n: 5, x: e.x, z: e.z, y: 0.5, c: C.gold, sp: 6 });
       }
       if (cd <= 0) {
-        if (eachHero(() => dist(e) < e.r + 0.7 && hurtPlayer(dmgOf(e), e))) cd = 0.8;
+        if (eachHero((hero) => dist(e, hero) < e.r + 0.7 && hurtHero(hero, dmgOf(e), e))) cd = 0.8;
       }
       if (chance(0.6)) fx.burst({ n: 1, x: ox, z: oz, y: 0.1, c: C.ember, sp: 2, up: 3, life: 0.35 });
       yield;
@@ -828,7 +827,7 @@ D('knight', {
         k += e.dt;
         e.spinA = k * 15;
         move(e, aimAt(e), 4.2);
-        eachHero(() => dist(e) < 3.1 && hurtPlayer(dmgOf(e, 0.75), e));
+        eachHero((hero) => dist(e, hero) < 3.1 && hurtHero(hero, dmgOf(e, 0.75), e));
         if (((o * 5) | 0) !== ((k * 5) | 0)) {
           fx.slash({
             x: e.x,
@@ -933,7 +932,7 @@ D('eelcaster', {
     yield* wait(e, 0.5);
     done(e);
     if (dist(e) < 4) {
-      const q = G.arena.randomPoint(1, P(), 7);
+      const q = G.arena.randomPoint(1, e.target, 7);
       yield* blink(e, q.x, q.z);
     }
     yield* strafe(e, rand(1.2, 1.9), 6, 9);
@@ -980,7 +979,7 @@ D('jelly', {
       fx.circ(e.x, e.z, 3, RED, 0.95, q);
     });
     for (let i = 0; i < 3; i++) {
-      eachHero(() => dist(e) < 3.15 && hurtPlayer(dmgOf(e, 0.8), e));
+      eachHero((hero) => dist(e, hero) < 3.15 && hurtHero(hero, dmgOf(e, 0.8), e));
       fx.wave(e.x, e.z, 3, C.storm, 0.28, 0.2);
       for (let j = 0; j < 4; j++) {
         const a = rand(TAU);
@@ -1124,11 +1123,11 @@ D('watcher', {
       const sz = Math.cos(e.yaw);
       const x = e.x + sx * 0.6;
       const z = e.z + sz * 0.6;
-      eachHero(() => {
-        const dx = P().x - x;
-        const dz = P().z - z;
+      eachHero((hero) => {
+        const dx = hero.x - x;
+        const dz = hero.z - z;
         const f = dx * sx + dz * sz;
-        return f > 0 && f < L && Math.abs(dx * sz - dz * sx) < 0.62 && hurtPlayer(dmgOf(e), e);
+        return f > 0 && f < L && Math.abs(dx * sz - dz * sx) < 0.62 && hurtHero(hero, dmgOf(e), e);
       });
       const X = x + sx * L;
       const Z = z + sz * L;
@@ -1224,7 +1223,7 @@ D('crab', {
       e.hop = 0;
       e.ghost = false;
       e.rig.squash(1.3, 0.3);
-      eachHero(() => dist(e) < 2.4 && hurtPlayer(dmgOf(e), e));
+      eachHero((hero) => dist(e, hero) < 2.4 && hurtHero(hero, dmgOf(e), e));
       fx.boom(e.x, e.z, 2.1, rgb(0xff8a70), 0.6);
       fx.shards(e.x, e.z, 9, { r: 1.5, h: 1, w: 0.25, c: [0.25, 0.25, 0.42], d: 0.7, lean: 0.8 });
       snd(e, 'slam', 0.7);
