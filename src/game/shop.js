@@ -7,11 +7,12 @@ import { pick } from '../core/utils.js';
 import { STARS } from './boons.js';
 import { heal } from './combat/blows.js';
 import { addFolk, lineOf, react } from './folk.js';
-import { buySpark } from './growth.js';
+import { PER_WICK, gainText, gainWick } from './growth.js';
 import { addInteractable, removeInteractable } from './interactables.js';
 import { giveReward } from './rewards/gifts.js';
 import { canRaise, rewardColor, rewardIcon, rewardLine, rewardName } from './rewards/registry.js';
 import { rollBoonStar } from './rewards/roll.js';
+import { spendOwed } from './run/owed.js';
 import { addWell } from './well.js';
 import { emblem } from '../ui/icons.js';
 import { tr } from '../lang/index.js';
@@ -60,13 +61,14 @@ const bottledSpark = (first) => {
   return () => ({
     ic: 'cinder',
     name: tr('run.buildShop.bottledSpark'),
-    d: tr('run.buildShop.chooseOneOfThree'),
+    d: tr('run.buildShop.oneWickMore', { gain: gainText(PER_WICK) }),
     cost: priced(price),
     shut: 1,
 
     act: () => {
       price = Math.round(price * PRICES.sparkGrowth);
-      buySpark();
+      gainWick();
+      spendOwed(() => {});
     },
   });
 };

@@ -7,6 +7,7 @@ import { bossInfo } from '../../game/bosses.js';
 import { DIFF } from '../../game/rules.js';
 import { smash } from '../../game/setpieces.js';
 import { ENTER, seedFrom, record, restore, waiting } from '../../game/checkpoint.js';
+import { MILE } from '../../game/growth.js';
 import { bossOf, modeNamed } from '../../game/modes.js';
 import { keepGifts } from '../../game/rewards/gifts.js';
 import { rollBoonStar } from '../../game/rewards/roll.js';
@@ -273,7 +274,9 @@ function begin(m) {
   const r = newRun(own(DIFF, m.level) ? m.level : 'med');
   // a late one is owed what the others have had
   r.lvl = G.runStats.lvl = num(m.lvl, 1, 60, 1);
-  for (let l = 2; l <= r.lvl; l++) r.owed.push(l);
+  for (let l = 2; l <= r.lvl; l++) if (MILE[l]) r.owed.push(l);
+  G.player.recalc();
+  G.player.hp = G.player.maxHp;
   for (let i = 0; i < num(m.gifts, 0, 4); i++) r.carry.push({ kind: 'boon', star: rollBoonStar([]) });
   modeNamed(m.kind).setUp(r, { len: m.len });
 }

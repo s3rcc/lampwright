@@ -25,7 +25,6 @@ const SETUP = `
   stub('boons', (s, l, cb, reroll) => { log.push(l.map((b) => b.id + b.rar).join()); if (reroll) { const again = reroll(); if (again) { log.push('again ' + again.map((b) => b.id + b.rar).join()); l = again; } } cb(l[0]); });
   stub('temper', (h, l, cb) => { log.push(l.map((t) => t.id).join()); cb(l[0]); });
   stub('dust', (l, cb) => { log.push(l.map((b) => b.id).join()); cb(l[0]); });
-  stub('sparks', (l, roll, cb) => { const q = roll(); log.push(q.map((b) => b.id + b.rar).join()); cb(q[0]); });
   stub('paths', (l, h, cb) => cb(Object.keys(h.callings)[0]));
   stub('steps', (l, p, list, cb) => { log.push(list.map((k) => k.id || k).join()); cb(list[0].id || list[0]); });
   let choice = 0;
@@ -36,7 +35,7 @@ const SETUP = `
   for (const k of ['realmCard', 'bossCard', 'roomTag', 'floorTag', 'toast', 'grade', 'bark', 'say', 'hint', 'near', 'novaFlash', 'levelUp', 'callout', 'blaze']) stub(k);
   const snap = (n) => {
     const p = G.player, r = G.run;
-    log.push(JSON.stringify([n, G.mode, p && [p.x, p.z, p.hp, p.maxHp, p.lumen, p.nova, p.boons.map((b) => b.id + b.rar + b.lvl).join(), [...p.tmp].join(), p.sparks.map((s) => s.id + s.rar).join()],
+    log.push(JSON.stringify([n, G.mode, p && [p.x, p.z, p.hp, p.maxHp, p.lumen, p.nova, p.boons.map((b) => b.id + b.rar + b.lvl).join(), [...p.tmp].join(), p.steps.join(), +p.st.all.toFixed(3)],
       r && [r.type, r.state, r.realm, r.room, r.depth, r.gold, r.wave, r.waves, r.hpScale, r.foeDmg, r.haste, r.floor ?? null, r.rerolls, r.carry.length, r.owed.length, (r.doors || []).map((d) => [d.t.type, d.t.reward?.kind, d.t.reward?.star, d.t.reward?.bonus, d.t.omen, d.t.label, d.open])],
       G.save.ash, G.save.shards, G.save.kills, G.maxAtk,
       G.enemies.map((e) => [e.id, e.x, e.z, e.hp, e.armor, e.affix, e.haste, e.burn, e.chill, e.stun, e.dead]),

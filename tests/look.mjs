@@ -111,23 +111,6 @@ export default async (p) => {
     );
     await p.eval(`${g} g.ui.descend(()=>{})`);
     await chk('difficulty');
-    await p.eval(
-      `
-        ${g}
-        g.seed(5);
-        G.run.rerolls = 2;
-        g.ui.sparks(
-          4,
-          () => [
-            { id: 'keen', rar: 1 },
-            { id: 'purse', rar: 0 },
-            { id: 'omega', rar: 3 },
-          ],
-          () => {},
-        );
-      `,
-    );
-    await chk('spark');
     await p.eval(`${g} g.ui.paths(3,()=>{})`);
     await chk('paths');
     await p.eval(`${g} g.ui.steps(6,'reaver',['r1','r2','r3','r4'],()=>{})`);
@@ -166,12 +149,7 @@ export default async (p) => {
         const q = G.player;
         q.path = 'reaver';
         q.steps = ['r0', 'r1'];
-        q.sparks = [
-          { id: 'keen', rar: 1 },
-          { id: 'keen', rar: 0 },
-          { id: 'might', rar: 2 },
-          { id: 'fleet', rar: 0 },
-        ];
+        G.run.lvl = 9;
         g.boon('em_a', 2);
         q.recalc();
         g.ui.pause();

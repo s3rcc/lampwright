@@ -62,7 +62,6 @@ export default async (p) => {
     );
     await shot('temper', `u.temper(P.hero, P.hero.techs.slice(0, 3), () => {})`, 1200);
     await shot('dust', `u.dust(P.boons.slice(0, 2), () => {})`, 1200);
-    await shot('sparks', `u.sparks(3, () => g.rollSparks(3), () => {})`, 1200);
     await shot('paths', `u.paths(3, P.hero, () => {})`, 1200);
     await shot(
       'steps',

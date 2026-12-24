@@ -1,4 +1,4 @@
-// How rare something is, and the colour that says so everywhere: cards, sparks, foes and their plates.
+// How rare something is, and the colour that says so everywhere: cards, foes and their plates.
 export const RARITY = Object.freeze({ COMMON: 0, RARE: 1, EPIC: 2, HEROIC: 3, LEGENDARY: 4, DUO: 5 });
 
 /** by RARITY, as numbers for drawing */
@@ -8,8 +8,3 @@ const css = (c) => '#' + c.toString(16).padStart(6, '0');
 
 /** by RARITY, for style sheets */
 export const RARITY_CSS = Object.freeze(RARITY_COLORS.map(css));
-
-/** sparks know four steps; the highest shines like something legendary */
-export const SPARK_CSS = Object.freeze(
-  [RARITY.COMMON, RARITY.RARE, RARITY.EPIC, RARITY.LEGENDARY].map((r) => RARITY_CSS[r]),
-);

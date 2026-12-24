@@ -1,13 +1,13 @@
 // The game at rest: how the hero stands, and what the keys do.
 import { G } from '../../core/state.js';
-import { RARITY_CSS, SPARK_CSS } from '../../constants/rarity.js';
+import { RARITY_CSS } from '../../constants/rarity.js';
 import { STARS, RAR, BOONS, SLOTS, boonText } from '../../game/boons.js';
 import { quitRun, leaveRun } from '../../game/run/leaving.js';
 import { img, pic, time, purse, bold, markup } from '../parts.js';
 import { css, clamp } from '../../core/utils.js';
 import { DIFF } from '../../game/rules.js';
 import { CALLINGS, STEP, inWords } from '../../game/heroes.js';
-import { SPARK } from '../../game/growth.js';
+import { gainText, wickGain } from '../../game/growth.js';
 import { tr } from '../../lang/index.js';
 import { ROOM_STATE, ROOM_TYPE } from '../../constants/rooms.js';
 
@@ -57,8 +57,6 @@ export const PAUSE = {
             `,
         )
         .join('');
-    const agg = {};
-    for (const k of p.sparks) (agg[k.id] ||= []).push(k);
     const gl = p.steps
       .map((k) => [k, CALLINGS[STEP[k].path]])
       .map(
@@ -71,16 +69,15 @@ export const PAUSE = {
           `,
       )
       .join('');
-    const sl = Object.entries(agg)
-      .map(([k, l]) => {
-        const m = Math.max(...l.map((q) => q.rar));
-        return markup`
-          <span style="--c:${SPARK_CSS[m]}">
-            ${img(SPARK[k].icon, SPARK_CSS[m])}${SPARK[k].name}${l.length > 1 ? ` ×${l.length}` : ''}
-          </span>
-        `;
-      })
-      .join('');
+    const wicks =
+      r?.lvl > 1
+        ? markup`
+            <div class="spl">
+              ${img('wick')}
+              <p>${bold(tr('ui.pause.wicksGave', { lvl: r.lvl, gain: gainText(wickGain(r.lvl)) }))}</p>
+            </div>
+          `
+        : '';
     this.open(
       markup`
         <div class="panel wide">
@@ -165,7 +162,7 @@ export const PAUSE = {
                     </div>
                   `
                   : ''
-              }${gl ? `<ul class="build">${gl}</ul>` : ''}${sl ? `<div class="spl">${sl}</div>` : ''}
+              }${gl ? `<ul class="build">${gl}</ul>` : ''}${wicks}
               ${
                 bl
                   ? `<ul class="build">${bl}</ul>`

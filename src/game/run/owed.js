@@ -1,7 +1,7 @@
-// Everything a hero may still choose: gifts carried along, and one choice for each new wick.
+// Everything a hero may still choose: gifts carried along, and what a Calling teaches at some Wicks.
 import { G, later } from '../../core/state.js';
 import { CALLINGS } from '../heroes.js';
-import { MILE, check, learn, offer, rollSparks, takeSpark } from '../growth.js';
+import { MILE, check, learn, offer } from '../growth.js';
 import { giveReward } from '../rewards/gifts.js';
 
 /** opens every choice the hero is owed, one after another */
@@ -36,22 +36,13 @@ export function spendOwed(then) {
     });
     return;
   }
-  if (m && p.path) {
-    const list = offer(p, m);
-    if (list.length) {
-      G.ui.steps(l, p.path, list, (k) => {
-        learn(k);
-        next();
-      });
-      return;
-    }
+  const list = m && p.path ? offer(p, m) : [];
+  if (!list.length) {
+    next();
+    return;
   }
-  G.ui.sparks(
-    l,
-    () => rollSparks(3),
-    (k) => {
-      takeSpark(k);
-      next();
-    },
-  );
+  G.ui.steps(l, p.path, list, (k) => {
+    learn(k);
+    next();
+  });
 }

@@ -1,4 +1,4 @@
-// The choosing screens by ear, in figures: a chamber is won with two Wicks owed, then its chest is opened. For every
+// The choosing screens by ear, in figures: a chamber is won with a Calling and a lesson owed, then its chest is opened. For every
 // window: what played, how loud the effects were, how far each card's sound is from that card's turn. LAG=250 stops
 // the page for that many ms as each window opens, as a slow computer does.
 // EDGE=1 instead tries a window closed at once, cards dealt again, a hand on the cards and reduced motion.
@@ -86,7 +86,7 @@ export default async (p) => {
     return run(`
       const w = (ms) => new Promise((r) => setTimeout(r, ms)), bad = [];
       const got = (n) => L.plays.filter((q) => q[0] === n).length;
-      const deal = () => { L.plays = []; g.G.run.rerolls = 3; g.ui.sparks(2, () => g.rollSparks(3), () => {}); };
+      const deal = () => { L.plays = []; g.G.run.rerolls = 3; g.ui.boons('ember', ['em_a', 'em_s', 'em_c'].map((id) => ({ id, rar: 1, lvl: 1 })), () => {}, () => (g.G.run.rerolls--, ['em_1', 'em_2', 'em_d'].map((id) => ({ id, rar: 1, lvl: 1 })))); };
       const ok = (c, t) => c || bad.push(t + ': ' + L.plays.map((q) => q[0]).join());
       note('start');
       deal(); await w(40); g.ui.close(true); await w(900);
@@ -107,7 +107,7 @@ export default async (p) => {
     G.player.inv = 1e9;
     let n = 0;
     while (G.run.state !== 'clear' && !G.interactables.some((i) => i.gift) && !g.ui.busy && n < 1800) {
-      G.run.owed = [2, 3];
+      G.run.owed = [3, 6];
       g.sim(1 / 60);
       n++;
       for (const e of G.enemies) if (!e.dead && n % 20 === 0) g.hit(e, 1e6, 'attack', {});
@@ -124,12 +124,12 @@ export default async (p) => {
     // the browser needs a real gesture only once; from here on clicks are scripted
     if (!(await until(`document.querySelector('#modals .modal:not(.out) .hand > .tarot')`))) return false;
     await p.wait(1900);
-    await run(`note('${name}'); window.next = '${{ spark: 'calling', calling: 'third', third: 'fourth' }[name] || 'gift'}';
+    await run(`note('${name}'); window.next = '${{ calling: 'lesson', lesson: 'third', third: 'fourth' }[name] || 'gift'}';
       document.querySelector('#modals .modal:not(.out) .hand > .tarot').click()`);
     return true;
   };
   // what the kills earned may owe a third window
-  for (const n of ['spark', 'calling', 'third', 'fourth']) {
+  for (const n of ['calling', 'lesson', 'third', 'fourth']) {
     await until(
       `document.querySelector('#modals .modal:not(.out) .hand > .tarot') || G.interactables.some((i) => i.gift)`,
     );
@@ -150,7 +150,7 @@ export default async (p) => {
     // from the first window on, 16 bit, a piece at a time
     const l =
       await run(`const n = L.rec.length * 1024, b = new Int16Array(n); L.rec.forEach((x, i) => x.forEach((v, k) => (b[i * 1024 + k] = Math.max(-1, Math.min(1, v)) * 32767)));
-      L.bytes = new Uint8Array(b.buffer, Math.floor((L.cut['before spark'] || 0) * g.audio.master.context.sampleRate) * 2);
+      L.bytes = new Uint8Array(b.buffer, Math.floor((L.cut['before calling'] || 0) * g.audio.master.context.sampleRate) * 2);
       L.rec = null;
       return { rate: g.audio.master.context.sampleRate, cut: L.cut, size: L.bytes.length };`);
     const b = [];

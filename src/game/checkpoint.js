@@ -6,14 +6,28 @@ import { store } from '../core/save.js';
 import { Player } from './player.js';
 import { HEROES, STEP, mine } from './heroes.js';
 import { BOONS } from './boons.js';
-import { SPARK } from './growth.js';
+import { MILE } from './growth.js';
 import { irand, seedRandom } from '../core/utils.js';
 
 let again = 0; // the seed of a place being walked back into
 const V = 1;
 const copy = (o) => JSON.parse(JSON.stringify(o));
 /** made again when the place is built */
-const BUILT = new Set(['doors', 'plan', 'omenD', 'reward', 'type', 'state', 'roads', 'court', 'jars', 'booms', 'mk', 'due', 'taking']);
+const BUILT = new Set([
+  'doors',
+  'plan',
+  'omenD',
+  'reward',
+  'type',
+  'state',
+  'roads',
+  'court',
+  'jars',
+  'booms',
+  'mk',
+  'due',
+  'taking',
+]);
 /** kind of place -> how to walk into it (filled in by the modes, in run/) */
 export const ENTER = {};
 
@@ -74,7 +88,7 @@ export function record(place, d, seed) {
       lumen: p.lumen,
       nova: p.nova,
       boons: p.boons,
-      sparks: p.sparks,
+      sparks: [], // Wicks were choices once. An older game that opens this save still looks for the list
       steps: p.steps,
       path: p.path,
       tmp: [...p.tmp],
@@ -143,12 +157,12 @@ export function restore(from) {
   G.mode = 'run';
   G.hubFight = false;
   G.run = { carry: [], ...q.run }; // a run saved before gifts could be carried has no such list
+  G.run.owed = G.run.owed.filter((l) => MILE[l]); // saved when every Wick was a choice
   G.runStats = q.stats;
   G.player?.rig.free();
   const p = (G.player = new Player(c.hero));
   Object.assign(p, {
     boons: m.boons.filter((b) => BOONS[b.id]),
-    sparks: m.sparks.filter((k) => SPARK[k.id]),
     steps: m.steps.filter((k) => STEP[k]),
     path: p.hero.callings[m.path] ? m.path : null,
     tmp: new Set(m.tmp),

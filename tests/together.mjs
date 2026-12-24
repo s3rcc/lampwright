@@ -577,12 +577,18 @@ try {
       await enter(late);
       check('a late friend is told', await late.until("document.body.textContent.includes('already below')", 9000));
       await late.shot('t-late');
-      await host.eval("g.room(0,5,'shop')");
+      await host.eval("G.run.lvl = 7; g.room(0,5,'shop')");
       check('and joins at the next gate', await late.until('net.live && net.here===2 && !G.swap', 15000));
       check('for one more', (await host.eval('return net.heads')) === N);
       check(
         'with something to begin with',
         await late.eval('return G.run.carry.length + G.run.owed.length >= 0 && G.run.lvl>0'),
+      );
+      const grown = await late.eval('return [G.run.lvl, G.player.st.all, G.player.hp===G.player.maxHp, G.run.owed]');
+      check(
+        'as strong as the Wicks of the others, with only a Calling and a lesson to choose',
+        grown[0] === 7 && grown[1] >= 0.119 && grown[2] && grown[3].join() === '3,6',
+        grown,
       );
       // a lost line: the page is loaded again and the same hero comes back
       await late.eval('G.player.bonusHp += 37; G.player.recalc(); G.gold = 0;');

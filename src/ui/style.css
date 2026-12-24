@@ -1411,23 +1411,6 @@ input[type='range']:focus-visible {
 .growm {
   background: radial-gradient(circle at 50% 40%, rgba(70, 40, 20, 0.72), rgba(9, 4, 18, 0.9) 62%);
 }
-.panel.grow {
-  width: min(860px, 100%);
-}
-.wick {
-  width: 66px;
-  height: 66px;
-  margin: 0 auto 8px;
-  display: grid;
-  place-items: center;
-  font:
-    700 36px/1 'Grenze Gotisch',
-    serif;
-  color: var(--ink);
-  background: radial-gradient(circle at 50% 35%, #fff3d0, var(--flame) 60%);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  animation: slam 0.3s;
-}
 .panel.desc {
   width: min(1080px, 100%);
   height: auto;
@@ -1488,15 +1471,12 @@ input[type='range']:focus-visible {
 }
 .spl {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 6px;
+  align-items: center;
   margin-top: 14px;
 }
-.spl span {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  color: var(--c);
+.spl p {
+  margin: 0;
 }
 .spl .ic {
   width: 20px;
@@ -1590,11 +1570,6 @@ input[type='range']:focus-visible {
   .dcard p {
     min-height: 0;
     font-size: 15px;
-  }
-  .wick {
-    width: 46px;
-    height: 46px;
-    font-size: 25px;
   }
 }
 @media (max-width: 560px) {

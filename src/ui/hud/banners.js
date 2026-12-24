@@ -3,6 +3,7 @@ import { input } from '../../core/input.js';
 import { audio } from '../../core/audio.js';
 import { $, el, markup } from '../parts.js';
 import { panel } from '../panel.js';
+import { PER_WICK, gainText } from '../../game/growth.js';
 import { tr } from '../../lang/index.js';
 import { page } from '../page.js';
 
@@ -130,9 +131,11 @@ export const BANNERS = {
     });
   },
 
-  levelUp(l) {
+  /** mile: what this Wick lets the hero choose, if anything (MILE in growth.js) */
+  levelUp(l, mile) {
+    const line = !mile ? gainText(PER_WICK) : tr(`ui.levelUp.${mile === 'path' ? 'callingWaits' : 'lessonWaits'}`);
     this.show('#fx .lvl', 1700, (e) => {
-      e.innerHTML = `<b>${tr('ui.levelUp.wick', { l })}</b><small>${tr('ui.levelUp.aSparkWaitsAt')}</small>`;
+      e.innerHTML = `<b>${tr('ui.levelUp.wick', { l })}</b><small>${line}</small>`;
     });
   },
 

@@ -211,7 +211,7 @@
  * @property {number} gold
  * @property {number} lvl
  * @property {number} xp
- * @property {number[]} owed levels whose choice is still to be made
+ * @property {number[]} owed Wicks whose choice is still to be made (MILE in growth.js)
  * @property {object|null} due the gift this place owes, until its chest has landed
  * @property {object|null} taking the gift being chosen from right now
  * @property {object[]} carry gifts left behind when the others went on

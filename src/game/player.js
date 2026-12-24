@@ -114,7 +114,6 @@ export class Player {
     this.vx = this.vz = 0;
     this.yaw = this.aim = Math.PI * 1.25;
     this.boons = [];
-    this.sparks = [];
     this.steps = [];
     this.path = null;
     this.tmp = new Set();

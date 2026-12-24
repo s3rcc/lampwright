@@ -51,7 +51,7 @@ import { updateFoes } from './game/foes/update.js';
 import { gainBoon, BOONS } from './game/boons.js';
 import { afflict, cure } from './game/afflict.js';
 import { DIFF, OMEN, plan, RANK } from './game/rules.js';
-import { addXp, rollSparks } from './game/growth.js';
+import { addXp, gainWick } from './game/growth.js';
 import { waiting } from './game/checkpoint.js';
 import { enterHub, goTo, rebloom } from './game/hub.js';
 import { HEROES, STEP, migrate, mine } from './game/heroes.js';
@@ -288,7 +288,7 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
     hurt: (dmg, from = null, o = {}) => hurtHero(G.player, dmg, from, o),
     cure,
     addXp,
-    rollSparks,
+    gainWick,
     seed: seedRandom,
     setPausedForScreenshot(v) {
       still = v;

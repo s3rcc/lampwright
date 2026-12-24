@@ -27,6 +27,7 @@ export function newRun(level) {
   G.hubFight = false;
   const old = G.player;
   old?.rig.free();
+  G.run = null; // the last run's Wicks are not this hero's
   const p = (G.player = new Player(s.hero));
   mine(s.hero).runs++;
   p.wicks = p.baseWicks = s.equipped.includes('wick') ? 1 : 0;
@@ -48,7 +49,7 @@ export function newRun(level) {
     diff: DIFF[s.difficulty] ? s.difficulty : 'med',
     lvl: 1,
     xp: 0,
-    owed: [], // levels whose choice is still to be made
+    owed: [], // Wicks whose choice is still to be made: those in MILE, growth.js
     due: null, // the gift this place owes, until its chest has landed
     taking: null, // the gift being chosen from right now
     carry: [], // gifts left behind when the others went on; they are opened after the next fight

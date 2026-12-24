@@ -2,12 +2,11 @@
 import { G } from '../../core/state.js';
 import { store } from '../../core/save.js';
 import { audio } from '../../core/audio.js';
-import { RARITY_CSS, SPARK_CSS } from '../../constants/rarity.js';
+import { RARITY_CSS } from '../../constants/rarity.js';
 import { STARS, RAR, BOONS, SLOTS, boonText, boonValue } from '../../game/boons.js';
 import { img, key, warmStar, bold, hand, markup } from '../parts.js';
 import { css, pick } from '../../core/utils.js';
 import { CALLINGS, STEP, inWords } from '../../game/heroes.js';
-import { suits, SPARK, sparkText } from '../../game/growth.js';
 import { tr } from '../../lang/index.js';
 
 /** one line for each star's trick, shown with its gifts */
@@ -48,8 +47,6 @@ const boonCard = (b, o = {}) => {
     ...o,
   };
 };
-
-const SRAR = [tr('ui.srar.0'), tr('ui.srar.1'), tr('ui.srar.2'), tr('ui.srar.3')];
 
 export const CHOICES = {
   boons(star, list, cb, reroll) {
@@ -166,64 +163,6 @@ export const CHOICES = {
         }),
       ),
     });
-  },
-
-  /** a Wick gained: three Sparks, one choice */
-  sparks(lvl, roll, cb) {
-    let l = roll();
-    const r = G.run;
-    const p = G.player;
-    const view = () =>
-      markup`
-        <div class="panel pick grow">
-          <header>
-            <div class="wick">${lvl || img('ember', '#5a2a10')}</div>
-            <h2>${lvl ? tr('ui.sparks.yourWickBurnsLonger') : tr('ui.sparks.somebodyBottledThis')}</h2>
-            <p>${tr('ui.sparks.chooseASparkIt')}</p>
-          </header>
-          ${hand(
-            l.map((k) => {
-              const S = SPARK[k.id];
-              const n = p.sparks.filter((q) => q.id === k.id).length;
-              return {
-                scene: 'wick',
-                icon: S.icon,
-                no: Object.keys(SPARK).indexOf(k.id),
-                name: S.name,
-                c: SPARK_CSS[k.rar],
-                r: k.rar,
-                rank: SRAR[k.rar],
-                d: sparkText(k),
-                foot: suits(k.id, p.path) ? CALLINGS[p.path].name : n ? tr('ui.sparks.youHave', { n }) : '',
-                seal: 1,
-              };
-            }),
-          )}
-          ${
-            r.rerolls > 0
-              ? `<footer><button class="btn sm" data-a="re">${img('dice')}${tr('ui.boons.rerollLeft', { rerolls: r.rerolls })}</button></footer>`
-              : ''
-          }
-        </div>
-      `;
-    this.open(
-      view(),
-      {
-        t: (i) => {
-          this.close();
-          cb(l[+i]);
-        },
-
-        re: () => {
-          if (r.rerolls < 1) return;
-          r.rerolls--;
-          l = roll();
-          audio.play('deal');
-          this.redraw(view(), { fresh: '.hand' });
-        },
-      },
-      { close: false, cls: 'growm' },
-    );
   },
 
   paths(lvl, h, cb) {

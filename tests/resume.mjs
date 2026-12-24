@@ -47,7 +47,8 @@ export default async (p) => {
           max: p.maxHp,
           charge: p.nova,
           boons: p.boons,
-          sparks: p.sparks,
+          strength: +p.st.all.toFixed(3),
+          owed: r.owed,
           steps: p.steps,
           path: p.path,
           tmp: [...p.tmp],
@@ -118,16 +119,15 @@ export default async (p) => {
         p.god = true;
         h.boon('em_a', 2, 3);
         h.boon('da_5', 1, 1);
-        p.sparks.push({ id: 'skin', rar: 2 });
         p.path = 'whaler';
         p.steps.push('wh0', 'wh1');
         p.tmp.add(p.hero.techs[0].id);
         p.bonusHp = 25;
+        G.run.lvl = 6;
         p.recalc();
         p.hp = 61;
         p.nova = 42;
         G.run.gold = 77;
-        G.run.lvl = 6;
         G.run.xp = 9;
         G.run.realm = 1;
         G.run.room = 3;
@@ -184,6 +184,25 @@ export default async (p) => {
     await click('quit');
     await until(`G.mode==='hub'&&!G.swap`);
     ok('given up', await p.eval(`return ${T}.G.save.run`), null);
+    // a run saved when every Wick was a choice between Sparks: the Wicks themselves now make up for them
+    await p.eval(`const {G,start}=${T}; G.mode='hub'; start('easy')`);
+    await until(`G.run?.depth===1&&!G.swap`);
+    await p.eval(
+      `
+        const { G } = ${T};
+        const q = G.save.run;
+        q.run.lvl = 6;
+        q.run.owed = [4, 5, 6];
+        q.me.path = Object.keys(G.player.hero.callings)[0];
+        q.me.sparks = [{ id: 'might', rar: 1 }, { id: 'stout', rar: 0 }];
+      `,
+    );
+    await reload();
+    await click('back');
+    await until(`G.run?.depth===1&&!G.swap&&G.mode==='run'`);
+    const o = await me();
+    ok('old run: strength of its Wicks', o.strength >= 0.1, true);
+    ok('old run: only the lesson is owed', o.owed, [6]);
   }
   if (on('climb')) {
     // the endless climb: the length has no number, the order of bosses must hold

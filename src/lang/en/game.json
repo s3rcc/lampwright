@@ -86,7 +86,7 @@
       "warmBroth": "Warm broth",
       "restore35Life": "Restore 35% life",
       "bottledSpark": "Bottled Spark",
-      "chooseOneOfThree": "Choose one of three",
+      "oneWickMore": "One Wick more, at once: {gain}.",
       "newStock": "New stock",
       "changeWhatStandsOn": "Change what stands on the shelf",
       "talkAndTrade": "Talk and trade"
@@ -317,80 +317,7 @@
     }
   },
   "growth": {
-    "spark": {
-      "might": {
-        "name": "Hot Hands",
-        "d": "<b>+{v}</b> damage from everything."
-      },
-      "edge": {
-        "name": "Whetted",
-        "d": "Attack deals <b>+{v}</b> damage."
-      },
-      "flourish": {
-        "name": "Practised Wrist",
-        "d": "Special deals <b>+{v}</b> damage."
-      },
-      "ring": {
-        "name": "Wider Glass",
-        "d": "Cast deals <b>+{v}</b> damage and reaches {v2} further."
-      },
-      "keen": {
-        "name": "Keen Eye",
-        "d": "<b>+{v}</b> critical chance."
-      },
-      "cruel": {
-        "name": "Deep Cut",
-        "d": "Critical hits deal <b>+{v}</b> more."
-      },
-      "quick": {
-        "name": "Quick Fuse",
-        "d": "<b>+{v}</b> attack speed."
-      },
-      "fleet": {
-        "name": "Light Feet",
-        "d": "Move <b>{v}</b> faster."
-      },
-      "stout": {
-        "name": "Thick Wax",
-        "d": "<b>+{v}</b> max life."
-      },
-      "skin": {
-        "name": "Tin Coat",
-        "d": "<b>+{v}</b> Defense."
-      },
-      "slip": {
-        "name": "Slippery",
-        "d": "<b>{v}</b> chance to dodge."
-      },
-      "calm": {
-        "name": "Clear Head",
-        "d": "Afflictions end <b>{v}</b> sooner."
-      },
-      "deep": {
-        "name": "Deep Reservoir",
-        "d": "<b>+{v}</b> max Lumen and +{v2} each second."
-      },
-      "omega": {
-        "name": "Last Word",
-        "d": "Ω moves deal <b>+{v}</b> damage."
-      },
-      "glare": {
-        "name": "Glare",
-        "d": "Nova charges <b>{v}</b> faster."
-      },
-      "reach": {
-        "name": "Long Arm",
-        "d": "Swings reach <b>{v}</b> further."
-      },
-      "purse": {
-        "name": "Magpie Eye",
-        "d": "<b>+{v}</b> Glints, and coins fly to you from further away."
-      },
-      "mend": {
-        "name": "Fresh Oil",
-        "d": "Restore <b>{v}</b> life now, and 1 after each chamber."
-      }
-    },
+    "gain": "+{damage} damage and +{life} max life",
     "tier": {
       "1": {
         "name": "Kindled"

@@ -1,4 +1,4 @@
-// Growth inside a run: experience, Sparks, Callings, the Blaze, chamber grades, and Deeds that last.
+// Growth inside a run: experience, Wicks, Callings, the Blaze, chamber grades, and Deeds that last.
 import { thanked, track } from './quests.js';
 import { G, later } from '../core/state.js';
 import { on } from '../core/events.js';
@@ -6,235 +6,31 @@ import { store } from '../core/save.js';
 import { fx } from '../render/fx.js';
 import { audio } from '../core/audio.js';
 import { C } from './combat/colors.js';
-import { heal } from './combat/blows.js';
 import { CALLINGS, STEP, LESSONS } from './heroes.js';
 import { RANK, rankOf, diff } from './rules.js';
 import { dropGold, dropEmber } from './setpieces.js';
-import { rgb, chance, irand, rnd, weighted, shuffle } from '../core/utils.js';
+import { rgb, chance, irand, shuffle } from '../core/utils.js';
 import { tr } from '../lang/index.js';
 import { ROOM_STATE, ROOM_TYPE } from '../constants/rooms.js';
 
-const pc = (v) => Math.round(v * 100) + '%';
-const n1 = (v) => (Math.round(v * 10) / 10).toString();
-// ------------------------------------------------------------ Sparks: small, frequent, rarity decides the size
-export const SM = [1, 1.6, 2.4, 3.6];
-
-/** v: common value; path: the kind of Calling that sees it more often */
-export const SPARK = {
-  might: {
-    name: tr('growth.spark.might.name'),
-    icon: 'might',
-    v: 0.05,
-    d: (v) => tr('growth.spark.might.d', { v: pc(v) }),
-    st: (s, v) => {
-      s.all += v;
-    },
-  },
-  edge: {
-    name: tr('growth.spark.edge.name'),
-    icon: 'blade',
-    v: 0.09,
-    path: 'reaver',
-    d: (v) => tr('growth.spark.edge.d', { v: pc(v) }),
-    st: (s, v) => {
-      s.attack += v;
-    },
-  },
-  flourish: {
-    name: tr('growth.spark.flourish.name'),
-    icon: 'special',
-    v: 0.1,
-    d: (v) => tr('growth.spark.flourish.d', { v: pc(v) }),
-    st: (s, v) => {
-      s.special += v;
-    },
-  },
-  ring: {
-    name: tr('growth.spark.ring.name'),
-    icon: 'cast',
-    v: 0.12,
-    path: 'star',
-    d: (v) => tr('growth.spark.ring.d', { v: pc(v), v2: pc(v / 2) }),
-
-    st: (s, v) => {
-      s.cast += v;
-      s.castR += v / 2;
-    },
-  },
-  keen: {
-    name: tr('growth.spark.keen.name'),
-    icon: 'eye',
-    v: 0.03,
-    path: 'reaver',
-    d: (v) => tr('growth.spark.keen.d', { v: pc(v) }),
-    st: (s, v) => {
-      s.crit += v;
-    },
-  },
-  cruel: {
-    name: tr('growth.spark.cruel.name'),
-    icon: 'slash',
-    v: 0.18,
-    path: 'reaver',
-    d: (v) => tr('growth.spark.cruel.d', { v: pc(v) }),
-    st: (s, v) => {
-      s.critDmg += v;
-    },
-  },
-  quick: {
-    name: tr('growth.spark.quick.name'),
-    icon: 'bolt',
-    v: 0.05,
-    path: 'reaver',
-    d: (v) => tr('growth.spark.quick.d', { v: pc(v) }),
-    st: (s, v) => {
-      s.atkSpeed += v;
-    },
-  },
-  fleet: {
-    name: tr('growth.spark.fleet.name'),
-    icon: 'speed',
-    v: 0.04,
-    d: (v) => tr('growth.spark.fleet.d', { v: pc(v) }),
-    st: (s, v) => {
-      s.speed += v;
-    },
-  },
-  stout: {
-    name: tr('growth.spark.stout.name'),
-    icon: 'heart',
-    v: 8,
-    path: 'keeper',
-    d: (v) => tr('growth.spark.stout.d', { v: Math.round(v) }),
-    st: (s, v) => {
-      s.maxHp += Math.round(v);
-    },
-  },
-  skin: {
-    name: tr('growth.spark.skin.name'),
-    icon: 'shield',
-    v: 0.03,
-    path: 'keeper',
-    d: (v) => tr('growth.spark.skin.d', { v: pc(v) }),
-    st: (s, v) => {
-      s.armor += v;
-    },
-  },
-  slip: {
-    name: tr('growth.spark.slip.name'),
-    icon: 'cloak',
-    v: 0.03,
-    d: (v) => tr('growth.spark.slip.d', { v: pc(v) }),
-    st: (s, v) => {
-      s.dodge += v;
-    },
-  },
-  calm: {
-    name: tr('growth.spark.calm.name'),
-    icon: 'calm',
-    v: 0.14,
-    path: 'keeper',
-    d: (v) => tr('growth.spark.calm.d', { v: pc(v) }),
-    st: (s, v) => {
-      s.tough = (s.tough || 0) + v;
-    },
-  },
-  deep: {
-    name: tr('growth.spark.deep.name'),
-    icon: 'vial',
-    v: 8,
-    path: 'star',
-    d: (v) => tr('growth.spark.deep.d', { v: Math.round(v), v2: n1(v / 16) }),
-
-    st: (s, v) => {
-      s.maxLumen += Math.round(v);
-      s.lumRegen += v / 16;
-    },
-  },
-  omega: {
-    name: tr('growth.spark.omega.name'),
-    icon: 'omega',
-    v: 0.1,
-    path: 'star',
-    d: (v) => tr('growth.spark.omega.d', { v: pc(v) }),
-    st: (s, v) => {
-      s.omega += v;
-    },
-  },
-  glare: {
-    name: tr('growth.spark.glare.name'),
-    icon: 'nova',
-    v: 0.12,
-    path: 'star',
-    d: (v) => tr('growth.spark.glare.d', { v: pc(v) }),
-    st: (s, v) => {
-      s.novaGain += v;
-    },
-  },
-  reach: {
-    name: tr('growth.spark.reach.name'),
-    icon: 'reach',
-    v: 0.05,
-    d: (v) => tr('growth.spark.reach.d', { v: pc(v) }),
-    st: (s, v) => {
-      s.reach += v;
-    },
-  },
-  purse: {
-    name: tr('growth.spark.purse.name'),
-    icon: 'magpie',
-    v: 0.1,
-    d: (v) => tr('growth.spark.purse.d', { v: pc(v) }),
-
-    st: (s, v) => {
-      s.gold += v;
-      s.magnet = (s.magnet || 0) + v * 14;
-    },
-  },
-  mend: {
-    name: tr('growth.spark.mend.name'),
-    icon: 'spring',
-    v: 12,
-    d: (v) => tr('growth.spark.mend.d', { v: Math.round(v) }),
-    st: (s) => {
-      s.roomHeal += 1;
-    },
-    now: (v) => heal(v),
-  },
-};
-
-/** which Sparks suit which Calling */
-const KIND = {
-  keeper: 'keeper',
-  wall: 'keeper',
-  engine: 'keeper',
-  cantor: 'star',
-  drowned: 'star',
-  star: 'star',
-  fletcher: 'star',
-  reaver: 'reaver',
-  reaper: 'reaver',
-  shadow: 'reaver',
-  stalker: 'reaver',
-  magpie: 'reaver',
-  whaler: 'reaver',
-  tidewife: 'star',
-  shepherd: 'keeper',
-  mourner: 'reaver',
-};
-
-export const suits = (id, path) => !!SPARK[id].path && SPARK[id].path === KIND[path];
-export const sparkVal = (k) => SPARK[k.id].v * SM[k.rar];
-export const sparkText = (k) => SPARK[k.id].d(sparkVal(k));
-
-// ------------
-// Callings: who your Lampwright becomes on this descent (heroes/<id>.js). The first step comes with the
-// Calling, the last is its cap
+/** the Wicks that bring a choice: a Calling, and what it teaches */
 export const MILE = { 3: 'path', 6: 'step', 9: 'step', 12: 'cap', 15: 'step' };
+
+/** what every Wick after the first adds by itself: a share of all damage, and max life */
+export const PER_WICK = { damage: 0.02, life: 2 };
+export const wickGain = (lvl) => ({
+  damage: PER_WICK.damage * (lvl - 1),
+  life: PER_WICK.life * (lvl - 1),
+});
+
+/** such a gain in words */
+export const gainText = ({ damage, life }) => tr('growth.gain', { damage: `${Math.round(damage * 100)}%`, life });
 
 /** called from Player.recalc: everything earned in this run */
 export function applyGrowth(p, s) {
-  for (const k of p.sparks || []) SPARK[k.id].st(s, sparkVal(k));
+  const { damage, life } = wickGain(G.run?.lvl || 1);
+  s.all += damage;
+  s.maxHp += life;
   for (const id of p.steps || []) {
     const q = STEP[id];
     q.st?.(s);
@@ -252,41 +48,32 @@ export function applyGrowth(p, s) {
 // ------------------------------------------------------------ experience
 export const need = (l) => 18 + l * 7;
 
+/** one Wick more. It makes the hero stronger at once; only those in MILE leave a choice for later */
+export function gainWick() {
+  const r = G.run;
+  const p = G.player;
+  r.lvl++;
+  if (MILE[r.lvl]) r.owed.push(r.lvl);
+  G.runStats.lvl = r.lvl;
+  p.recalc();
+  audio.play('boon', { v: 0.7, p: 1.25 });
+  audio.play('ready', { v: 0.5, p: 1.5 });
+  fx.wave(p.x, p.z, 5, C.gold, 0.55, 0.2, 1.4);
+  fx.px('spark', p.x, 0.1, p.z, C.gold, 0.05, undefined, p);
+  fx.burst({ n: 22, x: p.x, z: p.z, y: 0.3, c: C.gold, sp: 3, up: 8, grav: 2, life: 0.8 });
+  fx.punch(0.8);
+  G.ui?.levelUp(r.lvl, MILE[r.lvl]);
+  p.hp = Math.min(p.maxHp, p.hp + 4);
+}
+
 export function addXp(v) {
   const r = G.run;
   if (!r) return;
   r.xp += v * (r.omenD?.xp || 1) * (thanked('quill') ? 1.1 : 1) * (1 + tier(r) * 0.08);
   while (r.xp >= need(r.lvl)) {
     r.xp -= need(r.lvl);
-    r.lvl++;
-    r.owed.push(r.lvl);
-    const p = G.player;
-    G.runStats.lvl = r.lvl;
-    audio.play('boon', { v: 0.7, p: 1.25 });
-    audio.play('ready', { v: 0.5, p: 1.5 });
-    fx.wave(p.x, p.z, 5, C.gold, 0.55, 0.2, 1.4);
-    fx.px('spark', p.x, 0.1, p.z, C.gold, 0.05, undefined, p);
-    fx.burst({ n: 22, x: p.x, z: p.z, y: 0.3, c: C.gold, sp: 3, up: 8, grav: 2, life: 0.8 });
-    fx.punch(0.8);
-    G.ui?.levelUp(r.lvl);
-    p.hp = Math.min(p.maxHp, p.hp + 4);
+    gainWick();
   }
-}
-
-export function rollSparks(n = 3) {
-  const p = G.player;
-  const keys = Object.keys(SPARK);
-  const out = [];
-  const L = (p.st.luck || 0) + (G.run?.flaw || 0) * 0.02;
-  while (out.length < n) {
-    const id = weighted(
-      keys.filter((k) => !out.some((o) => o.id === k) && (k !== 'mend' || p.hp < p.maxHp * 0.8)),
-      (k) => (SPARK[k].path && SPARK[k].path === KIND[p.path] ? 2.4 : 1),
-    );
-    const q = rnd();
-    out.push({ id, rar: q < 0.02 + L * 0.15 ? 3 : q < 0.11 + L * 0.4 ? 2 : q < 0.38 + L ? 1 : 0 });
-  }
-  return out;
 }
 
 /** a milestone offers two steps of your own Calling and one lesson from somebody else's; the cap comes alone */
@@ -300,16 +87,6 @@ export function offer(p, m) {
   while (l.length < 3 && other.length) l.push(other.pop());
   return l;
 }
-
-export function takeSpark(k) {
-  const p = G.player;
-  p.sparks.push(k);
-  p.recalc();
-  SPARK[k.id].now?.(sparkVal(k));
-  fx.wave(p.x, p.z, 2.6 + k.rar, C.gold, 0.4);
-}
-
-export const buySpark = () => G.ui.sparks(0, () => rollSparks(3), takeSpark);
 
 export function learn(id) {
   const p = G.player;

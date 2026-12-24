@@ -96,12 +96,6 @@
         "other": "{n} days ago"
       }
     },
-    "srar": {
-      "0": "Common",
-      "1": "Rare",
-      "2": "Epic",
-      "3": "Radiant"
-    },
     "init": {
       "glints": "Glints",
       "ash": "Ash",
@@ -127,12 +121,6 @@
     },
     "trade": {
       "leave": "Leave"
-    },
-    "sparks": {
-      "yourWickBurnsLonger": "Your wick burns longer",
-      "somebodyBottledThis": "Somebody bottled this",
-      "chooseASparkIt": "Choose a Spark. It lasts until the end of this descent.",
-      "youHave": "You have {n}"
     },
     "paths": {
       "whatDoesBecome": "What does {name} become?",
@@ -194,6 +182,7 @@
       "floor": "floor {floor}",
       "chamberOf24": "chamber {depth} of 24",
       "wick": "{time} · {what} · Wick {lvl} ·",
+      "wicksGave": "Wick {lvl}: {gain}",
       "resume": "Resume",
       "saveAndLeave": "Save and leave",
       "errandsAndMap": "Errands and map",
@@ -293,7 +282,8 @@
     },
     "levelUp": {
       "wick": "Wick {l}",
-      "aSparkWaitsAt": "A Spark waits at the end of this chamber"
+      "callingWaits": "A Calling waits at the end of this chamber",
+      "lessonWaits": "A lesson waits at the end of this chamber"
     },
     "grade": {
       "chamberQuiet": "Chamber quiet"

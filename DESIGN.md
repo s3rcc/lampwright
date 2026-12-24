@@ -66,7 +66,7 @@ Heartwick (+max life), Lumen Vial (+max Lumen), Glints (gold), Ash / Starshard (
 - **Life** 80 to 140 by hero. No natural regeneration. **Second Wick** revives once per charge.
 - **Lumen** 50 to 80 by hero. Ω moves spend it; it refills slowly, faster once out of combat.
 - **Dash**: cancels any action and cannot be hit while it lasts. Style, distance and cooldown belong to the hero (see 5). Sprint while held.
-- **Defense**: a share taken off every blow, 0 to 14% by hero, raised by Mastery, Sparks, Kindlings and Callings, 60% at most. Shown on the hero page and the pause page.
+- **Defense**: a share taken off every blow, 0 to 14% by hero, raised by Mastery, Kindlings and Callings, 60% at most. Shown on the hero page and the pause page.
 - **Ω moves**: hold to channel. Movement slows, a ring fills, release at full to unleash.
 - **Nova**: charges from damage dealt. Each hero has two of their own.
 - **Armour** (gold bar) prevents stagger until broken. Bosses never stagger, they have phases.
@@ -308,8 +308,8 @@ About half of eligible doors carry an **omen**, a harder chamber that pays more:
 
 - **Glints** fall out of foes as coins and fly to the hero. Spent with Old Wherry, the ferryman.
 - **Blaze:** quick kills in a row raise a multiplier on Glints (steps at 6, 14, 26 and 45).
-- **Wicks (levels):** each gives a choice of 3 Sparks from 18, in 4 rarities.
-- **Callings:** at Wick 3 choose one of the hero's two, 16 in all. Lessons at 6, 9 and 15 (two of your own Calling, one from a shared set), capstone at 12. Sparks that suit the Calling come up more often.
+- **Wicks (levels):** every one adds 2% to all damage and 2 max life by itself, at once and without a window (`PER_WICK` in `src/game/growth.js`). About 15 in a won run. A bottled Spark from the ferryman is one Wick more. Only the Wicks of a Calling stop the player for a choice: a run already asks for some 19 other picks.
+- **Callings:** at Wick 3 choose one of the hero's two, 16 in all. Lessons at 6, 9 and 15 (two of your own Calling, one from a shared set), capstone at 12.
 - **Kindling flare:** 9% chance that an offered blessing rises one rarity.
 
 ---
@@ -494,7 +494,7 @@ One material means one kind of thing, and every piece is lit from the upper left
 |---|---|
 | Leather board, iron edge, gilt filigree corners | Every panel |
 | Torn parchment, dark ink | Anything you read or choose |
-| Tarot card, crimson and gilt | Anything you choose between: Kindlings, Sparks, Callings, Techniques, trades |
+| Tarot card, crimson and gilt | Anything you choose between: Kindlings, Callings, Techniques, trades |
 | Wax seal | Rarity, by colour, with the word beside it |
 | Forged mounts and rings | Life, Lumen, Wick, Nova, Cast, afflictions, touch buttons |
 | Scroll | "Press E" prompts |

@@ -913,26 +913,6 @@ input[type='range']:focus-visible {
 .growm {
   background: radial-gradient(circle at 50% 40%, #5a2a12c0, #070304ee 64%);
 }
-.panel.grow {
-  width: min(940px, 100%);
-}
-.wick {
-  width: 92px;
-  height: 92px;
-  margin: -6px auto 4px;
-  clip-path: none;
-  color: #2a1006;
-  font-size: 38px;
-  background:
-    var(--ring) center/100%,
-    radial-gradient(circle closest-side at 50% 50%, #fff6cf, #ffc04a 46%, #b05c14 74%, transparent 76%);
-  font-variant-numeric: lining-nums;
-  filter: drop-shadow(0 0 18px #ff9a3a99);
-}
-.wick .ic {
-  width: 40px;
-  height: 40px;
-}
 .dcard {
   background: none;
   clip-path: none;
@@ -988,7 +968,7 @@ input[type='range']:focus-visible {
   color: var(--cd);
   font-size: 20px;
 }
-.spl span {
+.spl p {
   color: var(--cd);
 }
 .build .ic,
@@ -1167,12 +1147,6 @@ input[type='range']:focus-visible {
   .nova .ic {
     width: 34px;
     height: 34px;
-  }
-  .wick {
-    width: 62px;
-    height: 62px;
-    font-size: 25px;
-    margin: -8px auto 0;
   }
   .dcard {
     border-width: 17px !important;
@@ -1353,14 +1327,6 @@ input[type='range']:focus-visible {
   }
   .grow header h2 {
     margin: 0;
-  }
-  .grow header p {
-    display: none;
-  }
-  .wick {
-    margin: 0;
-    width: 56px;
-    height: 56px;
   }
 }
 @media (max-width: 560px) {
