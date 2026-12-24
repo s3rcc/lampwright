@@ -581,6 +581,10 @@
   left: calc(24px + var(--sl));
   bottom: calc(196px + var(--sb));
 }
+/* it never folds, so it does not slide open either: its buttons would move away from under a finger */
+.pn.chat .pn-b {
+  animation: none;
+}
 .chat .log {
   max-height: 132px;
   overflow: hidden;
