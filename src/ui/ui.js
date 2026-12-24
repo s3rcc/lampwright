@@ -19,6 +19,7 @@ import { TITLE } from './screens/title.js';
 import { STATION } from './screens/station.js';
 import { PAUSE } from './screens/pause.js';
 import { SETTINGS } from './screens/settings.js';
+import { ARRANGE } from './screens/arrange.js';
 import { SUMMARY } from './screens/summary.js';
 import { VERSION } from './version.js';
 
@@ -56,6 +57,7 @@ export const ui = (G.ui = combine(
   STATION,
   PAUSE,
   SETTINGS,
+  ARRANGE,
   SUMMARY,
   HOME_UI,
   VERSION,

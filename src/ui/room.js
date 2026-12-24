@@ -4,7 +4,7 @@
 import { whenMoved } from './panel.js';
 
 const FIXED =
-  '.depth, .where.on, .pn, #hud .tr, .boss, .vitals, .vitals .life span, .vitals .wicks, .abil, .affs, .blaze, .prompt, #net .ready, .acts, .saved.on';
+  '.depth, .where.on, .pn, #hud .tr, .boss, .vitals, .vitals .life span, .vitals .wicks, .abil, .affs, .blaze, .prompt, #net .ready, .acts button, .saved.on';
 const FRESH = 400; // ms between two looks at the page
 const GAP = 6;
 

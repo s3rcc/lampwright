@@ -7,30 +7,48 @@
   width: 46%;
   height: 76%;
 }
-.stick {
+.pad.right {
+  left: auto;
+  right: 0;
+}
+/* all of the screen that is safe from notches; the controls stand in it by their middle */
+.acts {
   position: absolute;
-  left: calc(74px + var(--sl));
-  top: calc(100% - 74px - var(--sb));
-  width: 96px;
-  height: 96px;
-  margin: -48px 0 0 -48px;
+  inset: var(--st) var(--sr) var(--sb) var(--sl);
+  pointer-events: none !important;
+}
+/* --x and --y: the middle, --d: how wide, --k: how much larger than that. What a player chose is written over --x, --y,
+   --k and --pads on the element (controls.js). However large, nothing leaves the screen */
+.stick,
+.acts button {
+  position: absolute;
+  left: clamp(var(--d) / 2, var(--x), 100% - var(--d) / 2);
+  top: clamp(var(--d) / 2, var(--y), 100% - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
   border-radius: 50%;
-  border: 1.5px solid #e0a850;
-  opacity: 0;
   display: grid;
   place-items: center;
+}
+.stick {
+  --x: 74px;
+  --y: calc(100% - 74px);
+  --d: calc(96px * var(--k, 1));
+  border: 1.5px solid #e0a850;
+  opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s;
 }
 /* a low phone: the cards of four players end above it */
 @media (max-height: 380px) {
   .stick {
-    top: calc(100% - 56px - var(--sb));
+    --y: calc(100% - 56px);
   }
 }
 .stick i {
-  width: 38px;
-  height: 38px;
+  width: 40%;
+  height: 40%;
   border-radius: 50%;
   background: radial-gradient(circle at 38% 32%, #ffe9ae, #d49a3e 55%, #8a5220);
   opacity: 0.75;
@@ -42,21 +60,8 @@
   opacity: var(--pads);
   transition-duration: 0.05s;
 }
-.acts {
-  position: absolute;
-  right: calc(14px + var(--sr));
-  bottom: calc(14px + var(--sb));
-  width: 172px;
-  height: 172px;
-  pointer-events: none !important;
-}
 .acts button {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
+  --d: calc(52px * var(--k, 1));
   border: 1.5px solid rgb(224 168 80 / calc(var(--pads) * 0.9));
   background: rgb(10 6 14 / calc(var(--pads) * 0.5));
   pointer-events: auto;
@@ -70,39 +75,34 @@
   border-radius: 50%;
 }
 .acts .ic {
-  width: 36px;
-  height: 36px;
+  width: calc(var(--d) * 0.68);
+  height: calc(var(--d) * 0.68);
   opacity: calc(var(--pads) + 0.25);
 }
 .acts [data-t='attack'] {
-  width: 72px;
-  height: 72px;
-  right: 0;
-  bottom: 0;
-}
-.acts [data-t='attack'] .ic {
-  width: 48px;
-  height: 48px;
+  --x: calc(100% - 50px);
+  --y: calc(100% - 50px);
+  --d: calc(72px * var(--k, 1));
 }
 .acts [data-t='special'] {
-  right: 82px;
-  bottom: 0;
+  --x: calc(100% - 122px);
+  --y: calc(100% - 40px);
 }
 .acts [data-t='cast'] {
-  right: 68px;
-  bottom: 60px;
+  --x: calc(100% - 108px);
+  --y: calc(100% - 100px);
 }
 .acts [data-t='dash'] {
-  right: 3px;
-  bottom: 82px;
+  --x: calc(100% - 43px);
+  --y: calc(100% - 122px);
 }
 .acts [data-t='nova'] {
-  right: 62px;
-  bottom: 120px;
+  --x: calc(100% - 102px);
+  --y: calc(100% - 160px);
 }
 .acts [data-t='interact'] {
-  right: 3px;
-  bottom: 144px;
+  --x: calc(100% - 43px);
+  --y: calc(100% - 184px);
   border-color: #ffc65a;
 }
 .acts .dn {
@@ -547,4 +547,53 @@ body.cine .dock :is(.pn, .pn-h, button) {
 /* a dash that is not back yet */
 .acts button.wait {
   opacity: 0.45;
+}
+
+/* arranging the buttons (screens/arrange.js): the real ones, all of them, with nothing laid over the game */
+.arranging #touch {
+  display: block;
+}
+.arranging .stick {
+  opacity: var(--pads);
+}
+.arranging .acts button[data-t] {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.arranging .acts .picked {
+  border: 2.5px solid #ffe9ae;
+  box-shadow: 0 0 14px #ffb03a;
+}
+.arrange {
+  background: none;
+  place-items: start center;
+  touch-action: none;
+}
+.arrange.low {
+  place-items: end center;
+}
+.arrange .panel {
+  width: min(400px, 100%);
+  padding: 14px 16px 12px;
+  gap: 6px;
+  transition: opacity 0.15s;
+}
+.arrange.moving .panel {
+  opacity: 0.15;
+}
+.arrange .body p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.arrange .body p .ic {
+  width: 24px;
+  height: 24px;
+}
+.arrange .body small {
+  margin-left: auto;
+}
+.arrange .set {
+  min-height: 38px;
+  padding-block: 2px;
 }

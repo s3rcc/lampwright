@@ -108,6 +108,7 @@ They strike with `damageEnemy()` and the source `thrall`. A hero hears of them t
 | `ui/screens/` | windows, one file for each kind |
 | `ui/hud/` | what stays on screen in a fight; `hud.js` has one function for each part of it |
 | `ui/windows.js`, `ui/listen.js` | opening and closing; clicks, keys, gamepad |
+| `ui/touch.js`, `ui/controls.js` | the stick and buttons of a phone; where a player has put them |
 | `ui/version.js` | asks the server for a newer version when the page wakes, and the button that loads it |
 | `ui/parts.js`, `ui/panel.js`, `ui/page.js` | the reusable pieces: icons, cards, prices; folding panels; what several files share |
 

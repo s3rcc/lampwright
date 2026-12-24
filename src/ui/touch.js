@@ -6,6 +6,7 @@ import { $, el, img, markup } from './parts.js';
 import { icon } from './icons.js';
 import { ROOM_STATE } from '../constants/rooms.js';
 import { page, H, set } from './page.js';
+import { chosen, dressControls, onTurn, way } from './controls.js';
 
 export const TOUCH = {
   touch() {
@@ -13,8 +14,9 @@ export const TOUCH = {
     const T = el(
       markup`
         <div id="touch">
-          <div class="pad"><div class="stick"><i></i></div></div>
+          <div class="pad"></div>
           <div class="acts">
+            <div class="stick"><i></i></div>
             ${['attack', 'special', 'cast', 'dash', 'nova', 'interact']
               .map(
                 (k) =>
@@ -27,7 +29,7 @@ export const TOUCH = {
     );
     // under the interface: a button of the chat or the head of a list comes before the stick
     page.root.insertBefore(T, $('#hud'));
-    H.tb = {};
+    H.tb = { stick: $('.stick', T) };
     for (const b of T.querySelectorAll('[data-t]')) H.tb[b.dataset.t] = b;
     addEventListener(
       'touchstart',
@@ -41,14 +43,14 @@ export const TOUCH = {
     );
     // the stick is born under the thumb and follows it if it wanders off
     const pad = $('.pad', T);
-    const st = $('.stick', T);
+    const { stick: st } = H.tb;
     const nub = $('i', st);
-    const RAD = 44;
+    let rad = 44; // how far it leans, by its size
     let id = null;
     let ox = 0;
     let oy = 0;
     const seat = () => {
-      const r = pad.getBoundingClientRect();
+      const r = st.parentElement.getBoundingClientRect();
       st.style.left = `${ox - r.x}px`;
       st.style.top = `${oy - r.y}px`;
     };
@@ -57,15 +59,15 @@ export const TOUCH = {
       let dx = e.clientX - ox;
       let dy = e.clientY - oy;
       const l = Math.hypot(dx, dy) || 1;
-      if (l > RAD) {
-        ox += dx * (1 - RAD / l);
-        oy += dy * (1 - RAD / l);
-        dx *= RAD / l;
-        dy *= RAD / l;
+      if (l > rad) {
+        ox += dx * (1 - rad / l);
+        oy += dy * (1 - rad / l);
+        dx *= rad / l;
+        dy *= rad / l;
         seat();
       }
-      input.tx = dx / RAD;
-      input.ty = -dy / RAD;
+      input.tx = dx / rad;
+      input.ty = -dy / rad;
       nub.style.transform = `translate(${dx}px,${dy}px)`;
     };
     const off = (e) => {
@@ -85,6 +87,7 @@ export const TOUCH = {
       pad.setPointerCapture(id);
       ox = e.clientX;
       oy = e.clientY;
+      rad = st.offsetWidth * 0.46;
       seat();
       st.classList.add('on');
       mv(e);
@@ -120,6 +123,13 @@ export const TOUCH = {
       for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(k, up);
       addEventListener('blur', up);
     }
+    onTurn(() => this.layOut());
+  },
+
+  /** puts every control where the player wants it. The stick is called from the side it rests on */
+  layOut() {
+    dressControls(H.tb, page.root);
+    $('.pad').classList.toggle('right', chosen(G.settings.layout, way(), 'stick').x < 0);
   },
 
   /**
@@ -148,6 +158,7 @@ export const TOUCH = {
     const near = G.mode === 'hub' && G.enemies.some((e) => Math.hypot(e.x - p.x, e.z - p.z) < 6);
     set('t-rest', !fight && !near, (v) => document.body.classList.toggle('rest', v));
     set('t-cast', p.castCd > 0, (v) => H.tb.cast.classList.toggle('wait', v));
-    set('t-pads', G.settings.pads, (v) => page.root.style.setProperty('--pads', 0.15 + (v ?? 0.5) * 0.85));
+    set('t-pads', G.settings.pads, () => this.layOut());
+    set('t-layout', G.settings.layout, () => this.layOut()); // also when another save is loaded
   },
 };

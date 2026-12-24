@@ -34,6 +34,16 @@ export const SETTINGS = {
           <header><h2>${tr('ui.title.settings')}</h2></header>
           <div class="body scroll sets">
             ${sl('master', tr('ui.settings.masterVolume'))}${sl('music', tr('ui.settings.music'))}${sl('sfx', tr('ui.settings.effects'))}${sl('voice', tr('ui.settings.friendsVoices'))}${sl('shake', tr('ui.settings.screenShake'))}${input.touch ? sl('pads', tr('ui.settings.touchButtons')) : ''}
+            ${
+              input.touch
+                ? markup`
+                  <div class="set">
+                    <span>${tr('ui.settings.buttonLayout')}<small>${tr('ui.settings.buttonLayoutIs')}</small></span>
+                    <span class="seg"><button data-a="arrange">${tr('ui.settings.arrange')}</button></span>
+                  </div>
+                `
+                : ''
+            }
             <div class="set">
               <span>${tr('ui.settings.quality')}</span>
               <span class="seg">
@@ -157,6 +167,7 @@ export const SETTINGS = {
         },
 
         l: speakLanguage,
+        arrange: () => this.arrange(),
         renew: (v, b) => this.renew(v, b),
         full: () => this.fullScreen(),
 

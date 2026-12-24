@@ -74,6 +74,7 @@ const fresh = () => ({
     holdOmega: true,
     aimAssist: true,
     pads: 0.5,
+    layout: {}, // touch buttons that were moved: wide or tall -> button -> x, y, size, show (ui/controls.js)
     fps: false,
     folds: {}, // which panels over the game are folded: id -> true or false, nothing where nobody chose
   },

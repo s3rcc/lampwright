@@ -215,6 +215,9 @@
       "effects": "Effects",
       "screenShake": "Screen shake",
       "touchButtons": "Touch buttons",
+      "buttonLayout": "Button layout",
+      "buttonLayoutIs": "Move each button, and set its size and opacity",
+      "arrange": "Arrange",
       "quality": "Quality",
       "effectQuality": "Effect quality",
       "effectQualityIs": "Fades hits and blasts, never warnings. Minimal has no glow and is the fastest",
@@ -253,6 +256,24 @@
         "low": "Low",
         "medium": "Medium",
         "high": "High"
+      }
+    },
+    "arrange": {
+      "all": "All buttons",
+      "how": "Drag to move, tap to pick",
+      "size": "Size",
+      "opacity": "Opacity",
+      "resetOne": "Reset this one",
+      "resetAll": "Reset all",
+      "resetSure": "Reset every button?",
+      "names": {
+        "stick": "Stick",
+        "attack": "Attack",
+        "special": "Special",
+        "cast": "Lantern",
+        "dash": "Dash",
+        "nova": "Nova",
+        "interact": "Interact"
       }
     },
     "summary": {
