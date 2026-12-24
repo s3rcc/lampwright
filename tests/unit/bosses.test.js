@@ -1,0 +1,72 @@
+// Two bosses for every hall: each of them complete, and nobody waiting twice before the other has had a turn.
+import { existsSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import '../../src/game/content.js';
+import { BOSSES, CALLS, bossInfo, hallOf, parts } from '../../src/game/bosses.js';
+import { INTRO, VIEW } from '../../src/game/bosses/intro.js';
+import { DEF } from '../../src/game/foes/registry.js';
+import { chooseLairs, lairOf, noteLair, whoseTurn } from '../../src/game/run/lairs.js';
+import { ALL } from '../../src/game/run/spire.js';
+import { LAST, TAUNT } from '../../src/game/run/bossfight.js';
+import { FOES } from '../../src/models/foes.js';
+import { THEMES } from '../../src/world/themes.js';
+
+const HALLS = Object.keys(BOSSES);
+
+test('every hall of the three realms has two bosses, and nobody has two halls', () => {
+  expect(HALLS.sort()).toEqual(['wood', 'brass', 'abyss'].flatMap((realm) => Object.keys(THEMES[realm])).sort());
+  for (const pair of Object.values(BOSSES)) expect(pair).toHaveLength(2);
+  expect(new Set(ALL).size).toBe(18);
+  for (const id of ALL) expect(BOSSES[hallOf(id)]).toContain(id);
+});
+
+test.each(Object.values(BOSSES).flat())('%s is complete', (id) => {
+  const info = bossInfo(id);
+  expect(info.name).toBeTruthy();
+  expect(info.title).toBeTruthy();
+  expect(INTRO[id]).toBeTypeOf('function');
+  expect(VIEW[id]).toHaveLength(2);
+  expect(LAST[id]).toBeTruthy();
+  expect(TAUNT[parts(id)[0]]).toBeTruthy(); // of twins the first one speaks
+  for (const part of parts(id)) {
+    const def = DEF[part];
+    expect(FOES[def.model || part]).toBeDefined();
+    expect(def.moves.length).toBeGreaterThan(4);
+    expect(new Set(def.moves.map((m) => m.n)).size).toBe(def.moves.length);
+    expect(def.moves.some((m) => !m.p)).toBe(true); // something to do from the start
+    for (const pack of ['', 'print/']) {
+      expect(existsSync(`src/assets/${pack}portraits/bosses/${part}.webp`), `${pack}${part}`).toBe(true);
+    }
+  }
+  for (const foe of CALLS[id] || []) expect(DEF[foe]).toBeDefined();
+});
+
+test('somebody new waits as long as there is one, then they take turns', () => {
+  const pair = ['vesper', 'ewald'];
+  expect(whoseTurn(pair, {})).toBe('vesper');
+  expect(whoseTurn(pair, { vesper: 1 }, 'vesper')).toBe('ewald');
+  expect(whoseTurn(pair, { vesper: 1 })).toBe('ewald'); // a save from before there were two
+  expect(whoseTurn(pair, { ewald: 1 }, 'ewald')).toBe('vesper');
+  expect(whoseTurn(pair, { vesper: 1, ewald: 1 }, 'ewald')).toBe('vesper');
+  expect(whoseTurn(pair, { vesper: 1, ewald: 1 }, 'vesper')).toBe('ewald');
+});
+
+test('a run knows who waits, and the save remembers it', () => {
+  const themes = [
+    ['briar', 'chapel', 'hollow'],
+    ['archive', 'tombs', 'foundry'],
+    ['reef', 'trench', 'wreck'],
+  ];
+  const save = { met: { vesper: 1 } };
+  const run = { realm: 0, themes, lairs: chooseLairs(themes, save) };
+  expect(run.lairs).toEqual(['ewald', 'ossuar', 'orrhal']);
+  expect(lairOf(run)).toBe('ewald');
+  noteLair(run, save);
+  expect(save).toMatchObject({ lastHall: { wood: 'chapel' }, lastBoss: { chapel: 'ewald' } });
+});
+
+test('a run saved before there were two, or one that names a stranger, gets the first', () => {
+  const themes = [['briar', 'chapel']];
+  expect(lairOf({ realm: 0, themes })).toBe('vesper');
+  expect(lairOf({ realm: 0, themes, lairs: ['orrhal'] })).toBe('vesper');
+});

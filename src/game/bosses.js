@@ -14,9 +14,15 @@ import { spinBeams } from './bosses/kit.js';
 import '../models/bosses/wood.js';
 import '../models/bosses/brass.js';
 import '../models/bosses/abyss.js';
+import '../models/bosses/wood2.js';
+import '../models/bosses/brass2.js';
+import '../models/bosses/abyss2.js';
 import './bosses/wood.js';
 import './bosses/brass.js';
 import './bosses/abyss.js';
+import './bosses/wood2.js';
+import './bosses/brass2.js';
+import './bosses/abyss2.js';
 import { smash } from './bosses/ink.js';
 import { tr } from '../lang/index.js';
 
@@ -245,17 +251,20 @@ mini('maw', {
 });
 
 // ================================================================ who waits in which theme
+/** two for every hall; run/lairs.js says whose turn it is */
 export const BOSSES = {
-  chapel: 'vesper',
-  hollow: 'groth',
-  briar: 'hesk',
-  tombs: 'ossuar',
-  foundry: 'vharok',
-  archive: 'twins',
-  reef: 'ormgrath',
-  wreck: 'ygrith',
-  trench: 'orrhal',
+  chapel: ['vesper', 'ewald'],
+  hollow: ['groth', 'morchel'],
+  briar: ['hesk', 'harrow'],
+  tombs: ['ossuar', 'halvard'],
+  foundry: ['vharok', 'brannock'],
+  archive: ['twins', 'quillon'],
+  reef: ['ormgrath', 'ysmere'],
+  wreck: ['ygrith', 'holm'],
+  trench: ['orrhal', 'vael'],
 };
+
+export const hallOf = (id) => Object.keys(BOSSES).find((hall) => BOSSES[hall].includes(id));
 
 export const MINIS = { wood: 'rootmother', brass: 'colossus', abyss: 'maw' };
 
@@ -267,7 +276,17 @@ export const bossInfo = (id) =>
 
 export const parts = (id) => (id === 'twins' ? ['cinder', 'rime'] : [id]);
 /** extra foes a boss can call, built ahead so a phase change never hitches */
-export const CALLS = { vesper: ['husk'], groth: ['sporecap'], hesk: ['wisp'], orrhal: ['tentacle'] };
+export const CALLS = {
+  vesper: ['husk'],
+  groth: ['sporecap'],
+  hesk: ['wisp'],
+  orrhal: ['tentacle'],
+  ewald: ['husk'],
+  morchel: ['sporecap'],
+  brannock: ['cogwheel'],
+  quillon: ['sootpriest'],
+  holm: ['knight'],
+};
 
 /** spawn the boss (or pair) and hand back the list for the health bar */
 export function summonBoss(id) {

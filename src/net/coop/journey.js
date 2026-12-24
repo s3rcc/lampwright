@@ -25,7 +25,20 @@ import { tr } from '../../lang/index.js';
 import { ROOM_STATE, ROOM_TYPE } from '../../constants/rooms.js';
 
 /** what a place is built from, besides its seed */
-const SHARED = ['realm', 'room', 'floor', 'order', 'kinds', 'themes', 'lastOmen', 'pat', 'used', 'depth', 'bossId'];
+const SHARED = [
+  'realm',
+  'room',
+  'floor',
+  'order',
+  'kinds',
+  'themes',
+  'lastOmen',
+  'pat',
+  'used',
+  'depth',
+  'bossId',
+  'lairs',
+];
 const GRACE = 0.9; // seconds everybody has to be down before the run is lost
 const SLOW = 6; // seconds a fight waits for somebody whose computer is still building the place
 const KEPT = 'lampwright.together'; // this tab's own hero at the last gate, to come back with; the host's run too
@@ -276,6 +289,7 @@ hear('room', { from: 'host', when: 'live' }, (m) => {
     emit('place');
     session.serial = num(m.s, 1, 1e6, 1);
     session.heads = num(m.heads, 1, 4, 1);
+    G.run.lairs = null; // an older host does not tell, and has only the first of every hall
     for (const k of SHARED) if (m.r?.[k] !== undefined) G.run[k] = m.r[k];
     G.runStats.coop = true;
     raise(LIFE.door);

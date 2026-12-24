@@ -1,6 +1,6 @@
 // Real frame rate with real frames: walks a live fight in each realm and reports median, 95th percentile and
 // the resolution it settled at.
-const FIGHT = (r, n, type, th) =>
+const FIGHT = (r, n, type, th, boss) =>
   `
     const g = window.__THREE_GAME_TEST_HOOKS__;
     while (g.ui.busy) g.ui.close(true);
@@ -9,7 +9,7 @@ const FIGHT = (r, n, type, th) =>
       g.start('${process.env.DIFF || 'med'}');
       g.G.swap = null;
     }
-    g.room(${r}, ${n}, '${type}', undefined, ${th ? `{theme:'${th}'}` : '{}'});
+    g.room(${r}, ${n}, '${type}', undefined, ${JSON.stringify({ theme: th, boss })});
     g.G.player.lethal = () => {};
     g.input.touch = true;
     clearInterval(window._b);
@@ -46,7 +46,7 @@ export default async (p) => {
       `,
     ),
   };
-  for (const [name, r, n, t, th] of [
+  for (const [name, r, n, t, th, boss] of [
     ['wood', 0, 6, 'elite'],
     ['brass', 1, 6, 'combat'],
     ['abyss', 2, 6, 'elite'],
@@ -59,8 +59,17 @@ export default async (p) => {
     ['ormgrath', 2, 8, 'boss', 'reef'],
     ['ygrith', 2, 8, 'boss', 'wreck'],
     ['orrhal', 2, 8, 'boss', 'trench'],
+    ['ewald', 0, 8, 'boss', 'chapel', 'ewald'],
+    ['morchel', 0, 8, 'boss', 'hollow', 'morchel'],
+    ['harrow', 0, 8, 'boss', 'briar', 'harrow'],
+    ['halvard', 1, 8, 'boss', 'tombs', 'halvard'],
+    ['brannock', 1, 8, 'boss', 'foundry', 'brannock'],
+    ['quillon', 1, 8, 'boss', 'archive', 'quillon'],
+    ['ysmere', 2, 8, 'boss', 'reef', 'ysmere'],
+    ['holm', 2, 8, 'boss', 'wreck', 'holm'],
+    ['vael', 2, 8, 'boss', 'trench', 'vael'],
   ].filter((q) => !process.env.ONLY || process.env.ONLY.split(',').includes(q[0]))) {
-    await p.eval(FIGHT(r, n, t, th));
+    await p.eval(FIGHT(r, n, t, th, boss));
     await p.wait(3500);
     res[name] = await p.eval(
       `

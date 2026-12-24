@@ -1,5 +1,5 @@
 // Every boss, every attack, every phase it is allowed in. TH=themes SHOT=1 (one frame per move at AT seconds) ONLY=move
-import { BOSS_ROOMS } from './bossrooms.mjs';
+import { BOSS_ROOMS, enterBoss } from './bossrooms.mjs';
 
 export default async (p) => {
   const out = {};
@@ -19,7 +19,7 @@ export default async (p) => {
         const g = __THREE_GAME_TEST_HOOKS__,
           G = g.G;
         g.seed(3);
-        g.room(${BOSS_ROOMS[th]}, 8, 'boss', undefined, { theme: '${th}' });
+        ${enterBoss(th)}
         for (let i = 0; i < 1200 && (!G.bosses || G.cine); i++) g.sim(1 / 60);
         G.player.god = true;
         return { cine: !!G.cine, l: G.bosses.flatMap((e, b) => e.def.moves.map((m) => [b, m.n, m.p || 1])) };

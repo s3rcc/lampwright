@@ -1,6 +1,8 @@
 // Skipping an entrance, the hidden exit, dying to a boss, no hall twice in a row, relic unlocks by realm
 // (the exit after a boss opens once the gift is taken: tests/exit.mjs plays that part)
-import { BOSS_ROOMS } from './bossrooms.mjs';
+import { BOSS_ROOMS, place } from './bossrooms.mjs';
+
+const halls = (process.env.TH?.split(',') || Object.keys(BOSS_ROOMS)).map((k) => [k, BOSS_ROOMS[k], place(k)]);
 
 export default async (p) =>
   p.eval(`
@@ -17,9 +19,9 @@ export default async (p) =>
     };
     sim(60);
     out.skip = {};
-    for (const [th, r] of Object.entries(${JSON.stringify(BOSS_ROOMS)}))
+    for (const [th, r, o] of ${JSON.stringify(halls)})
       for (const at of [70, 200, 330]) {
-        g.room(r, 8, 'boss', undefined, { theme: th });
+        g.room(r, 8, 'boss', undefined, o);
         for (let i = 0; i < 900 && !G.cine; i++) {
           while (g.ui.busy) g.ui.close(true);
           G.swap = null;
@@ -54,7 +56,10 @@ export default async (p) =>
         const bad = [];
         if (!during) bad.push('ended early');
         if (G.cine || G.shot || G.cutscene) bad.push('still in scene');
-        if (e.ghost || e.hop < -1 || e.sink > 0.5 || e.fadeV > 0.1) bad.push('hidden');
+        // a blink may be its first attack: hidden is who does not come back within a second
+        const away = () => e.ghost || e.hop < -1 || e.sink > 0.5 || e.fadeV > 0.1;
+        for (let i = 0; i < 60 && away(); i++) g.sim(1 / 60);
+        if (away()) bad.push('hidden');
         if (Math.hypot(e.x, e.z) > 17) bad.push('outside ' + e.x.toFixed(1));
         if (doors) bad.push('exit shown');
         if (G.darkT) bad.push('dark');

@@ -2,93 +2,18 @@
 // Any of attack, dash or interact skips to the fight; settle() puts everything where the fight expects it.
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
-import { R } from '../../render/renderer.js';
-import { audio } from '../../core/audio.js';
 import { input } from '../../core/input.js';
-import { C } from '../combat/colors.js';
-import { rgb, rand, chance, clamp, angOf, TAU } from '../../core/utils.js';
+import { rand, chance, clamp, angOf } from '../../core/utils.js';
 import { T, FI, IC, AQ, PK, GO, BN, crash, rock, root } from './kit.js';
 import { surface, layTrail } from './abyss.js';
+import { D, LM, Y0, begin, cut, drift, ease, fog, hold, scream, snd } from './stage.js';
+import { INTRO2 } from './intro2.js';
 
 const S = Math.sin;
 const K = Math.cos;
-const Y0 = Math.PI / 4;
-const ease = (k) => k * k * (3 - 2 * k);
-const LM = -14.4;
-let D = null;
-
-const cut = (x, y, z, d, pitch, yaw = Y0) => {
-  G.shot = { x, y, z, d, pitch, yaw, w: 1 };
-  D.to = null;
-};
-
-const drift = (o, t) => {
-  const s = G.shot;
-  const a = { ...s };
-  D.to = { a, b: { ...s, ...o }, t: 0, T: t };
-};
-
-function* hold(t, f) {
-  let k = 0;
-  while (k < t) {
-    k += D.dt;
-    f?.(Math.min(1, k / t));
-    yield;
-  }
-}
-
-const snd = (n, v = 0.8, p = 1) => audio.play(n, { v, p });
-
-const name = (e) => {
-  G.ui.bossCard(D.info.name, D.info.title);
-};
-
-/** the roar every entrance ends on: title, shake, wave, wind on the camera */
-function* scream(e, c, o = {}) {
-  const [y, d] = VIEW[D.id];
-  cut(
-    D.id === 'twins' ? -3.7 : e.x,
-    y,
-    D.id === 'twins' ? -3.7 : e.z,
-    d,
-    -Math.asin(clamp((y - 1.5) / (d * (R.cam.aspect < 1.3 ? 1.5 : 1)), 0, 0.4)),
-    Y0 + 0.13,
-  );
-  drift({ d: d * 0.94, yaw: Y0 + 0.1 }, 1.7);
-  e.pn = 'roar';
-  e.rig.rate = 24;
-  snd('roar', 1, o.p || 0.75);
-  if (o.two) later(0.18, () => snd('roar', 0.7, (o.p || 0.75) * 1.5));
-  name(e);
-  fx.shake(1);
-  fx.wave(e.x, e.z, 16, c, 1, 0.12, 1.5);
-  fx.light(e.x, 4, e.z, c, 18, 0.9, 5);
-  yield* hold(o.t || 1.7, (k) => {
-    if (k < 0.7) fx.shake(0.25);
-    fx.wind?.();
-    if (chance(0.7)) {
-      const a = rand(TAU);
-      fx.burst({
-        n: 1,
-        x: e.x + S(a) * 2,
-        z: e.z + K(a) * 2,
-        y: rand(0.5, 3),
-        ang: a,
-        spread: 0.2,
-        sp: rand(9, 15),
-        up: 1,
-        drag: 1.5,
-        c,
-        kind: 0,
-        size: 0.2,
-        life: 0.7,
-      });
-    }
-  });
-}
 
 /** height and distance that hold each boss, head to foot, from just behind the hero */
-const VIEW = {
+export const VIEW = {
   vesper: [5.6, 25],
   hesk: [4.8, 23],
   groth: [4, 22.5],
@@ -98,31 +23,20 @@ const VIEW = {
   ormgrath: [5.6, 26],
   ygrith: [6.6, 30],
   orrhal: [5, 24],
+  ewald: [4.6, 23],
+  morchel: [4.4, 23],
+  harrow: [5.4, 25],
+  halvard: [4, 20],
+  brannock: [4.2, 22],
+  quillon: [4.4, 21],
+  ysmere: [4.2, 20],
+  holm: [4.2, 21],
+  vael: [5, 24],
 };
 
-const fog = (n, y = 0.6) => {
-  for (let i = 0; i < n; i++) {
-    if (chance(0.4)) {
-      fx.burst({
-        n: 1,
-        x: rand(-15, 6),
-        z: rand(-15, 6),
-        y: rand(0, y),
-        sp: 0.7,
-        up: 0.2,
-        grav: 0,
-        drag: 0.2,
-        c: rgb(G.arena.realm.orn).map((v) => v * 0.13 + 0.03),
-        kind: 2,
-        size: rand(1.4, 2.6),
-        life: 2.4,
-        a: 0.3,
-      });
-    }
-  }
-};
+export const INTRO = {
+  ...INTRO2,
 
-const INTRO = {
   *vesper([e]) {
     // candles walk toward a kneeling statue
     e.pn = 'kneel';
@@ -684,8 +598,8 @@ const INTRO = {
 
 /** play the entrance for a boss; after() runs once, at the end or on skip */
 export function playIntro(id, bosses, info, V, after) {
-  D = { id, bosses, info, V, after, dt: 0, to: null, out: 0, home: bosses.map((e) => [e.x, e.z]) };
-  G.cine = D;
+  const home = bosses.map((e) => [e.x, e.z]);
+  G.cine = begin({ id, bosses, info, V, after, home, view: VIEW[id], dt: 0, to: null, out: 0 });
   G.cutscene = 99;
   G.camTarget = null;
   G.ui.bars(true);
@@ -780,5 +694,3 @@ export function tickIntro(dt) {
     D.after?.();
   }
 }
-
-void C;

@@ -337,6 +337,15 @@ const BOSS = {
   ormgrath: 'boss_abyss',
   ygrith: 'boss_abyss',
   orrhal: 'boss_abyss',
+  ewald: 'boss_wood',
+  morchel: 'boss_wood',
+  harrow: 'boss_wood',
+  halvard: 'boss_brass',
+  brannock: 'boss_brass',
+  quillon: 'boss_brass',
+  ysmere: 'boss_abyss',
+  holm: 'boss_abyss',
+  vael: 'boss_abyss',
 };
 
 const SONG = (id) => lib.songs[BOSS[id] || id];

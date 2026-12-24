@@ -12,7 +12,7 @@ import { REALMS } from '../../world/realms.js';
 import { THEMES } from '../../world/themes.js';
 import { cure } from '../afflict.js';
 import { STARS } from '../boons.js';
-import { BOSSES, bossInfo } from '../bosses.js';
+import { bossInfo } from '../bosses.js';
 import { ENTER, checkpoint, forget } from '../checkpoint.js';
 import { C } from '../combat/colors.js';
 import { heal } from '../combat/blows.js';
@@ -28,6 +28,7 @@ import { rollBoonStar, rollReward } from '../rewards/roll.js';
 import { OMEN, diff } from '../rules.js';
 import { placeHero, setArena, transition, warmFoes } from '../scene.js';
 import { openDoors } from './doors.js';
+import { lairOf, noteLair } from './lairs.js';
 import { newRun } from './new-run.js';
 import { spendOwed } from './owed.js';
 import { ROOM_TYPES } from './room-types.js';
@@ -281,13 +282,11 @@ registerMode(GAME_MODE.DESCENT, {
   start,
   setUp() {},
   enter: enterRoom,
-  bossOf: (r) => BOSSES[r.themes[r.realm][1]],
+  bossOf: lairOf,
   realmOf: (r) => REALM_ORDER[r.realm],
 
-  /** next time another hall waits at the end of this realm */
-  onBossMet(r) {
-    (G.save.lastHall ||= {})[REALM_ORDER[r.realm]] = r.themes[r.realm][1];
-  },
+  /** next time another hall waits at the end of this realm, and in this hall the other boss */
+  onBossMet: (r) => noteLair(r, G.save),
   payForBoss,
   afterBoss,
   lose,

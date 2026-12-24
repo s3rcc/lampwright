@@ -239,7 +239,7 @@ export const HOME_UI = {
             </div>
             <div class="lair">
               <b>${tr('home.climb.somewhereInside')}</b>
-              <div>
+              <div class="all">
                 ${ALL.map((id) => {
                   const m = s.met[id] || s.bossKills[id];
                   return markup`

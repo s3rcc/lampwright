@@ -107,6 +107,15 @@ const HOW = {
   orrhal: { a: 0.3 },
   cinder: { a: 0.4 },
   rime: { a: -0.4 },
+  ewald: { a: 0.35, crop: [0, 0, 1, 0.78] },
+  morchel: { a: 0.6, pitch: 0.22 },
+  harrow: { a: 0.35, crop: [0, 0, 1, 0.8] },
+  halvard: { a: 0.35 },
+  brannock: { a: 0.4 },
+  quillon: { a: 0.35 },
+  ysmere: { a: 0.35 },
+  holm: { a: 0.4 },
+  vael: { a: 0.35, crop: [0, 0, 1, 0.82] },
 };
 
 const being = (id, w, h) => {
@@ -596,6 +605,15 @@ const BIG = [
   'ormgrath',
   'ygrith',
   'orrhal',
+  'ewald',
+  'morchel',
+  'harrow',
+  'halvard',
+  'brannock',
+  'quillon',
+  'ysmere',
+  'holm',
+  'vael',
 ];
 
 export const list = (set) =>

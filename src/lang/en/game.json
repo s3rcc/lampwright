@@ -157,7 +157,16 @@
       "cinder": "You are late. — You are early. — You are, in any case, out of time.",
       "ormgrath": "They built a ballroom on my back, and danced until the Sun went out. Dance.",
       "ygrith": "The Mercy went down singing. Two hundred voices. I kept them all.",
-      "orrhal": "You climbed all this way down to ask for it back? I drowned it so it would stop leaving."
+      "orrhal": "You climbed all this way down to ask for it back? I drowned it so it would stop leaving.",
+      "ewald": "You came in early. Nobody comes in early. We will take it again, from your first breath.",
+      "morchel": "Good soil here. Deep. I kept a place by the wall for you.",
+      "harrow": "They wove me to burn on the day the Sun came back. I am still waiting. Have you a light?",
+      "halvard": "Ten thousand names on these walls, and nobody asked for mine. Ask me. With steel, if you please.",
+      "brannock": "The whistle went a hundred years ago. I must have missed it. Where is your card?",
+      "quillon": "Hush. I am on the last page. You are in it, and you do not come out well.",
+      "ysmere": "The music stopped. I did not. Will you lead, or shall I?",
+      "holm": "Two hundred aboard, and I counted them twice. You are not on my list.",
+      "vael": "I fell first. I fell furthest. Nothing caught me. Come and see what catches you."
     },
     "last": {
       "hesk": "The wood goes quiet",
@@ -168,7 +177,16 @@
       "twins": "The clock stops",
       "ormgrath": "The court is still",
       "ygrith": "The Mercy is let go",
-      "orrhal": "The tide lets go"
+      "orrhal": "The tide lets go",
+      "ewald": "The last bar is held",
+      "morchel": "The sexton downs tools",
+      "harrow": "Only ash, and still warm",
+      "halvard": "Somebody asked his name",
+      "brannock": "The whistle blows",
+      "quillon": "The book is shut",
+      "ysmere": "The dance is over",
+      "holm": "The captain goes down with her",
+      "vael": "One star fewer, down here"
     },
     "bossDown": {
       "vanquished": "Vanquished"
@@ -183,7 +201,7 @@
       },
       "full": {
         "name": "All Nine",
-        "d": "Every boss there is, once each."
+        "d": "Nine bosses out of eighteen, never one twice."
       },
       "endless": {
         "name": "No Roof",

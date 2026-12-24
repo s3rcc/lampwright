@@ -654,6 +654,16 @@
   justify-content: center;
   gap: 20px;
 }
+/* everybody there is, nine to a row */
+.lair .all {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 66px));
+}
+.lair .all span {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+}
 .over .lair span {
   width: 88px;
   height: 88px;
@@ -693,6 +703,9 @@
   .lair span {
     width: 44px;
     height: 44px;
+  }
+  .lair .all {
+    grid-template-columns: repeat(9, minmax(0, 40px));
   }
   .dark button {
     font-size: 15px;

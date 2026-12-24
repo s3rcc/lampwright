@@ -307,6 +307,97 @@
         "youAreACandle": "You are a candle in a flood.",
         "thenLetThereBe": "Then let there be no light at all!"
       }
+    },
+    "ewald": {
+      "name": "Ewald",
+      "title": "Who Keeps the Time",
+      "init": {
+        "fromTheTop": "Again. From the TOP."
+      },
+      "bark": {
+        "asWritten": "As written. Both hands.",
+        "putOutTheLights": "Put out the lights."
+      }
+    },
+    "morchel": {
+      "name": "Morchel",
+      "title": "the Sexton",
+      "init": {
+        "roomForOneMore": "There is always room for one more."
+      }
+    },
+    "harrow": {
+      "name": "Harrow",
+      "title": "the King They Never Lit",
+      "init": {
+        "atLast": "Oh. OH. At last."
+      },
+      "bark": {
+        "inYouGo": "In you go.",
+        "warmYourself": "Come. Warm yourself."
+      }
+    },
+    "halvard": {
+      "name": "Halvard",
+      "title": "the Name Left Out",
+      "init": {
+        "youHitProperly": "You strike properly. So shall I."
+      },
+      "bark": {
+        "onYourFeet": "On your feet."
+      }
+    },
+    "brannock": {
+      "name": "Brannock",
+      "title": "the Last Shift",
+      "init": {
+        "pressureIsFine": "PRESSURE IS FINE. PRESSURE IS FINE."
+      },
+      "bark": {
+        "clockIn": "Clock in.",
+        "cooling": "...Cooling. One minute."
+      }
+    },
+    "quillon": {
+      "name": "Quillon",
+      "title": "the Overdue",
+      "init": {
+        "writeYouAgain": "Then I shall write you AGAIN."
+      },
+      "bark": {
+        "seeFootnote": "See footnote.",
+        "struckOut": "Struck out."
+      }
+    },
+    "ysmere": {
+      "name": "Ysmere",
+      "title": "the Last Dancer",
+      "init": {
+        "myWaltz": "Listen. They are playing my waltz."
+      },
+      "bark": {
+        "andTurn": "And turn."
+      }
+    },
+    "holm": {
+      "name": "Captain Holm",
+      "title": "Master of the Mercy",
+      "init": {
+        "allHands": "ALL HANDS. ALL HANDS!"
+      },
+      "bark": {
+        "runOutTheGuns": "Run out the guns!"
+      }
+    },
+    "vael": {
+      "name": "Vael",
+      "title": "the Star That Fell Wrong",
+      "init": {
+        "iWasLight": "I REMEMBER BEING LIGHT."
+      },
+      "bark": {
+        "fallWithMe": "Fall with me."
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 // A bot fights each boss to the end:  TH=chapel HEROES=maren,ilse DIFF=med node tests/cdp.mjs
 // tests/bosses.mjs --url "http://localhost:5199/?debug"
-import { BOSS_ROOMS } from './bossrooms.mjs';
+import { BOSS_ROOMS, place } from './bossrooms.mjs';
 
 export default async (p) => {
   const out = {};
@@ -16,7 +16,7 @@ export default async (p) => {
             seed: ${process.env.SEED || 5},
             diff: '${process.env.DIFF || 'med'}',
             start: [${R}, 8, 'boss'],
-            theme: '${th}',
+            ...${JSON.stringify(place(th))},
             boons: ${[4, 9, 14][R]},
             budgetMs: 24000,
             minutes: 8,

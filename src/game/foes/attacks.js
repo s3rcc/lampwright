@@ -50,7 +50,7 @@ function place(s, e, o) {
   s.z = e.z + Math.cos(e.yaw) * (o.off || 0);
 }
 
-/** telegraphed melee: o{shape,r,half,len,w,off,t,m,wind,hit,rec,lunge,track,tr,fn,snd,keep} */
+/** telegraphed melee: o{shape,r,half,len,w,off,t,m,wind,hit,rec,lunge,track,tr,fn(shape, did it hurt anybody),snd,keep} */
 export function* strike(e, o) {
   const s = {
     own: 1,
@@ -86,7 +86,7 @@ export function* strike(e, o) {
     e.kz += Math.cos(e.yaw) * o.lunge;
   }
   place(s, e, o);
-  eachHero((hero) => heroInside(hero, s) && hurtHero(hero, dmgOf(e, o.m), e));
+  const hit = eachHero((hero) => heroInside(hero, s) && hurtHero(hero, dmgOf(e, o.m), e));
   snd(e, o.snd || 'swing2', 0.6);
   if (great && o.noSlash) {
     // it draws its own
@@ -115,7 +115,7 @@ export function* strike(e, o) {
     fx.boom(s.x, s.z, s.r, s.c, 0.5);
     fx.shards(s.x, s.z, 6, { r: s.r * 0.6, h: 0.7, w: 0.2, c: [0.25, 0.2, 0.22], d: 0.55, lean: 0.8 });
   }
-  o.fn?.(s);
+  o.fn?.(s, hit);
   yield* wait(e, o.rec ?? 0.35);
 }
 

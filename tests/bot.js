@@ -20,6 +20,7 @@ export async function play({
   nova,
   diff = 'med',
   theme,
+  boss: who,
   stopBoss,
 } = {}) {
   const t = T();
@@ -94,7 +95,7 @@ export async function play({
   t.start(diff);
   step(60);
   if (start) {
-    t.room(start[0], start[1], start[2] || 'combat', undefined, theme ? { theme } : {});
+    t.room(start[0], start[1], start[2] || 'combat', undefined, theme ? { theme, boss: who } : {});
     const ids = Object.keys(t.BOONS)
       .filter((k) => !t.BOONS[k].duo && !t.BOONS[k].leg)
       .sort(() => Math.random() - 0.5);

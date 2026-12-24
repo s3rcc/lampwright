@@ -11,7 +11,7 @@ import { DIFF, RANK } from '../game/rules.js';
 import { AFF } from '../game/afflict.js';
 import { DEEDS } from '../game/growth.js';
 import { DEF } from '../game/foes/registry.js';
-import { BOSSES, MINIS, bossInfo } from '../game/bosses.js';
+import { BOSSES, MINIS, bossInfo, hallOf } from '../game/bosses.js';
 import { THEMES } from '../world/themes.js';
 import { input } from '../core/input.js';
 import { css, clamp } from '../core/utils.js';
@@ -322,11 +322,11 @@ export const PAGES = {
         MINIS[r],
         ...Object.keys(BOSSES)
           .filter((t) => THEMES[r][t])
-          .map((t) => BOSSES[t]),
+          .flatMap((t) => BOSSES[t]),
       ],
     ]);
-    const hall = Object.fromEntries(Object.entries(BOSSES).map(([t, b]) => [b, t]));
     const all = bosses.flatMap((q) => q[1]);
+    const hall = Object.fromEntries(all.map((id) => [id, hallOf(id)]));
     const slain = (k) => s.bossKills[k] || met(k);
     const seen = (k) => slain(k) || s.met[k];
     bsel = all.find(seen) || bsel;

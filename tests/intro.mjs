@@ -1,6 +1,6 @@
 // Boss entrances frame by frame: TH=chapel,reef N=frames STEP=seconds node tests/cdp.mjs tests/intro.mjs
 // --size 960x540 --url "http://localhost:5199/?debug"
-import { BOSS_ROOMS } from './bossrooms.mjs';
+import { BOSS_ROOMS, enterBoss } from './bossrooms.mjs';
 
 export default async (p) => {
   const out = {};
@@ -21,7 +21,7 @@ export default async (p) => {
       `
         const g = __THREE_GAME_TEST_HOOKS__;
         g.seed(3);
-        g.room(${BOSS_ROOMS[th]}, 8, 'boss', undefined, { theme: '${th}' });
+        ${enterBoss(th)}
         for (let i = 0; i < 400 && !g.G.cine; i++) g.sim(1 / 60);
         g.G.player.god = true;
       `,

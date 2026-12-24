@@ -124,6 +124,8 @@ The rules open a window through `G.ui` and hand over what happens next as a func
 
 **…a foe.** `D('name', { … })` at the end of `src/game/foes/ordinary.js` or `tricksters.js`, with `realm`, `rank`, `from` and `cost` for the planner in `rules.js`, and `ai` and `pose`. Its model is an entry in `src/models/foes.js`. `FoeDef` in `types.js` lists the fields. `tests/unit/content.test.js` tells you what is missing.
 
+**…a boss.** `boss('name', { … })` in a file of `src/game/bosses/`, its model in `src/models/bosses/`, and its id at the end of a hall's list in `BOSSES` in `src/game/bosses.js`; who of the list waits is decided in `run/lairs.js`. It also needs an entrance in `bosses/intro2.js` (tools in `bosses/stage.js`) and a view in `bosses/intro.js`, its words in `TAUNT` and `LAST` in `run/bossfight.js`, its music in `BOSS` in `src/core/audio.js`, texts in `foes.json`, and a portrait in both packs (`BIG` in `tools/studio-sets.js`). `tests/unit/bosses.test.js` tells you what is missing.
+
 **…a thrall.** One entry at the *end* of `THRALL` in `src/game/thralls/registry.js` (co-op sends the kind by number), a model of the same name in `src/models/thralls.js` with a bone called `candle`, its poses in `poseThrall()`, and a name under `heroes.thralls` in `src/lang/en/heroes.json`. Call it with `raiseThrall()`.
 
 **…a new kind of attack.** A generator in `src/game/foes/attacks.js` that warns before it hits. Ask `eachHero((hero) => …)` whom it touches.

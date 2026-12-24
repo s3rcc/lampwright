@@ -16,7 +16,7 @@ import { heat } from '../meta.js';
 import { bossOf, modeOf } from '../modes.js';
 import { tr } from '../../lang/index.js';
 
-const TAUNT = {
+export const TAUNT = {
   hesk: tr('run.taunt.hesk'),
   vesper: tr('run.taunt.vesper'),
   groth: tr('run.taunt.groth'),
@@ -26,9 +26,18 @@ const TAUNT = {
   ormgrath: tr('run.taunt.ormgrath'),
   ygrith: tr('run.taunt.ygrith'),
   orrhal: tr('run.taunt.orrhal'),
+  ewald: tr('run.taunt.ewald'),
+  morchel: tr('run.taunt.morchel'),
+  harrow: tr('run.taunt.harrow'),
+  halvard: tr('run.taunt.halvard'),
+  brannock: tr('run.taunt.brannock'),
+  quillon: tr('run.taunt.quillon'),
+  ysmere: tr('run.taunt.ysmere'),
+  holm: tr('run.taunt.holm'),
+  vael: tr('run.taunt.vael'),
 };
 
-const LAST = {
+export const LAST = {
   hesk: tr('run.last.hesk'),
   vesper: tr('run.last.vesper'),
   groth: tr('run.last.groth'),
@@ -38,6 +47,15 @@ const LAST = {
   ormgrath: tr('run.last.ormgrath'),
   ygrith: tr('run.last.ygrith'),
   orrhal: tr('run.last.orrhal'),
+  ewald: tr('run.last.ewald'),
+  morchel: tr('run.last.morchel'),
+  harrow: tr('run.last.harrow'),
+  halvard: tr('run.last.halvard'),
+  brannock: tr('run.last.brannock'),
+  quillon: tr('run.last.quillon'),
+  ysmere: tr('run.last.ysmere'),
+  holm: tr('run.last.holm'),
+  vael: tr('run.last.vael'),
 };
 
 export function bossIntro() {

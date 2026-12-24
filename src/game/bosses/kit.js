@@ -11,7 +11,7 @@ import { eachHero, alive, inLine } from '../combat/space.js';
 import { hurtHero } from '../combat/blows.js';
 import { rgb, rand, chance, clamp, hypot, angOf, angDiff, weighted, TAU } from '../../core/utils.js';
 import { DEF } from '../foes/registry.js';
-import { RED, dmgOf, snd, done, shot, shockring } from '../foes/attacks.js';
+import { RED, dmgOf, snd, done, strike, shot, shockring } from '../foes/attacks.js';
 import { dist, aimAt, turn, wait, strafe } from '../foes/steering.js';
 import { spawnFoe } from '../foes/spawn.js';
 import { FLOW, DUST, stuff, deep, smash, ground, soul } from './ink.js';
@@ -155,6 +155,11 @@ export const local = (e, x, y, z) => {
   const S = e.scale;
   return [(dx * c - dz * s) / S, y / S, (dx * s + dz * c) / S];
 };
+
+/** several blows in one breath. base: what they share; each step says only what is different about it */
+export function* combo(e, base, steps) {
+  for (const s of steps) yield* strike(e, { ...base, ...s });
+}
 
 /** jump onto the hero (or o.x, o.z): shadow follows, then locks, then the ground breaks */
 export function* leap(e, o = {}) {

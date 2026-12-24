@@ -217,6 +217,7 @@
  * @property {number} rerolls
  * @property {object} [omenD] the omen over this place
  * @property {string[][]} themes the halls of each realm, in the order they come
+ * @property {string[]} [lairs] who waits at the end of each realm (run/lairs.js)
  */
 
 export {};

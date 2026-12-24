@@ -338,7 +338,10 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
       G.run.realm = realm;
       G.run.room = room - 1;
       G.run.open = 0;
-      if (o.theme) G.run.themes[realm] = [o.theme, o.theme];
+      if (o.theme) {
+        G.run.themes[realm] = [o.theme, o.theme];
+        G.run.lairs[realm] = o.boss;
+      }
       enterRoom({ type, reward, ...o });
       R.fade = R.fadeT = 0;
     },

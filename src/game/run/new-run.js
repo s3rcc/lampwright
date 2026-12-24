@@ -10,6 +10,7 @@ import { CARDS, RELICS } from '../meta.js';
 import { Player } from '../player.js';
 import { thanked } from '../quests.js';
 import { DIFF } from '../rules.js';
+import { chooseLairs } from './lairs.js';
 
 /**
  * a fresh hero with nothing but their own weapon and what the house has taught them
@@ -75,6 +76,7 @@ export function newRun(level) {
     }),
     first: s.relic && RELICS[s.relic]?.star,
   };
+  G.run.lairs = chooseLairs(G.run.themes, s);
   if (p.st.fullStart) p.lumen = p.maxLumen;
   return G.run;
 }

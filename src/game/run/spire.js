@@ -52,11 +52,11 @@ export const LENGTH = {
 export const openLength = (k) => k !== 'endless' || (G.save.rush?.clears?.full || 0) > 0;
 const HALLS = ['gallery', 'furnace', 'crown'];
 const act = (r) => (r.rush.n === 3 ? r.floor - 1 : Math.floor(((r.floor - 1) % 9) / 3));
-export const ALL = Object.values(BOSSES);
+export const ALL = Object.values(BOSSES).flat();
 const HEAT = rgb(0xff6a24);
 const seed = () => irand(1, 1e9);
 
-/** which boss waits on each floor. Never the same one twice until all nine have been met */
+/** which boss waits on each floor. Never the same one twice until everybody has been met */
 const deal = (r) => {
   if (r.order.length <= r.floor) {
     const l = shuffle(ALL.slice());

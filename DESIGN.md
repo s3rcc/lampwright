@@ -178,7 +178,7 @@ Nine **Duo** Kindlings need two stars. 79 in total, each in Common / Rare / Epic
 
 ## 7. Foes, ranks and afflictions
 
-33 ranked foes, 3 minibosses, 9 boss encounters (one per theme, three met per run).
+33 ranked foes, 3 minibosses, 18 boss encounters (two per theme, three met per run).
 
 | Rank | Share on Medium | Most per wave | Appears from | Glints |
 |---|---|---|---|---|
@@ -189,11 +189,11 @@ Nine **Duo** Kindlings need two stars. 79 in total, each in Common / Rare / Epic
 
 Shares are measured over 600 planned chambers (`tests/ranks.mjs`). They shift toward Dread and Crowned with depth and difficulty.
 
-**The Sunken Wood** — Husk, Sporecap, Wisp, Thornling, Bark Brute, Veil Moth, Mireling, Hazecap, Snuffer, Lullaby, Bramble Warden. *Miniboss:* Rootmother. **Bosses:** Vesper, Groth, Hesk (see 7a).
+**The Sunken Wood** — Husk, Sporecap, Wisp, Thornling, Bark Brute, Veil Moth, Mireling, Hazecap, Snuffer, Lullaby, Bramble Warden. *Miniboss:* Rootmother. **Bosses:** Vesper, Groth, Hesk, Ewald, Morchel, Harrow (see 7a).
 
-**The Brass Necropolis** — Sentinel, Bombard, Saw Hound, Bell Priest, Duelist, Cogwheel, Razorcog, Soot Priest, Scalder, Bell Warden, Red Executor. *Miniboss:* Bell Colossus. **Bosses:** Ossuar, Vharok, Cinder & Rime.
+**The Brass Necropolis** — Sentinel, Bombard, Saw Hound, Bell Priest, Duelist, Cogwheel, Razorcog, Soot Priest, Scalder, Bell Warden, Red Executor. *Miniboss:* Bell Colossus. **Bosses:** Ossuar, Vharok, Cinder & Rime, Halvard, Brannock, Quillon.
 
-**The Tidal Abyss** — Drowned Knight, Eelcaster, Jelly, Harpooner, Watcher, Reaver Crab, Inkling, Frostfin, Siren, Urchin, The Blind Watcher. *Miniboss:* The Maw. **Bosses:** Ormgrath, Ygrith, Orrhal.
+**The Tidal Abyss** — Drowned Knight, Eelcaster, Jelly, Harpooner, Watcher, Reaver Crab, Inkling, Frostfin, Siren, Urchin, The Blind Watcher. *Miniboss:* The Maw. **Bosses:** Ormgrath, Ygrith, Orrhal, Ysmere, Holm, Vael.
 
 **Anywhere** — Gilt Magpie, a thief that flees with coins. In about 9% of combat chambers.
 
@@ -218,7 +218,7 @@ Rules: one sight affliction at a time, then 4 s of immunity to it. A cleared cha
 
 ## 7a. Bosses
 
-The theme of a floor's second half decides who waits in chamber 8. A floor never repeats the hall it used last run.
+The theme of a floor's second half decides who waits in chamber 8. A floor never repeats the hall it used last run. Every hall has two bosses: one you have not met comes first, then they take turns. No chance is involved (`src/game/run/lairs.js`), and in co-op the host's choice counts.
 
 | Hall | Boss | Shape | Idea of the fight | Entrance |
 |---|---|---|---|---|
@@ -231,6 +231,20 @@ The theme of a floor's second half decides who waits in chamber 8. A floor never
 | Coral Court | **Ormgrath**, the Coil Beneath the Court | sea serpent, 26-joint body | breaches out of the sea, coils around you; the whole body can be hit | lights circle under the floor |
 | Wreck of the Mercy | **Ygrith**, Who Took the Mercy | kraken wearing the ship she sank | eight arms over every rail; hit the arms on deck | the ship's bell, arms, then her |
 | Crystal Trench | **Orrhal**, the Tide King | drowned king, the Sun behind his ribs | the finale: beams, tides, an eclipse with one safe light | darkness, then a sunrise in a rib cage |
+
+The second boss of every hall:
+
+| Hall | Boss | Shape | Idea of the fight | Entrance |
+|---|---|---|---|---|
+| Drowned Chapel | **Ewald**, Who Keeps the Time | choirmaster with a tall mitre and two batons like blades | rhythm: every stroke is beaten twice, and later the water repeats it | an empty hall, and somebody counting it in |
+| Mushroom Hollow | **Morchel**, the Sexton | burying beetle with gravestones on its back | keep moving: it digs after you and buries whatever stands still | the floor is dug from below |
+| Briar Garden | **Harrow**, the King They Never Lit | wicker giant, a cage for a chest | slow and enormous; dry until half life, then on fire | a pyre nobody lit, until he turns his head |
+| Tomb Row | **Halvard**, the Name Left Out | knight with a greatsword and a gravestone for a shield | a fair duel with held-back blows | he kneels at the one stone without a name |
+| The Foundry | **Brannock**, the Last Shift | stoker built into a boiler, one arm a press | every move heats him; run him hot and he has to stop and cool | the whistle, the pressure, the furnace door |
+| Great Archive | **Quillon**, the Overdue | bird-masked scribe under an open book | he writes on the floor first; the blow comes when the sentence ends | loose pages, then the hand that held them |
+| Coral Court | **Ysmere**, the Last Dancer | masked dancer with a rapier and a fan | quick steps in threes; every hit she lands gives her life back | she finishes the figure she was dancing |
+| Wreck of the Mercy | **Captain Holm**, Master of the Mercy | drowned captain with his ship's anchor | the anchor's reach, its chain, and broadsides across the deck | a lantern comes along the sea floor and over the rail |
+| Crystal Trench | **Vael**, the Star That Fell Wrong | long-armed star, bones and broken light | gravity: wells that pull you in, a fall of stars, dusk | one light too many in the sky |
 
 Rules:
 - 6 to 10 attacks each, stronger versions and new attacks after a phase change. Every attack is drawn on the floor before it lands.
@@ -305,12 +319,12 @@ Drawn by hand in `src/world/isle.js`, one walkable island in eight named places.
 - **The board's map** marks who wants you, and a press on a place takes you there.
 
 ## 8b. The Ninefold Spire (boss rush)
-Black iron, old bone and fire from below. Every floor is a boss, and the order is random: none returns until all nine have been met.
+Black iron, old bone and fire from below. Every floor is a boss, and the order is random: none returns until all eighteen have been met.
 
 | Climb | Floors | Opens |
 |---|---|---|
 | Three Floors | 3 | at once |
-| All Nine | 9 | at once |
+| All Nine | 9 of the 18 | at once |
 | No Roof | endless | after clearing All Nine |
 
 - The **gatehall** gives three gifts before floor 1. Between floors there is a **landing** (the Loft, the Broken Stair or the Eye, each on several levels): take one gift of three, drink at the well, and sometimes meet someone.
@@ -594,9 +608,9 @@ recordings of real instruments; every effect is made from recordings of real thi
 | Under the Drowned Trees | Sunken Wood | harp, bass recorder; the fight is a fiddle jig at a gallop, guitars and double kick |
 | Names in the Slag | Brass Necropolis | bass clarinet, thumb piano, zither; the fight is a thrash beat at twice the speed, low brass, choir and anvils |
 | What the Water Kept | Tidal Abyss | bass flute, wine glasses, harp; the fight is ten strokes to the bar (3+3+2+2), low guitars, horn and choir |
-| The Hill Stands Up | Hesk, Vesper, Groth | 7/8 at 170, guitars, horns, frame drums |
-| Furnace Hymn | Ossuar, Vharok, Cinder and Rime | 152, double kick, trombones, anvils, then the pipe organ |
-| The Drowned Court | Ormgrath, Ygrith, Orrhal | a waltz at 192 over a six-beat gallop, then the brass and choir |
+| The Hill Stands Up | every boss of the Sunken Wood | 7/8 at 170, guitars, horns, frame drums |
+| Furnace Hymn | every boss of the Brass Necropolis | 152, double kick, trombones, anvils, then the pipe organ |
+| The Drowned Court | every boss of the Tidal Abyss | a waltz at 192 over a six-beat gallop, then the brass and choir |
 | Lamps Along the Road | victory | the Lamphouse players, then everyone |
 | One Wick Short | defeat | cello, once |
 

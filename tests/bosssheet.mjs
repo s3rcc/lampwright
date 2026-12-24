@@ -1,7 +1,7 @@
 // One picture per boss: a row for each attack, six moments of it, taken just after something struck.
-// TH=chapel,tombs [ONLY=toll,rose] [PH=2] [BIG=1] node tests/cdp.mjs tests/bosssheet.mjs --size 1280x720
+// TH=chapel,ewald (a hall, or the name of its second boss) [ONLY=toll,rose] [PH=2] [BIG=1] node tests/cdp.mjs tests/bosssheet.mjs --size 1280x720
 import { writeFileSync } from 'node:fs';
-import { BOSS_ROOMS } from './bossrooms.mjs';
+import { enterBoss } from './bossrooms.mjs';
 
 export default async (p) => {
   await p.eval(`
@@ -19,7 +19,7 @@ export default async (p) => {
       const only = ${JSON.stringify(process.env.ONLY?.split(',') || null)};
       const N = ${process.env.BIG ? 3 : 6}, W = 2040 / N, H = Math.round((W * 9) / 16);
       g.seed(3);
-      g.room(${BOSS_ROOMS[th]}, 8, 'boss', undefined, { theme: '${th}' });
+      ${enterBoss(th)}
       for (let i = 0; i < 1200 && (!G.bosses || G.cine); i++) g.sim(1 / 60);
       const pl = G.player;
       pl.god = true;
