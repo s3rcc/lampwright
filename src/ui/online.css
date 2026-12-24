@@ -517,7 +517,7 @@
   transform-origin: 0 0;
 }
 #ui .tag2.loud b::after,
-#ui .mate.loud span::after {
+#ui .mate.loud .nm::after {
   content: '';
   display: inline-block;
   width: 8px;
@@ -590,9 +590,14 @@
     0 1px 3px #000,
     0 0 6px #000;
 }
+.shallow .chat:not(.typing) .log {
+  max-height: 40px;
+}
 .chat .log p {
   overflow-wrap: anywhere;
-  transition: opacity 0.6s;
+  transition:
+    opacity 0.6s,
+    display 0.6s allow-discrete;
 }
 .chat .log b {
   color: #9fd8ff;
@@ -603,8 +608,18 @@
 .chat .log .sys {
   color: var(--dim);
 }
-.chat .log .old {
+/* a quiet chat hides by itself: old lines go, with the last one the head too, and Write and Voice stay */
+.chat:not(.typing) .log .old {
   opacity: 0;
+  display: none;
+}
+.chat:not(.typing):not(:has(.log p:not(.old))) .pn-h {
+  display: none;
+}
+/* hung from the top: the buttons come first, or they would jump as lines come and go */
+.dock .chat .pn-b {
+  display: flex;
+  flex-direction: column-reverse;
 }
 .chat.typing .log {
   overflow: auto;
@@ -612,9 +627,6 @@
   background: rgb(11 6 20 / 0.72);
   padding: 8px;
   pointer-events: auto;
-}
-.chat.typing .log .old {
-  opacity: 1;
 }
 .chat form {
   display: none;
@@ -641,6 +653,7 @@
   border: 1px solid rgb(201 145 63 / 0.6);
   padding: 7px 10px;
   min-height: 32px;
+  white-space: nowrap;
 }
 .chat .tools button[aria-pressed='true'] {
   background: #2f6a2a;
@@ -648,14 +661,29 @@
 .touch .chat .tools :is(kbd, .tip) {
   display: none;
 }
+/* the whole box belongs to the chat, also between the buttons: no stick is born there (touch.js) */
+.touch .pn.chat {
+  pointer-events: auto;
+}
+.touch .chat .pn-h {
+  display: none;
+}
+.touch .chat .tools {
+  padding: 0 0 3px;
+}
 .touch .chat .tools button {
-  min-height: 44px;
+  flex: 1;
+  min-height: 40px;
+  text-align: center;
 }
 .touch .chat:not(.typing) .log {
   max-height: 40px;
 }
-.touch .pn.chat:not(.folded) {
-  width: 220px;
+.touch .pn.chat {
+  width: 158px;
+}
+.touch .pn.chat.typing {
+  width: 230px;
 }
 .menu #net .ready,
 .menu #net .plea,

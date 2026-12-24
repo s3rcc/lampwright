@@ -21,6 +21,13 @@ export const set = (k, v, f) => {
   }
 };
 
+/** the same for one of many alike, such as the card of a friend: what it shows is remembered in the object itself */
+export const change = (o, k, v, f) => {
+  if (o[k] === v) return;
+  o[k] = v;
+  f(v);
+};
+
 /** a small jump, so that a changed number is noticed */
 export function pop(e) {
   e.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], {

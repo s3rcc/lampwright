@@ -114,6 +114,7 @@ export function damageEnemy(e, base, src, o = {}) {
 
   Object.assign(e, out.set);
   e.hp -= out.life;
+  if (d > 0) e.mine = true;
   if (G.runStats) G.runStats.dmg += Math.max(0, d + Math.min(0, e.hp));
   if (e.id === 'dummy') track('straw', { v: Math.round(d) });
   e.lastHit = G.time;
@@ -159,6 +160,8 @@ export function killEnemy(e, src, ang = 0) {
     G.save.kills++;
     if (G.runStats) G.runStats.kills++;
     for (const h of G.player.onKill) h(e, src);
+  } else if (e.mine && G.run) {
+    G.run.assists = (G.run.assists || 0) + 1; // a friend struck last
   }
   emit('foeKilled', e, src, ang);
   showDeath(e);

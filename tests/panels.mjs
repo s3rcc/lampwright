@@ -42,7 +42,7 @@ export default async (p) => {
     Object.defineProperty(link, 'on', { get: () => true, configurable: true });
     const P = G.player;
     [['a', 'Marigold the Late', 0xffc65a, 1.5, 1.5, 80], ['b', 'Oswin', 0x7ad0ff, -30, 4, 30], ['c', 'Thistle', 0x9be36a, -14, -14, 0]].forEach(([id, name, c, x, z, hp]) =>
-      net.friends.set(id, { id, name, peer: {}, asp: { c }, hp, maxHp: 100, dead: !hp, seen: true, place: 0, x: P.x + x, z: P.z + z, vy: 0 }));
+      net.friends.set(id, { id, name, peer: {}, asp: { c }, hp, maxHp: 100, dead: !hp, seen: true, place: G.mode === 'run' ? 1 : 0, hid: 'tove', kills: 128, downs: 12, assists: 104, dealt: 128400, streak: 27, ails: 7, raised: 0.4, x: P.x + x, z: P.z + z, vy: 0 }));
     window.__n0 ??= (chat.add('Oswin', 'I found the lamp by the stairs'), chat.add('Thistle', 'wait for me'), 1);
     g.friendsTick = hud.tick; hud.tick();`;
   await run(friends);
@@ -58,6 +58,11 @@ export default async (p) => {
     g.R.render(1 / 60);`);
   await run(friends);
   await look('run-friends');
+  // on a phone only one list is open at a time: look at the cards too
+  await run(
+    `const h = document.querySelector('.pn.mates .pn-h'); if (h.getAttribute('aria-expanded') === 'false') h.click();`,
+  );
+  await look('run-party');
   // below, the list of errands opens for a moment when one of them moves, and is gone again by itself
   out.brief = await run(`
     const e = document.querySelector('.pn.track'), see = () => !e.hidden && !e.classList.contains('folded');

@@ -22,7 +22,8 @@ export const TOUCH = {
         </div>
       `,
     );
-    page.root.append(T);
+    // under the interface: a button of the chat or the head of a list comes before the stick
+    page.root.insertBefore(T, $('#hud'));
     H.tb = {};
     for (const b of T.querySelectorAll('[data-t]')) H.tb[b.dataset.t] = b;
     addEventListener(

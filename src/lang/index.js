@@ -48,6 +48,10 @@ export function tr(key, v) {
 /** a number the way readers of this language write it */
 export const num = (v) => v.toLocaleString(lang === 'en' ? 'en-GB' : lang);
 
+const small = new Intl.NumberFormat(lang === 'en' ? 'en-GB' : lang, { notation: 'compact', maximumFractionDigits: 1 });
+/** the same where there is no room: 12.3k */
+export const compact = (v) => small.format(v);
+
 // Names such as 'The Smithy' change inside an English sentence. Other languages give names as they are.
 const EN = lang === 'en';
 /** a label: 'Smithy' */

@@ -262,6 +262,11 @@ try {
       await wait(600);
       check('a guest hurts foes', await host.eval('return window.__was.some(([e,h])=>e.dead||e.hp<=h-10)'));
       await Promise.all(P.map((p) => p.eval('clearInterval(window.__f)')));
+      // the host wounds them all, a guest fells them: that is an assist
+      await host.eval(
+        "g.later(0, () => { for (const e of G.enemies.filter((e) => !e.dead && !e.ghost)) g.hit(e, 1, 'attack'); })",
+      );
+      await wait(200);
       for (let i = 0; i < 60; i++) {
         await guests[0].eval(blow(60));
         await wait(250);
@@ -275,6 +280,35 @@ try {
           await Promise.all(P.map((p) => p.eval('return [G.runStats.kills, G.gold, G.interactables.map(i=>i.label)]'))),
         ),
       );
+      await wait(300);
+      const KEYS = "['dealt','kills','downs','assists']";
+      const own = await Promise.all(
+        P.map((p) =>
+          p.eval(
+            `const { TALLY } = await import('/src/game/tally.js'); return [${KEYS}.map((k) => TALLY[k]()), document.querySelectorAll('.mate').length]`,
+          ),
+        ),
+      );
+      const told = await Promise.all(
+        P.map((p) => p.eval(`return [...net.friends.values()].map((f) => ${KEYS}.map((k) => f[k]).join()).sort()`)),
+      );
+      check(
+        'a card for everybody, this player too',
+        own.every((q) => q[1] === P.length),
+      );
+      check(
+        'everybody is told the numbers of the others',
+        told.every(
+          (l, i) =>
+            l.join('|') ===
+            own
+              .flatMap((q, k) => (k === i ? [] : [q[0].join()]))
+              .sort()
+              .join('|'),
+        ),
+        [own, told],
+      );
+      check('a guest has kills, and whoever wounded them assists', own[1][0][1] > 0 && own[0][0][3] > 0, own);
       // everybody takes the gift and picks a door
       await wait(2500);
       await Promise.all(P.map((p) => p.shot('t-clear' + p.n)));
@@ -453,7 +487,9 @@ try {
       );
       await wait(1800);
       await alive.shot('t-down');
-      check('the others see it', await host.until('[...net.friends.values()].some(f=>f.dead)', 3000));
+      check('the others see it', await host.until('[...net.friends.values()].some(f=>f.dead && f.downs===1)', 3000));
+      check('also on their card', await host.until("document.querySelector('.mate.down canvas:not([hidden])')", 2000));
+      await host.shot('t-down-host');
       const [x, z] = await alive.eval('return [G.player.x,G.player.z]');
       await host.eval(`window.__s=setInterval(()=>{G.player.x=${x}+1;G.player.z=${z};G.player.hp=G.player.maxHp},30)`);
       check('a friend raises them', await alive.until('!G.player.dead && G.player.hp>0', 7000));

@@ -374,6 +374,9 @@ Bosses gain more than others because four heroes can all strike one body, and th
 | The host leaves the room | This is said out loud, so nobody waits: the run ends for everybody; what was earned is kept. After the last boss has fallen it still counts as won. |
 | The host opens another tab | A clock in the background keeps the run going. |
 | Playing without talking | G points at the ground or at a foe. |
+| How everybody is doing | A card for each player, your own first: face, life, damage dealt, kills / deaths / assists in this run. |
+| Who gets a kill, who an assist | The last blow is the kill. Everybody else who wounded that foe gets an assist. Every fall counts as a death, also if a friend raises you. |
+| Something happens to somebody | Their card shows it: fire, frost or blood over the picture, motes for the other afflictions, a fire along the edge that grows with their Blaze, ash when they are down, and gold rising while they are raised. |
 | A friend leads the dead | Everybody works out their own thralls. Friends see them walk and strike; what they do to a foe travels like any blow of their hero. A version of the game that does not know them just does not show them. |
 
 What was taken from where: striking a fallen friend to raise them, and each fall costing more until a rest, from Nightreign; standing beside them, and safety after getting up, from Soul Knight.
@@ -411,7 +414,7 @@ What was taken from where: striking a fallen friend to raise them, and each fall
 
 1. The game only asks `G.net`. A new question gets its solo answer in `SOLO` (`src/game/party.js`) first; `coop/index.js` refuses to start if it does not answer it too. The game never asks "is this co-op?" to change a number: numbers go in `PARTY`.
 2. A new message is declared once with `hear(kind, { from, when }, fn)` beside the code it belongs to, and sent with `tellAll`, `tell` or `tellHost`. Read numbers with `num` and lists with `list`: the other side may send anything.
-3. A new number about a hero is one row in `NUMBERS` or `FLAGS` in `friend.js`.
+3. A new number about a hero is one row in `NUMBERS` or `FLAGS` in `friend.js`. One about how they are doing in the run is an entry in `TALLY` (`src/game/tally.js`), which also feeds this player's own card.
 4. A module keeps its own state and clears it with `on('run')` or `on('place')`.
 5. A new rule is a new file beside `ping.js`, not a longer one.
 6. Every new case gets a line in the table above and a check in `tests/together.mjs`.
@@ -520,18 +523,20 @@ Nine characters stand in the world (`src/models/folk.js` and `folk2.js` for the 
 
 ### Panels over the game
 Everything that is a list over the game (friends, errands, chat, the keys) is one piece: `panel()` in `src/ui/panel.js`, dressed by `src/ui/panel.css`. Do not style a new list by hand.
-- A panel has a head (picture, name, count) and rows. Pressing the head folds it to the picture and the count; what is folded is kept in the settings. Unread chat lines are counted while it is folded.
+- A panel has a head (picture, name, count) and rows. Pressing the head folds it to the picture and the count; what is folded is kept in the settings. The chat is `fixed`: it never folds, so that Write and Voice are always one press away. Its lines hide by themselves after eight seconds, and come back while somebody writes.
 - Panels in one corner stand in a `.dock`, one under the other, so they cannot cover each other however long they get.
+- The cards of a shared run (`src/ui/online/cards.js`) stand in such a panel, each see-through and without a frame, so the fight stays in view, with a small picture of the hero. A phone has no room for the picture: there the coloured name says who it is. What burns or freezes on them is painted by `card-fx.js`, pixel by pixel in the steps of PixelFX: tall over the face, low where words stand. An affliction gets a picture of its own through `OWN` there; without one it is a haze in its colour. With reduced motion the picture stands still.
+- In a low window (`.shallow`) the cards stand closer and the chat keeps to two lines.
 - What moves goes round what stands still: arrows at the edge and friends' names ask `free()` in `src/ui/room.js` for the nearest free place. A new fixed block only has to be added to the list there.
 - In a run the errands open for a moment when one of them moves, and show only that one.
-- On a phone errands and chat begin folded, and opening one folds the others.
-- `tests/panels.mjs` measures every block on the screen and fails when two of them touch.
+- On a phone the errands begin folded, and opening one list folds the others. The chat has no head there: its two buttons stand beside the open list with the last two lines under them.
+- `tests/panels.mjs` measures every block on the screen and fails when two of them touch. `tests/thumb.mjs` presses the chat and the heads with a finger on a phone, and looks that the stick stays out of it.
 
 ### On a phone
 The game owns the screen (`src/ui/touch.css`, all of it under `.touch`; the logic is `touch()` and `thumbs()` in `src/ui/touch.js`).
 
 - Nothing sits in the middle and nothing has a frame. Life, Lumen and level are three thin lines in the top corner.
-- The stick appears under the thumb, anywhere on the lower left, and follows it. At rest it is not drawn (a faint one shows during the first two descents).
+- The stick appears under the thumb, anywhere on the lower left, and follows it. It lies under the interface: the chat and the heads of the lists take their own presses, and no stick is born on them. At rest it is not drawn (a faint one shows during the first two descents).
 - Buttons are flat and see-through. Settings has a slider for how strongly they show.
 - Only what can be used is drawn: special and lantern leave between fights, the Nova button exists only when the ring is full.
 - Beside a person, a ware, a gift or a door, the attack button turns into that thing. It waits for half a second without an attack, so a hammering thumb never picks a door by accident.

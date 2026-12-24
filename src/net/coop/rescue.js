@@ -35,6 +35,7 @@ on('run', rested);
 export function down() {
   if (!session.live) return false;
   falls++;
+  G.run.downs = (G.run.downs || 0) + 1;
   G.player.raised = 0;
   R.satT = 0.35;
   return true;

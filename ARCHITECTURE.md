@@ -141,6 +141,8 @@ The rules open a window through `G.ui` and hand over what happens next as a func
 
 **…a way to play.** A name in `src/constants/modes.js`, a file beside `run/spire.js` that calls `registerMode()`, and a line in `src/game/content.js`. The comment in `modes.js` lists what a mode must answer, and it refuses to start with one missing. Set `run.mode` in `setUp()`.
 
+**…an effect on a player's card.** A function in `PAINT` in `src/ui/online/card-fx.js` that gives the light of one pixel, and when it shows in `layersOf()`. `tests/cards.mjs` takes a picture of every state.
+
 **…something for co-op.** See "Rules for adding to it" in section 8d of [DESIGN.md](DESIGN.md).
 
 Anything in a new file that signs itself up needs its line in `src/game/content.js`.

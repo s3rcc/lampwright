@@ -125,6 +125,7 @@
  * @property {string|null} pn its pose; set by go()
  * @property {boolean} tok holds one of the few permits to attack, so that not all strike at once; see token()
  * @property {object} rig the model
+ * @property {boolean} [mine] the hero of this screen has wounded it
  * @property {boolean} [net] lives in a friend's game: show it, decide nothing about it
  */
 
@@ -205,6 +206,8 @@
  * @property {object|null} taking the gift being chosen from right now
  * @property {object[]} carry gifts left behind when the others went on
  * @property {number} streak foes felled in a row
+ * @property {number} downs how often the hero fell and could still be raised by a friend
+ * @property {number} assists foes the hero wounded and a friend felled
  * @property {number} hpScale
  * @property {number} foeDmg
  * @property {number} haste

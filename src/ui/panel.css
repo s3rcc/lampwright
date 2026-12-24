@@ -53,7 +53,7 @@
   transform: rotate(45deg);
   transition: transform 0.18s;
 }
-.pn-h:hover {
+.pn-h:is(button):hover {
   background: #3a1d17;
 }
 .pn-h:hover i {
@@ -122,38 +122,133 @@
   }
 }
 
-/* friends: their colour, their name, what they are doing, their life */
+/* players: a see-through card without a frame for each, with a small picture, name, what they are doing, what they
+   have done, their life. In it a canvas for what burns or freezes (online/card-fx.js), under the words */
 .pn-r.mate {
-  grid-template-columns: minmax(0, 1fr) auto;
-  border-color: var(--c);
+  position: relative;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 1px 7px;
+  margin-top: 4px;
+  padding: 5px 9px 6px 7px;
+  background: rgb(11 6 20 / 0.32);
+  border: 0;
+  line-height: 1.05;
 }
-.mate span {
+.mate > * {
+  position: relative;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 4px #000;
+}
+.mate canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.mate .bust {
+  grid-row: 1 / 3;
+  width: 28px;
+  height: 30px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c) 30%, transparent);
+}
+.mate .bust .pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.mate .nm {
   color: var(--c);
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.mate > b {
+.mate .now {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 16px;
   font-size: 13px;
-  font-weight: 500;
+  line-height: 1;
   color: #cbbcae;
 }
-.mate.down > b {
-  color: #ff7a6a;
+.mate .now > :empty {
+  display: none;
 }
-.mate i {
-  grid-column: 1 / -1;
+.mate .combo {
+  font:
+    700 20px/16px 'Grenze Gotisch',
+    serif;
+  color: var(--k, #ffd9a0);
+}
+.mate .ails {
+  display: flex;
+  gap: 2px;
+}
+.mate .score {
+  grid-column: 2 / 4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.mate .score b {
+  color: #ffd98a;
+}
+.mate .score em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 12px;
+  color: #cbbcae;
+}
+.pn-r.mate :is(.ails, .score) .ic {
+  width: 14px;
+  height: 14px;
+}
+.mate .hp {
+  grid-column: 1 / 4;
   height: 5px;
-  margin-top: 3px;
+  margin-top: 2px;
   background: rgb(11 6 20 / 0.75);
   overflow: hidden;
 }
-.mate u {
+.mate .hp u {
   display: block;
   height: 100%;
   background: var(--ally);
   transform-origin: 0 0;
+}
+.mate.low .hp u {
+  background: var(--blood);
+  animation: low 0.7s infinite alternate;
+}
+.mate.down .bust .pic {
+  filter: grayscale(1) brightness(0.6);
+}
+.mate.down .st {
+  color: #ff7a6a;
+}
+
+/* a low window: four cards, an errand and the chat share one side of it */
+.shallow .pn-r.mate {
+  row-gap: 0;
+  margin-top: 2px;
+  padding-block: 4px;
+  line-height: 0.95;
+}
+.shallow .mate .bust {
+  height: 28px;
+}
+.shallow .mate .hp {
+  height: 4px;
+  margin-top: 1px;
 }
 
 /* the keys, for a moment, in the corner of the hand that needs them */
@@ -182,9 +277,36 @@
 }
 
 /* phones: less of everything, a finger's width to touch */
+/* two columns: the open list on the left, and beside it, clear of the thumb, what is folded and the chat.
+   With nothing open the folded ones share a line and the chat stands under them */
 .touch .dock {
-  gap: 6px;
+  grid-template: auto 1fr / auto auto 1fr; /* the last one takes the width of the chat, so that it moves no list */
+  justify-content: start;
+  align-items: start;
+  gap: 0 6px;
   margin-top: 8px;
+}
+@media (max-height: 380px) {
+  .touch .dock {
+    margin-top: 2px;
+  }
+}
+.touch .pn.folded {
+  margin-bottom: 6px;
+}
+.touch .pn.chat {
+  grid-area: 2 / 1 / 3 / 4;
+}
+.touch .dock > .pn:not(.folded, .chat) {
+  grid-area: 1 / 1 / 3 / 2;
+}
+.touch .dock:has(> .pn:not(.folded, .chat, [hidden])) {
+  & > .folded {
+    grid-area: 1 / 2;
+  }
+  & > .chat {
+    grid-area: 2 / 2 / 3 / 4;
+  }
 }
 .touch .pn {
   width: 168px;
@@ -204,6 +326,44 @@
 .touch .pn-r {
   font-size: 14px;
   padding: 2px 6px;
+}
+/* no room for a picture there: the name in its colour says who it is */
+.touch .mate .bust {
+  display: none;
+}
+.touch .pn-r.mate {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 5px;
+  margin-top: 1px;
+  padding: 2px 7px 4px;
+  line-height: 12px;
+}
+.touch .mate .score {
+  grid-column: 1 / 3;
+  font-size: 12px;
+}
+.touch .mate .hp {
+  grid-column: 1 / 3;
+  height: 3px;
+  margin-top: 0;
+}
+.touch .mate .score em {
+  display: none;
+}
+.touch .mate .kda {
+  margin-left: auto;
+}
+.touch .mate :is(.ails, .score) .ic {
+  width: 12px;
+  height: 12px;
+}
+.touch .mate .now {
+  height: 12px;
+  font-size: 11px;
+}
+.touch .mate .combo {
+  font-size: 16px;
+  line-height: 12px;
 }
 .touch .pn-h b {
   font-size: 15px;
