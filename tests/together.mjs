@@ -127,8 +127,7 @@ async function tab(n) {
 
 // a blow has to land while the game is being worked out, as real ones do
 const blow = (n) =>
-  `const { later } = await import('/src/core/state.js');
-  later(0, () => { for (const e of G.enemies.filter((e) => !e.dead && !e.ghost && e.net)) g.hit(e, ${n}, { src: 'attack' }); });`;
+  `g.later(0, () => { for (const e of G.enemies.filter((e) => !e.dead && !e.ghost && e.net)) g.hit(e, ${n}, { src: 'attack' }); });`;
 const HEROES = ['maren', 'tove', 'ilse', 'bram'];
 const state = `({ mode: G.mode, s: net.serial, here: net.here, live: net.live, st: G.run?.state, type: G.run?.type,
   foes: G.enemies.filter(e=>!e.dead).map(e=>e.uid+e.id).sort(), hp: G.enemies.filter(e=>!e.dead).reduce((a,e)=>a+e.hp,0),

@@ -163,6 +163,8 @@ It is always *foe*, never *enemy*. `G`, `fx` and `tr` stay as short as they are;
 
 `test:golden` tells you whether a clean-up changed the game. If you *meant* to change it, record again with `RECORD=1`, and say so in the commit.
 
+Restart the dev server before the browser tests if you have edited while it ran. Vite then serves an edited file under a second address, and a test that imports the file itself gets a copy the game does not use. Tests should reach the game through `__THREE_GAME_TEST_HOOKS__`.
+
 Every push to `main` is published, so work on a branch.
 
 ## Known limits

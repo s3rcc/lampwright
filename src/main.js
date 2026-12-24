@@ -15,7 +15,7 @@ import './ui/online.css';
 import './ui/panel.css';
 import './ui/slots.css';
 import './ui/print.css';
-import { G, tickLater } from './core/state.js';
+import { G, later, tickLater } from './core/state.js';
 import { emit } from './core/events.js';
 import { loadSave, store, saving, pack, unpack } from './core/save.js';
 import { input, initInput } from './core/input.js';
@@ -322,6 +322,7 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
     climbTo: jumpTo,
     emit,
     hit: damageEnemy,
+    later,
     goTo,
     rebloom,
     quests: { QUESTS, accept, handIn, track, stateOf },
