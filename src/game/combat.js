@@ -1,42 +1,32 @@
-import { G, later, hitstop } from '../core/state.js';
+import { G, later } from '../core/state.js';
 import { track } from './quests.js';
 import { emit } from '../core/events.js';
-import { input } from '../core/input.js';
 import { fx } from '../render/fx.js';
-import { R } from '../render/renderer.js';
 import { audio } from '../core/audio.js';
-import { rgb, rand, angDiff, angOf, angTo, hypot, TAU, clamp, chance } from '../core/utils.js';
-import { tr } from '../lang/index.js';
-
-export const C = {
-  white: rgb(0xfff2dc),
-  crit: rgb(0xffc23a),
-  enemy: rgb(0xff2c4c),
-  enemy2: rgb(0xff6a8a),
-  ember: rgb(0xff6a20),
-  tide: rgb(0x2f9bff),
-  storm: rgb(0xffe14a),
-  frost: rgb(0x7fe8ff),
-  moth: rgb(0xb060ff),
-  thorn: rgb(0x7ce04a),
-  dawn: rgb(0xffa6c8),
-  gold: rgb(0xffc65a),
-  heal: rgb(0x6affa0),
-  dark: rgb(0x1a1020),
-  grey: rgb(0x9aa0b0),
-  armor: rgb(0xffd060),
-};
-
-for (const [k, v] of [
-  ['frost', 'snow'],
-  ['moth', 'dark'],
-  ['tide', 'splash'],
-  ['storm', 'plasma'],
-  ['dawn', 'plasma'],
-  ['gold', 'smite'],
-]) {
-  fx.booms.set(C[k], v);
-}
+import { rand, angDiff, angOf, angTo, hypot, TAU, clamp, chance } from '../core/utils.js';
+import { C } from './colors.js';
+import {
+  PROC,
+  critChance,
+  critFactor,
+  fromBehind,
+  heroGuards,
+  strengthOf,
+  weakened,
+  withstand,
+  woundOf,
+} from './damage.js';
+import {
+  showBarrier,
+  showDeath,
+  showDodge,
+  showGuarded,
+  showHeal,
+  showHit,
+  showUntouched,
+  showWound,
+} from './feedback.js';
+export { C };
 
 let uid = 1;
 export const nextId = () => uid++;
@@ -163,206 +153,40 @@ export function hitLine(x, z, ang, len, w, dmg, src, o) {
 }
 
 // ------------------------------------------------------------ damage to enemies
-const PROC = new Set(['dot', 'arc', 'surge', 'hex', 'zone', 'thorns', 'burst']);
-
 export function damageEnemy(e, base, src, o = {}) {
+  const proc = PROC.has(src);
   if (e.dead || e.inv > 0) {
-    if (e.inv > 0 && !PROC.has(src)) {
-      fx.burst({ n: 3, x: e.x, z: e.z, y: 1.2, c: C.grey, sp: 4 });
-      audio.play('block', { v: 0.3 });
-    }
+    if (e.inv > 0 && !proc) showUntouched(e);
     return 0;
   }
   const p = G.player;
   const S = p.st;
-  const proc = PROC.has(src);
-  const q = o.pt || e;
-  const ex = q.x;
-  const ez = q.z;
-  const dx = ex - (o.ox ?? p.x);
-  const dz = ez - (o.oz ?? p.z);
-  const ang = angOf(dx, dz);
-  let add = S.all + (S[src] || 0) + (o.om ? S.omega : 0);
-  if (!proc) {
-    if (e.burn > 0) add += S.vsBurn;
-    if (e.chill > 0) add += S.vsChill;
-    if (e.hexT > 0) add += S.vsHex;
-    if (e.dazzle > 0) add += S.vsDazzle;
-    if (e.hp >= e.maxHp) add += S.vsFull;
-    if (e.armor > 0) add += S.vsArmor;
-    if (p.dashHot > 0) add += S.afterDash;
-    if (p.hp > p.maxHp * 0.8) add += S.highHp;
-    if (p.rage > 0) add += p.rageV || 0;
-    if (S.vsLow && e.hp < e.maxHp * 0.35) add += S.vsLow;
-    if (p.zenT > 0) add += 0.4;
-    add += p.trAdd + p.addB;
-    if (hypot(ex - p.x, ez - p.z) > 6.5) {
-      add += S.far;
-    } else if (hypot(ex - p.x, ez - p.z) < 3) {
-      add += S.near;
-    }
-  }
-  if (S.blazeDmg && G.run) add += Math.min(30, G.run.streak) * S.blazeDmg;
-  if (G.run?.omenD?.mine) add += G.run.omenD.mine;
-  let d = base * (1 + add) * rand(0.95, 1.05);
-  let crit = false;
-  let back = false;
-  if (!proc && !e.boss && (p.shroud > 0 || Math.abs(angDiff(e.yaw, ang)) < 1.0) && src !== 'nova') {
-    back = true;
-    d *= 1.2 + S.backstab;
-  }
-  if (!proc && (p.gy || 0) > (e.gy || 0) + 0.8) d *= 1.15;
-  if (e.mark > 0) d *= 1.2;
-  if (e.freeze > 0) d *= 1.2;
-  if (e.vuln > 0) d *= 1.3;
-  let cc = proc
-    ? src === 'hex'
-      ? S.hexCrit
-      : src === 'dot'
-        ? S.dotCrit
-        : src === 'arc'
-          ? S.arcCrit
-          : 0
-    : S.crit +
-      (S['crit_' + src] || 0) +
-      (o.crit || 0) +
-      (e.mark > 0 ? S.markCrit : 0) +
-      (e.chill > 0 ? S.chillCrit : 0) +
-      (e.freeze > 0 && S.freezeCrit ? 1 : 0) +
-      (p.sure > 0 ? 1 : 0);
-  if (chance(cc)) {
-    crit = true;
-    d *= 2.5 + S.critDmg + p.critB;
-  }
-  if (e.warded && !proc) d *= 0.75;
-  let blocked = false;
-  if (
-    e.guard &&
-    !proc &&
-    !o.unblock &&
-    e.stun <= 0 &&
-    e.freeze <= 0 &&
-    Math.abs(angDiff(e.yaw, ang + Math.PI)) < 1.05
-  ) {
-    e.gb = (e.gb || 0) + d;
-    d *= 0.15;
-    blocked = true;
-    if (e.gb > 170) {
-      e.gb = 0;
-      blocked = false;
-      e.stun = Math.max(e.stun, 1.5);
-      fx.wave(ex, ez, 2.4, C.armor, 0.3);
-      fx.burst({ n: 16, x: ex, z: ez, y: 1.2, c: C.armor, sp: 9, up: 5 });
-      audio.play('shatter', { x: ex, z: ez, v: 0.8, p: 0.7 });
-    }
-  }
-  if (e.dmgTaken) d *= e.dmgTaken;
-  const col = o.c || (proc ? C.white : p.slotCol[src] || p.col);
-  if (e.shield > 0) {
-    e.shield -= 1;
-    d *= 0.1;
-    blocked = true;
-    if (e.shield <= 0) {
-      fx.burst({ n: 14, x: ex, z: ez, y: 1.3, c: C.moth, sp: 7 });
-      audio.play('shatter', { x: ex, z: ez, v: 0.6 });
-    }
-  }
-  let hpD = d;
-  if (e.armor > 0) {
-    const a = Math.min(e.armor, d);
-    e.armor -= a;
-    hpD = d - a;
-    if (e.armor <= 0) {
-      e.armor = 0;
-      e.stun = Math.max(e.stun, e.boss ? 0 : 0.8);
-      fx.wave(ex, ez, 2.4, C.armor, 0.3);
-      fx.burst({ n: 16, x: ex, z: ez, y: 1.2, c: C.armor, sp: 8, up: 5 });
-      audio.play('shatter', { x: ex, z: ez, v: 0.7 });
-    }
-  }
-  e.hp -= hpD;
-  G.runStats && (G.runStats.dmg += Math.max(0, d + Math.min(0, e.hp)));
+  const at = o.pt || e; // the limb that was struck, or all of it
+  const ang = angOf(at.x - (o.ox ?? p.x), at.z - (o.oz ?? p.z));
+  const blow = { foe: e, hero: p, st: S, src, proc, o, run: G.run, ang, away: hypot(at.x - p.x, at.z - p.z) };
+  blow.backstab = fromBehind(blow);
+
+  let d = strengthOf(blow, base, rand(0.95, 1.05));
+  const crit = chance(critChance(blow));
+  if (crit) d *= critFactor(blow);
+  const out = withstand(blow, d);
+  d = out.damage;
+
+  Object.assign(e, out.set);
+  e.hp -= out.life;
+  if (G.runStats) G.runStats.dmg += Math.max(0, d + Math.min(0, e.hp));
   if (e.id === 'dummy') track('straw', { v: Math.round(d) });
-  e.flash = blocked ? 0.25 : e.boss || e.mini ? 0.2 : 0.8;
   e.lastHit = G.time;
   e.aggro = true;
-  const ny = q !== e ? 1.6 : (e.def?.h || 1.6) * (e.scale || 1);
-  fx.number(
-    ex,
-    ny + 0.3,
-    ez,
-    d,
-    crit ? C.crit : proc ? col : blocked ? C.grey : C.white,
-    crit ? 1.55 : proc ? 0.72 : clamp(0.8 + d / 160, 0.85, 1.35),
-    crit ? Math.round(d) + '!' : undefined,
-  );
+  const heavy = base > 45 || !!o.heavy;
   if (!proc) {
-    const heavy = base > 45 || o.heavy;
     p.gainNova(Math.min(d, 260) * 0.022 * (1 + S.novaGain));
     if (S.lumHit) p.lumen = Math.min(p.maxLumen, p.lumen + S.lumHit * (o.pc ?? 1));
-    fx.burst({
-      n: crit ? 14 : heavy ? 11 : 6,
-      x: ex - Math.sin(ang) * q.r * 0.6,
-      z: ez - Math.cos(ang) * q.r * 0.6,
-      y: ny * 0.55,
-      ang,
-      spread: 0.7,
-      sp: heavy ? 13 : 9,
-      up: 4,
-      c: crit ? C.crit : col,
-      life: 0.35,
-      size: heavy ? 0.1 : 0.075,
-    });
-    fx.glow(ex, ny * 0.55, ez, 1.3, col, 0.9, 9);
-    if (blocked || crit || !(e.pxT > G.time)) {
-      e.pxT = G.time + 0.07;
-      const hx = ex - Math.sin(ang) * q.r * 0.5;
-      const hz = ez - Math.cos(ang) * q.r * 0.5;
-      if (blocked) {
-        fx.px('block', hx, ny * 0.3, hz, C.armor, 0.03, ang);
-      } else if (crit) {
-        fx.px('crit', hx, ny * 0.15, hz, C.crit, 0.04, ang);
-      } else if (!o.soft || heavy) {
-        fx.px('hit', hx, ny * 0.25, hz, col, heavy ? 0.036 : 0.026, ang);
-      }
-    }
-    if (blocked) {
-      audio.play('block', { x: ex, z: ez, v: 0.5 });
-    } else {
-      audio.play(o.snd || (heavy ? 'hitH' : chance(0.5) ? 'hit1' : 'hit2'), {
-        x: ex,
-        z: ez,
-        v: heavy ? 0.85 : 0.6,
-      });
-    }
-    if (crit) {
-      audio.play('crit', { x: ex, z: ez, v: 0.5 });
-      fx.shake(0.15);
-      if (heavy) hitstop(0.05);
-    }
-    if (heavy && !e.sqL) {
-      e.rig?.squash(0.84);
-    } else if ((e.rig?.sqT ?? 0) >= 1) {
-      e.rig?.squash(0.93, 0.12);
-    }
-    if (!o.soft) {
-      fx.kick(ang, heavy ? 0.16 : 0.05);
-      if (heavy) {
-        hitstop(0.065);
-        fx.shake(0.3);
-      }
-      if (heavy && o.om) fx.climax(ex, ez, 0.5, ang);
-    }
-    if (!blocked && !e.boss && e.armor <= 0 && !e.def?.fixed) {
-      const k = ((o.kb ?? 5) * (1 + S.kb)) / (e.def?.mass || 1);
-      e.kx += Math.sin(ang) * k;
-      e.kz += Math.cos(ang) * k;
-      e.kbHit = k > 9 ? 0.3 : 0;
-      if ((e.def?.mass || 1) < 2.4 || heavy) {
-        e.stagger = Math.max(e.stagger, (o.stag ?? 0.2) / (e.def?.mass || 1));
-      }
-    }
-    if (!o.noProc) for (const h of p.onHit) h(e, d, src, o, back, crit);
+  }
+  showHit(blow, out, { at, crit, heavy });
+  if (!proc) {
+    if (!out.blocked) knockBack(e, ang, heavy, o);
+    if (!o.noProc) for (const h of p.onHit) h(e, d, src, o, blow.backstab, crit);
     if (crit) for (const h of p.onCrit) h(e, d, src, o);
   }
   if (e.hp <= 0) {
@@ -373,13 +197,23 @@ export function damageEnemy(e, base, src, o = {}) {
   return d;
 }
 
+/** armour and great size keep a foe where it is */
+function knockBack(e, ang, heavy, o) {
+  if (e.boss || e.armor > 0 || e.def?.fixed) return;
+  const mass = e.def?.mass || 1;
+  const k = ((o.kb ?? 5) * (1 + G.player.st.kb)) / mass;
+  e.kx += Math.sin(ang) * k;
+  e.kz += Math.cos(ang) * k;
+  e.kbHit = k > 9 ? 0.3 : 0;
+  if (mass < 2.4 || heavy) e.stagger = Math.max(e.stagger, (o.stag ?? 0.2) / mass);
+}
+
 export function killEnemy(e, src, ang = 0) {
   if (e.dead) return;
   if (e.onLethal && e.onLethal(e)) return;
   e.dead = true;
   e.deadT = 0;
   e.hp = 0;
-  const ny = (e.def?.h || 1.6) * (e.scale || 1);
   G.net.fell(e, src, ang);
   if (src !== 'net') {
     G.save.kills++;
@@ -387,39 +221,8 @@ export function killEnemy(e, src, ang = 0) {
     for (const h of G.player.onKill) h(e, src);
   }
   emit('foeKilled', e, src, ang);
-  const great = !e.boss && (e.elite || e.def?.mass > 2 || !G.enemies.some((q) => q !== e && !q.dead));
-  audio.play('die', { x: e.x, z: e.z, v: great ? 0.5 : 0.7, p: e.def?.mass > 2 ? 0.7 : 1.1 });
-  if (great) audio.play('kill', { x: e.x, z: e.z, v: 0.85 });
-  fx.burst({
-    n: 18,
-    x: e.x,
-    z: e.z,
-    y: ny * 0.5,
-    sp: 7,
-    up: 5,
-    c: rgb(e.def?.soul || 0xffa050),
-    life: 0.8,
-    rad: e.r,
-  });
-  fx.burst({
-    n: 5,
-    x: e.x,
-    z: e.z,
-    y: 0.6,
-    sp: 2,
-    up: 2,
-    c: C.dark,
-    kind: 2,
-    size: 0.7 * (e.scale || 1),
-    life: 0.9,
-    grav: -1,
-    a: 0.5,
-  });
-  fx.light(e.x, 1.2, e.z, rgb(e.def?.soul || 0xffa050), 5, 0.3, 2);
-  fx.px(e.boss ? 'smite' : 'poof', e.x, 0.05, e.z, rgb(e.def?.soul || 0xffa050), e.boss ? 0.08 : 0.034 + e.r * 0.022);
+  showDeath(e);
   if (!e.boss) {
-    hitstop(0.04);
-    fx.shake(0.22);
     e.kx += Math.sin(ang) * 5;
     e.kz += Math.cos(ang) * 5;
   }
@@ -946,47 +749,29 @@ export function hurtPlayer(dmg, from, o = {}) {
   if (p.remote) return G.net.hurt(p, dmg, from, o);
   if (p.dead || p.inv > 0 || G.mode !== 'run' || p.god) return false;
   const S = p.st;
-  if (from?.dazzle > 0) dmg *= 0.65;
-  if (from?.burn > 0) dmg *= 1 - S.burnWeak;
+  dmg = weakened(dmg, from, S);
   if (chance(S.dodge)) {
-    fx.number(p.x, 2.3, p.z, 0, C.frost, 0.9, tr('combat.hurtPlayer.dodge'));
+    showDodge(p);
     p.inv = 0.35;
     return false;
   }
-  if (p.guard && !o.dot && from && Math.abs(angDiff(p.yaw, angOf(from.x - p.x, from.z - p.z))) < 1.7) {
-    audio.play('block');
-    fx.wave(p.x, p.z, 2, C.gold, 0.25);
-    fx.shake(0.2);
+  if (heroGuards(p, from, o.dot)) {
+    showGuarded(p);
     p.inv = 0.2;
     p.guardHits = (p.guardHits || 0) + 1;
     if (S.f_riposte && !from.dead) {
-      const f = from;
       later(0.02, () => {
-        if (alive(f)) damageEnemy(f, S.f_riposte, 'thorns', { c: C.gold });
+        if (alive(from)) damageEnemy(from, S.f_riposte, 'thorns', { c: C.gold });
       });
     }
     return false;
   }
-  dmg = Math.max(
-    1,
-    Math.round(
-      dmg *
-        (1 + (G.run?.dmgScale || 0)) *
-        (1 - clamp(S.armor, 0, 0.6)) *
-        (p.aff?.marked ? 1.25 : 1) *
-        (p.ward > 0 ? 0.75 : 1) *
-        (S.lowGuard && p.hp < p.maxHp * 0.4 ? 1 - S.lowGuard : 1) *
-        (o.dot ? 0.6 : 1),
-    ),
-  );
+  dmg = woundOf(dmg, p, { run: G.run, dot: o.dot });
   if (p.barrier > 0) {
     p.barrier--;
     p.inv = 0.6;
-    audio.play('shatter');
-    fx.burst({ n: 20, x: p.x, z: p.z, c: C.frost, sp: 7 });
-    fx.wave(p.x, p.z, 2.4, C.frost, 0.3);
+    showBarrier(p, S.barrierBlast);
     if (S.barrierBlast) {
-      fx.boom(p.x, p.z, 4, C.gold, 0.8);
       for (const e of G.enemies) {
         if (!e.dead && !e.ghost && hypot(e.x - p.x, e.z - p.z) < 4.6 && !e.boss) {
           e.stun = Math.max(e.stun, 1.6);
@@ -1007,17 +792,7 @@ export function hurtPlayer(dmg, from, o = {}) {
     G.runStats.taken += dmg;
     if (from?.def?.name) G.runStats.by = from.def.name;
   }
-  R.hurt = 0.6;
-  R.chroma = 0.6;
-  fx.shake(o.dot ? 0.15 : 0.55);
-  if (!o.dot) {
-    hitstop(0.07);
-    p.rig.squash(0.85);
-    input.rumble(180, 0.7, 0.4);
-  }
-  audio.play('hurt', { v: 0.9 });
-  fx.burst({ n: 14, x: p.x, z: p.z, y: 1.2, c: C.enemy, sp: 8, up: 4 });
-  fx.number(p.x, 2.2, p.z, dmg, C.enemy, 1.1);
+  showWound(p, dmg, o.dot);
   emit('playerHurt', from);
   if (p.hp > 0) from?.crown?.onHitPlayer?.(from);
   if (from && !from.dead) {
@@ -1034,24 +809,7 @@ export function heal(v, quiet) {
   v *= G.run?.healScale ?? 1;
   const b = p.hp;
   p.hp = Math.min(p.maxHp, p.hp + v);
-  if (!quiet && p.hp > b) {
-    fx.number(p.x, 2.3, p.z, 0, C.heal, 1, '+' + Math.round(p.hp - b));
-    fx.px('heal', p.x, 0.1, p.z, C.heal, 0.036, undefined, p);
-    fx.burst({
-      n: 16,
-      x: p.x,
-      z: p.z,
-      y: 0.3,
-      rad: 0.7,
-      c: C.heal,
-      sp: 1,
-      up: 5,
-      grav: -1,
-      kind: 0,
-      size: 0.1,
-    });
-    audio.play('heal', { v: 0.6 });
-  }
+  if (!quiet && p.hp > b) showHeal(p, p.hp - b);
 }
 
 export function clearCombat() {
