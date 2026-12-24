@@ -1017,7 +1017,7 @@ export class Arena extends Field {
     const near = this.lamps;
     for (const l of near) {
       const f = 0.85 + 0.15 * Math.sin(t * 7 + l.ph) * Math.sin(t * 3.1 + l.ph * 2);
-      fx.pool(l.x, l.z, l.r || 3.2, c, 0.22 * f);
+      fx.ambient(l.x, l.z, l.r || 3.2, c, 0.22 * f);
     }
     if (this.mt <= 0) {
       this.mt = 0.09 / fx.density;

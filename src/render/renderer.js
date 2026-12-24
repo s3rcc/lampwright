@@ -3,14 +3,27 @@ import { U, SAFE } from './materials.js';
 import { G } from '../core/state.js';
 import { clamp, damp } from '../core/utils.js';
 import { fx } from './fx.js';
+import { firstScale, pace, restart, sharpest, softest } from './sharpness.js';
 
 /** packed 32-bit HDR: half the bandwidth of RGBA16F, which is what integrated GPUs run out of first */
 const HDR = { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type };
 
+/** px: pixels a tier may draw, up to all the screen has. max: the scale it may always have, however large the window */
 const TIERS = {
-  low: { max: 0.75, msaa: 0, bloom: 3, dens: 0.5, outline: false },
-  medium: { max: 1, msaa: 0, bloom: 4, dens: 0.8, outline: true },
-  high: { max: 1.5, msaa: 4, bloom: 5, dens: 1, outline: true },
+  low: { max: 0.75, px: 1280 * 720, msaa: 0, bloom: 3, dens: 0.5, outline: false },
+  medium: { max: 1, px: 2560 * 1440, msaa: 0, bloom: 4, dens: 0.8, outline: true },
+  high: { max: 1.5, px: 3840 * 2160, msaa: 4, bloom: 5, dens: 1, outline: true },
+};
+
+/** the pixels this device managed, for each tier. Not in the save: that one travels to the player's other devices */
+const KNOWN = 'lampwright.pixels';
+
+const known = () => {
+  try {
+    return JSON.parse(localStorage.getItem(KNOWN)) || {};
+  } catch {
+    return {};
+  }
 };
 
 const fsVert = /* glsl */ `
@@ -35,6 +48,8 @@ export const R = {
   tier: 'high',
   scale: 1,
   ceil: 9,
+  most: 9,
+  least: 0,
   fps: 60,
   ms: 16,
   focus: new THREE.Vector3(),
@@ -116,6 +131,8 @@ export const R = {
         blendDst: THREE.OneFactor,
       },
     );
+    // RARE: blur, dizziness, shockwaves, impact flashes. Drivers work out both sides of an "if" that reads a texture, so
+    // a frame without any of them is drawn by a program that does not have them (mCalm)
     this.mOut = pass(
       /* glsl */ `
         uniform sampler2D t, b, h;
@@ -138,6 +155,7 @@ export const R = {
           vec2 v0 = v;
           vec2 v = v0;
           float fr = 0.;
+        #ifdef RARE
           if (uSW.w>.001) {
             vec2 q = (v-uSW.xy)*vec2(uAsp, 1.);
             float r = length(q);
@@ -164,7 +182,9 @@ export const R = {
           } else if (uChroma>.001) {
             vec2 o = d*uChroma*.03;
             c = vec3(S(v+o).r, S(v).g, S(v-o).b);
-          } else {
+          } else
+        #endif
+          {
             c = S(v);
         #ifdef FXAA
             vec3 W = vec3(.3, .6, .1);
@@ -181,12 +201,15 @@ export const R = {
             }
         #endif
           }
+        #ifdef GLOW
           c += texture2D(b, v).rgb*.36;
+        #endif
           c += vec3(.35, .5, .6)*fr*.25;
           c = aces(c*1.08);
           float l = dot(c, vec3(.3, .59, .11));
           c = mix(vec3(l), c, uSat*1.12);
           c = mix(c, c+uLift*(1.-l)*.35, .6);
+        #ifdef RARE
           if (uImp.x>.001) {
             float an = atan(d.y, d.x)-uImp.y;
             float ray = step(.62, texture2D(t, vec2(.5)).r*0.+fract(sin(floor(an*22.))*43758.5));
@@ -196,6 +219,7 @@ export const R = {
             c = mix(c, ink, uImp.x*.7);
           }
           if (uGl>.001) c *= 1.-uGl*.72*ss(.2, .52, length((v0-uAff.zw)*vec2(uAsp, 1.)));
+        #endif
           float vg = length(d*vec2(1., .92));
           c *= 1.-ss(.38, .85, vg)*.72;
           c = mix(c, vec3(.55, .0, .03), ss(.25, .75, vg)*uHurt);
@@ -225,11 +249,14 @@ export const R = {
         px: { value: new THREE.Vector2() },
       },
     );
+    this.mCalm = this.mOut.clone();
+    this.mCalm.uniforms = this.mOut.uniforms;
     this.ray = new THREE.Raycaster();
     this.v2 = new THREE.Vector2();
     this.v3 = new THREE.Vector3();
     this.setTier(G.settings.quality);
     addEventListener('resize', () => this.resize());
+    this.watch(canvas);
     this.off = new THREE.Vector3(0, 0, 0);
   },
 
@@ -238,16 +265,24 @@ export const R = {
     this.tier = this.auto ? (this.guess ||= this.guessTier()) : q;
     const t = (this.t = TIERS[this.tier]);
     fx.density = t.dens;
-    this.mOut.defines = t.msaa ? {} : { FXAA: 1 };
-    this.mOut.needsUpdate = true;
-    this.ceil = Math.min(devicePixelRatio, t.max);
-    this.scale = Math.min(
-      this.ceil,
-      G.save.scale?.[this.tier] || (this.guessTier() === 'medium' && this.tier !== 'low' ? this.ceil * 0.8 : 9),
-    );
-    this.good = this.drops = 0;
+    this.scale = 0;
+    restart(this);
     this.resize();
+    this.programs();
     this.onTier?.(t);
+  },
+
+  /** both programs of the last pass, made now, so that the first blast of a fight does not wait for one */
+  programs() {
+    this.glow = fx.solid('light') > 0;
+    const defines = { ...(!this.t.msaa && { FXAA: 1 }), ...(this.glow && { GLOW: 1 }) };
+    this.mOut.defines = { ...defines, RARE: 1 };
+    this.mCalm.defines = defines;
+    for (const m of [this.mOut, this.mCalm]) {
+      m.needsUpdate = true;
+      this.tri.material = m;
+      this.r.compile(this.fs, this.fsCam);
+    }
   },
 
   guessTier() {
@@ -261,25 +296,49 @@ export const R = {
     }
   },
 
+  /** the canvas in the screen's own pixels: a CSS size times devicePixelRatio can be one off, which blurs it all */
+  watch(canvas) {
+    try {
+      new ResizeObserver(([e]) => {
+        const b = e.devicePixelContentBoxSize[0];
+        this.real = [b.inlineSize, b.blockSize];
+        this.stale = true;
+      }).observe(canvas, { box: 'device-pixel-content-box' });
+    } catch {
+      /* an older Safari: the product has to do */
+    }
+  },
+
+  /** also when only devicePixelRatio changed: another screen, or the page zoomed */
   resize() {
     const w = innerWidth;
     const h = innerHeight;
-    this.r.setPixelRatio(1);
+    const dpr = devicePixelRatio;
+    const full = this.scale >= this.most;
+    const px = this.scale ** 2 * this.w * this.h;
+    this.stale = false;
     this.w = w;
     this.h = h;
-    this.r.setSize(
-      Math.round(w * Math.min(devicePixelRatio, 1.5)),
-      Math.round(h * Math.min(devicePixelRatio, 1.5)),
-      false,
-    );
+    this.most = sharpest(this.t, w, h, dpr);
+    this.least = softest(w, h, this.most);
+    if (!this.scale) {
+      this.scale = firstScale(this.t, w, h, this.most, this.guessTier() === 'medium', known()[this.tier]);
+    } else {
+      this.scale = full ? this.most : clamp(Math.sqrt(px / (w * h)), this.least, this.most);
+    }
+    this.ceil = this.most;
+    const [W, H] = [w * dpr, h * dpr].map((v, i) => (Math.abs(this.real?.[i] - v) < 3 ? this.real[i] : v));
+    this.r.setPixelRatio(1);
+    this.r.setSize(Math.round((W * this.most) / dpr), Math.round((H * this.most) / dpr), false);
     this.cam.aspect = w / h;
     this.cam.updateProjectionMatrix();
     this.targets();
   },
 
   targets() {
-    const W = Math.max(320, Math.round(this.w * this.scale));
-    const H = Math.max(180, Math.round(this.h * this.scale));
+    const c = this.r.domElement;
+    const W = Math.max(320, Math.round((c.width * this.scale) / this.most));
+    const H = Math.max(180, Math.round((c.height * this.scale) / this.most));
     if (this.main && this.main.width === W && this.main.height === H && this.main.samples === this.t.msaa) {
       return;
     }
@@ -301,54 +360,19 @@ export const R = {
     }
   },
 
-  /** adaptive resolution: drop quickly, climb slowly, remember the ceiling that failed.
-   *  If dropping does not make frames faster the display itself is capped (30 Hz, battery saver), so give the pixels back. */
+  /** adaptive resolution (sharpness.js), remembered for the next visit */
   adapt(ms) {
-    if (ms > 120) return;
-    this.ms = this.ms * 0.95 + ms * 0.05;
+    const changed = pace(this, ms);
     this.fps = 1000 / this.ms;
-    this.acc = (this.acc || 0) + ms;
-    if (this.acc < 900) return;
-    this.acc = 0;
-    const max = Math.min(devicePixelRatio, this.t.max);
-    const lo = Math.min(max, 0.62);
-    if (this.capped > 0) {
-      this.capped--;
-      if (this.ms < this.capMs * 1.15) return;
-      this.capped = 0;
-    }
-    if (this.ms > 18.6 && this.scale > lo) {
-      if (!this.drops) {
-        this.dropMs = this.ms;
-        this.dropFrom = this.scale;
-      }
-      this.drops = (this.drops || 0) + 1;
-      if (this.drops > 2 && this.ms > this.dropMs * 0.94) {
-        this.scale = this.ceil = this.dropFrom;
-        this.drops = 0;
-        this.capped = 40;
-        this.capMs = this.ms;
-        this.targets();
-        return;
-      }
-      this.ceil = Math.max(lo, this.scale - 0.04);
-      this.scale = Math.max(lo, this.scale * (this.ms > 26 ? 0.82 : 0.92));
-      this.good = 0;
-      this.targets();
-      (G.save.scale ||= {})[this.tier] = this.scale;
-    } else if (this.ms < 17.3) {
-      this.drops = 0;
-      if (this.scale < Math.min(max, this.ceil)) {
-        if (++this.good > 6) {
-          this.good = 0;
-          this.scale = Math.min(max, this.ceil, this.scale * 1.06);
-          this.targets();
-          (G.save.scale ||= {})[this.tier] = this.scale;
-        }
-      } else if (++this.good > 40) {
-        this.ceil = Math.min(max, this.ceil + 0.05);
-        this.good = 0;
-      }
+    if (!changed) return;
+    this.targets();
+    const all = known();
+    if (this.scale < this.most) all[this.tier] = Math.round(this.scale ** 2 * this.w * this.h);
+    else delete all[this.tier];
+    try {
+      localStorage.setItem(KNOWN, JSON.stringify(all));
+    } catch {
+      /* it is found out again next time */
     }
   },
 
@@ -503,6 +527,7 @@ export const R = {
 
   render(dt) {
     const r = this.r;
+    if (this.stale) this.resize();
     r.info.reset();
     fx.impact = Math.max(0, fx.impact - dt / 0.07);
     this.hurt = Math.max(0, this.hurt - dt * 1.6);
@@ -514,14 +539,15 @@ export const R = {
     r.clear(true, true, true);
     r.render(this.scene, this.cam);
     let src = this.main;
-    this.mips.forEach((m, i) => {
+    const mips = this.glow ? this.mips : [];
+    mips.forEach((m, i) => {
       this.mDown.uniforms.t.value = src.texture;
       this.mDown.uniforms.px.value.set(1 / src.width, 1 / src.height);
       this.mDown.uniforms.th.value = i ? 0 : 1.05;
       this.fsPass(this.mDown, m);
       src = m;
     });
-    for (let i = this.mips.length - 1; i > 0; i--) {
+    for (let i = mips.length - 1; i > 0; i--) {
       this.mUp.uniforms.t.value = this.mips[i].texture;
       this.mUp.uniforms.px.value.set(1 / this.mips[i].width, 1 / this.mips[i].height);
       this.fsPass(this.mUp, this.mips[i - 1]);
@@ -553,10 +579,10 @@ export const R = {
       G.player && G.mode === 'run' && G.player.hp < G.player.maxHp * 0.3 ? 0.22 + 0.1 * Math.sin(G.real * 5) : 0;
     u.uHurt.value = Math.max(this.hurt, lowHp);
     u.uChroma.value = G.settings.reduced ? 0 : this.chroma;
-    u.uImp.value.set(fx.impact > 0 ? 1 : 0, fx.impactAng);
+    u.uImp.value.set(fx.impact > 0 ? fx.solid('brief') : 0, fx.impactAng);
     if (fx.swT < fx.swD) {
       const q = this.toScreen(fx.swX, 0.8, fx.swZ);
-      u.uSW.value.set(q.x / this.w, 1 - q.y / this.h, fx.swT / fx.swD, fx.swS);
+      u.uSW.value.set(q.x / this.w, 1 - q.y / this.h, fx.swT / fx.swD, fx.swS * fx.solid('brief'));
     } else {
       u.uSW.value.w = 0;
     }
@@ -573,6 +599,8 @@ export const R = {
     u.uSat.value = this.sat;
     u.uAsp.value = this.w / this.h;
     u.px.value.set(1 / this.main.width, 1 / this.main.height);
-    this.fsPass(this.mOut, null);
+    const rare =
+      u.uSW.value.w + u.uAff.value.x + u.uAff.value.y + u.uChroma.value + u.uImp.value.x + u.uGl.value > 0.001;
+    this.fsPass(rare ? this.mOut : this.mCalm, null);
   },
 };

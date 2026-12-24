@@ -50,6 +50,12 @@ export const SETTINGS = {
               </span>
             </div>
             <div class="set">
+              <span>${tr('ui.settings.effectQuality')}<small>${tr('ui.settings.effectQualityIs')}</small></span>
+              <span class="seg">
+                ${['minimal', 'low', 'medium', 'high'].map((q) => `<button data-a="fx" data-v="${q}" class="${S.effects === q ? 'on' : ''}">${tr(`ui.settings.qualities.${q}`)}</button>`).join('')}
+              </span>
+            </div>
+            <div class="set">
               <span>${tr('ui.settings.artwork')}<small>${tr('ui.settings.artworkIs')}</small></span>
               <span class="seg">
                 ${ART.map((k) => `<button data-a="art" data-v="${k}" class="${S.art === k ? 'on' : ''}">${tr(`ui.settings.art.${k}`)}</button>`).join('')}
@@ -130,6 +136,13 @@ export const SETTINGS = {
         q: (q) => {
           S.quality = q;
           R.setTier(q);
+          store();
+          this.redraw(view());
+        },
+
+        fx: (q) => {
+          S.effects = q;
+          R.programs();
           store();
           this.redraw(view());
         },

@@ -143,6 +143,8 @@ export const pfx = {
     up.setFromMatrixColumn(cam.matrixWorld, 1);
     right.setFromMatrixColumn(cam.matrixWorld, 0);
     const a = G.settings.reduced ? 0.6 : 1;
+    fx.thin('brief');
+    const light = fx.solid('light');
     if (this.on) {
       for (const l of live) {
         if (!l.k) continue;
@@ -167,7 +169,8 @@ export const pfx = {
         // its light on the floor
         const R = Math.min(6, 0.8 + w * s * 0.75);
         const c = l.c;
-        fx.ground.push(X, 0.02, Z, 0, R, R, 0, 0, c[0], c[1], c[2], (0.3 * a * (f.length - i)) / f.length, 4, 0, 0, 0);
+        const glow = (0.3 * a * (f.length - i)) / f.length;
+        if (light) fx.ground.push(X, 0.02, Z, 0, R, R, 0, 0, c[0], c[1], c[2], glow, 4, 0, 0, 0);
         const top = (oy - l.sink) * s;
         const bot = top - h * s;
         const half = (a1, b1) => {
@@ -201,6 +204,7 @@ export const pfx = {
         }
       }
     }
+    fx.thin();
     batch.flush();
   },
 

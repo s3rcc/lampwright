@@ -285,7 +285,7 @@ const put = (kind, style, x, y, z, b0, b1, b2, c, a, deep, e0, e1, e2, e3) => {
   arr[q + 8] = c[0];
   arr[q + 9] = c[1];
   arr[q + 10] = c[2];
-  arr[q + 11] = Math.min(1, a);
+  arr[q + 11] = Math.min(1, a) * fx.veil;
   arr[q + 12] = D[0];
   arr[q + 13] = D[1];
   arr[q + 14] = D[2];
@@ -351,6 +351,7 @@ export const flow = {
 
   update(dt) {
     if (!mesh) return;
+    fx.thin('brief');
     for (const l of live) {
       if (l.t >= l.d || !l.a) continue;
       const k = l.t / l.d;
@@ -366,6 +367,7 @@ export const flow = {
         fx.rayNow(s, x1, y1, z1, x2, y2, z2, w * (k < 0.12 ? 1.25 : 1), c, deep, k < 0.25 ? 1 : (1 - k) / 0.75);
       }
     }
+    fx.thin();
     mesh.geometry.instanceCount = n;
     mesh.visible = n > 0;
     if (n) {

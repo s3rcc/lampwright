@@ -73,7 +73,7 @@ node tests/cdp.mjs tests/resume.mjs --url "http://localhost:5199/?debug"
 
 `node tests/live.mjs` checks the real server in `.env`: two guests sign in, one takes a username, they meet by code and play, and their accounts are deleted again. `tests/progress.mjs` plays a run on one account and picks it up in a second browser. `tests/comeback.mjs` breaks the line between two players in every way and looks whether they find each other again. `tests/relay.mjs` lets two players meet who are forbidden any direct line, as on a phone network. `tests/site.mjs` checks the published site through its own pages. All of them take a url.
 
-`tests/onlineui.mjs` and `tests/account.mjs` walk through the Online window against `tests/standin.mjs`, a small server that forgets everything when it stops, so no real account is touched. `tests/phone.mjs` checks zoom and full screen on phones.
+`tests/onlineui.mjs` and `tests/account.mjs` walk through the Online window against `tests/standin.mjs`, a small server that forgets everything when it stops, so no real account is touched. `tests/phone.mjs` checks zoom and full screen on phones, `tests/sharp.mjs` that the picture uses every pixel of phones and scaled desktops.
 
 `PART` is any of meet, fight, gate, quiet, late, boss, win, climb, fall, part. Each opens its own browser, so two or three can run side by side.
 

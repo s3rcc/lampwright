@@ -1140,7 +1140,7 @@ input[type='range']:focus-visible {
     width: 82vw;
   }
   .set {
-    grid-template-columns: 1fr 110px 44px;
+    grid-template-columns: 1fr minmax(80px, 110px) 44px;
     gap: 8px;
   }
   .title {
@@ -1154,7 +1154,14 @@ input[type='range']:focus-visible {
     font-size: 15px;
   }
   div.set {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* four buttons side by side where they fit; a row too wide would push the whole list past the edge */
+  .set .seg {
+    flex-wrap: wrap;
+  }
+  .set .seg button {
+    padding-inline: 5px;
   }
 }
 /* growth, difficulty, ranks and afflictions */

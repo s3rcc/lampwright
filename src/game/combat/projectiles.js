@@ -160,6 +160,7 @@ export function updateProj(dt) {
       }
     }
     // draw
+    if (!q.own) fx.thin('lasting');
     const z = q.size;
     const y0 = q.y;
     q.y += q.hy;
@@ -193,6 +194,7 @@ export function updateProj(dt) {
       fx.streak(q.x, 0.6, q.z, c * z * 1.6, 0, -s * z * 1.6, z * 0.8, q.c, 1.2, 3);
     }
     q.draw?.(q, dt);
+    fx.thin();
     q.y = y0;
     if (q.lit) fx.lamp(q.x, 1.3, q.z, q.c, 5, 1.3);
     if (end) {

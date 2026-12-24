@@ -99,7 +99,7 @@ export function seeThrough(u) {
 
 /** its light on the floor, and a shield if it has one */
 export function shine(e) {
-  fx.pool(e.x, e.z, e.r * 1.6, rgb(e.def.soul), 0.1 + (e.elite ? 0.15 : 0));
+  fx.ambient(e.x, e.z, e.r * 1.6, rgb(e.def.soul), 0.1 + (e.elite ? 0.15 : 0));
   if (e.shield > 0) {
     fx.ring(e.x, e.z, e.r + 0.35, C.moth, 0.8, 0.15);
     fx.glow(e.x, e.h * 0.5, e.z, e.h * 0.75, C.moth, 0.35, 6, 0.12);

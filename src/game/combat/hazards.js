@@ -107,6 +107,7 @@ export function updateZones(dt) {
     z.move?.(z, d);
     const k = z.t / z.dur;
     const a = Math.min(1, z.t * 5) * Math.min(1, (z.dur - z.t) * 4);
+    if (!z.own) fx.thin('lasting');
     if (z.draw) {
       z.draw(z, k, a);
     } else {
@@ -129,6 +130,7 @@ export function updateZones(dt) {
         });
       }
     }
+    fx.thin();
     if (z.n >= z.every) {
       z.n -= z.every;
       if (z.tick) {

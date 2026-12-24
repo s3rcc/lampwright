@@ -225,6 +225,8 @@
       "screenShake": "Screen shake",
       "touchButtons": "Touch buttons",
       "quality": "Quality",
+      "effectQuality": "Effect quality",
+      "effectQualityIs": "Fades hits and blasts, never warnings. Minimal has no glow and is the fastest",
       "reducedMotion": "Reduced motion",
       "noShakeFlashesOr": "No shake, flashes or freeze frames",
       "holdToCharge": "Hold to charge Ω",
@@ -256,6 +258,7 @@
       "language": "Language",
       "qualities": {
         "auto": "Auto",
+        "minimal": "Minimal",
         "low": "Low",
         "medium": "Medium",
         "high": "High"
