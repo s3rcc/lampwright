@@ -17,7 +17,8 @@ export const check = (what, ok, more = '') => {
 };
 const browsers = [];
 
-export async function browser(n) {
+/** first: a script that runs in the page before the game does */
+export async function browser(n, first = '') {
   const dir = mkdtempSync(join(tmpdir(), 'lamp-'));
   const port = 9400 + ((process.pid + n * 7) % 4999);
   const proc = spawn(
@@ -84,6 +85,7 @@ export async function browser(n) {
   };
   await send('Page.enable');
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  if (first) await send('Page.addScriptToEvaluateOnNewDocument', { source: first });
   await send('Page.navigate', { url });
   if (!(await p.until('window.__THREE_GAME_DIAGNOSTICS__?.state.frame > 5', 25000))) throw new Error('no start');
   return p;

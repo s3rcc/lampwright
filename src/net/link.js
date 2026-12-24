@@ -1,8 +1,10 @@
 // Up to four browsers joined directly to each other. A room code names a private channel that is used only to
-// find one another; after that nothing passes through a server.
+// find one another; after that nothing passes through a server, except where a network allows no direct line: then the
+// relay passes it on, sealed (relay.js).
 // Each pair has two lanes: 'r' (every message, in order) and 'u' (newest wins, may be lost), and one voice line.
 import { client, cloud } from './cloud.js';
 import { Fault } from './fault.js';
+import { routes } from './relay.js';
 import { tr } from '../lang/index.js';
 
 export const MAX = 4;
@@ -23,13 +25,6 @@ const cleanName = (s) =>
   String(s || '')
     .replace(/[^\p{L}\p{N}_ -]/gu, '')
     .slice(0, 16) || tr('online.friend');
-
-const ice = () => {
-  const l = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
-  const [urls, username, credential] = (import.meta.env.VITE_TURN || '').split('|');
-  if (urls) l.push({ urls, username, credential });
-  return l;
-};
 
 export const link = {
   me: null,
@@ -55,6 +50,16 @@ let wanted = new Set(); // whom the host has let in
 let banned = new Set();
 let myName = '';
 let joining = null;
+let ways = []; // how new connections find their way
+
+/**
+ * Every room starts on a new line to the server. After a change of network the old one is dead and does not know it,
+ * and the library would hand back the channel of a try that failed, which never answers again.
+ */
+async function clearLine(sb) {
+  await sb.realtime.disconnect();
+  await sb.removeAllChannels();
+}
 
 async function openChannel(code, hear) {
   if (LOCAL) {
@@ -62,7 +67,9 @@ async function openChannel(code, hear) {
     b.onmessage = (e) => hear(e.data);
     return { send: (o) => b.postMessage(o), close: () => b.close() };
   }
+  const found = routes();
   const sb = await client();
+  await clearLine(sb);
   await sb.realtime.setAuth();
   const c = sb.channel('room:' + code, { config: { private: true, broadcast: { self: false, ack: false } } });
   c.on('broadcast', { event: 's' }, (m) => hear(m.payload));
@@ -78,6 +85,7 @@ async function openChannel(code, hear) {
       }
     });
   });
+  ways = await found;
   return {
     send: (o) => c.send({ type: 'broadcast', event: 's', payload: o }),
     close: () => sb.removeChannel(c),
@@ -133,7 +141,7 @@ function hear(m) {
 
 function peer(k, name) {
   if (link.peers.has(k)) return link.peers.get(k);
-  const pc = new RTCPeerConnection({ iceServers: LOCAL ? [] : ice() });
+  const pc = new RTCPeerConnection({ iceServers: ways });
   const p = { id: k, name, pc, r: null, u: null, open: false, wait: [], n: 0, nt: 0, bad: 0, line: null, stream: null };
   link.peers.set(k, p);
   pc.onicecandidate = (e) => {

@@ -349,6 +349,7 @@ Bosses gain more than others because four heroes can all strike one body, and th
 | A friend loses the line or reloads | Their run stands still under a window that says so, and the game knocks at the same room by itself for two minutes. They come back at the next gate with the hero they had at the last one. This works in the same tab; in another one the code or the invite link still lets them in, with a new hero. |
 | The host reloads or loses the line | The friends wait as above. The host's page opens the same room again and waits for them; then everybody goes on from the last gate. The host can also go on without them, or end the run. |
 | The host falls while all the others have lost the line | The run is not lost: the host waits for them, and all go on from the last gate. |
+| A phone changes from Wi-Fi to mobile data | As for a lost line. Every try starts on a new line to the server, because the old one is dead without knowing it. |
 | A friend leaves | The next place is balanced for those who remain. |
 | The host leaves the room | This is said out loud, so nobody waits: the run ends for everybody; what was earned is kept. After the last boss has fallen it still counts as won. |
 | The host opens another tab | A clock in the background keeps the run going. |
@@ -367,11 +368,14 @@ What was taken from where: striking a fallen friend to raise them, and each fall
 
 **What the server does** (`supabase/schema.sql`): accounts, one save for each player, best results, and helping players find each other by code. It never sees a fight, a chat line or a voice. Tables are closed; everything goes through a few functions that check and limit what they are given.
 
+**When no direct line is possible.** Many phone networks allow none. The connection then goes through a relay (Cloudflare), which passes on sealed packets it cannot read. The browsers still try the direct line first, so nobody who has one is slowed down. `supabase/functions/relay` gives a signed-in player a pass for 12 hours; the key itself never leaves the server. If no pass comes within 4 seconds, the room opens without a relay.
+
 **How the code is split** (`src/net`)
 
 | File | Answers |
 |---|---|
 | `link.js` | Who is connected |
+| `relay.js` | How two browsers may reach each other |
 | `codec.js`, `stage.js` | How a frame of the game becomes a few bytes, and is drawn again |
 | `coop/session.js` | Who is here, how far the shared run has come |
 | `coop/messages.js` | Which messages exist, who may send them and when they count |

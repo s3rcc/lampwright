@@ -228,10 +228,10 @@
     "event": {
       "closed": "The room is closed",
       "bye": "The host has closed it. What you found is yours to keep.",
-      "far": "A direct link to the host could not be made. A phone hotspot or another network often helps.",
+      "far": "The host could not be reached from this network. Try once more, or use another network.",
       "isHere": "{name} is here.",
       "hasLeft": "{name} has left.",
-      "noLink": "No direct link to {name} could be made.",
+      "noLink": "{name} could not be reached from here.",
       "removed": "Removed",
       "removedIs": "The host has closed the door on you.",
       "trouble": "That did not work"

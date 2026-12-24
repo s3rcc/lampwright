@@ -45,6 +45,7 @@ The game runs without a server; the Online page then says it is not set up. To s
 3. For the published page, add the same names as repository secrets: Settings > Secrets and variables > Actions.
 4. In Supabase, turn off Confirm email (usernames have no address to write to), allow anonymous sign-ins for guests, set the Site URL to the game's address, and turn off public access under Realtime settings.
 5. For Google or Discord: turn the provider on in Supabase, allow manual linking, and add `google` or `discord` to `VITE_SIGN_IN`.
+6. For players whose network allows no direct line, as on many phones: make a TURN key at [Cloudflare](https://dash.cloudflare.com/?to=/:account/realtime/turn) (Realtime > TURN Server). In Supabase, under Edge Functions, deploy `supabase/functions/relay/index.js` as a function named `relay`, and under its Secrets add `TURN_KEY_ID` and `TURN_KEY_API_TOKEN`. The key never goes into `.env` or the page. Without this step co-op works, but not from every network.
 
 To try co-op without a server, open `http://localhost:5199/?debug&localnet` in two tabs of one browser.
 
@@ -67,7 +68,7 @@ PLAYERS=3 PART=gate node tests/together.mjs
 node tests/cdp.mjs tests/resume.mjs --url "http://localhost:5199/?debug"
 ```
 
-`node tests/live.mjs` checks the real server in `.env`: two guests sign in, one takes a username, they meet by code and play, and their accounts are deleted again. `tests/progress.mjs` plays a run on one account and picks it up in a second browser. `tests/comeback.mjs` breaks the line between two players in every way and looks whether they find each other again. `tests/site.mjs` checks the published site through its own pages. All of them take a url.
+`node tests/live.mjs` checks the real server in `.env`: two guests sign in, one takes a username, they meet by code and play, and their accounts are deleted again. `tests/progress.mjs` plays a run on one account and picks it up in a second browser. `tests/comeback.mjs` breaks the line between two players in every way and looks whether they find each other again. `tests/relay.mjs` lets two players meet who are forbidden any direct line, as on a phone network. `tests/site.mjs` checks the published site through its own pages. All of them take a url.
 
 `tests/onlineui.mjs` and `tests/account.mjs` walk through the Online window against `tests/standin.mjs`, a small server that forgets everything when it stops, so no real account is touched. `tests/phone.mjs` checks zoom and full screen on phones.
 
