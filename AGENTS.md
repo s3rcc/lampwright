@@ -13,7 +13,19 @@ These rules are binding. If a request can only be met by breaking one, stop and 
 | Running, texts, accounts, tests | [README.md](README.md) |
 | The fields of a hero, foe, blow or run | `src/game/types.js` |
 
-Then follow the steps in [.claude/skills/change-lampwright/SKILL.md](.claude/skills/change-lampwright/SKILL.md).
+## Skills
+
+Before you start, open the skill for the task and follow it. Your program may load them by itself; if not, read the file.
+
+| Task | Skill |
+|---|---|
+| Any change to the code | [change-lampwright](.claude/skills/change-lampwright/SKILL.md) |
+| Pictures, colours, the look of the interface | [lampwright-art](.claude/skills/lampwright-art/SKILL.md) |
+| 3D models, skeletons, animation | [lampwright-models](.claude/skills/lampwright-models/SKILL.md) |
+| Visual effects | [lampwright-effects](.claude/skills/lampwright-effects/SKILL.md) |
+| Music and sound | [lampwright-sound](.claude/skills/lampwright-sound/SKILL.md) |
+
+The public skills the game was built with, and which one wins if they disagree, are in [SKILLS.md](SKILLS.md).
 
 ## Always
 
@@ -34,6 +46,7 @@ Then follow the steps in [.claude/skills/change-lampwright/SKILL.md](.claude/ski
 - **Remove `!e.net` or `G.net.guest` checks.** In co-op only the host decides.
 - **Weaken a check to make it pass:** no disabled lint rules, no deleted tests, no new golden recording unless the change in play was asked for. Then say so in the commit.
 - **Run a test against the real server without asking:** `tests/live.mjs`, `tests/progress.mjs`, `tests/comeback.mjs` and `tests/site.mjs`. Run `tests/account.mjs` and `tests/onlineui.mjs` only against `tests/standin.mjs` on port 5301. A dev server uses the real one as soon as there is an `.env`.
+- **Bring in finished assets:** no downloaded models, pictures or sounds and no generators for them. Everything is made by code, or from CC0 recordings. No hand edits to baked files.
 - **Commit `.env`,** keys, passwords, personal details or paths of somebody's computer.
 
 ## Before you say it is done
@@ -42,5 +55,7 @@ Then follow the steps in [.claude/skills/change-lampwright/SKILL.md](.claude/ski
 npm run check          # always: style, layers, unit tests, texts, maps
 npm run test:golden    # after any change in src; needs: npm run dev -- --port 5199
 ```
+
+Commands in the guides are written for a POSIX shell (Git Bash on Windows). In PowerShell set the variables first: `$env:ONLY='heart'`.
 
 Which browser and co-op tests to add is in the skill. Report what you ran and what failed. Do not call something tested that you did not run.

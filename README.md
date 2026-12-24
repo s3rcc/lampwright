@@ -34,7 +34,7 @@ npm run dev
 
 `npm run build` writes the finished game to `dist/`. Every push to `main` builds and publishes it with GitHub Actions.
 
-The full design is in [DESIGN.md](DESIGN.md). To change the code, start with [ARCHITECTURE.md](ARCHITECTURE.md). Coding agents follow [AGENTS.md](AGENTS.md).
+The full design is in [DESIGN.md](DESIGN.md). To change the code, start with [ARCHITECTURE.md](ARCHITECTURE.md). Coding agents follow [AGENTS.md](AGENTS.md); the skills for code, art, models, effects and sound are in [SKILLS.md](SKILLS.md).
 
 ## Accounts and co-op
 

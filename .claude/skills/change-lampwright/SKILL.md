@@ -5,7 +5,7 @@ description: The steps for changing the code of Lampwright - adding or fixing fo
 
 # Changing Lampwright
 
-The rules are in `AGENTS.md`, the structure in `ARCHITECTURE.md`. This is the order of work.
+The rules are in `AGENTS.md`, the structure in `ARCHITECTURE.md`. This is the order of work. If the task also touches pictures, models, effects or sound, open that skill too (`SKILLS.md`).
 
 ## 1. Find the place
 

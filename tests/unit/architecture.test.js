@@ -96,9 +96,10 @@ test('every field described in types.js is still used', () => {
 
 test('the guides name only files that exist', () => {
   const root = join(SRC, '..');
-  const guides = ['AGENTS.md', 'ARCHITECTURE.md', '.claude/skills/change-lampwright/SKILL.md'];
+  const skills = readdirSync(join(root, '.claude/skills')).map((s) => `.claude/skills/${s}/SKILL.md`);
+  const guides = ['AGENTS.md', 'ARCHITECTURE.md', 'SKILLS.md', ...skills];
   const missing = guides.flatMap((guide) =>
-    [...readFileSync(join(root, guide), 'utf8').matchAll(/\b(?:src|tests)\/[\w/.-]*\w/g)]
+    [...readFileSync(join(root, guide), 'utf8').matchAll(/(?<![\w/-])(?:src|tests|tools|public|\.claude)\/[\w/.-]*\w/g)]
       .map((m) => m[0])
       .filter((path) => !existsSync(join(root, path)))
       .map((path) => `${guide}: ${path}`),
