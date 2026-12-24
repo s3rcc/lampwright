@@ -327,6 +327,7 @@ Black iron, old bone and fire from below. Every floor is a boss, and the order i
 - **Safety** (`src/core/save.js`): a spare copy is made each time a good save is opened and is used if the main one is damaged. Loaded files are checked field by field. The game says so once if the browser will not store anything.
 - **Signing in**: a username and password, no email, or a guest account that can take a username later and keep everything. Google and Discord can be linked as a second way in, which is also the only way back after a forgotten password. The server wants an address, so a username is kept as one that no letter can reach (`NOBODY` in `src/net/cloud.js`; never change it).
 - **Accounts** (`src/net/cloud.js`): signed in, the save also goes to the account: once a minute during a run, within ten seconds in the Lamphouse, and at once when the page closes. Every write carries `rev` and `at`; if this device and the account have both moved on, the player chooses which to keep.
+- **A sign-in that has run out**: it is good for an hour, and the browser renews it by its own clock. Where that clock is slow the server refuses it first; the game then renews it at once and goes on. Only when the server knows no such sign-in any more is the player asked to sign in again. While the server cannot be reached, a player may try again or sign out: nobody is ever locked out of the Online window.
 
 ---
 

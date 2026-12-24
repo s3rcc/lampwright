@@ -78,11 +78,49 @@ export function client() {
   return loading;
 }
 
-const call = async (fn, args) => {
-  const { data, error } = await (await client()).rpc(fn, args);
+const call = async (fn, args, again = true) => {
+  const { data, error, status } = await (await client()).rpc(fn, args);
+  if (status === 401 && again) {
+    await renew();
+    return call(fn, args, false);
+  }
   if (error) throw error;
   return data;
 };
+
+/**
+ * The server no longer takes this sign-in. The library renews one when it runs out by the clock of this device; where
+ * that clock is slow, it goes on sending an old one. The server's word counts, so a new one is asked for right away.
+ */
+async function renew() {
+  const { auth } = await client();
+  const had = (await auth.getSession()).data.session?.refresh_token;
+  const { error } = await auth.refreshSession();
+  if (!error) return;
+  const now = (await auth.getSession()).data.session?.refresh_token;
+  if (now && now !== had) return; // another tab was quicker
+  if (!NO_MORE.includes(error.status)) throw error; // busy or silent: the sign-in may still be good
+  forget();
+  throw new Fault('signedOut');
+}
+const NO_MORE = [400, 403, 404]; // run out for good, or the account is gone. 401 would be our own key
+
+/** a sign-in the server takes. A room asks for it first: its channel only says no, and not why */
+export const awake = () => call('hello');
+
+const SIGN_IN = /^sb-.*-auth-token$/; // where the library keeps it
+/** this browser no longer knows who is playing. Needs no server */
+export function forget() {
+  try {
+    for (const k of Object.keys(localStorage)) if (SIGN_IN.test(k)) localStorage.removeItem(k);
+  } catch {
+    /* no storage, nothing kept */
+  }
+  token = '';
+  held = false;
+  cloud.user = null;
+  tell('off');
+}
 
 const gone = () => {
   if (!cloud.user) return;
@@ -116,23 +154,28 @@ export async function resume() {
   const back = /[?&](code|error_description)=/.test(location.search);
   let known = back;
   try {
-    known ||= Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k));
+    known ||= Object.keys(localStorage).some((k) => SIGN_IN.test(k));
   } catch {
     /* no storage, nobody known */
   }
-  if (!known) return '';
+  if (!known) {
+    if (!cloud.user) tell('off'); // it may have gone while the server was silent: then the door is open again
+    return '';
+  }
   const trouble = new URLSearchParams(location.search).get('error_description');
+  let lost = '';
   cloud.coming = true;
   tell();
   try {
     if (!(await enter())) tell('off');
-  } catch {
-    tell('offline');
+  } catch (e) {
+    if (e.code === 'signedOut') lost = e.code;
+    else tell('offline');
   }
   cloud.coming = false;
   tell();
   if (back) history.replaceState(null, '', location.pathname);
-  return trouble ? codeOf({ message: trouble }) : '';
+  return trouble ? codeOf({ message: trouble }) : lost;
 }
 
 // ------------------------------------------------------------ signing in
@@ -323,7 +366,7 @@ export async function push(now, force = false) {
     }
   } catch {
     busy = false;
-    tell('offline');
+    if (cloud.user) tell('offline');
     later();
   }
   busy = false;
