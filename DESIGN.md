@@ -364,6 +364,7 @@ Bosses gain more than others because four heroes can all strike one body, and th
 | Nobody helps | The progress fades slowly. Winning the fight raises everybody with 35% life, the next gate with 50%. |
 | A boss is beaten | Old falls are forgotten, so the next one takes 3 seconds again. |
 | Everybody is down | The run is lost for all, and each gets their own summary. |
+| The run is won | Everybody reads their own summary and goes home when they like, in any order. Whoever is home is out of the run at once. |
 | Somebody joins during a run | They wait in the house and come in at the next gate, at the party's level, with up to four blessings to choose. |
 | A friend loses the line or reloads | Their run stands still under a window that says so, and the game knocks at the same room by itself for two minutes. They come back at the next gate with the hero they had at the last one. This works in the same tab; in another one the code or the invite link still lets them in, with a new hero. |
 | The host reloads or loses the line | The friends wait as above. The host's page opens the same room again and waits for them; then everybody goes on from the last gate. The host can also go on without them, or end the run. |

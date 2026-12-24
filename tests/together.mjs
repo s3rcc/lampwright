@@ -1,5 +1,5 @@
 // Co-op in several tabs of one browser, joined over ?localnet (no server needed; works on the dev server only).
-// PART=meet,fight,gate,quiet,late,boss,win,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
+// PART=meet,fight,gate,quiet,late,boss,win,home,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -128,6 +128,9 @@ async function tab(n) {
 // a blow has to land while the game is being worked out, as real ones do
 const blow = (n) =>
   `g.later(0, () => { for (const e of G.enemies.filter((e) => !e.dead && !e.ghost && e.net)) g.hit(e, ${n}, { src: 'attack' }); });`;
+// in the house with the light on; one figure that stands nowhere would turn the whole picture black
+const atHome = `G.mode==='hub' && !net.live && !G.swap && g.R.fade<0.05 && G.enemies.length
+  && G.enemies.every((e) => !e.net && [e.x, e.z, e.rig.x, e.rig.z].every(Number.isFinite))`;
 const HEROES = ['morrow', 'tove', 'ilse', 'bram'];
 const state = `({ mode: G.mode, s: net.serial, here: net.here, live: net.live, st: G.run?.state, type: G.run?.type,
   foes: G.enemies.filter(e=>!e.dead).map(e=>e.uid+e.id).sort(), hp: G.enemies.filter(e=>!e.dead).reduce((a,e)=>a+e.hp,0),
@@ -376,7 +379,7 @@ try {
       check('back in the run', await late.until('net.live && net.here===4 && !G.swap', 15000));
       check('with the same hero', (await late.eval('return G.player.bonusHp')) >= 37);
     }
-    if (PARTS.includes('win')) {
+    if (PARTS.includes('win') || PARTS.includes('home')) {
       await host.eval("g.room(2,12,'boss')");
       await every('the last boss', 'G.bosses?.length && G.enemies.some(e=>e.boss)', 25000);
       for (let i = 0; i < 60; i++) {
@@ -387,13 +390,26 @@ try {
       await every('won by all', "G.run.state==='won' && G.runStats.won", 12000);
       await wait(1500);
       await guests[0].shot('t-won');
-      await host.eval("u.guard=0; document.querySelector('.modal [data-a=ok]').click()");
+    }
+    if (PARTS.includes('win')) {
+      await host.click('.modal [data-a=ok]');
       check('the host goes home', await host.until("G.mode==='hub' && !net.live", 9000));
       await wait(600);
       check(
         'a friend may still read their summary',
         await guests[0].eval("return !net.live && u.busy && !!document.querySelector('.end.won')"),
       );
+      for (const p of guests) await p.click('.modal [data-a=ok]');
+      await every('and then goes home too', atHome, 9000);
+    } else if (PARTS.includes('home')) {
+      // friends do not wait for the host: their house is their own from the first moment
+      for (const p of [...guests, host]) {
+        await p.click('.modal [data-a=ok]');
+        check(`${p.n} goes home, friends first`, await p.until(atHome, 9000));
+      }
+      await wait(600);
+      await guests[0].shot('t-home');
+      await every('and everybody still sees their house', atHome, 3000);
     }
     if (PARTS.includes('boss')) {
       await Promise.all(
