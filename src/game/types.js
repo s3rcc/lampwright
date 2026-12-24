@@ -223,6 +223,8 @@
  * @property {boolean} roomHurt
  * @property {number} rerolls
  * @property {object} [omenD] the omen over this place
+ * @property {object[]|null} [roads] the two roads of a place that has them (run/two-roads.js)
+ * @property {boolean} [court] and whether its last wave has come
  * @property {string[][]} themes the halls of each realm, in the order they come
  * @property {string[]} [lairs] who waits at the end of each realm (run/lairs.js)
  */

@@ -14,6 +14,9 @@ const boxD = (x, z, s) => {
 
 const ellD = (x, z, s) => (hypot((x - s[0]) / s[2], (z - s[1]) / s[3]) - 1) * Math.min(s[2], s[3]);
 
+/** is the point inside one of these boxes? */
+export const within = (boxes, x, z) => boxes.some((b) => x >= b.x0 && x < b.x1 && z >= b.z0 && z < b.z1);
+
 const N8 = [
   [1, 0],
   [-1, 0],
@@ -488,5 +491,21 @@ export class Field {
       }
     }
     return { x: this.shapes[0][0], z: this.shapes[0][1] };
+  }
+
+  /** a free spot inside one of these boxes, if possible this far from every hero */
+  pointIn(boxes, r, heroes, minD) {
+    const L = this.cells.filter((k) => within(boxes, this.X(k), this.Z(k)));
+    let best = null;
+    let far = -1;
+    for (let i = 0; i < 40; i++) {
+      const k = L[(rnd() * L.length) | 0];
+      const at = { x: this.X(k), z: this.Z(k) };
+      if (!this.free(at.x, at.z, r)) continue;
+      const d = Math.min(...heroes.map((h) => hypot(at.x - h.x, at.z - h.z)));
+      if (d > minD) return at;
+      if (d > far) [best, far] = [at, d];
+    }
+    return best || { x: this.X(L[0]), z: this.Z(L[0]) };
   }
 }

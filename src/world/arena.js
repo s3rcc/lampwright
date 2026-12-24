@@ -387,7 +387,8 @@ export class Arena extends Field {
       ? { ...base, ...th.look, style: th.style, tex: opt.realm + '_' + opt.theme }
       : { ...base, tex: opt.realm };
     Object.assign(this, generate({ level: 0, kind: 'combat', doors: 0, ...opt }));
-    this.camR = Math.max(this.x1 - this.x0, this.z1 - this.z0) / 2 - 5.5;
+    // how far from the middle the camera follows; two roads reach into the corners
+    this.camR = Math.max(this.x1 - this.x0, this.z1 - this.z0) / 2 - (this.roads ? -2.5 : 5.5);
     this.set = th ? { ...th, sway: SETS[base.props].sway } : SETS[base.props];
     this.group = new THREE.Group();
     this.disposables = [];

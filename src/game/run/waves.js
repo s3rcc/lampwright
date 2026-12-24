@@ -36,14 +36,22 @@ const PERCH = [
 
 export function spawnWave() {
   const r = G.run;
-  const g = r.plan[r.wave++];
-  g.forEach((o, i) => {
+  spawnGroup(r.plan[r.wave++], (o) => {
+    const q = G.arena.randomPoint(1.1, G.player, 4.5);
+    return PERCH.includes(o.id) && chance(0.6) ? G.arena.randomPoint(1, G.player, 5, 'high') : q;
+  });
+}
+
+/** one foe after another. place(o): where it appears; then(foe): it has */
+export function spawnGroup(group, place, then) {
+  const r = G.run;
+  group.forEach((o, i) => {
     r.pend++;
     later(i * 0.09, () => {
       r.pend--;
-      const q = G.arena.randomPoint(1.1, G.player, 4.5);
-      const h = PERCH.includes(o.id) && chance(0.6) ? G.arena.randomPoint(1, G.player, 5, 'high') : q;
-      spawnFoe(o.id, h.x, h.z, { elite: o.elite });
+      const at = place(o);
+      const foe = spawnFoe(o.id, at.x, at.z, { elite: o.elite });
+      then?.(foe);
     });
   });
 }

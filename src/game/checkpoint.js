@@ -13,7 +13,7 @@ let again = 0; // the seed of a place being walked back into
 const V = 1;
 const copy = (o) => JSON.parse(JSON.stringify(o));
 /** made again when the place is built */
-const BUILT = new Set(['doors', 'plan', 'omenD', 'reward', 'type', 'state', 'jars', 'booms', 'mk', 'due', 'taking']);
+const BUILT = new Set(['doors', 'plan', 'omenD', 'reward', 'type', 'state', 'roads', 'court', 'jars', 'booms', 'mk', 'due', 'taking']);
 /** kind of place -> how to walk into it (filled in by the modes, in run/) */
 export const ENTER = {};
 

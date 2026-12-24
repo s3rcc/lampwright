@@ -11,6 +11,7 @@ import { addAsh, addShard } from '../purse.js';
 import { buildShop } from '../shop.js';
 import { bossDown, bossIntro } from './bossfight.js';
 import { openDoors } from './doors.js';
+import { buildRoads, fightRoads } from './two-roads.js';
 import { planWaves, spawnWave } from './waves.js';
 import { tr } from '../../lang/index.js';
 
@@ -60,6 +61,24 @@ export const ROOM_TYPES = {
   [ROOM_TYPE.COMBAT]: waves,
 
   [ROOM_TYPE.ELITE]: { ...waves, tag: () => tr('run.enterRoom.crownedFoes') },
+
+  [ROOM_TYPE.ROADS]: {
+    ...waves,
+    arena: 'roads',
+    build: buildRoads,
+
+    begin(r) {
+      if (!r.roads) {
+        waves.begin(r);
+        return;
+      }
+      r.state = ROOM_STATE.FIGHT;
+      music.target = 0.7;
+      audio.play('battle', { v: 0.8 });
+    },
+
+    fight: (r, live) => (r.roads ? fightRoads(r, live) : waves.fight(r, live)),
+  },
 
   [ROOM_TYPE.GUARDIAN]: {
     arena: 'mini',

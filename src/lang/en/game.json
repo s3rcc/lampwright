@@ -67,7 +67,18 @@
       "aStrongerFoeA": "A stronger foe, a better gift",
       "harderFightBetterOdds": "Harder fight, better odds of a rare gift",
       "harderFightAnd60": "Harder fight, and 60 more Glints",
-      "noFightingHere": "No fighting here"
+      "noFightingHere": "No fighting here",
+      "twoRoads": "Two roads lead there, and each needs somebody. A better gift at the end"
+    },
+    "roads": {
+      "start": "Two roads, two lamps",
+      "high": "Lamp of the high road",
+      "low": "Lamp of the low road",
+      "notYet": "Foes still hold this road",
+      "lightIt": "Light it",
+      "highClear": "The high road is clear. Light its lamp",
+      "lowClear": "The low road is clear. Light its lamp",
+      "open": "Both lamps burn. The court is open"
     },
     "buildShop": {
       "bright": "Bright",

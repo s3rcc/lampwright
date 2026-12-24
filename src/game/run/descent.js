@@ -35,6 +35,7 @@ import { ROOM_TYPES } from './room-types.js';
 import { tr } from '../../lang/index.js';
 
 const LAST_REALM = REALM_ORDER.length - 1;
+const ROADS_ROOM = 5; // where several heroes find two roads instead of an ordinary chamber, once in every realm
 
 function start({ level } = {}) {
   if (!G.net.start(GAME_MODE.DESCENT, level)) return;
@@ -67,6 +68,7 @@ export function enterRoom(d) {
   const next = n === ROOMS_PER_REALM ? 1 : n === 3 ? 2 : n === 6 || n === 7 ? 1 : 2 + (chance(0.55) ? 1 : 0);
   r.type = n === ROOMS_PER_REALM ? ROOM_TYPE.BOSS : d.type === ROOM_TYPE.REALM ? ROOM_TYPE.COMBAT : d.type;
   if (!Object.hasOwn(ROOM_TYPES, r.type)) r.type = ROOM_TYPE.COMBAT; // a door from a friend's newer or older game
+  if (r.type === ROOM_TYPE.ROADS && G.net.heads < 2) r.type = ROOM_TYPE.COMBAT; // the friends have left at the door
   r.reward = d.reward;
   r.depth = r.realm * ROOMS_PER_REALM + n;
   r.roomHurt = false;
@@ -179,6 +181,10 @@ function buildDoors() {
           ),
         );
         r.lastOmen = t.omen;
+      }
+      if (n + 1 === ROADS_ROOM && G.net.heads > 1) {
+        rw.bonus = 0.25; // a longer way pays like Crowned foes
+        Object.assign(t, { type: ROOM_TYPE.ROADS, sub: tr('run.openDoors.twoRoads') });
       }
     }
     if (!t) return;

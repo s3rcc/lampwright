@@ -1,5 +1,5 @@
 // Co-op in several tabs of one browser, joined over ?localnet (no server needed; works on the dev server only).
-// PART=meet,fight,seize,gate,quiet,late,boss,win,home,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
+// PART=meet,fight,seize,roads,alone,gate,quiet,late,boss,win,home,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
 import { enterBoss } from './bossrooms.mjs';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
@@ -397,6 +397,117 @@ try {
       await host.eval(
         "clearInterval(window.__only); G.run.pend--; for (const e of G.enemies) if (!e.dead) g.hit(e, 1e6, 'attack')",
       );
+    }
+    if (PARTS.includes('roads')) {
+      await Promise.all(
+        P.map((p) =>
+          p.eval('window.__h=setInterval(()=>{ if(!G.player.dead) G.player.hp=G.player.maxHp; u.guard=0 },100)'),
+        ),
+      );
+      // the gates of the place before it lead there, and tell so
+      const before = (await host.eval('return net.serial')) + 1;
+      await host.eval("g.room(0,4,'guardian',{kind:'gold'},{theme:'hollow'})");
+      await every(
+        'the place before',
+        `net.serial===${before} && !G.swap && net.here===${before} && G.run.doors`,
+        15000,
+      );
+      const types = await Promise.all(P.map((p) => p.eval('return G.run.doors.map(q=>q.t.type+(q.t.sub?1:0))')));
+      check('its gates lead to two roads', types.flat().length && types.flat().every((t) => t === 'roads1'), types);
+      const n = before + 1;
+      await host.eval(
+        "const t=G.run.doors[0].t; const {enterRoom}=await import('/src/game/run/descent.js'); const {transition}=await import('/src/game/scene.js'); transition(()=>enterRoom(t))",
+      );
+      await every('two roads', `net.serial===${n} && !G.swap && net.here===${n} && !!G.run.roads`, 15000);
+      const place = await Promise.all(P.map((p) => p.eval('return JSON.stringify([G.arena.roads, G.arena.court])')));
+      check(
+        'the same for all',
+        place.every((q) => q === place[0]),
+      );
+      await every('its fight', "G.run.state==='fight'", 15000);
+      await wait(1500);
+      check('nobody comes until a road is walked', (await host.eval('return G.enemies.length')) === 0);
+      await guests[0].shot('t-roads-start');
+      const lamps = await host.eval('return G.arena.roads.map(r=>r.lamp)');
+      const stand = (p, { x, z }, dx = 0, dz = 0) => p.eval(`G.player.x=${x + dx}; G.player.z=${z + dz}`);
+      const use = (p, i) => p.eval(`G.arena.roads[${i}].use.act()`);
+      // the gates hold: a hero who dashes against one again and again stays outside
+      const inside = 'const c=G.arena.court, p=G.player; return p.x<c.x1 && p.z<c.z1';
+      const push = await host.eval(`const g0=G.arena.roads[0].gate, p=G.player; const w=g0.hx<g0.hz;
+        p.x=g0.x+(w?2:0); p.z=g0.z+(w?0:2); const t=G.time;
+        window.__push=setInterval(()=>{ g.input.touch=true; g.input.aimAt?.(g0.x-(w?9:0), g0.z-(w?0:9)); p.aim=p.face=Math.atan2(w?-1:0,w?0:-1); g.input.press?.('dash') },60);
+        return [p.x,p.z,w]`);
+      await wait(2500);
+      const after = await host.eval(`clearInterval(window.__push); return [G.player.x, G.player.z]`);
+      check('a shut gate holds', !(await host.eval(inside)), [push, after]);
+      // one hero on each road
+      await Promise.all(P.map((p, i) => stand(p, lamps[i % 2], 1.6 * (i ? 1 : -1), i > 1 ? 2 : 0)));
+      await host.until('G.enemies.some(e=>e.road===0) && G.enemies.some(e=>e.road===1)', 6000);
+      const by = await host.eval('return [0,1].map(i=>G.enemies.filter(e=>!e.dead && e.road===i).length)');
+      check('foes on both roads', by[0] > 0 && by[1] > 0, by);
+      await wait(900);
+      await Promise.all([host.shot('t-roads-high'), guests[0].shot('t-roads-low')]);
+      await use(guests[0], 1);
+      await wait(300);
+      check('no lamp is lit while foes are there', !(await host.eval('return G.run.roads.some(r=>r.lit)')));
+      const beat = async (i, until, ms = 12000) => {
+        const t0 = Date.now();
+        while (Date.now() - t0 < ms && !(await host.eval(`return !!(${until})`))) {
+          await host.eval(
+            `g.later(0,()=>{ for (const e of G.enemies) if(!e.dead && ${i === null ? 'true' : `e.road===${i}`}) g.hit(e,1e6,'attack') })`,
+          );
+          await wait(200);
+        }
+      };
+      await beat(1, 'G.run.roads[1].clear');
+      await every('one road is clear for all', 'G.run.roads[1].clear && !G.run.roads[0].clear', 2500);
+      await use(guests[0], 1);
+      await every('a guest lights its lamp for all', 'G.run.roads[1].lit && !G.run.roads[0].lit', 2500);
+      check('one lamp opens nothing', await host.eval('return G.arena.roads.every(r=>r.shut)'));
+      await wait(500);
+      await guests[0].shot('t-roads-lit');
+      await beat(0, 'G.run.roads[0].clear');
+      await every('the other road too', 'G.run.roads[0].clear', 2500);
+      await use(host, 0);
+      await every('both lamps open the way', 'G.run.roads.every(r=>r.lit) && G.arena.roads.every(r=>!r.shut)', 2500);
+      await wait(300);
+      await host.shot('t-roads-open');
+      check('the court waits for somebody', !(await host.eval('return G.run.court || G.enemies.some(e=>!e.dead)')));
+      const c = await host.eval('const c=G.arena.court; return {x:c.x1-3, z:c.z1-3}');
+      await Promise.all(P.map((p, i) => stand(p, c, -i, i)));
+      await every('the last fight is shared', 'G.enemies.filter(e=>!e.dead).length>2', 6000);
+      await wait(1200);
+      await guests[0].shot('t-roads-court');
+      check('it is not won too soon', (await host.eval('return G.run.state')) === 'fight');
+      await beat(null, "G.run.state==='clear'");
+      await every('won for all', "G.run.state==='clear'", 3000);
+    }
+    if (PARTS.includes('alone')) {
+      // a friend goes home: whoever is left can do both roads, one after the other
+      const n = (await host.eval('return net.serial')) + 1;
+      await host.eval(
+        "window.__h=setInterval(()=>{ G.player.hp=G.player.maxHp; u.guard=0 },100); g.room(1,5,'roads',{kind:'gold'},{theme:'foundry'})",
+      );
+      await every('two roads', `net.serial===${n} && !G.swap && !!G.run.roads && G.run.state==='fight'`, 15000);
+      await guests[0].send('Page.navigate', { url: 'about:blank' });
+      await host.send('Page.bringToFront'); // alone, the game no longer runs in a tab nobody looks at
+      check('the friend is gone', await host.until('(net.heroes?.length ?? 1)===1', 20000));
+      const kill = "g.later(0,()=>{ for (const e of G.enemies) if(!e.dead) g.hit(e,1e6,'attack') })";
+      const go = ({ x, z }) => host.eval(`u.close?.(true); G.player.x=${x}; G.player.z=${z}`);
+      const until = async (e) => {
+        for (let i = 0; i < 50 && !(await host.eval(`return !!(${e})`)); i++) {
+          await host.eval(kill);
+          await wait(200);
+        }
+        return host.eval(`return !!(${e})`);
+      };
+      for (const i of [0, 1]) {
+        await go(await host.eval(`const l=G.arena.roads[${i}].lamp; return {x:l.x+1.6, z:l.z}`));
+        check(`road ${i} is cleared alone`, await until(`G.run.roads[${i}].clear`));
+        await host.eval(`G.arena.roads[${i}].use.act()`);
+      }
+      await go(await host.eval('const c=G.arena.court; return {x:c.x1-3, z:c.z1-3}'));
+      check('and the last fight won', await until("G.run.court && G.run.state==='clear'"));
     }
     if (PARTS.includes('gate')) {
       const heads = await Promise.all(P.map((p) => p.eval('return [net.heads, g.party().boss]')));

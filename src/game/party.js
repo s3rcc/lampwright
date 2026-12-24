@@ -65,6 +65,11 @@ export const SOLO = {
   seized: nothing, // (foe, hero): the host's word that it has them
   released: nothing, // (foe)
   freeing: nothing, // (foe): a guest has struck it
+
+  // the lamps of Two Roads (run/two-roads.js)
+  lamp: nothing, // (which, 'clear' | 'lit'): the host's word on it
+  /** a lamp is used. true: the host has been asked to light it */
+  light: () => false,
 };
 
 G.net = SOLO;

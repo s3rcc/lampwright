@@ -2,10 +2,11 @@
 // Pure, so it can be tested in node.
 // Order: pattern (authored idea, random numbers) -> mirror/turn -> bake grid -> contour, doors, entrance ->
 // cover -> set pieces -> prove it can be walked -> retry or fall back.
-import { Field, CELL } from './field.js';
+import { Field, CELL, within } from './field.js';
 import { THEMES } from './themes.js';
 import { isle } from './isle.js';
 import { LANDINGS, spireHall } from './spire.js';
+import { twoRoads } from './roads.js';
 import { rng, hypot, TAU, lerp } from '../core/utils.js';
 
 // Metrics, from the hero: dash 5.1 units, run 6.9 units a second, melee reach about 2.6.
@@ -50,6 +51,7 @@ class Plan extends Field {
     this.whirls = [];
     this.mark = null;
     this.lampsAt = [];
+    this.kept = []; // [x, z, r]: cover and hazards stay out of here
     this.orn = null;
   }
 
@@ -541,6 +543,7 @@ function doors(p, want) {
   }
   const onStair = (e) => p.stairs.some((s) => e.x > s.x0 - 2 && e.x < s.x1 + 2 && e.z > s.z0 - 2 && e.z < s.z1 + 2);
   const back = p.edge
+    .filter((e) => !p.court || within([p.court], e.x, e.z))
     .filter((e) => !e.pit && e.back > 0.7 && !onStair(e) && p.free(e.x - e.nx * 1.8, e.z - e.nz * 1.8, 1.1))
     .map((e) => ({ ...e, s: (e.x - e.z) * Math.SQRT1_2 }))
     .sort((a, b) => a.s - b.s);
@@ -609,6 +612,7 @@ function clear(p, x, z, r, o = {}) {
   for (const b of p.obs) if (Math.abs(b.y - g) < 1 && p.obD(b, x, z) < r + (o.gap ?? M.gap)) return false;
   for (const v of p.vents) if (hypot(v.x - x, v.z - z) < r + 2.6) return false;
   for (const v of [...p.patches, ...p.whirls]) if (hypot(v.x - x, v.z - z) < r + v.r + 0.8) return false;
+  if (p.kept.some((k) => hypot(k[0] - x, k[1] - z) < r + k[2])) return false;
   if (p.doors.some((d) => hypot(d.x - x, d.z - z) < r + (o.door ?? M.door))) return false;
   return hypot(p.entry.x - x, p.entry.z - z) > r + (o.entry ?? M.entry);
 }
@@ -778,6 +782,8 @@ const NEUTRAL = {
 
   quiet: (p) => p.floor(0, 0, 9.4, 7.9).center(0, 0),
 
+  roads: twoRoads,
+
   mini: (p) => {
     p.floor(0, 0, 13.6, 12.6);
     for (const s of [-1, 1]) p.pillar(s * 8.2, -s * 3).wall(s * 2, s * 8, 2.6);
@@ -803,7 +809,7 @@ export function attempt(seed, o, pat) {
   return p;
 }
 
-/** o: {realm, theme, seed, kind: combat|mini|boss|quiet, doors, level 0-24, not: pattern to avoid, pattern} */
+/** o: {realm, theme, seed, kind: combat|mini|boss|quiet|roads, doors, level 0-24, not: pattern to avoid, pattern} */
 export function generate(o) {
   const r = rng(o.seed);
   const th = THEMES[o.realm]?.[o.theme] || HUB;

@@ -140,7 +140,7 @@ The rules open a window through `G.ui` and hand over what happens next as a func
 
 **…a wanderer.** One entry at the *end* of `ENCOUNTERS` in `src/game/encounters.js`. Saved runs remember them by number.
 
-**…a kind of room.** A name in `src/constants/rooms.js`, an entry in `ROOM_TYPES`, and a door that leads to it, in the mode.
+**…a kind of room.** A name in `src/constants/rooms.js`, an entry in `ROOM_TYPES`, and a door that leads to it, in the mode. One with a map and goals of its own, like Two Roads, has a plan in `src/world/roads.js` that says where things stand, and a rule in `run/two-roads.js` that only reads those places.
 
 **…a way to play.** A name in `src/constants/modes.js`, a file beside `run/spire.js` that calls `registerMode()`, and a line in `src/game/content.js`. The comment in `modes.js` lists what a mode must answer, and it refuses to start with one missing. Set `run.mode` in `setUp()`.
 

@@ -268,6 +268,7 @@ Rules:
 Every chamber is built from a seed: realm -> theme -> pattern -> terraces and stairs -> cover -> hazards -> dressing -> checks.
 
 - **9 themes:** Drowned Chapel, Mushroom Hollow, Briar Garden; Tomb Row, Gear Foundry, Hall of Hours; Coral Court, The Wreck of the Mercy, Crystal Trench. Each has its own light, floor, props, hazards and favoured foes.
+- **Two Roads** (`src/world/roads.js`) is planned by hand like the arenas and only comes in co-op, see 8d. It is about 40 metres wide: a high road (2.6 m) and a low road round a chasm, a bridge between them, a lamp and a gate on each, and one court with all the doors at the top.
 - **13 patterns:** court, dais, split, hill, isles, ring, nave, maze, causeway, cross, keep, terrace, crescent.
 - **Height:** terraces with real stairs. Anyone can drop off a ledge; climbing needs the staircase.
 - **Cover:** tall pieces block shots and sight, low pieces block feet only. Many break, casks explode.
@@ -389,6 +390,8 @@ Bosses gain more than others because four heroes can all strike one body, and th
 | Nobody frees them | It lets go after 7 seconds. It also lets go when it dies, when they fall, and when nobody is left who could help. |
 | After being freed | A second of safety, and nobody seizes them again for 8 seconds. A foe struck off its prey reels for 1.2 seconds and takes nobody for 6. |
 | Who can be seized | Nobody in the middle of a dash, and never the last hero who could help. Such a hero is hurt instead. If the host says somebody is taken who had already dashed on their own screen, their screen is right. |
+| Two Roads: the fifth chamber of every realm, for two heroes or more | Every wave but the last is shared out over a high and a low road; `PARTY` stays as it is. The foes of a road come when somebody walks it, or 12 seconds after the other road was walked. A clear road's lamp can be lit by anybody. Both lamps open the court, and the last wave comes when somebody enters it. |
+| Two Roads with one hero left | They can do everything alone, one road after the other. If the friends have left before the gate, it is an ordinary chamber. |
 | Other foes while somebody is held | They go for the heroes who can still act. |
 | Raising a friend | Stand within 2.8 metres: 3 seconds for the first fall, 5 for the second, 8 after that. A second helper adds 60%. Striking at them helps too, also from afar. They stand up with 40% life and 2.5 seconds of safety. |
 | Nobody helps | The progress fades slowly. Winning the fight raises everybody with 35% life, the next gate with 50%. |
@@ -436,6 +439,7 @@ What was taken from where: striking a fallen friend to raise them, and each fall
 | `coop/friend.js`, `coop/foes.js` | Friends and foes on every screen |
 | `coop/thralls.js` | The dead who follow a friend |
 | `coop/captive.js` | Being held by a foe, and freeing a friend; the rule itself is `src/game/foes/seize.js` |
+| `coop/lamps.js` | The lamps of Two Roads; the rule itself is `src/game/run/two-roads.js` |
 | `coop/journey.js` | Starting, places, winning, losing, coming back |
 | `coop/comeback.js` | What happens after a lost line, and which room this tab belongs to |
 | `coop/gates.js`, `coop/rescue.js`, `coop/ping.js` | One rule each |

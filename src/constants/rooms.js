@@ -10,6 +10,7 @@ export const ROOM_TYPE = Object.freeze({
   SHOP: 'shop',
   EVENT: 'event',
   REST: 'rest', // a landing of the Spire
+  ROADS: 'roads', // two roads into one fight, for two heroes or more
   REALM: 'realm', // only on doors: the way into the next realm
 });
 

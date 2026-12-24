@@ -56,7 +56,7 @@ for (const realm in THEMES) {
           realm,
           theme,
           pattern,
-          kind: 'combat',
+          kind: draw === 'roads' ? 'roads' : 'combat',
           doors: 1 + (s % 3),
           level: s % 24,
           seed: 1000 + s * 131 + n * 7,

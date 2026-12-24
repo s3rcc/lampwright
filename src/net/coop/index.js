@@ -7,6 +7,7 @@
 // gates.js     choosing a door together    rescue.js    falling and being raised
 // ping.js      pointing at something       comeback.js  after a lost line
 // thralls.js   the dead who follow a friend  captive.js   being held by a foe until a friend frees you
+// lamps.js     the lamps of Two Roads
 //
 // This file answers what the game asks (SOLO in src/game/party.js) and keeps the beat.
 import { G } from '../../core/state.js';
@@ -21,6 +22,7 @@ import * as foes from './foes.js';
 import * as gates from './gates.js';
 import * as rescue from './rescue.js';
 import * as captive from './captive.js';
+import * as lamps from './lamps.js';
 import * as journey from './journey.js';
 import * as pings from './ping.js';
 import * as comeback from './comeback.js';
@@ -55,6 +57,8 @@ export const net = {
   seized: captive.seized,
   released: captive.released,
   freeing: captive.freeing,
+  lamp: lamps.lamp,
+  light: lamps.light,
   get on() {
     return link.on;
   },
