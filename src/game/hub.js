@@ -11,7 +11,7 @@ import { R } from '../render/renderer.js';
 import { STATION, DUMMY, SPAWN, TOWER, LAMPS, CRATES, PLACE, placeAt, nearSpire } from '../world/isle.js';
 import { Player } from './player.js';
 import { C } from './combat/colors.js';
-import { spawnFoe } from './foekit.js';
+import { spawnFoe } from './foes/spawn.js';
 import { addInteractable, removeInteractable } from './interactables.js';
 import { startMode } from './modes.js';
 import { placeHero, setArena, transition } from './scene.js';

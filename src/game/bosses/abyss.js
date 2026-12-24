@@ -1,4 +1,5 @@
 // The Tidal Abyss: Ormgrath (Coral Court), Ygrith (the Wreck of the Mercy), Orrhal (Crystal Trench).
+import { go } from '../foes/poses.js';
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio, music } from '../../core/audio.js';
@@ -7,23 +8,10 @@ import { hazard, zone } from '../combat/hazards.js';
 import { eachHero, alive, inLine } from '../combat/space.js';
 import { hurtHero } from '../combat/blows.js';
 import { rand, chance, clamp, damp, hypot, angOf, angTo, angDiff, TAU } from '../../core/utils.js';
-import {
-  DEF,
-  RED,
-  dist,
-  aimAt,
-  turn,
-  dmgOf,
-  go,
-  snd,
-  wait,
-  approach,
-  strike,
-  shot,
-  shockring,
-  blink,
-} from '../foekit.js';
-import { lob } from '../foes.js';
+import { DEF } from '../foes/registry.js';
+import { RED, dmgOf, snd, strike, shot, shockring, blink } from '../foes/attacks.js';
+import { dist, aimAt, turn, wait, approach } from '../foes/steering.js';
+import { lob } from '../foes/ordinary.js';
 import { ARMS, SPINE, SL } from '../../models/bosses/abyss.js';
 import {
   AQ,

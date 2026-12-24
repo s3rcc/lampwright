@@ -10,7 +10,7 @@ import { CARDS, RELICS, VOWS, heat } from '../game/meta.js';
 import { DIFF, RANK } from '../game/rules.js';
 import { AFF } from '../game/afflict.js';
 import { DEEDS } from '../game/growth.js';
-import { DEF } from '../game/foekit.js';
+import { DEF } from '../game/foes/registry.js';
 import { BOSSES, MINIS, bossInfo } from '../game/bosses.js';
 import { THEMES } from '../world/themes.js';
 import { input } from '../core/input.js';

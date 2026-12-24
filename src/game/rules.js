@@ -1,7 +1,7 @@
 // Tunable rules: foe ranks, difficulty, chamber omens, and the planner that turns them into waves.
 import { G } from '../core/state.js';
 import { chance, pick, shuffle, weighted } from '../core/utils.js';
-import { DEF } from './foekit.js';
+import { DEF } from './foes/registry.js';
 import { THEMES } from '../world/themes.js';
 import { PARTY, CROWD } from './party.js';
 import { RARITY, RARITY_COLORS } from '../constants/rarity.js';

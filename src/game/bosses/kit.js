@@ -1,5 +1,6 @@
 // Shared boss building blocks: move picker, phase changes, pose tables, and the big attack shapes every fight
 // draws from.
+import { go } from '../foes/poses.js';
 import { afflict } from '../afflict.js';
 import * as THREE from 'three';
 import { G, later } from '../../core/state.js';
@@ -9,22 +10,10 @@ import { hazard, zone, heroInside } from '../combat/hazards.js';
 import { eachHero, alive, inLine } from '../combat/space.js';
 import { hurtHero } from '../combat/blows.js';
 import { rgb, rand, chance, clamp, hypot, angOf, angDiff, weighted, TAU } from '../../core/utils.js';
-import {
-  DEF,
-  RED,
-  dist,
-  aimAt,
-  turn,
-  dmgOf,
-  go,
-  snd,
-  wait,
-  strafe,
-  done,
-  shot,
-  shockring,
-  spawnFoe,
-} from '../foekit.js';
+import { DEF } from '../foes/registry.js';
+import { RED, dmgOf, snd, done, shot, shockring } from '../foes/attacks.js';
+import { dist, aimAt, turn, wait, strafe } from '../foes/steering.js';
+import { spawnFoe } from '../foes/spawn.js';
 import { FLOW, DUST, stuff, deep, smash, ground, soul } from './ink.js';
 
 export const T = rgb(0x4dffcf);

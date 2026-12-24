@@ -1,41 +1,22 @@
 // Fifteen foes that change how you see, move or fight, and one that only wants your money.
 // Grammar: what it does to you is in its silhouette, its colour, and a mark on the floor before it lands.
-import { G, later } from '../core/state.js';
-import { fx } from '../render/fx.js';
-import { FLOW } from '../render/flow.js';
-import { C } from './combat/colors.js';
-import { hazard, zone } from './combat/hazards.js';
-import { eachHero } from './combat/space.js';
-import { hurtHero } from './combat/blows.js';
-import { shoot } from './combat/projectiles.js';
-import { rgb, rand, chance, hypot, angOf, angDiff, clamp, TAU } from '../core/utils.js';
-import {
-  DEF,
-  RED,
-  dist,
-  aimAt,
-  turn,
-  dmgOf,
-  go,
-  fwd,
-  snd,
-  move,
-  steer,
-  wait,
-  approach,
-  strafe,
-  token,
-  done,
-  strike,
-  rush,
-  shot,
-  shockring,
-  blink,
-} from './foekit.js';
-import { D, lob } from './foes.js';
-import { afflict } from './afflict.js';
-import { dropGold } from './setpieces.js';
-import { tr } from '../lang/index.js';
+import { go } from './poses.js';
+import { G, later } from '../../core/state.js';
+import { fx } from '../../render/fx.js';
+import { FLOW } from '../../render/flow.js';
+import { C } from '../combat/colors.js';
+import { hazard, zone } from '../combat/hazards.js';
+import { eachHero } from '../combat/space.js';
+import { hurtHero } from '../combat/blows.js';
+import { shoot } from '../combat/projectiles.js';
+import { rgb, rand, chance, hypot, angOf, angDiff, clamp, TAU } from '../../core/utils.js';
+import { DEF } from './registry.js';
+import { RED, dmgOf, snd, token, done, strike, rush, shot, shockring, blink } from './attacks.js';
+import { dist, aimAt, turn, fwd, move, steer, wait, approach, strafe } from './steering.js';
+import { D, lob } from './ordinary.js';
+import { afflict } from '../afflict.js';
+import { dropGold } from '../setpieces.js';
+import { tr } from '../../lang/index.js';
 
 const like = (id) => (r, e, dt) => DEF[id].pose(r, e, dt);
 

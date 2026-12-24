@@ -1,32 +1,15 @@
+import { go } from './foes/poses.js';
 import { G } from '../core/state.js';
 import { fx } from '../render/fx.js';
 import { C } from './combat/colors.js';
 import { eachHero } from './combat/space.js';
 import { hurtHero } from './combat/blows.js';
 import { rgb, rand, chance, TAU } from '../core/utils.js';
-import {
-  DEF,
-  RED,
-  dist,
-  aimAt,
-  turn,
-  dmgOf,
-  go,
-  fwd,
-  snd,
-  move,
-  wait,
-  approach,
-  strafe,
-  done,
-  strike,
-  rush,
-  shot,
-  shockring,
-  blink,
-  spawnFoe,
-} from './foekit.js';
-import { lob } from './foes.js';
+import { DEF } from './foes/registry.js';
+import { RED, dmgOf, snd, done, strike, rush, shot, shockring, blink } from './foes/attacks.js';
+import { dist, aimAt, turn, fwd, move, wait, approach, strafe } from './foes/steering.js';
+import { spawnFoe } from './foes/spawn.js';
+import { lob } from './foes/ordinary.js';
 import { spinBeams } from './bosses/kit.js';
 import '../models/bosses/wood.js';
 import '../models/bosses/brass.js';

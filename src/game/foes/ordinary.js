@@ -1,40 +1,19 @@
-import { G } from '../core/state.js';
-import { fx } from '../render/fx.js';
-import { FLOW } from '../render/flow.js';
-import { audio } from '../core/audio.js';
-import { C } from './combat/colors.js';
-import { hazard, zone } from './combat/hazards.js';
-import { eachHero, alive } from './combat/space.js';
-import { hurtHero, killEnemy } from './combat/blows.js';
-import { rgb, rand, chance, clamp, hypot, angOf, angTo, angDiff, lerp, TAU } from '../core/utils.js';
-import {
-  DEF,
-  RED,
-  dist,
-  aimAt,
-  turn,
-  dmgOf,
-  go,
-  snd,
-  move,
-  steer,
-  wait,
-  approach,
-  strafe,
-  token,
-  done,
-  strike,
-  rush,
-  shot,
-  shockring,
-  blink,
-  hum,
-  wob,
-  spawnFoe,
-  v3,
-} from './foekit.js';
-import { tr } from '../lang/index.js';
-import { stuff, burst, UP } from './bosses/ink.js';
+import { G } from '../../core/state.js';
+import { fx } from '../../render/fx.js';
+import { FLOW } from '../../render/flow.js';
+import { audio } from '../../core/audio.js';
+import { C } from '../combat/colors.js';
+import { hazard, zone } from '../combat/hazards.js';
+import { eachHero, alive } from '../combat/space.js';
+import { hurtHero, killEnemy } from '../combat/blows.js';
+import { rgb, rand, chance, clamp, hypot, angOf, angTo, angDiff, lerp, TAU } from '../../core/utils.js';
+import { DEF } from './registry.js';
+import { RED, dmgOf, snd, token, done, strike, rush, shot, shockring, blink, v3 } from './attacks.js';
+import { dist, aimAt, turn, move, steer, wait, approach, strafe } from './steering.js';
+import { go, hum, wob } from './poses.js';
+import { spawnFoe } from './spawn.js';
+import { tr } from '../../lang/index.js';
+import { stuff, burst, UP } from '../bosses/ink.js';
 
 export const D = (id, o) => {
   DEF[id] = Object.assign({ mass: 1, r: 0.5, h: 1.7, cost: 1, soul: 0xffa050 }, o);

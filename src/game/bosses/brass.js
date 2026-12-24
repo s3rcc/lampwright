@@ -1,4 +1,5 @@
 // The Brass Necropolis: Ossuar (Tomb Row), Vharok (Gear Foundry), Cinder and Rime (Hall of Hours).
+import { go } from '../foes/poses.js';
 import { afflict } from '../afflict.js';
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
@@ -7,26 +8,9 @@ import { hazard, zone } from '../combat/hazards.js';
 import { eachHero, alive } from '../combat/space.js';
 import { hurtHero } from '../combat/blows.js';
 import { rgb, rand, chance, clamp, damp, hypot, angOf, angTo, angDiff, TAU } from '../../core/utils.js';
-import {
-  RED,
-  dist,
-  aimAt,
-  turn,
-  dmgOf,
-  go,
-  snd,
-  wait,
-  approach,
-  strafe,
-  strike,
-  rush,
-  shot,
-  shockring,
-  blink,
-  move,
-  steer,
-} from '../foekit.js';
-import { lob } from '../foes.js';
+import { RED, dmgOf, snd, strike, rush, shot, shockring, blink } from '../foes/attacks.js';
+import { dist, aimAt, turn, wait, approach, strafe, move, steer } from '../foes/steering.js';
+import { lob } from '../foes/ordinary.js';
 import {
   FI,
   IC,

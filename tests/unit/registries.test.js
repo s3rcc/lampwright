@@ -6,7 +6,7 @@ import { ROOM_TYPE } from '../../src/constants/rooms.js';
 import { emit, on } from '../../src/core/events.js';
 import '../../src/game/content.js';
 import { ENTER } from '../../src/game/checkpoint.js';
-import { AFFIX, DEF } from '../../src/game/foekit.js';
+import { AFFIX, DEF } from '../../src/game/foes/registry.js';
 import { modeNamed, modeOf, registerMode } from '../../src/game/modes.js';
 import { REWARDS } from '../../src/game/rewards/registry.js';
 import { ROOM_TYPES } from '../../src/game/run/room-types.js';

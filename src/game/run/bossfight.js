@@ -10,7 +10,7 @@ import { cure } from '../afflict.js';
 import { bossInfo, summonBoss } from '../bosses.js';
 import { playIntro, skipIntro, tickIntro } from '../bosses/intro.js';
 import { clearCombat } from '../combat/hazards.js';
-import { v3 } from '../foekit.js';
+import { v3 } from '../foes/attacks.js';
 import { grade } from '../growth.js';
 import { heat } from '../meta.js';
 import { bossOf, modeOf } from '../modes.js';

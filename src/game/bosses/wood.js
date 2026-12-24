@@ -1,4 +1,5 @@
 // The Sunken Wood: Vesper (Drowned Chapel), Groth (Mushroom Hollow), Hesk (Briar Garden).
+import { go } from '../foes/poses.js';
 import { afflict } from '../afflict.js';
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
@@ -8,24 +9,9 @@ import { hazard } from '../combat/hazards.js';
 import { eachHero, alive } from '../combat/space.js';
 import { hurtHero } from '../combat/blows.js';
 import { rgb, rand, chance, clamp, hypot, angOf, TAU } from '../../core/utils.js';
-import {
-  RED,
-  dist,
-  aimAt,
-  turn,
-  dmgOf,
-  go,
-  snd,
-  move,
-  wait,
-  approach,
-  strike,
-  rush,
-  shot,
-  shockring,
-  blink,
-} from '../foekit.js';
-import { lob } from '../foes.js';
+import { RED, dmgOf, snd, strike, rush, shot, shockring, blink } from '../foes/attacks.js';
+import { dist, aimAt, turn, move, wait, approach } from '../foes/steering.js';
+import { lob } from '../foes/ordinary.js';
 import {
   T,
   GO,

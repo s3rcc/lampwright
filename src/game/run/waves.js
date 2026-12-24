@@ -2,7 +2,7 @@
 import { G, later } from '../../core/state.js';
 import { chance } from '../../core/utils.js';
 import { REALM_ORDER } from '../../constants/rooms.js';
-import { spawnFoe } from '../foekit.js';
+import { spawnFoe } from '../foes/spawn.js';
 import { plan } from '../rules.js';
 
 export function planWaves() {

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import '../../src/game/foes.js';
-import '../../src/game/foes2.js';
-import { DEF } from '../../src/game/foekit.js';
+import '../../src/game/foes/ordinary.js';
+import '../../src/game/foes/tricksters.js';
+import { DEF } from '../../src/game/foes/registry.js';
 import { CROWD } from '../../src/game/party.js';
 import { DIFF, OMEN, plan } from '../../src/game/rules.js';
 import { seedRandom } from '../../src/core/utils.js';

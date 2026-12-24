@@ -1,9 +1,9 @@
 // The straw on the isle: it only counts what it is hit for.
-import { G } from '../core/state.js';
-import { FOES } from '../models/foes.js';
-import { PROPS } from '../models/props.js';
-import { DEF } from './foekit.js';
-import { tr } from '../lang/index.js';
+import { G } from '../../core/state.js';
+import { FOES } from '../../models/foes.js';
+import { PROPS } from '../../models/props.js';
+import { DEF } from './registry.js';
+import { tr } from '../../lang/index.js';
 
 FOES.dummy = { bones: { body: [null, 0, 0, 0] }, outline: 0.035, geo: () => PROPS.dummy() };
 DEF.dummy = {

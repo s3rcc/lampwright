@@ -5,7 +5,7 @@ import { audio, music } from '../../core/audio.js';
 import { REALM_ORDER, ROOM_STATE, ROOM_TYPE } from '../../constants/rooms.js';
 import { CALLS, MINIS, parts } from '../bosses.js';
 import { buildEncounter } from '../encounters.js';
-import { spawnFoe } from '../foekit.js';
+import { spawnFoe } from '../foes/spawn.js';
 import { bossOf } from '../modes.js';
 import { addAsh, addShard } from '../purse.js';
 import { buildShop } from '../shop.js';

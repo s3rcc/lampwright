@@ -1,8 +1,8 @@
 // Content is data, so its mistakes can be found without playing: a missing number, an unknown name, a broken link.
 import { describe, expect, it } from 'vitest';
-import '../../src/game/foes.js';
-import '../../src/game/foes2.js';
-import { DEF } from '../../src/game/foekit.js';
+import '../../src/game/foes/ordinary.js';
+import '../../src/game/foes/tricksters.js';
+import { DEF } from '../../src/game/foes/registry.js';
 import { HEROES } from '../../src/game/heroes.js';
 import { BOONS, STARS } from '../../src/game/boons.js';
 import { THEMES } from '../../src/world/themes.js';
