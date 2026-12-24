@@ -1,6 +1,7 @@
 // Where the game stops for a moment: every hall and its bosses entered once in a fresh page, each step timed apart, and
 // every frame of the first seconds that took longer than SLOW ms with what was new in it.
 //   node tests/cdp.mjs tests/hitch.mjs --size 1280x720 --url "http://localhost:5199/?debug"      ONLY=chapel,tombs limits it
+// It waits IDLE ms (4000) on the title screen first, as a player does: src/render/ready.js works there. IDLE=0 shows the game without it.
 const HALLS = [
   ['chapel', 0],
   ['hollow', 0],
@@ -19,7 +20,7 @@ export default async (p) => {
     const g = __THREE_GAME_TEST_HOOKS__, G = g.G, R = g.R, gl = R.r.getContext(), px = new Uint8Array(4);
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     while (g.ui.busy) g.ui.close(true);
-    await new Promise((r) => setTimeout(r, ${+process.env.IDLE || 0}));
+    await new Promise((r) => setTimeout(r, ${+(process.env.IDLE ?? 4000)}));
     g.hold(true);
     G.mode = 'hub';
     const done = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
