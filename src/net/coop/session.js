@@ -11,10 +11,16 @@ export const session = {
   party: new Set(), // ids of the friends who are in this run (host)
 };
 
-export const hosting = () => session.live && link.isHost;
+/**
+ * Whoever is home before the others is out of the run at once: the straw partners in the house are this player's own.
+ * Taken for the host's, they would wait for word of where they stand, stand nowhere, and turn the picture black.
+ */
+const below = () => session.live && G.mode === 'run';
 
-/** not before the first place stands: until then the straw partners in the house are this player's own */
-export const guesting = () => session.live && link.on && !link.isHost && session.serial > 0;
+export const hosting = () => below() && link.isHost;
+
+/** not before the first place stands: until then nothing of the host's is here */
+export const guesting = () => below() && link.on && !link.isHost && session.serial > 0;
 
 /** where this player is: 0 the house, 1.. a place of the run, -1 nowhere friends could follow */
 export const here = () =>
