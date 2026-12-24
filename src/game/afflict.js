@@ -1,6 +1,7 @@
 // Afflictions: what foes do to the hero besides damage. One short rule each, a timer on the HUD, and a few
 // seconds of grace after it ends.
 import { G } from '../core/state.js';
+import { on } from '../core/events.js';
 import { fx } from '../render/fx.js';
 import { R } from '../render/renderer.js';
 import { audio } from '../core/audio.js';
@@ -74,7 +75,12 @@ export function afflict(id, dur = 3, from) {
   return true;
 }
 
-G.afflict = afflict;
+/** some foes leave more than a wound */
+on('playerHurt', (foe) => {
+  const aff = foe?.def?.aff;
+  if (aff && G.player.hp > 0) afflict(aff[0], aff[1], foe);
+});
+
 export const has = (id) => !!G.player.aff?.[id];
 
 export function cure(id) {

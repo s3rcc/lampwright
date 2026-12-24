@@ -41,7 +41,6 @@ export function become(id) {
   p.hp = p.maxHp;
   p.lumen = p.maxLumen;
   store();
-  G.onHero?.(id);
 }
 
 /** the row that says who you are: portrait, weapon, Nova */

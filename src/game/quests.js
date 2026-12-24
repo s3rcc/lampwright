@@ -2,6 +2,7 @@
 // that lasts.
 // The rest of the game only calls track(event, data). Everything an errand needs to know is in this file.
 import { G, later } from '../core/state.js';
+import { emit } from '../core/events.js';
 import { store } from '../core/save.js';
 import { audio } from '../core/audio.js';
 import { tr } from '../lang/index.js';
@@ -425,17 +426,9 @@ export function track(ev, d = {}) {
     any = 1;
     if (o.n >= D.n) {
       o.n = D.n;
-      later(0.4, () => {
-        G.ui?.toast(
-          tr('quests.track.errandDone', { name: D.name }),
-          tr('quests.track.goAndSee', { castName: G.castName?.(D.who) || 'them' }),
-        );
-        audio.play('clear', { v: 0.4, p: 1.3 });
-      });
+      later(0.4, () => emit('errandDone', D));
     }
   }
   if (any && ev !== 'straw') store();
   return any;
 }
-
-G.track = track;

@@ -34,7 +34,7 @@ npm run dev
 
 `npm run build` writes the finished game to `dist/`. Every push to `main` builds and publishes it with GitHub Actions.
 
-The full design is in [DESIGN.md](DESIGN.md).
+The full design is in [DESIGN.md](DESIGN.md). To change the code, start with [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Accounts and co-op
 
@@ -60,7 +60,9 @@ Android: *Full screen* on the title screen or in the settings. An iPhone does no
 
 ## Tests
 
-They drive the installed Edge or Chrome and need the dev server on port 5199 (`npm run dev -- --port 5199`).
+`npm run check` runs the quick checks (style, unit tests, texts, maps); GitHub runs them too and publishes nothing if one fails. `npm run test:golden` plays recorded scenes again and compares every number, to show that a clean-up has not changed the game.
+
+The others drive the installed Edge or Chrome and need the dev server on port 5199 (`npm run dev -- --port 5199`).
 
 ```
 PLAYERS=3 PART=gate node tests/together.mjs

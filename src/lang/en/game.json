@@ -18,7 +18,8 @@
         "d": "+25 max life"
       },
       "vial": {
-        "name": "Lumen Vial"
+        "name": "Lumen Vial",
+        "d": "+20 max Lumen"
       },
       "gold": {
         "name": "Glints",
@@ -108,7 +109,8 @@
         "shakeTheJar": "Shake the jar",
         "n90GlintsFallOut": "+90 Glints fall out. The moth is furious.",
         "leaveItBe": "Leave it be",
-        "heal30Life": "Heal 30% life."
+        "heal30Life": "Heal 30% life.",
+        "moreLumen": "+20 max Lumen."
       },
       "2": {
         "d": "Selka hands you the telescope. In it there is a warm afternoon, with you in it. “Easy to keep looking,” they say. “That is the trouble.”",
@@ -212,14 +214,9 @@
       "theyCanHearYou": "They can hear you resting."
     },
     "stall": {
-      "warmBroth": "Warm broth",
-      "restore35Life": "Restore 35% life",
       "kindlingOf": "Kindling of {name}",
-      "bottledSpark": "Bottled Spark",
-      "chooseOneOfThree": "Choose one of three",
       "heartwick": "Heartwick",
-      "n25MaxLife": "+25 max life",
-      "talkAndTrade": "Talk and trade"
+      "n25MaxLife": "+25 max life"
     },
     "floorDown": {
       "theLanding": "The landing",

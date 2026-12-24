@@ -16,6 +16,7 @@ import './ui/panel.css';
 import './ui/slots.css';
 import './ui/print.css';
 import { G, tickLater } from './core/state.js';
+import { emit } from './core/events.js';
 import { loadSave, store, saving, pack, unpack } from './core/save.js';
 import { input, initInput } from './core/input.js';
 import { audio, music } from './core/audio.js';
@@ -32,29 +33,22 @@ import { buildAtlas } from './ui/icons.js';
 import { ICONS, usePack } from './ui/parts.js';
 import { ui } from './ui/ui.js';
 import { updateProj, updateHaz, updateZones, damageEnemy } from './game/combat.js';
-import {
-  updateFoes,
-  updateRun,
-  updateWorld,
-  tickSwap,
-  tickCutscene,
-  enterHub,
-  transition,
-  startRun,
-  enterRoom,
-  resumeRun,
-  leaveRun,
-  ORDER,
-} from './game/run.js';
-import { spawnFoe } from './game/foekit.js';
+import './game/content.js';
+import { enterRoom } from './game/run/descent.js';
+import { jumpTo } from './game/run/spire.js';
+import { tickCutscene } from './game/run/bossfight.js';
+import { updateRun } from './game/run/room-states.js';
+import { resumeRun, leaveRun } from './game/run/leaving.js';
+import { startMode } from './game/modes.js';
+import { tickSwap, transition } from './game/scene.js';
+import { updateWorld } from './game/world.js';
+import { DEF, spawnFoe, updateFoes } from './game/foekit.js';
 import { gainBoon, BOONS } from './game/boons.js';
 import { afflict, cure } from './game/afflict.js';
 import { DIFF, OMEN, plan, RANK } from './game/rules.js';
-import { DEF } from './game/foekit.js';
 import { addXp, rollSparks } from './game/growth.js';
-import { startClimb } from './game/rush.js';
 import { waiting } from './game/checkpoint.js';
-import { goTo } from './game/hub.js';
+import { enterHub, goTo, rebloom } from './game/hub.js';
 import { HEROES, STEP, migrate, mine } from './game/heroes.js';
 import { QUESTS, accept, handIn, track, stateOf } from './game/quests.js';
 import { BOSSES } from './game/bosses.js';
@@ -64,7 +58,8 @@ import * as account from './net/cloud.js';
 import * as line from './net/link.js';
 import { initOnline, tickOnline, forTests } from './ui/online/index.js';
 import { tr } from './lang/index.js';
-import { ROOM_STATE } from './constants/rooms.js';
+import { REALM_ORDER, ROOM_STATE } from './constants/rooms.js';
+import { GAME_MODE } from './constants/modes.js';
 
 const bar = document.querySelector('#load i');
 const msg = document.querySelector('#load p');
@@ -248,7 +243,7 @@ window.__THREE_GAME_DIAGNOSTICS__ = {
       player: p && { x: +p.x.toFixed(2), z: +p.z.toFixed(2), hp: p.hp, maxHp: p.maxHp, dead: p.dead },
       enemies: G.enemies.filter((e) => !e.dead).length,
       score: G.runStats?.kills || 0,
-      realm: r && (r.rush ? 'spire' : ORDER[r.realm]),
+      realm: r && (r.rush ? 'spire' : REALM_ORDER[r.realm]),
       floor: r?.floor,
       room: r?.room,
       roomState: r?.state,
@@ -257,6 +252,8 @@ window.__THREE_GAME_DIAGNOSTICS__ = {
     };
   },
 };
+
+const start = (level) => startMode(GAME_MODE.DESCENT, { level });
 
 if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
   window.__THREE_GAME_TEST_HOOKS__ = {
@@ -315,16 +312,19 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
     leaveRun,
     pack,
     unpack,
-    start: startRun,
-    climb: startClimb,
+    start,
+    climb: (options) => startMode(GAME_MODE.SPIRE, options),
+    climbTo: jumpTo,
+    emit,
     hit: damageEnemy,
     goTo,
+    rebloom,
     quests: { QUESTS, accept, handIn, track, stateOf },
     BOSSES,
 
     room(realm, room, type = 'combat', reward = { kind: 'boon', star: 'ember' }, o = {}) {
       if (!G.run) {
-        startRun();
+        start();
         G.swap = null;
       }
       G.run.realm = realm;

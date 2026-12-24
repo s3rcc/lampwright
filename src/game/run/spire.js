@@ -3,44 +3,43 @@
 // ... -> the top
 // A climb is a run with r.rush set, so weapons, gifts, Paths, Vows and difficulty all work exactly as they do
 // on the Descent.
-import { loseChest } from './chests.js';
-import { G, later } from '../core/state.js';
-import { store } from '../core/save.js';
-import { audio, music } from '../core/audio.js';
-import { fx } from '../render/fx.js';
-import { R } from '../render/renderer.js';
-import { THEMES } from '../world/themes.js';
-import { ROOMS } from '../world/spire.js';
-import { STARS } from './boons.js';
-
-import { C, heal } from './combat.js';
-import { diff } from './rules.js';
-import { party } from './party.js';
-import { BOSSES, CALLS, bossInfo, parts } from './bosses.js';
-import { spend, check, buySpark } from './growth.js';
-import { cure } from './afflict.js';
-import { addFolk, react, lineOf, meet } from './folk.js';
-import { track } from './quests.js';
-import {
-  newRun,
-  setArena,
-  place,
-  transition,
-  warmFoes,
-  gift,
-  drop,
-  spring,
-  give,
-  rollBoonStar,
-  canRaise,
-  addAsh,
-  addShard,
-  openDoors,
-} from './run.js';
-import { enterHub } from './hub.js';
-import { ENTER, checkpoint, forget } from './checkpoint.js';
-import { rgb, irand, pick, chance, shuffle, rand } from '../core/utils.js';
-import { tr } from '../lang/index.js';
+import { G, later } from '../../core/state.js';
+import { emit } from '../../core/events.js';
+import { store } from '../../core/save.js';
+import { audio, music } from '../../core/audio.js';
+import { rgb, irand, pick, chance, shuffle, rand } from '../../core/utils.js';
+import { fx } from '../../render/fx.js';
+import { R } from '../../render/renderer.js';
+import { GAME_MODE } from '../../constants/modes.js';
+import { ROOM_STATE, ROOM_TYPE } from '../../constants/rooms.js';
+import { ROOMS } from '../../world/spire.js';
+import { THEMES } from '../../world/themes.js';
+import { cure } from '../afflict.js';
+import { STARS } from '../boons.js';
+import { BOSSES, bossInfo } from '../bosses.js';
+import { ENTER, checkpoint, forget } from '../checkpoint.js';
+import { loseChest } from '../chests.js';
+import { C, heal } from '../combat.js';
+import { addFolk, meet, react } from '../folk.js';
+import { check } from '../growth.js';
+import { enterHub } from '../hub.js';
+import { addInteractable, removeInteractable } from '../interactables.js';
+import { registerMode } from '../modes.js';
+import { party } from '../party.js';
+import { addAsh, addShard } from '../purse.js';
+import { track } from '../quests.js';
+import { placeGift } from '../rewards/gifts.js';
+import { canRaise } from '../rewards/registry.js';
+import { rollBoonStar } from '../rewards/roll.js';
+import { diff } from '../rules.js';
+import { placeHero, setArena, transition, warmFoes } from '../scene.js';
+import { buildStall } from '../shop.js';
+import { addWell } from '../well.js';
+import { openDoors } from './doors.js';
+import { newRun } from './new-run.js';
+import { spendOwed } from './owed.js';
+import { ROOM_TYPES } from './room-types.js';
+import { tr } from '../../lang/index.js';
 
 /** how far up. Endless opens once somebody has stood on the roof */
 export const LENGTH = {
@@ -50,10 +49,10 @@ export const LENGTH = {
 };
 
 export const openLength = (k) => k !== 'endless' || (G.save.rush?.clears?.full || 0) > 0;
-export const HALLS = ['gallery', 'furnace', 'crown'];
-export const act = (r) => (r.rush.n === 3 ? r.floor - 1 : Math.floor(((r.floor - 1) % 9) / 3));
+const HALLS = ['gallery', 'furnace', 'crown'];
+const act = (r) => (r.rush.n === 3 ? r.floor - 1 : Math.floor(((r.floor - 1) % 9) / 3));
 export const ALL = Object.values(BOSSES);
-export const HEAT = rgb(0xff6a24);
+const HEAT = rgb(0xff6a24);
 const seed = () => irand(1, 1e9);
 
 /** which boss waits on each floor. Never the same one twice until all nine have been met */
@@ -66,15 +65,19 @@ const deal = (r) => {
   return r.order[r.floor];
 };
 
-export function startClimb({ len = 'short', level } = {}) {
-  if (!openLength(len) && !G.net.guest) len = 'full';
-  if (!G.net.start('climb', level, len)) return;
-  const r = newRun(level);
-  const s = G.save;
-  Object.assign(r, { rush: { id: len, n: LENGTH[len].n }, floor: 0, order: [], kinds: [], bossId: null });
-  (s.rush ||= { runs: 0, best: {}, clears: {}, times: {} }).runs++;
-  store();
+/** what a climb is made of, for the one who starts it and for a friend who joins */
+function setUp(r, { len }) {
+  const id = Object.hasOwn(LENGTH, len ?? '') ? len : 'short';
+  Object.assign(r, { rush: { id, n: LENGTH[id].n }, floor: 0, order: [], kinds: [], bossId: null });
   r.themes = [HALLS, HALLS, HALLS];
+  (G.save.rush ||= { runs: 0, best: {}, clears: {}, times: {} }).runs++;
+  store();
+}
+
+function start({ len = 'short', level } = {}) {
+  if (!openLength(len) && !G.net.guest) len = 'full';
+  if (!G.net.start(GAME_MODE.SPIRE, level, len)) return;
+  setUp(newRun(level), { len });
   transition(gatehall);
 }
 
@@ -86,7 +89,7 @@ const base = (type, theme, kind, n) => {
   r.type = type;
   r.realm = Math.min(2, act(r) || 0);
   r.room = r.floor;
-  r.depth = r.floor * 2 + (type === 'boss' ? 0 : 1);
+  r.depth = r.floor * 2 + (type === ROOM_TYPE.BOSS ? 0 : 1);
   r.roomHurt = false;
   r.fightT = 0;
   r.wm = 0;
@@ -100,11 +103,11 @@ const base = (type, theme, kind, n) => {
   r.hpScale = (0.7 + f * 0.2) * (1 + (v.life || 0) * 0.15) * D.hp;
   r.foeDmg = (0.85 + f * 0.09) * (1 + (v.pain || 0) * 0.2) * D.dmg;
   const a = setArena({ realm: 'spire', theme, kind, seed: seed(), doors: 1, level: f });
-  place(p, a.entry.x, a.entry.z);
+  placeHero(p, a.entry.x, a.entry.z);
   cure();
   p.arrive();
   G.maxAtk = Math.max(2, 3 + r.realm + D.atk) + party().atk;
-  r.state = 'enter';
+  r.state = ROOM_STATE.ENTER;
   audio.duckTo(1);
   store();
   return a;
@@ -118,7 +121,7 @@ const way = (a, t) => {
 function gatehall() {
   checkpoint('gatehall');
   const r = G.run;
-  const a = base('rest', 'gallery', 'gatehall');
+  const a = base(ROOM_TYPE.REST, 'gallery', 'gatehall');
   music.set('brass');
   music.target = 0.3;
   G.ui.realmCard(
@@ -132,14 +135,12 @@ function gatehall() {
       ]),
   );
   const S = a.spots;
-  const own = G.player.boons.length;
   const l = [
     { kind: 'boon', star: r.first || rollBoonStar([]) },
     { kind: 'temper' },
     { kind: 'boon', star: rollBoonStar([]) },
   ];
-  void own;
-  S.gifts.forEach(([x, z], i) => gift(x, z, l[i]));
+  S.gifts.forEach(([x, z], i) => placeGift(x, z, l[i]));
   cresset(S.who, tr('rush.gatehall.takeAllThreeYou'));
   toFloor(a);
 }
@@ -152,7 +153,7 @@ function toFloor(a) {
   way(a, {
     icon: 'skull',
     c: 0xff3a50,
-    type: 'boss',
+    type: ROOM_TYPE.BOSS,
     reward: null,
     label: tr('rush.toFloor.floor', {
       floor: r.floor + 1,
@@ -165,7 +166,7 @@ function toFloor(a) {
 
 function cresset([x, z, yaw], hail) {
   const n = addFolk('cresset', x, z, yaw, { see: 7, hail });
-  G.interactables.push({
+  addInteractable({
     x: x + Math.sin(yaw),
     z: z + Math.cos(yaw),
     r: 2.2,
@@ -188,7 +189,7 @@ function landing(want) {
   const kind =
     typeof want === 'string' ? want : pick(['loft', 'stair', 'eye'].filter((k) => k !== r.kinds[r.kinds.length - 1]));
   r.kinds.push(kind);
-  const a = base('rest', T, kind);
+  const a = base(ROOM_TYPE.REST, T, kind);
   music.set('brass');
   music.target = 0.25;
   const S = a.spots;
@@ -205,7 +206,7 @@ function landing(want) {
   const its = [];
   S.gifts.forEach(([x, z], i) =>
     its.push(
-      gift(
+      placeGift(
         x,
         z,
         l[i],
@@ -213,7 +214,7 @@ function landing(want) {
           for (const o of its) {
             if (G.interactables.includes(o)) {
               loseChest(o.box);
-              drop(o);
+              removeInteractable(o);
             }
           }
         },
@@ -223,9 +224,9 @@ function landing(want) {
   );
   for (const it of its) it.sub = tr('rush.landing.takeOneOfThe', { sub: it.sub });
   a.prop('spring', S.well[0], S.well[1], 0, 1, 1.6);
-  spring(...S.well);
+  addWell(...S.well);
   if (r.floor % 2 || r.gold > 260) {
-    stall(S.who);
+    buildStall(S.who);
   } else {
     cresset(
       S.who,
@@ -240,87 +241,6 @@ function landing(want) {
   toFloor(a);
 }
 
-/** Old Wherry gets everywhere there is a purse */
-function stall([x, z, yaw]) {
-  const r = G.run;
-  const D = 1.35 * (1 + r.realm * 0.25);
-  const W = addFolk('wherry', x, z, yaw, { lift: 0, see: 8 });
-  const D1 = (n) => Math.round(n * D);
-  const pay = (n) => {
-    if (r.gold < n) {
-      audio.play('uiNo');
-      react(W, 'poor');
-      return false;
-    }
-    r.gold -= n;
-    track('spend', { v: n });
-    audio.play('coin');
-    react(W, 'buy');
-    return true;
-  };
-  let spark = 80;
-  let star = rollBoonStar([]);
-  let sold = {};
-  const list = () => [
-    {
-      ic: 'spring',
-      name: tr('rush.stall.warmBroth'),
-      d: tr('rush.stall.restore35Life'),
-      cost: D1(45),
-      off: G.player.hp >= G.player.maxHp,
-      act: () => heal(G.player.maxHp * 0.35),
-    },
-    {
-      ic: star,
-      name: tr('rush.stall.kindlingOf', { name: STARS[star].name }),
-      d: STARS[star].title,
-      cost: D1(120),
-      off: sold.star,
-      shut: 1,
-
-      act: () => {
-        sold.star = 1;
-        give({ kind: 'boon', star }, () => G.player.recalc());
-      },
-    },
-    {
-      ic: 'cinder',
-      name: tr('rush.stall.bottledSpark'),
-      d: tr('rush.stall.chooseOneOfThree'),
-      cost: D1(spark),
-      shut: 1,
-
-      act: () => {
-        spark = Math.round(spark * 1.4);
-        buySpark();
-      },
-    },
-    {
-      ic: 'heart',
-      name: tr('rush.stall.heartwick'),
-      d: tr('rush.stall.n25MaxLife'),
-      cost: D1(100),
-      off: sold.heart,
-
-      act: () => {
-        sold.heart = 1;
-        give({ kind: 'heart' }, () => G.player.recalc());
-      },
-    },
-  ];
-  G.interactables.push({
-    x: x + Math.sin(yaw) * 1.2,
-    z: z + Math.cos(yaw) * 1.2,
-    r: 2.4,
-    label: W.c.name,
-    sub: tr('rush.stall.talkAndTrade'),
-    mark: 'shop',
-    own: 1,
-    n: W,
-    act: () => G.ui.trade(W, lineOf('wherry'), list, pay),
-  });
-}
-
 // ------------------------------------------------------------ floors
 function enterFloor() {
   checkpoint('floor');
@@ -328,18 +248,18 @@ function enterFloor() {
   r.bossId = deal(r);
   r.floor++;
   const th = HALLS[act(r)];
-  const a = base('boss', th, 'boss');
+  const a = base(ROOM_TYPE.BOSS, th, 'boss');
   a.doorsVisible(false);
   r.doors = [];
   r.fightT0 = G.runStats.time;
   music.set('brass');
   music.target = 0.2;
   G.ui.floorTag(r.floor, r.rush.n, THEMES.spire[th].name);
-  warmFoes([...parts(r.bossId), ...(CALLS[r.bossId] || [])]);
+  warmFoes(ROOM_TYPES[ROOM_TYPE.BOSS].foes(r));
 }
 
-/** called by run.js once the death itself has played out */
-export function floorDown(b) {
+/** once the death itself has played out */
+function floorDown() {
   const r = G.run;
   const s = G.save;
   const top = r.floor >= r.rush.n;
@@ -349,7 +269,6 @@ export function floorDown(b) {
   addShard(r.floor % 3 ? 1 : 2);
   G.runStats.rooms = r.floor;
   track('floor', { n: r.floor });
-  void b;
   if (top) {
     r.done = true;
     s.rush.clears[k] = (s.rush.clears[k] || 0) + 1;
@@ -369,7 +288,7 @@ export function floorDown(b) {
   way(G.arena, {
     icon: 'gate',
     c: 0xffb050,
-    type: 'realm',
+    type: ROOM_TYPE.REALM,
     reward: null,
     label: tr('rush.floorDown.theLanding'),
     sub: tr('rush.floorDown.aPlaceToBreathe'),
@@ -377,11 +296,11 @@ export function floorDown(b) {
   });
   const q = (r.due = { kind: 'boon', star: rollBoonStar([]), bonus: 0.5 });
   later(2.6, () =>
-    spend(() => {
+    spendOwed(() => {
       heal(G.player.maxHp * 0.35);
       music.set('brass');
       music.target = 0.2;
-      gift(0, 0, q, () => {
+      placeGift(0, 0, q, () => {
         openDoors();
       });
     }),
@@ -390,7 +309,7 @@ export function floorDown(b) {
 
 function roof() {
   const r = G.run;
-  r.state = 'won';
+  r.state = ROOM_STATE.WON;
   G.cutscene = 0;
   G.player.inv = 99;
   music.set('dawn');
@@ -417,7 +336,7 @@ function roof() {
   later(2.2, () => over(true));
 }
 
-export function over(won) {
+function over(won) {
   forget();
   const r = G.run;
   const s = G.save;
@@ -435,12 +354,31 @@ export function over(won) {
   });
   check();
   store();
-  G.onRunEnd?.(st);
+  emit('runEnded', st);
   G.ui.climbEnd(st, () => {
     R.satT = 1;
     transition(() => enterHub('spire'));
   });
 }
 
+/** straight to a floor, or to a landing of this kind, without the way there */
+export const jumpTo = (k) => transition(() => (ROOMS[k] ? landing(k) : enterFloor()));
+
 Object.assign(ENTER, { gatehall, landing, floor: enterFloor });
-G.climbTest = (k) => transition(() => (ROOMS[k] ? landing(k) : enterFloor()));
+
+registerMode(GAME_MODE.SPIRE, {
+  home: 'spire',
+  start,
+  setUp,
+  enter: enterFloor, // every door here says itself where it leads; this is only for one that forgot
+  bossOf: (r) => r.bossId,
+  realmOf: () => null, // the bosses are the same, the realms are not
+  onBossMet() {},
+  payForBoss() {}, // paid by the floor, in floorDown()
+  afterBoss: floorDown,
+
+  lose() {
+    R.satT = 0.15;
+    later(0.7, () => over(false));
+  },
+});

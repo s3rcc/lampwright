@@ -1,4 +1,5 @@
 // The Brass Necropolis: Ossuar (Tomb Row), Vharok (Gear Foundry), Cinder and Rime (Hall of Hours).
+import { afflict } from '../afflict.js';
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
@@ -941,7 +942,7 @@ const VHAROK = [
           if (!hit) {
             hit = eachHero(() => {
               const h = hypot(P().x - fxx, P().z - fzz) < 2.7 && hurtPlayer(dmgOf(e, 1.1), e);
-              if (h) G.afflict?.('scald', 3, e);
+              if (h) afflict('scald', 3, e);
               return h;
             });
           }

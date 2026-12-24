@@ -50,7 +50,7 @@ export default async (p) => {
           G.gold = 0;
           r.kinds = ['loft', 'stair', 'eye'].filter((q) => q !== '${k}').slice(0, 1);
           window.__k = '${k}';
-          G.climbTest('${k}');
+          __THREE_GAME_TEST_HOOKS__.climbTo('${k}');
         `,
       );
       await p.wait(1500);
@@ -75,7 +75,9 @@ export default async (p) => {
   if (process.env.PART === 'halls') {
     for (const q of (process.env.HALLS || '1:vesper,5:twins,8:ygrith').split(',')) {
       const [f, b] = q.split(':');
-      await p.eval(`${H} const r=G.run; r.floor=${f - 1}; r.order=Array(12).fill('${b}'); G.climbTest('floor')`);
+      await p.eval(
+        `${H} const r=G.run; r.floor=${f - 1}; r.order=Array(12).fill('${b}'); __THREE_GAME_TEST_HOOKS__.climbTo('floor')`,
+      );
       await p.wait(+process.env.CINE || 3600);
       await p.shot('c-in-' + b);
       await p.eval(

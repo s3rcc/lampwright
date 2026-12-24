@@ -14,7 +14,7 @@ const V = 1;
 const copy = (o) => JSON.parse(JSON.stringify(o));
 /** made again when the place is built */
 const BUILT = new Set(['doors', 'plan', 'omenD', 'reward', 'type', 'state', 'jars', 'booms', 'mk', 'due', 'taking']);
-/** kind of place -> how to walk into it (run.js and rush.js fill this in) */
+/** kind of place -> how to walk into it (filled in by the modes, in run/) */
 export const ENTER = {};
 
 /** the endless climb has no last floor, and JSON has no word for that */

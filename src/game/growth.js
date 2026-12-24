@@ -1,6 +1,7 @@
 // Growth inside a run: experience, Sparks, Callings, the Blaze, chamber grades, and Deeds that last.
-import { thanked } from './quests.js';
+import { thanked, track } from './quests.js';
 import { G, later } from '../core/state.js';
+import { on } from '../core/events.js';
 import { store } from '../core/save.js';
 import { fx } from '../render/fx.js';
 import { audio } from '../core/audio.js';
@@ -226,7 +227,7 @@ export const sparkText = (k) => SPARK[k.id].d(sparkVal(k));
 // ------------
 // Callings: who your Lampwright becomes on this descent (heroes/<id>.js). The first step comes with the
 // Calling, the last is its cap
-const MILE = { 3: 'path', 6: 'step', 9: 'step', 12: 'cap', 15: 'step' };
+export const MILE = { 3: 'path', 6: 'step', 9: 'step', 12: 'cap', 15: 'step' };
 
 /** called from Player.recalc: everything earned in this run */
 export function applyGrowth(p, s) {
@@ -285,60 +286,8 @@ export function rollSparks(n = 3) {
   return out;
 }
 
-/** opens every choice the hero is owed, one after another */
-export function spend(then) {
-  const r = G.run;
-  const p = G.player;
-  // first what was left behind when the others went on
-  if (r.carry.length && !p.dead) {
-    G.give(r.carry.shift(), () => {
-      p.recalc();
-      later(0.12, () => spend(then));
-    });
-    return;
-  }
-  const l = r.owed[0];
-  if (!l || p.dead) {
-    then();
-    return;
-  }
-  const next = () => {
-    r.owed.shift();
-    p.recalc();
-    check();
-    later(0.12, () => spend(then));
-  };
-  const m = MILE[l];
-  if (m === 'path' && !p.path) {
-    G.ui.paths(l, p.hero, (k) => {
-      p.path = k;
-      learn(Object.keys(CALLINGS[k].steps)[0]);
-      next();
-    });
-    return;
-  }
-  if (m && p.path) {
-    const list = offer(p, m);
-    if (list.length) {
-      G.ui.steps(l, p.path, list, (k) => {
-        learn(k);
-        next();
-      });
-      return;
-    }
-  }
-  G.ui.sparks(
-    l,
-    () => rollSparks(3),
-    (k) => {
-      takeSpark(k);
-      next();
-    },
-  );
-}
-
 /** a milestone offers two steps of your own Calling and one lesson from somebody else's; the cap comes alone */
-function offer(p, m) {
+export function offer(p, m) {
   const S = Object.keys(CALLINGS[p.path].steps);
   const free = (k) => !p.steps.includes(k);
   if (m === 'cap') return S.filter((k) => STEP[k].cap && free(k));
@@ -349,7 +298,7 @@ function offer(p, m) {
   return l;
 }
 
-function takeSpark(k) {
+export function takeSpark(k) {
   const p = G.player;
   p.sparks.push(k);
   p.recalc();
@@ -359,7 +308,7 @@ function takeSpark(k) {
 
 export const buySpark = () => G.ui.sparks(0, () => rollSparks(3), takeSpark);
 
-function learn(id) {
+export function learn(id) {
   const p = G.player;
   const q = STEP[id];
   p.steps.push(id);
@@ -387,20 +336,21 @@ export const tier = (r) => {
 
 export const blazeT = () => 5 * (1 + (G.player.st.blazeHold || 0));
 export const goldMul = (r) => (1 + tier(r) * 0.2) * diff().gold * (r.omenD?.gold || 1);
-G.onFelled = (e, src, ang) => {
+
+on('foeKilled', (e) => {
   const r = G.run;
   const s = G.save;
   if (!r || (!e.def.rank && !e.boss && !e.mini && !e.def.treasure)) return;
   const k = e.boss || e.mini ? 5 : rankOf(e);
   s.foes ||= {};
-  if (!s.foes[e.id]) G.track('kind', { id: e.id });
+  if (!s.foes[e.id]) track('kind', { id: e.id });
   s.foes[e.id] = (s.foes[e.id] || 0) + 1;
   if (e.elite) {
     s.crowns = (s.crowns || 0) + 1;
-    G.track('crown');
+    track('crown');
   }
-  G.track('kill', { id: e.id, realm: G.arena.opt.realm });
-  if (e.mini) G.track('guardian');
+  track('kill', { id: e.id, realm: G.arena.opt.realm });
+  if (e.mini) track('guardian');
   if (e.minion) {
     addXp(1);
     return;
@@ -410,7 +360,7 @@ G.onFelled = (e, src, ang) => {
   r.streakT = blazeT();
   G.runStats.streak = Math.max(G.runStats.streak || 0, r.streak);
   s.bestStreak = Math.max(s.bestStreak || 0, r.streak);
-  G.track('blaze', { n: r.streak });
+  track('blaze', { n: r.streak });
   const t1 = tier(r);
   audio.play('blip', { v: 0.3, p: 0.8 + Math.min(20, r.streak) * 0.045 });
   if (t1 > t0) {
@@ -441,7 +391,7 @@ G.onFelled = (e, src, ang) => {
       check();
     }
   }
-};
+});
 
 export function tickGrowth(dt) {
   const r = G.run;
@@ -456,13 +406,13 @@ export function tickGrowth(dt) {
 }
 
 /** being hit costs half the Blaze */
-G.onPlayerHurt = () => {
+on('playerHurt', () => {
   const r = G.run;
   if (r?.streak > 1) {
     r.streak >>= 1;
     r.streakT = blazeT();
   }
-};
+});
 
 /** chamber grade */
 export function grade() {
@@ -470,7 +420,7 @@ export function grade() {
   const p = G.player;
   const g = [];
   if (r.type === ROOM_TYPE.SHOP || r.type === ROOM_TYPE.EVENT) return;
-  G.track('room', { hurt: r.roomHurt, omen: !!r.omenD, hero: p.hid, type: r.type });
+  track('room', { hurt: r.roomHurt, omen: !!r.omenD, hero: p.hid, type: r.type });
   let v = 0;
   if (!r.roomHurt) {
     g.push(tr('growth.grade.flawless'));

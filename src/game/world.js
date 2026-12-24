@@ -1,0 +1,22 @@
+// Everything in a place that is not a fight: people, chests, doors, things to use.
+import { G } from '../core/state.js';
+import { tickChests } from './chests.js';
+import { tickFolk } from './folk.js';
+import { updateHub } from './hub.js';
+import { drawInteractables, findInteractable, useInteractable } from './interactables.js';
+import { drawDoors } from './run/doors.js';
+import { tickSet } from './setpieces.js';
+
+export function updateWorld(dt) {
+  const closest = findInteractable();
+  drawInteractables(dt);
+  tickFolk(dt);
+  tickChests(dt);
+  if (G.mode !== 'run') {
+    updateHub(dt);
+  } else {
+    drawDoors();
+    if (dt > 0) tickSet(dt);
+  }
+  useInteractable(closest);
+}

@@ -1,0 +1,114 @@
+// A boss fight from the entrance to the last blow. What it is worth and where it leads is up to the mode.
+import { G, later } from '../../core/state.js';
+import { track } from '../quests.js';
+import { store } from '../../core/save.js';
+import { fx } from '../../render/fx.js';
+import { audio, music } from '../../core/audio.js';
+import { rgb, rand } from '../../core/utils.js';
+import { ROOM_STATE } from '../../constants/rooms.js';
+import { cure } from '../afflict.js';
+import { bossInfo, summonBoss } from '../bosses.js';
+import { playIntro, skipIntro, tickIntro } from '../bosses/intro.js';
+import { clearCombat } from '../combat.js';
+import { v3 } from '../foekit.js';
+import { grade } from '../growth.js';
+import { heat } from '../meta.js';
+import { bossOf, modeOf } from '../modes.js';
+import { tr } from '../../lang/index.js';
+
+const TAUNT = {
+  hesk: tr('run.taunt.hesk'),
+  vesper: tr('run.taunt.vesper'),
+  groth: tr('run.taunt.groth'),
+  ossuar: tr('run.taunt.ossuar'),
+  vharok: tr('run.taunt.vharok'),
+  cinder: tr('run.taunt.cinder'),
+  ormgrath: tr('run.taunt.ormgrath'),
+  ygrith: tr('run.taunt.ygrith'),
+  orrhal: tr('run.taunt.orrhal'),
+};
+
+const LAST = {
+  hesk: tr('run.last.hesk'),
+  vesper: tr('run.last.vesper'),
+  groth: tr('run.last.groth'),
+  ossuar: tr('run.last.ossuar'),
+  vharok: tr('run.last.vharok'),
+  twins: tr('run.last.twins'),
+  ormgrath: tr('run.last.ormgrath'),
+  ygrith: tr('run.last.ygrith'),
+  orrhal: tr('run.last.orrhal'),
+};
+
+export function bossIntro() {
+  const r = G.run;
+  const id = bossOf(r);
+  const p = G.player;
+  r.state = ROOM_STATE.FIGHT;
+  r.t = 0;
+  G.bosses = summonBoss(id);
+  music.set(id);
+  music.target = 1;
+  p.yaw = p.aim = Math.PI * 1.25;
+  modeOf(r).onBossMet(r);
+  playIntro(id, G.bosses, bossInfo(id), v3.constructor, () => {
+    later(1.1, () => G.ui.bark(bossInfo(id).name, TAUNT[id] || TAUNT.cinder));
+  });
+  if (G.net.on) skipIntro();
+  G.save.met[id] = 1;
+  store();
+}
+
+export function bossDown() {
+  const r = G.run;
+  const id = bossOf(r);
+  const mode = modeOf(r);
+  const realm = mode.realmOf(r);
+  const b = G.bosses[0];
+  r.state = ROOM_STATE.DOWN;
+  r.cleared = true;
+  clearCombat();
+  for (const e of G.enemies) {
+    if (!e.dead) {
+      e.dead = true;
+      e.deadT = 0;
+    }
+  }
+  G.slow = 0.12;
+  G.slowT = 1.5;
+  fx.climax(b.x, b.z, 1);
+  fx.shake(1);
+  audio.play('nova');
+  audio.play('death', { v: 0.6 });
+  music.stop();
+  G.darkT = 0;
+  if (realm) {
+    const rk = 'realm_' + realm;
+    G.save.bossKills[rk] = (G.save.bossKills[rk] || 0) + 1;
+  }
+  G.save.bossKills[id] = (G.save.bossKills[id] || 0) + 1;
+  for (let i = 0; i < 7; i++) {
+    later(i * 0.22, () => {
+      fx.boom(b.x + rand(-2, 2), b.z + rand(-2, 2), 2.6, rgb(b.def.soul), 0.8);
+      audio.play('boom', { v: 0.5, p: rand(0.8, 1.3) });
+    });
+  }
+  track('boss', { id, realm, heat: heat(G.save.vows) });
+  mode.payForBoss(r);
+  later(1.1, () => {
+    G.ui.bossCard(tr('run.bossDown.vanquished'), LAST[id]);
+    G.bosses = null;
+  });
+  cure();
+  grade();
+  mode.afterBoss(r);
+}
+
+/** the moments in which the hero stands and watches */
+export function tickCutscene(dt) {
+  if (G.cine) {
+    tickIntro(dt);
+  } else if (G.cutscene > 0) {
+    G.cutscene = Math.max(0, G.cutscene - dt);
+  }
+}

@@ -5,10 +5,16 @@ import { audio, music } from '../../core/audio.js';
 import { R } from '../../render/renderer.js';
 import { bossInfo } from '../../game/bosses.js';
 import { DIFF } from '../../game/rules.js';
-import { LENGTH } from '../../game/rush.js';
 import { smash } from '../../game/setpieces.js';
 import { ENTER, seedFrom, record, restore, waiting } from '../../game/checkpoint.js';
-import { newRun, transition, clearRoom, bossDown, bossOf, keepGifts, endRun, rollBoonStar } from '../../game/run.js';
+import { bossOf, modeNamed } from '../../game/modes.js';
+import { keepGifts } from '../../game/rewards/gifts.js';
+import { rollBoonStar } from '../../game/rewards/roll.js';
+import { bossDown } from '../../game/run/bossfight.js';
+import { endRun } from '../../game/run/leaving.js';
+import { newRun } from '../../game/run/new-run.js';
+import { clearRoom } from '../../game/run/room-states.js';
+import { transition } from '../../game/scene.js';
 import { hypot } from '../../core/utils.js';
 import { link } from '../link.js';
 import { session, hosting, on, emit } from './session.js';
@@ -256,11 +262,7 @@ function begin(m) {
   r.lvl = G.runStats.lvl = num(m.lvl, 1, 60, 1);
   for (let l = 2; l <= r.lvl; l++) r.owed.push(l);
   for (let i = 0; i < num(m.gifts, 0, 4); i++) r.carry.push({ kind: 'boon', star: rollBoonStar([]) });
-  if (m.kind === 'climb') {
-    const len = own(LENGTH, m.len) ? m.len : 'short';
-    Object.assign(r, { rush: { id: len, n: LENGTH[len].n }, floor: 0, order: [], kinds: [], bossId: null });
-    G.save.rush.runs++;
-  }
+  modeNamed(m.kind).setUp(r, { len: m.len });
 }
 
 hear('room', { from: 'host', when: 'live' }, (m) => {

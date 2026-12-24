@@ -2,7 +2,9 @@
 // Whatever takes time goes through act(): the button that was pressed says what it is doing, the rest waits, and what
 // came of it is said right beside it.
 import { G } from '../../core/state.js';
-import { transition, enterHub, leaveRun } from '../../game/run.js';
+import { enterHub } from '../../game/hub.js';
+import { leaveRun } from '../../game/run/leaving.js';
+import { transition } from '../../game/scene.js';
 import { HEROES } from '../../game/heroes.js';
 import { DIFF } from '../../game/rules.js';
 import {

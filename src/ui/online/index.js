@@ -4,7 +4,8 @@
 import { G } from '../../core/state.js';
 import { audio } from '../../core/audio.js';
 import { R } from '../../render/renderer.js';
-import { transition, enterHub } from '../../game/run.js';
+import { enterHub } from '../../game/hub.js';
+import { transition } from '../../game/scene.js';
 import { cloud, resume } from '../../net/cloud.js';
 import { link, leave, tidyCode, isCode, LOCAL } from '../../net/link.js';
 import { comeBack } from '../../net/coop/comeback.js';

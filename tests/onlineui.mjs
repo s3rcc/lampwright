@@ -1,6 +1,9 @@
 // What the Online panel shows while it works, when something goes wrong and when it is closed to a player. Start
 // `node tests/standin.mjs 700` first, then  node tests/cdp.mjs tests/onlineui.mjs --url http://localhost:5301/?debug
 export default async (p) => {
+  if ((await p.eval('return location.port')) !== '5301') {
+    throw new Error('this test makes accounts and scores: run it against tests/standin.mjs, never a real server');
+  }
   const H =
     'const g=__THREE_GAME_TEST_HOOKS__,G=g.G,u=g.ui;u.guard=0;const $=(s)=>document.querySelector(s);const T=(s)=>$(s)?.textContent;';
   const e = (s) => p.eval(H + s);

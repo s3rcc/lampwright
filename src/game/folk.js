@@ -2,6 +2,7 @@
 // Rules: one voice at a time, one line per meeting, a story that moves on each time, never the same small
 // talk twice running.
 import { G } from '../core/state.js';
+import { on } from '../core/events.js';
 import { store } from '../core/save.js';
 import { audio } from '../core/audio.js';
 import { fx } from '../render/fx.js';
@@ -212,7 +213,15 @@ export const CAST = {
 };
 
 for (const id in CAST) CAST[id].home = [...HOME[id], within(PLACE[CAST[id].at].name)];
-G.castName = (id) => CAST[id]?.name;
+export const castName = (id) => CAST[id]?.name;
+
+on('errandDone', (errand) => {
+  G.ui?.toast(
+    tr('quests.track.errandDone', { name: errand.name }),
+    tr('quests.track.goAndSee', { castName: castName(errand.who) || 'them' }),
+  );
+  audio.play('clear', { v: 0.4, p: 1.3 });
+});
 const said = (id) => ((G.save.folk ||= {})[id] ||= { n: 0, met: 0 });
 const last = {};
 

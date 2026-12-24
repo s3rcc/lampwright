@@ -1,12 +1,13 @@
 // Going on together. Everybody walks to the door they want; the party moves when all have chosen. A door can be
 // changed or let go again. When most are ready a countdown starts, slower while somebody is still choosing a gift.
-// Whoever has not taken their gift by then keeps it for later (keepGifts in run.js).
+// Whoever has not taken their gift by then keeps it for later (keepGifts in rewards/gifts.js).
 import { G } from '../../core/state.js';
 import { audio } from '../../core/audio.js';
 import { fx } from '../../render/fx.js';
 import { C } from '../../game/combat.js';
 import { ROOM_STATE } from '../../constants/rooms.js';
-import { transition, enterRoom, keepGifts } from '../../game/run.js';
+import { keepGifts } from '../../game/rewards/gifts.js';
+import { goThrough } from '../../game/run/doors.js';
 import { link } from '../link.js';
 import { session, hosting, on } from './session.js';
 import { hear, tellAll, tellHost, num, list } from './messages.js';
@@ -102,7 +103,7 @@ export function count(dt) {
   keepGifts();
   G.ui.close(true);
   G.player.locked = 1;
-  transition(q.t.go || (() => enterRoom(q.t)));
+  goThrough(q);
 }
 
 /** a light over the door for everybody who has chosen it */

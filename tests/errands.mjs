@@ -13,8 +13,11 @@ export default async (p) => {
       G.mode = 'hub';
       const files = [
         'game/hub',
-        'game/run',
-        'game/rush',
+        'game/shop',
+        'game/rewards/registry',
+        'game/run/bossfight',
+        'game/run/descent',
+        'game/run/spire',
         'game/growth',
         'game/player',
         'game/combat',

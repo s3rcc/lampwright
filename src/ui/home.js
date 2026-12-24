@@ -17,13 +17,15 @@ import {
   doneCount,
 } from '../game/quests.js';
 import { CAST, known, lineOf } from '../game/folk.js';
-import { LENGTH, openLength, ALL } from '../game/rush.js';
+import { LENGTH, openLength, ALL } from '../game/run/spire.js';
 import { DIFF } from '../game/rules.js';
 import { whoami } from './heroes.js';
 import { RELICS, heat } from '../game/meta.js';
 import { bossInfo } from '../game/bosses.js';
 import { PLACE, HOME } from '../world/isle.js';
-import { goTo } from '../game/hub.js';
+import { goTo, rebloom } from '../game/hub.js';
+import { startMode } from '../game/modes.js';
+import { GAME_MODE } from '../constants/modes.js';
 import { img, pic, price, bold, time, markup } from './parts.js';
 import { css, clamp, pick } from '../core/utils.js';
 import { tr, num, short } from '../lang/index.js';
@@ -159,12 +161,12 @@ export const HOME_UI = {
 
         work: () => {
           this.close();
-          c.does === 'spire' ? this.climb(G.climbGo) : this[c.does]();
+          c.does === 'spire' ? this.climb((options) => startMode(GAME_MODE.SPIRE, options)) : this[c.does]();
         },
       },
       {
         onClose: () => {
-          if (Object.keys(bloom()).length > before) G.rebloom?.();
+          if (Object.keys(bloom()).length > before) rebloom();
         },
       },
     );

@@ -1,6 +1,7 @@
 // The account: who is playing, their save, their best scores. The only file that talks to the database.
 // The game never waits for it. The browser's own save stays the first copy, and the cloud follows it.
 import { G } from '../core/state.js';
+import { on } from '../core/events.js';
 import { saving, pack, unpack } from '../core/save.js';
 import { clamp } from '../core/utils.js';
 import { Fault, codeOf } from './fault.js';
@@ -341,7 +342,7 @@ document.addEventListener('visibilitychange', () => {
 
 // ------------------------------------------------------------ scores
 /** the end of a run: only results that beat this player's own best are written, and the database checks again */
-G.onRunEnd = (st) => {
+on('runEnded', (st) => {
   push();
   if (!cloud.user) return;
   const s = G.save;
@@ -358,7 +359,7 @@ G.onRunEnd = (st) => {
     if (b.startsWith('climb_endless')) continue;
     call('put_score', { p_board: b, p_coop: coop, p_value: v, p_hero: hero }).catch(() => {});
   }
-};
+});
 
 const boards = new Map();
 

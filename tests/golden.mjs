@@ -97,8 +97,8 @@ const PARTS = {
     climb: `begin(700); G.mode = 'hub'; G.swap = null; g.seed(701); g.climb({ len: 'short', level: 'med' }); sim(70); snap('gatehall');
       for (let i = 0; i < 3; i++) { use((q) => q.gift); sim(80, alive); }
       snap('ready'); for (const q of G.run.doors) q.open || 0;
-      for (let f = 0; f < 3; f++) { G.climbTest('floor'); sim(70, alive); snap('floor ' + f); sim(900, alive); kill(4000); sim(500, alive); snap('down ' + f); if (f < 2) { use((q) => q.gift); sim(100, alive); snap('doors ' + f); g.seed(710 + f); use((q) => q.act); sim(80, alive); snap('landing ' + f); G.run.gold = 900; use((q) => q.mark === 'shop'); sim(30); use((q) => q.gift); sim(100, alive); snap('left ' + f); } }`,
-    'climb lost': `begin(720); G.mode = 'hub'; G.swap = null; g.seed(721); g.climb({ len: 'full', level: 'easy' }); sim(70); G.climbTest('floor'); sim(900, alive);
+      for (let f = 0; f < 3; f++) { __THREE_GAME_TEST_HOOKS__.climbTo('floor'); sim(70, alive); snap('floor ' + f); sim(900, alive); kill(4000); sim(500, alive); snap('down ' + f); if (f < 2) { use((q) => q.gift); sim(100, alive); snap('doors ' + f); g.seed(710 + f); use((q) => q.act); sim(80, alive); snap('landing ' + f); G.run.gold = 900; use((q) => q.mark === 'shop'); sim(30); use((q) => q.gift); sim(100, alive); snap('left ' + f); } }`,
+    'climb lost': `begin(720); G.mode = 'hub'; G.swap = null; g.seed(721); g.climb({ len: 'full', level: 'easy' }); sim(70); __THREE_GAME_TEST_HOOKS__.climbTo('floor'); sim(900, alive);
       const p = G.player; p.wicks = p.revives = p.barrier = 0; p.inv = 0; G.cutscene = 0; p.hp = 0; p.lethal(); sim(300); snap('lost');`,
     'run lost': `begin(730); g.seed(731); g.room(1, 3, 'combat'); sim(200, alive); const p = G.player; p.wicks = p.revives = p.barrier = 0; p.inv = 0; p.hp = 0; p.lethal(); sim(300); snap('lost');`,
     'left and resumed': `begin(740); g.seed(741); g.room(1, 5, 'elite', { kind: 'heart' }); sim(60, alive); snap('before'); g.leaveRun(); sim(70); snap('title'); g.resumeRun(); sim(70, alive); snap('back');`,

@@ -1,6 +1,7 @@
 // Things in the room that are not foes: coins, breakables, volatile casks, vents, patches, whirlpools and the
 // sweeping hand.
 import { G, later } from '../core/state.js';
+import { track } from './quests.js';
 import { fx } from '../render/fx.js';
 import { FLOW } from '../render/flow.js';
 import { audio } from '../core/audio.js';
@@ -179,7 +180,7 @@ export function smash(b, ang, far) {
   fx.shake(b.jar ? 0.08 : 0.35);
   if (b.jar && G.run) {
     G.run.jars = (G.run.jars || 0) + 1;
-    G.track('jar');
+    track('jar');
     if (chance(0.62)) dropGold(b.x, b.z, chance(0.1) ? irand(6, 10) : irand(1, 3));
     if (chance(0.05)) dropEmber(b.x, b.z, 5);
   }

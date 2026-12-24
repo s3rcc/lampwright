@@ -298,7 +298,7 @@ Black iron, old bone and fire from below. Every floor is a boss, and the order i
 - The halls change as you climb: the Bone Gallery, the Furnace Heart, the Crown.
 - Bosses have 90% of their life on floor 1 and 20 points more on each floor after it. Best floor and best time are kept for each climb.
 - Falling or giving up sets you down at the Spire's door.
-- Code: `src/game/rush.js` (rules), `src/world/spire.js` (rooms), `src/ui/home.js` and `spire.css` (menus).
+- Code: `src/game/run/spire.js` (rules), `src/world/spire.js` (rooms), `src/ui/home.js` and `spire.css` (menus).
 
 ## 8c. Saving
 - **What is kept**: everything permanent, and one run under way. It lives in this browser; the player can save it to a file and load it on another machine (Settings).
@@ -609,13 +609,15 @@ render them again.
 | Interface art is baked to 30 small images (715 KB), and the fight HUD uses no CSS filters | HUD repaints stay cheap |
 
 ```
-src/core    state, utils, input, audio (mixer, music director), save (and where it is kept)
+src/constants  names and numbers shared by all
+src/core    state, events, utils, input, audio (mixer, music director), save (and where it is kept)
 src/lang    every text the player reads, one folder for each language, and tr() that looks them up
 src/audio   the list of tracks and effect takes (the sound itself is in public/audio)
 src/render  renderer + post, materials, geometry builder, rig, effects
 src/models  player, enemies, bosses, props
 src/world   realms, themes, field (height, collision, routes), map generator, arena
-src/game    player, kit, heroes/ (one file each), blessings, combat, enemies, bosses, run, hub, meta,
+src/game    player, kit, heroes/ (one file each), blessings, combat, enemies, bosses, hub, meta, modes,
+            run/ (the ways to play, rooms, doors, waves), rewards/, shop, encounters,
             rules (ranks, difficulty, omens), party (what more players change), afflict, setpieces, growth, checkpoint
 src/net     accounts and saves on the server, links between players, coop/ (see 8d)
 src/ui      online/ (rooms, chat, voice, friends on screen), HUD, menus, icons, portraits (style.css = layout, skin.css = materials, heroes.css = the hero pages, stations.css = stations and shared parts, cards.css = tarot cards, signposts, speech and the trade panel, slots.css = the small boxes, print.css = the woodcut pack, touch.css = everything about phones)

@@ -12,8 +12,10 @@ import { STATION, DUMMY, SPAWN, TOWER, LAMPS, CRATES, PLACE, placeAt, nearSpire 
 import { Player } from './player.js';
 import { C } from './combat.js';
 import { spawnFoe } from './foekit.js';
-import { setArena, place, startRun, transition } from './run.js';
-import { startClimb } from './rush.js';
+import { addInteractable, removeInteractable } from './interactables.js';
+import { startMode } from './modes.js';
+import { placeHero, setArena, transition } from './scene.js';
+import { GAME_MODE } from '../constants/modes.js';
 import { settleFolk, newcomer } from './folk.js';
 import { bloom, track, running, stateOf } from './quests.js';
 import { emblem } from '../ui/icons.js';
@@ -35,7 +37,7 @@ const DO = {
     'gate',
     4.6,
     5.2,
-    () => G.ui.descend((k) => startRun(k)),
+    () => G.ui.descend((level) => startMode(GAME_MODE.DESCENT, { level })),
   ],
   armoury: [
     tr('hub.do.armoury.0'),
@@ -60,7 +62,7 @@ const DO = {
     'spire',
     5.2,
     6,
-    () => G.ui.climb((o) => startClimb(o)),
+    () => G.ui.climb((options) => startMode(GAME_MODE.SPIRE, options)),
   ],
 };
 
@@ -102,9 +104,9 @@ export function enterHub(title) {
   const sp = STATION.spire;
   G.ui.hush();
   if (step) {
-    place(p, sp[1] + 2.6, sp[2] + 2.6);
+    placeHero(p, sp[1] + 2.6, sp[2] + 2.6);
   } else {
-    place(p, ...SPAWN);
+    placeHero(p, ...SPAWN);
   }
   G.hub = { shot: null, w: 0, at: 'court', title: title === true, t: title === 'back' ? 3 : 0 };
   R.zoomT = R.zoom = 1.1;
@@ -119,20 +121,18 @@ export function enterHub(title) {
         G.ui.toast(tr('hub.enterHub.isHere', { name: c.name }), tr('hub.enterHub.in', { home: c.home[3] })),
       );
   }
-  G.tickHub = tickHub;
-  G.climbGo = (o) => startClimb(o);
 }
 
 /** a bed has come up: blink, and it is in flower */
-G.rebloom = () => {
+export function rebloom() {
   const p = G.player;
   const x = p.x;
   const z = p.z;
   transition(() => {
     enterHub('back');
-    place(p === G.player ? p : G.player, x, z);
+    placeHero(p === G.player ? p : G.player, x, z);
   });
-};
+}
 
 function station(k, x, z) {
   const [label, sub, col, ic, mark, y, top, act] = DO[k];
@@ -187,7 +187,7 @@ function station(k, x, z) {
       gateLight(x - 0.4, z - 0.4, HOT, 1, 1, on ? 1.3 : 1);
     }
   };
-  G.interactables.push(it);
+  addInteractable(it);
 }
 
 // ------------------------------------------------------------ little things to do on the way
@@ -212,11 +212,11 @@ function lamps(a) {
         fx.light(x, 2, z, C.gold, 9, 0.6, 4);
         audio.play('fire', { v: 0.6, p: 1.3 });
         track('lamp');
-        off(it);
+        removeInteractable(it);
         store();
       },
     };
-    G.interactables.push({
+    addInteractable({
       x: 1e4,
       z: 1e4,
       r: 0,
@@ -227,7 +227,7 @@ function lamps(a) {
         if (open && k < 0) {
           it.mark = 'quest';
           it.own = 1;
-          G.interactables.push(it);
+          addInteractable(it);
         }
         if (!near(x, z)) return;
         if (lit()) {
@@ -261,12 +261,12 @@ function crates(a) {
         audio.play('pickup', { v: 0.7 });
         fx.burst({ n: 14, x, z, y: 0.6, c: WARM, sp: 3, up: 4 });
         track('crate');
-        off(it);
+        removeInteractable(it);
         if (shown) shown.at = G.time;
         store();
       },
     };
-    G.interactables.push({
+    addInteractable({
       x: 1e4,
       z: 1e4,
       r: 0,
@@ -275,7 +275,7 @@ function crates(a) {
         const open = running('cargo') && !l.includes(i);
         if (open && !shown) {
           shown = { at: 0 };
-          G.interactables.push(it);
+          addInteractable(it);
         }
         if (!open || !near(x, z)) return;
         const y = 0.75 + Math.sin(G.time * 2 + i) * 0.06;
@@ -287,12 +287,6 @@ function crates(a) {
     });
   });
 }
-
-const off = (it) => {
-  const i = G.interactables.indexOf(it);
-  if (i >= 0) G.interactables.splice(i, 1);
-  if (G.interact === it) G.interact = null;
-};
 
 // ------------------------------------------------------------ every frame at home
 /** the Great Lamp burns higher the more you have done */
@@ -308,7 +302,7 @@ const pride = () => {
   );
 };
 
-function tickHub(dt) {
+export function updateHub(dt) {
   const h = G.hub;
   const p = G.player;
   const t = G.time;
@@ -433,7 +427,7 @@ export function goTo(k) {
   R.fadeT = 1;
   R.fadeRate = 5;
   later(0.25, () => {
-    place(p, ...P.at);
+    placeHero(p, ...P.at);
     if (G.hub) {
       G.hub.at = k;
       G.hub.w = nearSpire(p.x, p.z);

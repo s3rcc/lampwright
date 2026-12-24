@@ -20,7 +20,6 @@ import {
 import { party } from './party.js';
 import { rgb, rand, chance, clamp, damp, hypot, angOf, angTo, angDiff, pick, TAU } from '../core/utils.js';
 import { RARITY, RARITY_COLORS } from '../constants/rarity.js';
-import { tr } from '../lang/index.js';
 import { stuff, soul, flying, gash, smash, vanish, level } from './bosses/ink.js';
 
 /** Enemy registry, filled by foes.js and bosses.js. */
@@ -554,16 +553,8 @@ export const wob = (r, names, t, amp = 0.35, f = 3) => {
 };
 
 // ------------------------------------------------------------ spawning
-export const AFFIX = {
-  Volatile: { c: 0xff6a20, d: tr('foes.affix.Volatile.d') },
-  Swift: { c: 0xffe14a, d: tr('foes.affix.Swift.d') },
-  Vampiric: { c: 0xff3a6a, d: tr('foes.affix.Vampiric.d') },
-  Warded: { c: 0xb060ff, d: tr('foes.affix.Warded.d') },
-  Splitting: { c: 0x7ce04a, d: tr('foes.affix.Splitting.d') },
-  Dimming: { c: 0x9a7ad8, d: tr('foes.affix.Dimming.d'), aff: 'gloom' },
-  Biting: { c: 0x7fe8ff, d: tr('foes.affix.Biting.d'), aff: 'chill' },
-  Hushing: { c: 0xffd060, d: tr('foes.affix.Hushing.d'), aff: 'hush' },
-};
+/** what crowns give, by name; filled by affixes.js */
+export const AFFIX = {};
 
 export function spawnFoe(id, x, z, o = {}) {
   const d = o.def || DEF[id];
@@ -627,14 +618,14 @@ export function spawnFoe(id, x, z, o = {}) {
   e.spawnD = e.spawnT || 1;
   if (elite) {
     e.affix = o.affix || pick(Object.keys(AFFIX));
-    if (e.affix === 'Swift') e.haste *= 1.35;
-    if (e.affix === 'Warded') e.warded = true;
+    e.crown = AFFIX[e.affix];
+    e.crown.onSpawn?.(e);
   }
   e.rig = Rig.get(d.model || id, FOES[d.model || id]);
   const u = e.rig.u;
   if (d.tint) u.uTint.value.setRGB(...rgb(d.tint).map((q) => q * 1.4));
   if (elite) {
-    const c = rgb(AFFIX[e.affix].c);
+    const c = rgb(e.crown.c);
     u.uOutCol.value.setRGB(c[0] * 0.8, c[1] * 0.8, c[2] * 0.8);
     u.uOut.value = (e.rig.def.outline || 0.035) * 1.5;
   }
@@ -661,8 +652,6 @@ export function spawnFoe(id, x, z, o = {}) {
   return e;
 }
 
-G.affixAff = (n) => AFFIX[n]?.aff;
-G.spawnFoe = spawnFoe;
 G.atk = 0;
 const TELE = rgb(0xff4060);
 /** the mark on a foe's plate, by rank; the lowest has none */
@@ -970,7 +959,7 @@ export function plate(e, dt) {
     if (!e.boss && !e.ghost && (e.hp < e.maxHp || e.elite || e.armor < e.maxArmor)) {
       const w = 0.45 + Math.min(0.5, e.maxHp / 700);
       const y = e.h + 0.42;
-      fx.bar(e.x, y, e.z, w, 0.065, e.elite ? rgb(AFFIX[e.affix].c) : C.enemy, e.hp / e.maxHp, e.hpG / e.maxHp);
+      fx.bar(e.x, y, e.z, w, 0.065, e.elite ? rgb(e.crown.c) : C.enemy, e.hp / e.maxHp, e.hpG / e.maxHp);
       if (e.armor > 0) fx.bar(e.x, y + 0.16, e.z, w, 0.045, C.armor, e.armor / e.maxArmor, 0);
     }
   }

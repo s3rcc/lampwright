@@ -1,5 +1,6 @@
 // Shared boss building blocks: move picker, phase changes, pose tables, and the big attack shapes every fight
 // draws from.
+import { afflict } from '../afflict.js';
 import * as THREE from 'three';
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
@@ -264,7 +265,7 @@ export function* breath(e, o) {
     const q = o.len * 0.5;
     fx.lamp(e.x + Math.sin(e.yaw) * q, 1.5, e.z + Math.cos(e.yaw) * q, o.c, 9, 2.4);
     eachHero(() => {
-      if (playerInside(s) && hurtPlayer(dmgOf(e, o.m || 0.9), e) && o.aff) G.afflict?.(o.aff, 3, e);
+      if (playerInside(s) && hurtPlayer(dmgOf(e, o.m || 0.9), e) && o.aff) afflict(o.aff, 3, e);
     });
     if (o.zone && (zt += e.dt) > 0.22) {
       zt = 0;

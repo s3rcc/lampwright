@@ -144,7 +144,7 @@ export default async (p) => {
       `${H} u.close(true); G.save.quests.done={thorns:1,spores:1,water:1}; G.runStats=null; g.goTo('garden')`,
     );
     await p.wait(700);
-    await p.eval(`__THREE_GAME_TEST_HOOKS__.G.rebloom()`);
+    await p.eval(`__THREE_GAME_TEST_HOOKS__.rebloom()`);
     await p.wait(2600);
     await p.shot('h-bloom');
     await p.eval(`__THREE_GAME_TEST_HOOKS__.G.settings.x=1; const g=__THREE_GAME_TEST_HOOKS__; g.goTo('harbour')`);

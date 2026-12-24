@@ -5,7 +5,10 @@ import { audio, music } from '../core/audio.js';
 import { R } from '../render/renderer.js';
 import { RARITY_CSS, SPARK_CSS } from '../constants/rarity.js';
 import { STARS, RAR, BOONS, SLOTS, boonText, boonValue } from '../game/boons.js';
-import { quitRun, leaveRun, resumeRun, transition, enterHub, ORDER } from '../game/run.js';
+import { castName } from '../game/folk.js';
+import { enterHub } from '../game/hub.js';
+import { quitRun, leaveRun, resumeRun } from '../game/run/leaving.js';
+import { transition } from '../game/scene.js';
 import { waiting } from '../game/checkpoint.js';
 import { REALMS } from '../world/realms.js';
 import { $, el, img, pic, time, purse, key, warm, warmStar, bold, hand, price, markup, ART, usePack } from './parts.js';
@@ -23,7 +26,7 @@ import { suits, SPARK, sparkText, TIER, tier, blazeT, goldMul, need } from '../g
 import { tr, num, short, someone, lang, LANGS, speakLanguage } from '../lang/index.js';
 import { patch } from './patch.js';
 import { screenWay, toggleScreen, onScreenChange, holdStill } from './device.js';
-import { ROOM_STATE, ROOM_TYPE } from '../constants/rooms.js';
+import { REALM_ORDER, ROOM_STATE, ROOM_TYPE } from '../constants/rooms.js';
 
 const CTRL = [
   ['speed', tr('ui.ctrl.0.1'), 'W A S D', tr('ui.ctrl.0.3')],
@@ -82,7 +85,7 @@ const WHERE = (q) => {
   const on = q.d?.type === 'realm';
   const k = r.realm + (on ? 1 : 0);
   return q.place === 'room'
-    ? tr('ui.where.chamberOf24', { k: k * 8 + (on ? 1 : r.room + 1), name: REALMS[ORDER[k]].name })
+    ? tr('ui.where.chamberOf24', { k: k * 8 + (on ? 1 : r.room + 1), name: REALMS[REALM_ORDER[k]].name })
     : q.place === 'gatehall'
       ? tr('ui.where.theNinefoldSpireAt')
       : q.place === 'landing'
@@ -1988,7 +1991,7 @@ export const ui = (G.ui = {
             const ok = n >= q.n;
             return row({
               icon: ok ? 'ready' : 'quest',
-              text: ok ? tr('ui.promises.tell', { castName: G.castName(q.who) }) : q.goal,
+              text: ok ? tr('ui.promises.tell', { castName: castName(q.who) }) : q.goal,
               value: ok ? '' : `${n}/${q.n}`,
               k: `${ok ? 'ready' : ''} ${old[k] !== undefined && old[k] !== n ? 'tick' : ''}`,
             });

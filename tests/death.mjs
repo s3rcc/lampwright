@@ -9,7 +9,7 @@ export default async (p) => {
   const out = {};
   await p.eval(`${H} while(u.busy)u.close(true); G.mode='hub'; g.climb({len:'full',level:'med'})`);
   await p.wait(1600);
-  await p.eval(`${H} G.climbTest('floor')`);
+  await p.eval(`${H} __THREE_GAME_TEST_HOOKS__.climbTo('floor')`);
   await p.wait(1200);
   await p.eval(
     `
@@ -42,7 +42,7 @@ export default async (p) => {
   await p.shot('d-home');
   await p.eval(`${H} G.save.rush.clears.full=1; g.climb({len:'endless',level:'med'})`);
   await p.wait(1600);
-  await p.eval(`${H} G.run.floor=11; G.climbTest('floor')`);
+  await p.eval(`${H} G.run.floor=11; __THREE_GAME_TEST_HOOKS__.climbTo('floor')`);
   await p.wait(1200);
   out.endless = await p.eval(
     `
@@ -66,7 +66,7 @@ export default async (p) => {
       ${H}
       const r = [G.mode, G.run?.type, G.arena.opt.realm, !!G.run?.climb];
       for (const [a, b, c] of [
-        [0, 2, 'fight'],
+        [0, 2, 'combat'],
         [1, 3, 'elite'],
         [2, 8, 'boss'],
       ]) {

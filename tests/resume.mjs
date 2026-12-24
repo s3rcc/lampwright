@@ -202,7 +202,7 @@ export default async (p) => {
     await click('back');
     await until(`G.run?.rush&&!G.swap&&G.run.type`);
     same('gatehall', g0, await me());
-    await p.eval(`const {G}=${T}; G.player.god=true; G.climbTest('floor')`);
+    await p.eval(`const {G}=${T}; G.player.god=true; __THREE_GAME_TEST_HOOKS__.climbTo('floor')`);
     await until(`G.run.floor===1&&!G.swap`);
     const f = await me();
     await reload();
@@ -212,7 +212,7 @@ export default async (p) => {
     await until(`G.run?.floor===1&&!G.swap`);
     same('floor', f, await me());
     ok('boss comes', await until(`G.bosses?.length&&G.run.state==='fight'`, 60));
-    await p.eval(`const {G}=${T}; G.climbTest('loft')`);
+    await p.eval(`const {G}=${T}; __THREE_GAME_TEST_HOOKS__.climbTo('loft')`);
     await until(`G.run.type==='rest'&&!G.swap`);
     const l = await me();
     await reload();

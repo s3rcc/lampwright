@@ -1,6 +1,9 @@
 // Registering, saving to the account, scores, the board, a second device and signing out. Needs a server behind the
 // build (a test project, or a stand-in):  node tests/cdp.mjs tests/account.mjs --url http://localhost:5301/?debug
 export default async (p) => {
+  if ((await p.eval('return location.port')) !== '5301') {
+    throw new Error('this test makes accounts and scores: run it against tests/standin.mjs, never a real server');
+  }
   const H = 'const g=__THREE_GAME_TEST_HOOKS__,G=g.G,u=g.ui;u.guard=0;const $=(s)=>document.querySelector(s);';
   const e = (s) => p.eval(H + s);
   const until = async (s) => {
@@ -40,7 +43,7 @@ export default async (p) => {
   out.named = await until("$('.note2').textContent.includes('changed')");
   await p.shot('n-account');
 
-  await e("G.onRunEnd({won:true,diff:'med',time:912.4});");
+  await e("__THREE_GAME_TEST_HOOKS__.emit('runEnded', {won:true,diff:'med',time:912.4});");
   await p.wait(800);
   await e("$('.net [data-a=tab][data-v=board]').click()");
   out.board = await until("$('.top li')");

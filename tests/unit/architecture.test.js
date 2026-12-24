@@ -1,0 +1,79 @@
+// The shape of the code: who may know whom. The layers themselves are checked by eslint.config.js.
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { expect, test } from 'vitest';
+
+const SRC = join(import.meta.dirname, '../../src');
+const name = (file) => relative(SRC, file).replaceAll('\\', '/');
+
+const files = readdirSync(SRC, { recursive: true })
+  .filter((f) => f.endsWith('.js'))
+  .map((f) => join(SRC, f));
+
+const graph = new Map(
+  files.map((file) => {
+    const imports = readFileSync(file, 'utf8').matchAll(/^(?:import|export|\})[^;'"]*['"](\.[^'"]+\.js)['"]/gm);
+    return [name(file), [...imports].map((m) => name(join(dirname(file), m[1])))];
+  }),
+);
+
+/** every circle of imports, once */
+function circles() {
+  const found = [];
+  const state = new Map();
+  const path = [];
+  const visit = (file) => {
+    state.set(file, 'open');
+    path.push(file);
+    for (const next of graph.get(file) || []) {
+      if (state.get(next) === 'open') found.push([...path.slice(path.indexOf(next)), next].join(' -> '));
+      else if (!state.has(next)) visit(next);
+    }
+    path.pop();
+    state.set(file, 'done');
+  };
+  for (const file of graph.keys()) if (!state.has(file)) visit(file);
+  return found;
+}
+
+test('imports are found', () => {
+  expect(graph.get('main.js').length).toBeGreaterThan(20);
+});
+
+test('no file imports itself in a circle', () => {
+  expect(circles()).toEqual([]);
+});
+
+/** names a file exports: declared one by one, several in a row, or in braces */
+function exportsOf(code) {
+  const names = new Set();
+  for (const [, list] of code.matchAll(/^export (?:const )?\{([^}]*)\}/gm)) {
+    for (const n of list.split(',')) names.add(n.trim().split(' as ').pop());
+  }
+  for (const [, n] of code.matchAll(/^export (?:async )?(?:function\*?|class) ([\w$]+)/gm)) names.add(n);
+  for (const [, line] of code.matchAll(/^export (?:const|let) (.*(?:(?<=,)\n {2}.*)*)/gm)) {
+    for (const [, n] of line.matchAll(/(?:^|, |,\n {2})([\w$]+)(?= =|,|;|$)/g)) names.add(n);
+  }
+  return names;
+}
+
+test('everything imported by name is exported there', () => {
+  const exported = new Map(files.map((f) => [f, exportsOf(readFileSync(f, 'utf8'))]));
+  const missing = [];
+  for (const file of files) {
+    const imports = readFileSync(file, 'utf8').matchAll(/^import (?:\w+, )?\{([^}]*)\} from '(\.[^']+\.js)'/gm);
+    for (const [, list, from] of imports) {
+      for (const wanted of list.split(',').map((n) => n.trim().split(' as ')[0])) {
+        if (wanted && !exported.get(join(dirname(file), from))?.has(wanted)) {
+          missing.push(name(file) + ': ' + wanted + ' from ' + from);
+        }
+      }
+    }
+  }
+  expect(missing).toEqual([]);
+});
+
+test('a callback is news (core/events.js), not a function hung on G', () => {
+  const hung = files.filter((f) => /\bG\.on[A-Z]\w* ?(=[^=]|\?\.\()/.test(readFileSync(f, 'utf8')));
+  expect(hung.map(name)).toEqual([]);
+});

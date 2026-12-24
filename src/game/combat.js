@@ -1,4 +1,6 @@
 import { G, later, hitstop } from '../core/state.js';
+import { track } from './quests.js';
+import { emit } from '../core/events.js';
 import { input } from '../core/input.js';
 import { fx } from '../render/fx.js';
 import { R } from '../render/renderer.js';
@@ -280,7 +282,7 @@ export function damageEnemy(e, base, src, o = {}) {
   }
   e.hp -= hpD;
   G.runStats && (G.runStats.dmg += Math.max(0, d + Math.min(0, e.hp)));
-  if (e.id === 'dummy') G.track('straw', { v: Math.round(d) });
+  if (e.id === 'dummy') track('straw', { v: Math.round(d) });
   e.flash = blocked ? 0.25 : e.boss || e.mini ? 0.2 : 0.8;
   e.lastHit = G.time;
   e.aggro = true;
@@ -384,7 +386,7 @@ export function killEnemy(e, src, ang = 0) {
     if (G.runStats) G.runStats.kills++;
     for (const h of G.player.onKill) h(e, src);
   }
-  G.onFelled?.(e, src, ang);
+  emit('foeKilled', e, src, ang);
   const great = !e.boss && (e.elite || e.def?.mass > 2 || !G.enemies.some((q) => q !== e && !q.dead));
   audio.play('die', { x: e.x, z: e.z, v: great ? 0.5 : 0.7, p: e.def?.mass > 2 ? 0.7 : 1.1 });
   if (great) audio.play('kill', { x: e.x, z: e.z, v: 0.85 });
@@ -421,12 +423,7 @@ export function killEnemy(e, src, ang = 0) {
     e.kx += Math.sin(ang) * 5;
     e.kz += Math.cos(ang) * 5;
   }
-  if (e.affix === 'Volatile' && !e.net) hazard({ x: e.x, z: e.z, r: 2.6, delay: 0.9, dmg: 14, c: C.enemy });
-  if (e.affix === 'Splitting' && !e.net && G.spawnFoe) {
-    for (let i = 0; i < 2; i++) {
-      G.spawnFoe('thornling', e.x + rand(-1, 1), e.z + rand(-1, 1), { quick: true });
-    }
-  }
+  if (!e.net) e.crown?.onDeath?.(e);
   e.onDeath?.(e);
 }
 
@@ -1021,16 +1018,11 @@ export function hurtPlayer(dmg, from, o = {}) {
   audio.play('hurt', { v: 0.9 });
   fx.burst({ n: 14, x: p.x, z: p.z, y: 1.2, c: C.enemy, sp: 8, up: 4 });
   fx.number(p.x, 2.2, p.z, dmg, C.enemy, 1.1);
-  G.onPlayerHurt?.();
-  {
-    const a = from?.def?.aff;
-    if (a && p.hp > 0) G.afflict?.(a[0], a[1], from);
-    const b = from?.elite && G.affixAff?.(from.affix);
-    if (b && p.hp > 0) G.afflict?.(b, 3, from);
-  }
+  emit('playerHurt', from);
+  if (p.hp > 0) from?.crown?.onHitPlayer?.(from);
   if (from && !from.dead) {
     for (const h of p.onHurt) h(from, dmg);
-    if (from.affix === 'Vampiric') from.hp = Math.min(from.maxHp, from.hp + from.maxHp * 0.04);
+    from.crown?.afterHitPlayer?.(from);
   }
   if (p.hp <= 0) p.lethal();
   return true;

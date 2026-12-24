@@ -25,7 +25,7 @@ export default async (p) => {
     for (let i = 0; i < 70; i++) g.sim(1 / 60);
     const c = G.interactables.find((i) => i.gift); G.player.x = c.x + 2; G.player.z = c.z + 1.5; for (let i = 0; i < 40; i++) g.sim(1 / 60);`);
   await see('gift');
-  await run(`const { openDoors } = await import('/src/game/run.js'); openDoors(); for (let i = 0; i < 30; i++) g.sim(1 / 60);
+  await run(`const { openDoors } = await import('/src/game/run/doors.js'); openDoors(); for (let i = 0; i < 30; i++) g.sim(1 / 60);
     const d = G.run.doors[0].d; G.player.x = d.x - d.nx * 4; G.player.z = d.z - d.nz * 4; for (let i = 0; i < 70; i++) g.sim(1 / 60);`);
   await see('gate');
   // blasts of 2.5 paces, a quarter of a second in

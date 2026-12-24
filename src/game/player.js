@@ -1,6 +1,7 @@
 import { thanksStats } from './quests.js';
 import * as THREE from 'three';
 import { G } from '../core/state.js';
+import { emit } from '../core/events.js';
 import { input } from '../core/input.js';
 import { fx } from '../render/fx.js';
 import { R } from '../render/renderer.js';
@@ -626,7 +627,7 @@ export class Player {
     G.slowT = 1.2;
     fx.shake(1);
     fx.burst({ n: 40, x: this.x, z: this.z, y: 1, c: C.gold, sp: 6, up: 6, life: 1.6, grav: 2 });
-    G.onDeath?.();
+    emit('playerDied');
   }
 
   update(dt) {

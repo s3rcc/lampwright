@@ -1,4 +1,5 @@
 // The Sunken Wood: Vesper (Drowned Chapel), Groth (Mushroom Hollow), Hesk (Briar Garden).
+import { afflict } from '../afflict.js';
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
@@ -649,7 +650,7 @@ const GROTH = [
               const a = aimAt(e) + Math.PI;
               p.kx += S(a) * 20;
               p.kz += K(a) * 20;
-              G.afflict?.('slow', 2, e);
+              afflict('slow', 2, e);
             });
             fx.kick(e.yaw, 0.6);
             e.tg = 0.34;
