@@ -194,7 +194,8 @@ try {
 }
 
 console.log('page problems:', problems.length ? problems.join('\n') : 'none');
-await send('Browser.close').catch(() => {});
+// a browser that closes quickly never answers
+await Promise.race([send('Browser.close'), wait(1500)]);
 await wait(400);
 proc.kill();
 

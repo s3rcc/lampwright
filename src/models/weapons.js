@@ -713,21 +713,6 @@ const chain = (g, c, n = 3) => {
   }
 };
 
-const pot = (
-  g,
-  c,
-  z,
-  body,
-  pts = [
-    [0.03, -0.25],
-    [0.12, -0.2],
-    [0.23, -0.06],
-    [0.23, 0.04],
-    [0.13, 0.17],
-    [0.06, 0.2],
-  ],
-) => g.lathe(pts, { ...body, p: [0, 0, z], r: FWD }, 10);
-
 const censers = {
   // church thuribles with the fire left in
   base(g, c) {

@@ -26,6 +26,8 @@ jobs:
       # the lock file names one public package by an ssh address; read it over https instead
       - run: git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
       - run: npm ci
+      # nothing is published when one of these fails
+      - run: npm run check
       # set these under Settings > Secrets and variables > Actions; without them the game builds with no online part
       - run: npm run build
         env:

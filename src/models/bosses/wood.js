@@ -96,10 +96,7 @@ FOES.hesk = model(
       S.b('body').cone(0.09, 0.4 + (i % 3) * 0.15, { c: B, c2: B2, p: [0, 0.78, 0.85 - i * 0.2], r: [-0.35, 0, 0] }, 4),
     );
     // legs: long, bony, ending in cloven iron
-    for (const [q, s] of [
-      ['L', 1],
-      ['R', -1],
-    ]) {
+    for (const q of ['L', 'R']) {
       S.paint(F, F2)
         .b('fl' + q)
         .ball([0, 0, 0], 0.34, { s: [0.8, 1.2, 1] })
@@ -527,10 +524,7 @@ FOES.vesper = model(
         S.b(n + q).cone(0.3 * sc, u * 0.9, { c: R, c2: R2, p: [0, -u * 0.42, 0], r: [0, 0, 0] }, 9);
       });
     }
-    for (const [q, s] of [
-      ['L', 1],
-      ['R', -1],
-    ]) {
+    for (const q of ['L', 'R']) {
       S.b('af' + q)
         .cyl(0.03, 0.03, 0.9, { c: A, p: [0, -1.75, 0.1] }, 5)
         .lathe(

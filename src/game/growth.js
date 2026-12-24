@@ -391,7 +391,6 @@ G.onFelled = (e, src, ang) => {
   const s = G.save;
   if (!r || (!e.def.rank && !e.boss && !e.mini && !e.def.treasure)) return;
   const k = e.boss || e.mini ? 5 : rankOf(e);
-  const R = RANK[Math.min(4, k)];
   s.foes ||= {};
   if (!s.foes[e.id]) G.track('kind', { id: e.id });
   s.foes[e.id] = (s.foes[e.id] || 0) + 1;

@@ -8,7 +8,7 @@ import { afflict, AFF } from '../../game/afflict.js';
 import { clamp, damp, hypot, angDiff, rgb, pick } from '../../core/utils.js';
 import { link } from '../link.js';
 import { tape, posed, pose, glide } from '../stage.js';
-import { session, hosting, guesting, here, on } from './session.js';
+import { hosting, guesting, here, on } from './session.js';
 import { hear, tell, tellAll, tellHost, num, own, list } from './messages.js';
 import { newer } from './friend.js';
 

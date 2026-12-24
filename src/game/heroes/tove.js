@@ -3,7 +3,7 @@ import { G, hitstop, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
 import { rand, lerp } from '../../core/utils.js';
-import { C, hitArc, hitCircle, hazard, eachIn, heal, alive, damageEnemy, status, gap } from '../combat.js';
+import { C, hitArc, hitCircle, hazard, eachIn, heal, alive, damageEnemy, status } from '../combat.js';
 import { T, w, col, face, bolt, pose, duo, low, lamp, gain, stun, say, tm, aspect, node } from '../kit.js';
 import { tr } from '../../lang/index.js';
 

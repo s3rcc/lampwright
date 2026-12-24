@@ -10,7 +10,7 @@ import { Rig } from '../render/rig.js';
 import { FOLK } from '../models/folk.js';
 import '../models/folk2.js';
 import { HOME, PLACE, nearSpire } from '../world/isle.js';
-import { current, thanked, doneCount } from './quests.js';
+import { current, doneCount } from './quests.js';
 import { emblem } from '../ui/icons.js';
 import { rgb, pick, hypot, damp } from '../core/utils.js';
 import { tr, within } from '../lang/index.js';

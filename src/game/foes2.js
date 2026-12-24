@@ -164,7 +164,6 @@ D('hazecap', {
         drag: 2,
       });
     }
-    const p = P();
     eachHero(() => dist(e) < 5.6 && Math.abs(angDiff(a0, aimAt(e))) < 0.6 && hurtPlayer(dmgOf(e), e));
     for (const d of [2.2, 4.2]) {
       const q = { x: e.x + Math.sin(a0) * d, z: e.z + Math.cos(a0) * d };
@@ -761,7 +760,6 @@ D('siren', {
     while (t < 2.2) {
       t += e.dt;
       turn(e);
-      const p = P();
       for (let i = 0; i < 3; i++) {
         const q = 1 - ((t * 0.9 + i / 3) % 1);
         fx.ring(e.x, e.z, R * q, c, 0.7 * (1 - q) + 0.15, 0.05 / Math.max(0.15, q));
@@ -920,7 +918,6 @@ D('blindeye', {
 
   tick(e, dt) {
     if (e.dead || e.stun > 0 || e.freeze > 0) return;
-    const p = P();
     const R = 4.2;
     fx.ring(e.x, e.z, R, rgb(0x6a4ac0), 0.5, 0.05);
     fx.pool(e.x, e.z, R * 1.2, rgb(0x2a1660), 0.5);

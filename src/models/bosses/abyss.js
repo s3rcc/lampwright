@@ -297,7 +297,6 @@ FOES.ygrith = model(
     // glowing freckles, scars, harpoons that never mattered
     for (let i = 0; i < 26; i++) {
       const a = i * 2.4;
-      const y = 0.1 + (i / 26) * 3.0;
       const up = i % 2 ? 'm1' : 'head';
       const r = up === 'm1' ? 1.78 : 1.84;
       S.b(up).sph(

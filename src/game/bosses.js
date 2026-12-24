@@ -33,7 +33,7 @@ import '../models/bosses/abyss.js';
 import './bosses/wood.js';
 import './bosses/brass.js';
 import './bosses/abyss.js';
-import { gash, smash, deep } from './bosses/ink.js';
+import { smash } from './bosses/ink.js';
 import { tr } from '../lang/index.js';
 
 // ================================================================ MINIBOSSES

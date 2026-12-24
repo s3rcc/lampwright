@@ -832,7 +832,6 @@ export function offers(star, n = 3, bonus = 0) {
   const own = p.boons;
   const has = (id) => own.some((b) => b.id === id);
   const out = [];
-  const stars = new Set(own.map((b) => BOONS[b.id].star));
   const slotted = (s) => own.find((b) => BOONS[b.id].slot === s);
   const count = (s) => own.filter((b) => BOONS[b.id].star === s || BOONS[b.id].star2 === s).length;
   const pool = Object.values(BOONS).filter(

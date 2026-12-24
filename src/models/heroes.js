@@ -10,7 +10,6 @@ const LEA = 0x5a3428;
 const HOT = 0xffa030;
 const IRON = 0x5a5e74;
 const IRON2 = 0x2c2e40;
-const BONE = 0xeadcbc;
 
 /** one skeleton, different proportions: w shoulders, l legs, a arms, t torso, h hip width */
 const bones = ({ w = 1, l = 1, a = 1, t = 1, h = 1, lamp = [0.27, 0, 0.02], ...more } = {}) => ({

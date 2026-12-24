@@ -2,7 +2,7 @@
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
-import { C, hazard, eachHero, hurtPlayer, zone, alive } from '../combat.js';
+import { C, hazard, eachHero, hurtPlayer, alive } from '../combat.js';
 import { rgb, rand, chance, clamp, hypot, angOf, TAU } from '../../core/utils.js';
 import {
   RED,

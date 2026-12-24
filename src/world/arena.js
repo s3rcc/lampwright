@@ -452,8 +452,7 @@ export class Arena extends Field {
     const realm = this.realm;
     const set = this.set;
     const C = CELL;
-    const { x0, z0, x1, z1, nx, nz, F } = this;
-    const W = nx + 1;
+    const { x0, z0, x1, z1, nx, nz } = this;
     // ---- floor: one mesh for every level, so telegraphs and shadows share its stencil
     const P = [];
     const ED = [];

@@ -637,8 +637,6 @@ function furnish(p, th, o) {
   let area = 0;
   for (const w of p.walk) area += w * CELL * CELL;
   p.area = area;
-  let solid = 0;
-  const used = (q) => (q.r ? Math.PI * q.r * q.r : 4 * q.hx * q.hz);
   if (!quiet && !boss && p.mark && p.has(0.75)) {
     const [x, z] = p.mark;
     if (clear(p, x, z, 1.25, { gap: 2.4, ledge: 1.2 })) {
@@ -648,7 +646,6 @@ function furnish(p, th, o) {
   for (const c of p.want) {
     if (clear(p, c.x, c.z, half(c) * 0.8, { gap: c.r ? 2.2 : 1.9, edge: 1.4, ledge: 1.1 })) {
       put(p, c);
-      solid += used(c);
     }
   }
   if (quiet) return;

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
-import { C, hazard, eachHero, hurtPlayer, zone, alive, inLine, playerInside } from '../combat.js';
+import { hazard, eachHero, hurtPlayer, zone, alive, inLine, playerInside } from '../combat.js';
 import { rgb, rand, chance, clamp, hypot, angOf, angDiff, weighted, TAU } from '../../core/utils.js';
 import {
   DEF,
@@ -23,7 +23,7 @@ import {
   shockring,
   spawnFoe,
 } from '../foekit.js';
-import { FLOW, DUST, stuff, deep, smash, burst, ground, soul } from './ink.js';
+import { FLOW, DUST, stuff, deep, smash, ground, soul } from './ink.js';
 
 export const T = rgb(0x4dffcf);
 export const FI = rgb(0xff6a24);

@@ -1,6 +1,10 @@
 // node tests/plan.mjs : authored maps must be walkable end to end, whatever the seed
-import { generate } from '../src/world/mapgen.js';
-import { STATION, HOME, PLACE, LAMPS, CRATES, SPAWN, DUMMY } from '../src/world/isle.js';
+import { createServer } from 'vite';
+
+// the texts are gathered by Vite, so the game's files are read through it
+const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' });
+const { generate } = await vite.ssrLoadModule('/src/world/mapgen.js');
+const { STATION, HOME, PLACE, LAMPS, CRATES, SPAWN, DUMMY } = await vite.ssrLoadModule('/src/world/isle.js');
 
 const show = (p) => {
   let s = '';

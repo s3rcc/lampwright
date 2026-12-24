@@ -432,7 +432,6 @@ function isleMap() {
 
 export function errandPage(draw, ui) {
   let sel = active()[0] || null;
-  const s = G.save;
   const order = () => {
     const l = [];
     for (const w in CAST) {

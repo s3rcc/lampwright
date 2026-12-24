@@ -7,6 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:words": "node tests/lang.mjs",
+    "test:maps": "node tests/plan.mjs",
+    "test:golden": "node tests/golden-all.mjs",
+    "check": "npm run lint && npm test && npm run test:words && npm run test:maps",
     "bake:fx": "node tools/bake-pixelfx.mjs",
     "bake:art": "node tools/bake-art.mjs",
     "bake:ui": "node tests/cdp.mjs tools/bake-ui.mjs --size 400x300 --url http://localhost:5199/tools/ui-forge.html",
@@ -23,7 +29,11 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "pixelfx": "github:patch-gg/pixelfx",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }

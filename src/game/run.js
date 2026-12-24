@@ -31,14 +31,14 @@ import { cure } from './afflict.js';
 import { summonBoss, BOSSES, MINIS, CALLS, bossInfo, parts } from './bosses.js';
 import { playIntro, tickIntro, skipIntro } from './bosses/intro.js';
 import { v3 } from './foekit.js';
-import { sign, emblem } from '../ui/icons.js';
+import { emblem } from '../ui/icons.js';
 import { enterHub } from './hub.js';
 import { ENTER, checkpoint, found, forget, revive, settle } from './checkpoint.js';
 import { floorDown, over } from './rush.js';
 import { thanked } from './quests.js';
 import { addChest, openChest, clearChests, tickChests, OPENING } from './chests.js';
-import { addFolk, clearFolk, tickFolk, react, speak, lineOf, meet } from './folk.js';
-import { rgb, rand, irand, pick, chance, shuffle, weighted, hypot, angOf, TAU } from '../core/utils.js';
+import { addFolk, clearFolk, tickFolk, react, lineOf, meet } from './folk.js';
+import { rgb, rand, irand, pick, chance, shuffle, weighted, hypot, TAU } from '../core/utils.js';
 import { tr } from '../lang/index.js';
 
 export const ORDER = ['wood', 'brass', 'abyss'];

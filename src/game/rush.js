@@ -17,7 +17,7 @@ import { C, heal } from './combat.js';
 import { diff } from './rules.js';
 import { party } from './party.js';
 import { BOSSES, CALLS, bossInfo, parts } from './bosses.js';
-import { spend, grade, check, buySpark } from './growth.js';
+import { spend, check, buySpark } from './growth.js';
 import { cure } from './afflict.js';
 import { addFolk, react, lineOf, meet } from './folk.js';
 import { track } from './quests.js';

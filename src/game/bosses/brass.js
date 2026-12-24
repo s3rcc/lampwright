@@ -2,7 +2,7 @@
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
-import { C, hazard, eachHero, hurtPlayer, zone, alive, playerInside } from '../combat.js';
+import { hazard, eachHero, hurtPlayer, zone, alive, playerInside } from '../combat.js';
 import { rgb, rand, chance, clamp, damp, hypot, angOf, angTo, angDiff, TAU } from '../../core/utils.js';
 import {
   RED,
@@ -46,7 +46,6 @@ import {
   crash,
   rock,
   pyre,
-  gild,
   ice,
   mid,
   add,

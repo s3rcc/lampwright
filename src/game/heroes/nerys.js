@@ -3,8 +3,8 @@
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
-import { rand, clamp, hypot, angOf, TAU } from '../../core/utils.js';
-import { C, hitCircle, hitLine, inLine, zone, alive, status, gap, damageEnemy, heal } from '../combat.js';
+import { rand, clamp, hypot, angOf } from '../../core/utils.js';
+import { C, hitCircle, hitLine, inLine, zone, alive, gap, damageEnemy, heal } from '../combat.js';
 import {
   T,
   w,
