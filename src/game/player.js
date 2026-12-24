@@ -14,6 +14,7 @@ import { BOONS, STARS, boonValue } from './boons.js';
 import { CARDS, RELICS } from './meta.js';
 import { applyGrowth } from './growth.js';
 import { bend, resetAff, tickAff } from './afflict.js';
+import { assisted, LOOK, SPREAD } from './combat/aiming.js';
 import { CHARGES, full, refilled, spent } from './combat/charges.js';
 import { C } from './combat/colors.js';
 import { nearest } from './combat/space.js';
@@ -175,6 +176,8 @@ export class Player {
     this.twirl = 0;
     this.riteZ = this.wreckZ = this.line = this.hauled = null;
     this.marked = null; // the foe their thralls go for first
+    this.look = 0; // how far the move under way looks for a foe
+    this.aimed = null; // the foe it is aimed at
     resetAff(this);
   }
 
@@ -356,10 +359,14 @@ export class Player {
     }
   }
 
-  start(gen, kind) {
+  /** look: how far aim assist looks for a foe while it lasts */
+  start(gen, kind, look) {
     this.act = gen;
     this.actKind = kind;
     this.free = 0;
+    this.look = look;
+    this.aimed = null;
+    this.keepAim();
   }
 
   stop() {
@@ -446,7 +453,7 @@ export class Player {
     const n = this.combo % w.combo;
     this.combo = n + 1;
     this.comboT = 0.75;
-    this.assist(w.range + 1.6);
+    this.assist(this.look);
     yield* w.attack(this, n);
     this.used('attack');
     const c = this.cost(w.sk.omA[1]);
@@ -471,7 +478,7 @@ export class Player {
 
   *specialSeq() {
     const w = this.moves;
-    this.assist(9);
+    this.assist(this.look);
     yield* w.special(this);
     this.used('special');
     const c = this.cost(w.sk.omS[1]);
@@ -534,22 +541,15 @@ export class Player {
 
   assist(range) {
     if (!G.settings.aimAssist && !input.pad) return;
-    let b = null;
-    let bs = 1e9;
-    for (const e of G.enemies) {
-      if (e.dead || e.ghost) continue;
-      for (const q of e.limbs?.length ? [e, ...e.limbs] : [e]) {
-        const d = hypot(q.x - this.x, q.z - this.z);
-        if (d > range + q.r) continue;
-        const a = Math.abs(angDiff(this.aim, angOf(q.x - this.x, q.z - this.z)));
-        const lim = input.touch ? 3.2 : input.pad ? 1.0 : 0.42;
-        if (a < lim && a * 4 + d * 0.3 < bs) {
-          bs = a * 4 + d * 0.3;
-          b = q;
-        }
-      }
-    }
-    if (b) this.aim = angOf(b.x - this.x, b.z - this.z);
+    const spread = input.touch ? SPREAD.touch : input.pad ? SPREAD.pad : SPREAD.mouse;
+    const found = assisted(this, G.enemies, { range, spread, held: this.aimed });
+    this.aimed = found && found.foe;
+    if (found) this.aim = found.aim;
+  }
+
+  /** one thumb cannot walk one way and aim another: on touch a move stays on its foe wherever the hero walks */
+  keepAim() {
+    if (input.touch && this.act && hypot(input.aimX, input.aimY) <= 0.3) this.assist(this.look);
   }
 
   /** every hero leaves in their own way: D = { t, v, inv, cd, n charges, start, during, end } */
@@ -694,6 +694,7 @@ export class Player {
         const d = this.inputDir();
         this.aim = angOf(d[0], d[1]);
       }
+      this.keepAim();
     } else {
       const m = R.pickGround(input.sx, input.sy, 0.9);
       const dx = m.x - this.x;
@@ -728,8 +729,8 @@ export class Player {
           this.nova = 0;
           if (s.zenith) this.zenT = s.zenith;
           this.inv = Math.max(this.inv, 0.6);
+          this.start(this.novaDef.run(this), 'nova', LOOK.nova);
           this.yaw = this.aim;
-          this.start(this.novaDef.run(this), 'nova');
           this.pose = MOTION[this.hid].nova;
           G.ui?.novaFlash(this.novaDef.name);
         } else if (input.take('attack')) {
@@ -738,23 +739,24 @@ export class Player {
             this.start(
               (function* () {
                 me.yaw = me.aim;
-                me.assist(4);
+                me.assist(me.look);
                 me.yaw = me.aim;
                 me.poseRate = 44;
                 yield* me.moves.dashAttack(me);
                 if (input.held.attack) input.pressed.attack = 0.1;
               })(),
               'attack',
+              LOOK.dashAttack,
             );
             this.dashWin = 0;
           } else {
-            this.start(this.attackSeq(), 'attack');
+            this.start(this.attackSeq(), 'attack', this.moves.range + 1.6);
           }
         } else if (this.charges.left > 0 && input.take('special')) {
           this.charges = spent(this.charges, this.chargesOf());
-          this.start(this.specialSeq(), 'special');
+          this.start(this.specialSeq(), 'special', LOOK.special);
         } else if (this.castCd <= 0 && input.take('cast')) {
-          this.start(this.castSeq(), 'cast');
+          this.start(this.castSeq(), 'cast', LOOK.cast);
         }
       }
     }

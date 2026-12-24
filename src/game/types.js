@@ -37,6 +37,7 @@
  * @property {number} [sparedUntil] G.time until which no foe takes them again
  * @property {Record<string, {t: number, d: number}>} aff afflictions: time left, and how long in all
  * @property {Foe|null} marked the foe their thralls go for first
+ * @property {Foe|null} aimed the foe aim assist has turned the move under way to (combat/aiming.js)
  * @property {number} tr the gauge of their own trick, up to trMax
  * @property {number} trMax
  * @property {Function[]} onHit called for every blow that lands: (foe, damage, src, options, backstab, crit)

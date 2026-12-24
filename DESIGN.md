@@ -590,6 +590,7 @@ The game owns the screen (`src/ui/touch.css`, all of it under `.touch`; the logi
 
 - Nothing sits in the middle and nothing has a frame. Life, Lumen and level are three thin lines in the top corner.
 - The stick appears under the thumb, anywhere on the lower left, and follows it. It lies under the interface: the chat and the heads of the lists take their own presses, and no stick is born on them. At rest it is not drawn (a faint one shows during the first two descents).
+- One thumb cannot walk one way and aim another. So while a move lasts (attack, special, lantern, Nova, charging included) the hero stays turned to a foe in reach, wherever the stick leads: the one closest to where the stick points, and once chosen it is not left for a mere tremble. With nobody in reach the stick aims, and between moves the hero looks where they walk. The sums are in `src/game/combat/aiming.js`; `tests/aim.mjs` runs away from a foe with every move.
 - Buttons are flat and see-through. Settings has a slider for how strongly they show.
 - Only what can be used is drawn: special and lantern leave between fights, the Nova button exists only when the ring is full.
 - Beside a person, a ware, a gift or a door, the attack button turns into that thing. It waits for half a second without an attack, so a hammering thumb never picks a door by accident.
