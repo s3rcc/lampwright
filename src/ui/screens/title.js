@@ -45,6 +45,7 @@ export const TITLE = {
           <h1 aria-label="Lampwright"><i></i><span>ampwright</span></h1>
           <p>${tr('ui.title.theSunIsAt')}</p>
           <nav>
+            ${this.renewButton()}
             ${
               w
                 ? markup`
@@ -101,6 +102,7 @@ export const TITLE = {
         set: () => this.settings(),
         how: () => this.controls(),
         full: () => this.fullScreen(),
+        renew: (v, b) => this.renew(v, b),
       },
       { close: false, cls: 'titlem' },
     );

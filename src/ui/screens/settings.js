@@ -101,6 +101,7 @@ export const SETTINGS = {
               tr('ui.settings.frameRate'),
               tr('ui.settings.showFpsAndDraw'),
             )}
+            ${this.renewRow()}
             ${
               G.mode !== 'run'
                 ? markup`
@@ -156,6 +157,7 @@ export const SETTINGS = {
         },
 
         l: speakLanguage,
+        renew: (v, b) => this.renew(v, b),
         full: () => this.fullScreen(),
 
         out: () => {

@@ -60,6 +60,8 @@ To add a language, copy the `en` folder (for example to `src/lang/vi`), translat
 
 Android: *Full screen* on the title screen or in the settings. An iPhone does not let a page hide Safari's bars; add the game to the home screen (Share > Add to Home Screen) and start it from there. That icon keeps its own save, so sign in to bring progress along.
 
+A phone keeps an app on the home screen in memory and does not load it again when it is opened. So the game asks the server when it wakes, and shows *Update the game* on the title screen and in the pause menu when there is a newer version (`src/ui/version.js`). *Settings > Load the game again* is always there. It never loads by itself, and never offers it during a night with friends, which is not kept.
+
 ## Tests
 
 `npm run check` runs the quick checks (style, unit tests, texts, maps); GitHub runs them too and publishes nothing if one fails. `npm run test:golden` plays recorded scenes again and compares every number, to show that a clean-up has not changed the game.
@@ -73,7 +75,7 @@ node tests/cdp.mjs tests/resume.mjs --url "http://localhost:5199/?debug"
 
 `node tests/live.mjs` checks the real server in `.env`: two guests sign in, one takes a username, they meet by code and play, and their accounts are deleted again. `tests/progress.mjs` plays a run on one account and picks it up in a second browser. `tests/comeback.mjs` breaks the line between two players in every way and looks whether they find each other again. `tests/relay.mjs` lets two players meet who are forbidden any direct line, as on a phone network. `tests/site.mjs` checks the published site through its own pages. All of them take a url.
 
-`tests/onlineui.mjs`, `tests/account.mjs` and `tests/stale.mjs` walk through the Online window against `tests/standin.mjs`, a small server that forgets everything when it stops, so no real account is touched. `tests/phone.mjs` checks zoom and full screen on phones, `tests/sharp.mjs` that the picture uses every pixel of phones and scaled desktops.
+`tests/onlineui.mjs`, `tests/account.mjs` and `tests/stale.mjs` walk through the Online window against `tests/standin.mjs`, a small server that forgets everything when it stops, so no real account is touched. `tests/phone.mjs` checks zoom and full screen on phones, `tests/sharp.mjs` that the picture uses every pixel of phones and scaled desktops, `tests/newversion.mjs` the button that loads a newer version.
 
 `PART` is any of meet, fight, gate, quiet, late, boss, win, climb, fall, part. Each opens its own browser, so two or three can run side by side.
 

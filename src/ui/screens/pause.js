@@ -99,6 +99,7 @@ export const PAUSE = {
           <div class="cols">
             <nav class="menu">
               <button class="btn" data-a="close" autofocus>${img('play')}${tr('ui.pause.resume')}</button>
+              ${this.renewButton()}
               <button class="btn" data-a="net">${img('twins')}${G.net.on ? tr('ui.pause.yourRoom') : tr('ui.title.playOnline')}</button>
               <button class="btn" data-a="set">${img('settings')}${tr('ui.title.settings')}</button>
               <button class="btn" data-a="how">${img('controls')}${tr('ui.title.controls')}</button>
@@ -179,6 +180,7 @@ export const PAUSE = {
         </div>
       `,
       {
+        renew: (v, b) => this.renew(v, b),
         set: () => this.settings(),
         how: () => this.controls(),
         net: () => this.online('room'),

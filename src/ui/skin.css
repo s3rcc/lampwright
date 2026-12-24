@@ -758,8 +758,14 @@ h4 {
     filter 0.12s,
     transform 0.12s;
 }
-.btn::after {
+.btn::after,
+.btn[hidden] {
   display: none;
+}
+/* a newer version of the game: gold, so that it is not taken for one more line of the menu */
+.btn.new {
+  color: #ffd05e;
+  white-space: nowrap;
 }
 .btn.sm {
   min-height: 50px;

@@ -334,6 +334,17 @@
       "add": "Choose “Add to Home Screen”. If it asks, keep “Open as Web App” on.",
       "open": "Start Lampwright from the new icon.",
       "save": "The icon keeps a save of its own. To bring your progress along, sign in to your account here first, then sign in again there."
+    },
+    "version": {
+      "ready": "A new version is ready",
+      "openTheMenu": "Open the menu to get it",
+      "update": "Update the game",
+      "reload": "Load the game again",
+      "getsTheNewest": "Gets the newest version. Your save stays",
+      "reloadNow": "Reload",
+      "chamberStartsAgain": "Restart chamber?",
+      "loading": "Loading",
+      "noLine": "No connection"
     }
   },
   "menus": {
