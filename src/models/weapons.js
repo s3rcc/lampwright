@@ -1006,7 +1006,7 @@ const crook = {
       bend.push([-0.3 - S(a) * r * 1.02 + 0.02, 0, 1.72 + K(a) * r]);
     }
     bend.unshift([0, 0, 1.36]);
-    g.tube(bend, 0.05, { c: 0xc89a62, c2: WOOD }, 13, 0.022);
+    g.tube(bend, 0.05, { c: WOOD, c2: WOOD2 }, 13, 0.022);
     g.tor(0.055, 0.02, { c: GOLD, p: [0, 0, 1.36] }, 7);
     // hangs in the bend, whichever way it is swung
     g.lathe(

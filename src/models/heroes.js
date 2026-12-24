@@ -1209,8 +1209,8 @@ export const BODY = {
     bones: bones({ w: 0.94, l: 1.06, a: 1.04, t: 1.04, h: 0.9, lamp: [0.24, -0.02, 0.06] }),
 
     geo(g, I) {
-      const ROBE = 0x4a3f62;
-      const ROBE2 = 0x1c1830;
+      const ROBE = 0x553c80;
+      const ROBE2 = 0x22173f;
       const SHEET = 0xc2bba8;
       const SHEET2 = 0x6a6460;
       const WAX = 0xf2e6c4;
