@@ -15,7 +15,7 @@ Read section 10 of `DESIGN.md` for the direction and `tools/audio/README.md` for
 - One figure runs through everything, the lamp motif: a fall of a fourth, a leap of a sixth, a step back down. A new piece uses it in a form of its own.
 - A place or boss has two layers in step, quiet and fight. The fight layer strikes in every half bar; the quiet one keeps its silences.
 - Pieces are loops. The end has to run into the start without a gap.
-- Written in `tools/audio/score.py` and `tools/audio/score_bosses.py`, with the players in `tools/audio/kit.py`.
+- Written in `tools/audio/score.py`, `tools/audio/score_bosses.py` and `tools/audio/score_relit.py` (second forms, one piece for each realm), with the players in `tools/audio/kit.py`.
 
 ## Effects
 
@@ -32,7 +32,7 @@ Read section 10 of `DESIGN.md` for the direction and `tools/audio/README.md` for
 1. Write down what it is, what it is made of, how long it is and how important. Copy the entry of a neighbour.
 2. Render, listen or measure, change, render again. The commands are in `tools/audio/README.md`.
 3. Set the loudness in `tools/audio/pack.py`, not in the render: `LEVEL` for an effect, `LOUD` for the layers of a piece. A new effect needs an entry in `LEVEL`.
-4. `python pack.py` writes `public/audio` and `src/audio/library.json`. Never edit these by hand. A full pack needs the masters of every effect; for the card sounds alone use `--sheet cards`.
+4. `python pack.py` writes `public/audio` and `src/audio/library.json`. Never edit these by hand. A full pack needs the masters of every effect; for the card sounds alone use `--sheet cards`, for some pieces of music `--songs relit_wood`.
 5. Play it with `audio.play('name', { x, z, v, p })`: place, loudness, pitch. In a fight from `src/game/combat/feedback.js`, or from the foe or move it belongs to. Give `x` and `z` to everything that happens somewhere.
 6. Only CC0 recordings or ones of your own making. Add a new source to `README.md` and the credits in `public`.
 

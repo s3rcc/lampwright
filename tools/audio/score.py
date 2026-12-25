@@ -886,6 +886,6 @@ def abyss():
 
 
 if __name__ == '__main__':
-    import score_bosses  # noqa: F401  adds the rest
+    import score_bosses, score_relit  # noqa: F401  adds the rest
     for n in sys.argv[1:] or SONGS:
         SONGS[n]()

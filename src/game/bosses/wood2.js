@@ -985,7 +985,7 @@ const row = (e) => (e.phase > 1 ? pyre : root);
 const coals = (e, x, z, r = 1.6, dur = 3) =>
   zone({ x, z, r, dur, every: 0.4, own: 1, dmg: dmgOf(e, 0.5), from: e, c: FLAME, draw: ground(FLAME, r) });
 
-const HARROW = [
+export const HARROW = [
   {
     n: 'reap',
     w: 2.2,

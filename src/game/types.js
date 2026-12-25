@@ -77,6 +77,7 @@
  * @property {number} [grip] metres in front of it where it holds a hero it has seized; 0 is inside it
  * @property {number} [from] first room of a realm it may stand in
  * @property {number} [cost] what it takes from a wave's budget
+ * @property {string} [hall] of a second form: what the hall turns into (TURNS in world/turns.js)
  * @property {string} [trick] what it can also do when foes are sharper (sharp() in rules.js), as the Ledger tells it. Its
  *   ai asks tricky(e)
  * @property {number} [mass] 1 is a person; heavier ones are pushed less
@@ -237,6 +238,7 @@
  * @property {object[]|null} [roads] the two roads of a place that has them (run/two-roads.js)
  * @property {boolean} [court] and whether its last wave has come
  * @property {string[][]} themes the halls of each realm, in the order they come
+ * @property {boolean} [restless] the boss behind the last door gets up again (run/restless.js)
  * @property {string[]} [lairs] who waits at the end of each realm (run/lairs.js)
  */
 

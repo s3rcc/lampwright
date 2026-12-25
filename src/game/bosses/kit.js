@@ -522,3 +522,6 @@ export const noose = (e, o = {}) => {
 };
 
 export { TAU, shockring, clamp, angDiff };
+
+/** an attack of the first form that the second one still knows. Which strength it has is up to e.phase */
+export const again = (moves, name, o) => ({ ...moves.find((m) => m.n === name), p: 1, ...o });

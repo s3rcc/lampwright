@@ -44,7 +44,7 @@ const SIDES = [
 
 // ================================================================ HALVARD: fast, fair, and never quite when you expect it
 const STEEL = rgb(0x9aa0b0);
-const PALE = rgb(0x86e6ff);
+export const PALE = rgb(0x86e6ff);
 
 const halPose = poser(
   (r, e) => {
@@ -237,7 +237,7 @@ const halPose = poser(
 const crest = (e, a, sp = 13) =>
   shot(e, { ang: a, sp, life: 1.7, r: 0.75, size: 1.15, c: PALE, art: 'crest', wall: false, snd: 'swing1', off: 2 });
 
-const HALVARD = [
+export const HALVARD = [
   {
     // three quick, then one he keeps you waiting for
     n: 'lesson',

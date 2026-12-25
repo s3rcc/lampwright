@@ -34,7 +34,7 @@ export function setArena(opt) {
   G.interact = null;
   G.bosses = null;
   G.cutscene = 0;
-  G.camTarget = G.cine = G.shot = null;
+  G.camTarget = G.cine = G.rising = G.shot = null;
   G.dark = G.darkT = 0;
   G.foeTime = 1;
   G.arena = new Arena(opt);

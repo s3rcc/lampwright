@@ -70,6 +70,10 @@
       "noFightingHere": "No fighting here",
       "twoRoads": "Two roads lead there, and each needs somebody. A better gift at the end"
     },
+    "restless": {
+      "sign": "Restless: it will get up again. One more Starshard if it falls twice",
+      "tag": "Restless. It will not stay down"
+    },
     "roads": {
       "start": "Two roads, two lamps",
       "high": "Lamp of the high road",
@@ -180,6 +184,9 @@
       "vael": "I fell first. I fell furthest. Nothing caught me. Come and see what catches you."
     },
     "last": {
+      "harrowRelit": "The last ember goes out",
+      "halvardRelit": "He has said his name",
+      "orrhalRelit": "The sea gives the Sun back",
       "hesk": "The wood goes quiet",
       "vesper": "The last hymn ends",
       "groth": "The hill lies down",
@@ -568,7 +575,7 @@
       },
       "boss": {
         "name": "Vow of Kings",
-        "d": "Bosses start in their second phase."
+        "d": "Bosses start in a temper."
       }
     }
   },

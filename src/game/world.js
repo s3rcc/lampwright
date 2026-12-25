@@ -5,6 +5,7 @@ import { tickFolk } from './folk.js';
 import { updateHub } from './hub.js';
 import { drawInteractables, findInteractable, useInteractable } from './interactables.js';
 import { drawDoors } from './run/doors.js';
+import { drawRestless } from './run/restless.js';
 import { tickSet } from './setpieces.js';
 
 export function updateWorld(dt) {
@@ -16,6 +17,7 @@ export function updateWorld(dt) {
     updateHub(dt);
   } else {
     drawDoors();
+    drawRestless();
     if (dt > 0) tickSet(dt);
   }
   useInteractable(closest);

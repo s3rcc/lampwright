@@ -5,6 +5,7 @@ import { fx } from '../../render/fx.js';
 import { hurtHero, killEnemy } from '../../game/combat/blows.js';
 import { stands } from '../../game/combat/poise.js';
 import { tickStatus } from '../../game/combat/status.js';
+import { fallDown, takeOver } from '../../game/run/relight.js';
 import { DEF } from '../../game/foes/registry.js';
 import { spawnFoe } from '../../game/foes/spawn.js';
 import { plate, seeThrough } from '../../game/foes/looks.js';
@@ -107,6 +108,15 @@ export function fell(e, src) {
   if (!hosting()) return;
   known.delete(e.uid);
   tellAll('fell', { u: e.uid, by: src === 'net' ? killer : null });
+}
+
+/** a Restless boss is down, and later somebody else stands in its place */
+export const falls = (e) => hosting() && tellAll('falls', { u: e.uid });
+
+export function rises(old, risen) {
+  if (!hosting()) return;
+  known.delete(old.uid);
+  tellAll('rises', { u: old.uid, n: risen.uid });
 }
 
 export function hurt(p, dmg, from, o = {}) {
@@ -265,6 +275,19 @@ hear('fell', { from: 'host' }, (m) => {
   known.delete(m.u);
   e.onLethal = null;
   killEnemy(e, m.by === link.me ? 'attack' : 'net');
+});
+
+hear('falls', { from: 'host' }, (m) => {
+  const e = known.get(m.u);
+  if (e && !e.dead) fallDown(e);
+});
+
+hear('rises', { from: 'host' }, (m) => {
+  const old = known.get(m.u);
+  const risen = known.get(m.n);
+  if (!old || !risen) return;
+  known.delete(m.u);
+  takeOver(old, risen);
 });
 
 hear('hurt', { from: 'host' }, (m) => {

@@ -66,10 +66,9 @@ export default async (p) =>
         const hp = e.hp;
         G.player.x = e.x + Math.sin(0.785) * 2.5;
         G.player.z = e.z + Math.cos(0.785) * 2.5;
-        for (const b of G.bosses) {
-          b.hp = 1;
-        }
-        for (let i = 0; i < 900 && G.bosses && !G.bosses.every((b) => b.dead); i++) {
+        for (let i = 0; i < 1200 && G.bosses && !G.bosses.every((b) => b.dead); i++) {
+          // whoever gets up again has a life of its own
+          for (const b of G.bosses) if (b.inv < 1) b.hp = Math.min(b.hp, 1);
           if (i % 20 === 0) g.input.down('attack');
           if (i % 20 === 10) g.input.up('attack');
           const b = G.bosses.find((q) => !q.dead);

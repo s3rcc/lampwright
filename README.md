@@ -10,12 +10,12 @@ A fast action roguelike for the browser. Carry a lantern down through three drow
 - 24 aspects: every weapon comes in 3 makes, each with its own combo, special, Ω moves and dash strike
 - 64 techniques, 16 callings, 16 novas, and blessings from 7 fallen stars
 - A Necromancer whose dead get up, walk beside you and fight until their candles burn down
-- 33 kinds of foe, 18 bosses, two for every hall, 3 of them each run
+- 33 kinds of foe, 18 bosses, two for every hall, 3 of them each run. One you have beaten before may be Restless, and get up again as somebody else
 - Generated maps in 9 themes, 4 difficulty levels
 - A home island to explore on several levels, with 9 people and 23 errands
 - The Ninefold Spire: a boss rush in random order, over 3 floors, 9 floors, or with no end
 - Progress is saved in your browser, runs included: leave in the middle and continue later, or take your save along as a file
-- 9 pieces: dark folk for the road, orchestra and metal for the fights ([listening room](https://s3rcc.github.io/lampwright/listen.html))
+- 12 pieces: dark folk for the road, orchestra and metal for the fights ([listening room](https://s3rcc.github.io/lampwright/listen.html))
 - Mouse and keyboard, touch, or gamepad
 - Co-op for up to four with a room code, voices that fade with distance, and chat
 - Optional account: progress on every device, and leaderboards

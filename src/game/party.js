@@ -50,6 +50,8 @@ export const SOLO = {
 
   spawned: nothing, // (foe)
   fell: nothing, // (foe, what killed it)
+  falls: nothing, // (boss): it is down, and will get up again (run/relight.js)
+  rises: nothing, // (the old body, the new one)
   smashed: nothing, // (breakable, angle)
   /** whom a foe goes for */
   target: () => null,

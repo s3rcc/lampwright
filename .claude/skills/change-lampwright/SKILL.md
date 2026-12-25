@@ -47,7 +47,7 @@ Always `npm run check`. Then start the dev server with `npm run dev -- --port 51
 | combat, foes | `PLAYERS=2 PART=fight node tests/together.mjs`, and `PART=boss`; `PART=seize` for foes that hold a hero; `tests/tricks.mjs` for the tricks of sharper foes; `tests/aim.mjs` (with `--mobile`) for aim assist |
 | rooms, rewards, doors | co-op parts `gate` and `quiet`, `roads` and `alone` for Two Roads; `tests/chest.mjs`, `tests/errands.mjs`, `tests/resume.mjs` |
 | modes, end of a run | co-op parts `climb`, `win`, `home` and `fall`; `tests/climb.mjs`, `tests/death.mjs`, `tests/exit.mjs` |
-| bosses | co-op part `boss`; `tests/bossflow.mjs`, `tests/intro.mjs` |
+| bosses | co-op part `boss`; `tests/bossflow.mjs`, `tests/intro.mjs`. A second form is asked for as `harrowRelit`, with `TH` or with `BOSS` in co-op |
 | interface | `tests/home.mjs`, `tests/panels.mjs`, `tests/marks.mjs`, and look at a screenshot; `tests/emotes.mjs` for the emote wheel; for the touch buttons `tests/thumb.mjs` and `tests/arrange.mjs` with `--mobile`, in both directions |
 | signing in (`src/net/cloud.js`) | `tests/account.mjs`, `tests/onlineui.mjs` and `tests/stale.mjs`, only against `tests/standin.mjs` |
 | saves | `tests/oldsave.mjs`, `tests/resume.mjs` |

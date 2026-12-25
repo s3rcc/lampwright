@@ -11,7 +11,7 @@ import { MILE } from '../../game/growth.js';
 import { bossOf, modeNamed } from '../../game/modes.js';
 import { keepGifts } from '../../game/rewards/gifts.js';
 import { rollBoonStar } from '../../game/rewards/roll.js';
-import { bossDown } from '../../game/run/bossfight.js';
+import { bossDown, bossMusic } from '../../game/run/bossfight.js';
 import { endRun } from '../../game/run/leaving.js';
 import { newRun } from '../../game/run/new-run.js';
 import { clearRoom } from '../../game/run/room-states.js';
@@ -39,6 +39,7 @@ const SHARED = [
   'depth',
   'bossId',
   'lairs',
+  'restless',
 ];
 const GRACE = 0.9; // seconds everybody has to be down before the run is lost
 const SLOW = 6; // seconds a fight waits for somebody whose computer is still building the place
@@ -293,6 +294,7 @@ hear('room', { from: 'host', when: 'live' }, (m) => {
     session.serial = num(m.s, 1, 1e6, 1);
     session.heads = num(m.heads, 1, 4, 1);
     G.run.lairs = null; // an older host does not tell, and has only the first of every hall
+    G.run.restless = false; // nor does anybody get up again there
     for (const k of SHARED) if (m.r?.[k] !== undefined) G.run[k] = m.r[k];
     G.runStats.coop = true;
     raise(LIFE.door);
@@ -331,7 +333,7 @@ hear('state', { from: 'host' }, (m) => {
   if (r.type === ROOM_TYPE.BOSS) {
     const id = bossOf(r);
     const i = bossInfo(id);
-    music.set(id);
+    bossMusic(id);
     G.save.met[id] = 1;
     G.ui.bossCard(i.name, i.title);
     return;

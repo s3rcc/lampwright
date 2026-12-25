@@ -11,7 +11,7 @@ import { DIFF, RANK } from '../game/rules.js';
 import { AFF } from '../game/afflict.js';
 import { DEEDS } from '../game/growth.js';
 import { DEF } from '../game/foes/registry.js';
-import { BOSSES, MINIS, bossInfo, hallOf } from '../game/bosses.js';
+import { BOSSES, MINIS, RELIT, bossInfo, hallOf } from '../game/bosses.js';
 import { THEMES } from '../world/themes.js';
 import { input } from '../core/input.js';
 import { css, clamp } from '../core/utils.js';
@@ -367,6 +367,21 @@ export const PAGES = {
       k === 'twins'
         ? `${pic('cinder', seen(k) ? '' : 'un')}${pic('rime', seen(k) ? '' : 'un')}`
         : pic(k, seen(k) ? '' : 'un');
+    // who stood up in their place, once that has been seen
+    const again = (k) => {
+      const id = RELIT[k];
+      if (!seen(id)) return '';
+      const n = slain(id);
+      return markup`
+        <div class="again" style="--c:${css(DEF[id].soul)}">
+          ${pic(id)}
+          <span>
+            <b>${DEF[id].name}, ${DEF[id].title}</b>
+            ${n ? tr('menus.ledger.timeDefeated', { n }) : tr('menus.ledger.notBeatenYet')}
+          </span>
+        </div>
+      `;
+    };
     const bsheet = (k) => {
       const m = seen(k);
       const n = slain(k);
@@ -385,6 +400,7 @@ export const PAGES = {
         <div class="count">
           ${img(n ? 'deed' : 'skull')}${n ? tr('menus.ledger.timeDefeated', { n }) : m ? tr('menus.ledger.notBeatenYet') : tr('menus.ledger.unknown')}
         </div>
+        ${again(k)}
       `;
     };
     const V = {

@@ -1,5 +1,5 @@
 // The doors of a place: what stands over them, and walking through. Which doors there are is up to the mode.
-//   run.doors = [{ d: the door in the arena, t: { type, reward, icon, c, label, sub, omen, go }, open }]
+//   run.doors = [{ d: the door in the arena, t: { type, reward, icon, c, label, sub, omen, restless, go }, open }]
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
@@ -14,6 +14,7 @@ import { OMEN } from '../rules.js';
 import { transition } from '../scene.js';
 import { emblem } from '../../ui/icons.js';
 import { tr } from '../../lang/index.js';
+import { EMBER } from './restless.js';
 
 /** a door either says itself where it leads (t.go), or the mode knows */
 export const goThrough = ({ t }) => transition(t.go || (() => currentMode().enter(t)));
@@ -41,9 +42,11 @@ export function openDoors() {
           ? 'elite'
           : t.type === ROOM_TYPE.GUARDIAN
             ? 'skull'
-            : t.omen
-              ? OMEN[t.omen].icon
-              : '',
+            : t.restless
+              ? 'cinder'
+              : t.omen
+                ? OMEN[t.omen].icon
+                : '',
       label:
         t.label && !rw?.kind
           ? t.label
@@ -107,6 +110,11 @@ export function drawDoors() {
     emblem(X, y, Z, 0.78, ic, c, a);
     if (t.type === ROOM_TYPE.ELITE || t.type === ROOM_TYPE.GUARDIAN) {
       emblem(X, y + 1.05, Z, 0.42, t.type === ROOM_TYPE.GUARDIAN ? 'skull' : 'elite', rgb(0xff5a5a), a);
+    }
+    if (t.restless) {
+      emblem(X, y + 1.05, Z, 0.46, 'cinder', EMBER, a);
+      if (Math.random() < 0.3)
+        fx.mote(X + Math.random() * 2 - 1, 0.4, Z + Math.random() * 2 - 1, EMBER, 0.07, 1.8, 1.2);
     }
     if (t.omen) {
       const o = OMEN[t.omen];

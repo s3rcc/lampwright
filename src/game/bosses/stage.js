@@ -12,17 +12,19 @@ export const Y0 = Math.PI / 4;
 export const ease = (k) => k * k * (3 - 2 * k);
 /** where the landmark at the back of the hall stands, on both axes */
 export const LM = -14.4;
-/** the scene being played */
+/** the scene being played. quiet: without a camera, while everybody may go on moving */
 export let D = null;
 
 export const begin = (scene) => (D = scene);
 
 export const cut = (x, y, z, d, pitch, yaw = Y0) => {
+  if (D.quiet) return;
   G.shot = { x, y, z, d, pitch, yaw, w: 1 };
   D.to = null;
 };
 
 export const drift = (o, t) => {
+  if (D.quiet) return;
   const s = G.shot;
   const a = { ...s };
   D.to = { a, b: { ...s, ...o }, t: 0, T: t };

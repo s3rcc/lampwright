@@ -12,11 +12,12 @@ import { MATTER } from './art/matter.mjs';
 import { LIGHT } from './art/light.mjs';
 import { STOCK } from './art/stock.mjs';
 import { DEAD } from './art/dead.mjs';
+import { EMBERS } from './art/embers.mjs';
 
 const ART = { ...FLAT, ...SIDE, ...GIANT, ...STOCK };
 for (const [n, a] of Object.entries({ ...MATTER, ...LIGHT })) ART[n] = { ...ART[n], ...a };
 // new ones at the end: co-op sends some by their number
-Object.assign(ART, DEAD);
+Object.assign(ART, DEAD, EMBERS);
 const PLACE = ['lay', 'along', 'stand', 'wall'];
 const W = 2048;
 

@@ -2,10 +2,11 @@
 import { existsSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import '../../src/game/content.js';
-import { BOSSES, CALLS, bossInfo, hallOf, parts } from '../../src/game/bosses.js';
+import { BOSSES, CALLS, RELIT, bossInfo, hallOf, parts } from '../../src/game/bosses.js';
 import { INTRO, VIEW } from '../../src/game/bosses/intro.js';
 import { DEF } from '../../src/game/foes/registry.js';
 import { chooseLairs, lairOf, noteLair, whoseTurn } from '../../src/game/run/lairs.js';
+import { isRestless } from '../../src/game/run/restless.js';
 import { ALL } from '../../src/game/run/spire.js';
 import { LAST, TAUNT } from '../../src/game/run/bossfight.js';
 import { FOES } from '../../src/models/foes.js';
@@ -39,6 +40,40 @@ test.each(Object.values(BOSSES).flat())('%s is complete', (id) => {
     }
   }
   for (const foe of CALLS[id] || []) expect(DEF[foe]).toBeDefined();
+});
+
+test.each(Object.entries(RELIT))('%s gets up again as %s, complete and harder', (first, id) => {
+  const def = DEF[id];
+  const old = DEF[first];
+  expect(ALL).toContain(first);
+  expect(ALL).not.toContain(id); // nobody meets it by itself
+  expect(def.name).toBeTruthy();
+  expect(def.title).toBeTruthy();
+  expect(def.title).not.toBe(old.title);
+  expect(def.line).toBeTruthy();
+  expect(def.dmg).toBeGreaterThan(old.dmg);
+  expect(VIEW[id]).toHaveLength(2);
+  expect(LAST[id]).toBeTruthy();
+  expect(FOES[id]).toBeDefined();
+  expect(FOES[id]).not.toBe(FOES[first]);
+  const known = old.moves.map((m) => m.n);
+  expect(def.moves.filter((m) => !known.includes(m.n)).length).toBeGreaterThan(3);
+  expect(new Set(def.moves.map((m) => m.n)).size).toBe(def.moves.length);
+  for (const pack of ['', 'print/']) {
+    expect(existsSync(`src/assets/${pack}portraits/bosses/${id}.webp`), `${pack}${id}`).toBe(true);
+  }
+});
+
+test('only who has been beaten before is Restless, and as often as the night says', () => {
+  const o = { beaten: { harrow: 1, groth: 3 }, odds: 1, seed: 7 };
+  expect(isRestless('harrow', o)).toBe(true);
+  expect(isRestless('halvard', o)).toBe(false); // never beaten
+  expect(isRestless('groth', o)).toBe(false); // stays down for good
+  expect(isRestless('harrow', { ...o, odds: 0 })).toBe(false);
+  const nights = Array.from({ length: 4000 }, (_, seed) => isRestless('harrow', { ...o, odds: 0.25, seed }));
+  const share = nights.filter(Boolean).length / nights.length;
+  expect(share).toBeGreaterThan(0.21);
+  expect(share).toBeLessThan(0.29);
 });
 
 test('somebody new waits as long as there is one, then they take turns', () => {

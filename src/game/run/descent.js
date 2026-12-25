@@ -31,6 +31,7 @@ import { openDoors } from './doors.js';
 import { lairOf, noteLair } from './lairs.js';
 import { newRun } from './new-run.js';
 import { spendOwed } from './owed.js';
+import { bossDoor } from './restless.js';
 import { ROOM_TYPES } from './room-types.js';
 import { tr } from '../../lang/index.js';
 
@@ -148,13 +149,15 @@ function buildDoors() {
             }
           : null;
     } else if (n === ROOMS_PER_REALM - 1) {
-      t = {
+      const id = bossOf(r);
+      const door = {
         type: ROOM_TYPE.BOSS,
         reward: { kind: 'boon' },
         icon: 'skull',
         c: 0xff3a50,
-        label: G.save.met[bossOf(r)] ? bossInfo(bossOf(r)).name : tr('run.buildDoors.aGreatShapeWaiting'),
+        label: G.save.met[id] ? bossInfo(id).name : tr('run.buildDoors.aGreatShapeWaiting'),
       };
+      t = bossDoor(door, id);
     } else if (n === ROOMS_PER_REALM - 2) {
       t = { type: ROOM_TYPE.SHOP, reward: null, icon: 'shop', c: 0x8affc0, label: tr('run.buildDoors.theFerryStall') };
     } else if (n === 3) {

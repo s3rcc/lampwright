@@ -38,7 +38,7 @@ import { ICONS, usePack } from './ui/parts.js';
 import { ui } from './ui/ui.js';
 import { updateProj } from './game/combat/projectiles.js';
 import { updateHaz, updateZones } from './game/combat/hazards.js';
-import { damageEnemy, hurtHero } from './game/combat/blows.js';
+import { damageEnemy, hurtHero, killEnemy } from './game/combat/blows.js';
 import './game/content.js';
 import { enterRoom } from './game/run/descent.js';
 import { jumpTo } from './game/run/spire.js';
@@ -353,8 +353,22 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
         G.run.themes[realm] = [o.theme, o.theme];
         G.run.lairs[realm] = o.boss;
       }
+      G.run.restless = !!o.restless;
       enterRoom({ type, reward, ...o });
       R.fade = R.fadeT = 0;
+    },
+
+    /** the last blow against a Restless boss */
+    fell: () => killEnemy(G.bosses[0], 'test'),
+
+    /** and straight on to the second form */
+    risen() {
+      killEnemy(G.bosses[0], 'test');
+      sim(1 / 60);
+      while (G.cine) {
+        input.pressed.attack = 1;
+        tickCutscene(1 / 60);
+      }
     },
 
     boon(id, rar = 1, lvl = 1) {

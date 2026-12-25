@@ -32,6 +32,9 @@ export const VIEW = {
   ysmere: [4.2, 20],
   holm: [4.2, 21],
   vael: [5, 24],
+  harrowRelit: [4.4, 21],
+  halvardRelit: [4.6, 22],
+  orrhalRelit: [5.6, 27],
 };
 
 export const INTRO = {
@@ -660,6 +663,9 @@ export function skipIntro() {
   d.after?.();
 }
 
+/** all three are taken, so that none of them is still waiting when the fight begins */
+const pressed = () => [input.take('attack'), input.take('dash'), input.take('interact')].some(Boolean);
+
 export function tickIntro(dt) {
   D.dt = dt;
   for (const e of D.bosses) e.dt = dt;
@@ -674,8 +680,7 @@ export function tickIntro(dt) {
     return;
   }
   D.t = (D.t || 0) + dt;
-  const hit = [input.take('attack'), input.take('dash'), input.take('interact')].some(Boolean);
-  const skip = D.t > 0.8 && hit;
+  const skip = !D.quiet && pressed() && D.t > 0.8;
   if (D.to) {
     const q = D.to;
     q.t += dt;
@@ -687,10 +692,15 @@ export function tickIntro(dt) {
     if (skip) {
       G.ui.bossCard(D.info.name, D.info.title);
       G.haz.length = 0;
+      D.leave?.();
     }
     settle();
-    G.ui.bars(false);
-    D.out = 0.001;
+    if (D.quiet) {
+      G.rising = null;
+    } else {
+      G.ui.bars(false);
+      D.out = 0.001;
+    }
     D.after?.();
   }
 }

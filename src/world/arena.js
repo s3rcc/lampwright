@@ -8,6 +8,7 @@ import { rgb, rand, hypot, clamp, TAU, rng, css, lerp } from '../core/utils.js';
 import { Field, CELL } from './field.js';
 import { generate } from './mapgen.js';
 import { THEMES } from './themes.js';
+import { Turn, castsOf } from './turns.js';
 import { G } from '../core/state.js';
 import { LANDMARK } from '../models/landmarks.js';
 import '../models/house.js';
@@ -681,7 +682,7 @@ export class Arena extends Field {
     this.group.add(cl);
     this.disposables.push(cg, cl);
     // ---- props: [x, y, z, yaw, scale, tint, stretch x]
-    const inst = {};
+    const inst = (this.inst = {});
     const add = (n, x, y, z, yaw, s, tint = 1, sx = 1) => (inst[n] ||= []).push([x, y, z, yaw, s, tint, sx]) - 1;
     const nearDoor = (x, z, d) =>
       this.doors.some((q) => hypot(q.x - x, q.z - z) < d) ||
@@ -871,7 +872,7 @@ export class Arena extends Field {
       if (sw) this.disposables.push(mats.main, mats.out, mats.shadow);
       this.im[n] = batch(PROPS[n](), inst[n], mats, true, R.t.outline);
     }
-    if (sky.length) this.sky = batch(PROPS[set.skyline](), sky, this.pm, false, R.t.outline);
+    if (sky.length) this.sky = this.im[set.skyline] = batch(PROPS[set.skyline](), sky, this.pm, false, R.t.outline);
     // hand-placed scenery. `on` and `off` name things the player has done, so the house changes with them
     const sv = this.opt.has || {};
     const list = this.place
@@ -1008,9 +1009,22 @@ export class Arena extends Field {
     abyss.scale.setScalar(this.opt.realm === 'hub' ? 2.2 : 1);
     abyss.position.x = this.cx;
     abyss.position.z = this.cz;
+    this.seaU = abyss.material.uniforms;
+  }
+
+  /** it will turn soon: the models are painted now, one a frame, so that nothing stutters */
+  prepare(name) {
+    this.casts = castsOf(this, name);
+  }
+
+  /** the hall becomes another while everybody stands in it: a name from TURNS in turns.js */
+  turn(name) {
+    this.turned = new Turn(this, name);
   }
 
   update(dt) {
+    this.casts?.next();
+    this.turned?.update(dt);
     const c = rgb(this.realm.lamp);
     const t = G.time;
     this.mt = (this.mt || 0) - dt;

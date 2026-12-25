@@ -1,6 +1,6 @@
 // Co-op in several tabs of one browser, joined over ?localnet (no server needed; works on the dev server only).
 // PART=meet,emote,fight,seize,roads,alone,gate,quiet,late,boss,win,home,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
-import { enterBoss } from './bossrooms.mjs';
+import { enterHall } from './bossrooms.mjs';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -705,9 +705,23 @@ try {
       const s0 = await host.eval('return net.serial');
       // BOSS=ewald: a hall, or the second boss of one (tests/bossrooms.mjs)
       const who = process.env.BOSS;
-      await host.eval(who ? enterBoss(who) : `g.room(${process.env.REALM || 0},12,'boss')`);
+      await host.eval(who ? enterHall(who) : `g.room(${process.env.REALM || 0},12,'boss')`);
       await every('boss room', `net.serial===${s0 + 1} && !G.swap && net.here===${s0 + 1}`, 15000);
       await every('boss stands', 'G.bosses?.length && G.enemies.some(e=>e.boss)', 20000);
+      // BOSS=harrowRelit: it falls, and somebody else gets up on every screen
+      if (who?.endsWith('Relit')) {
+        await host.eval('g.fell()');
+        await every('it falls', '!!G.rising', 5000);
+        await wait(2000);
+        await host.shot('t-rise-h');
+        await guests[0].shot('t-rise-g');
+        await every(
+          'the second form stands',
+          `G.bosses?.[0]?.id==='${who}' && !G.rising && G.enemies.filter(e=>e.boss&&!e.dead).length===1`,
+          15000,
+        );
+        await every('its hall has turned', '!!G.arena.turned', 3000);
+      }
       for (let i = 0; i < 4; i++) {
         await wait(1800);
         await host.shot('t-boss-h' + i);

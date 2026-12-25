@@ -7,13 +7,15 @@ import { audio, music } from '../../core/audio.js';
 import { rgb, rand } from '../../core/utils.js';
 import { ROOM_STATE } from '../../constants/rooms.js';
 import { cure } from '../afflict.js';
-import { bossInfo, summonBoss } from '../bosses.js';
+import { RELIT, bossInfo, summonBoss } from '../bosses.js';
 import { playIntro, skipIntro, tickIntro } from '../bosses/intro.js';
 import { clearCombat } from '../combat/hazards.js';
 import { v3 } from '../foes/attacks.js';
 import { grade } from '../growth.js';
 import { heat } from '../meta.js';
 import { bossOf, modeOf } from '../modes.js';
+import { addShard } from '../purse.js';
+import { isRisen, keepFromDying } from './relight.js';
 import { tr } from '../../lang/index.js';
 
 export const TAUNT = {
@@ -56,7 +58,16 @@ export const LAST = {
   ysmere: tr('run.last.ysmere'),
   holm: tr('run.last.holm'),
   vael: tr('run.last.vael'),
+  harrowRelit: tr('run.last.harrowRelit'),
+  halvardRelit: tr('run.last.halvardRelit'),
+  orrhalRelit: tr('run.last.orrhalRelit'),
 };
+
+/** the music of this fight, and what follows if it is not over after the last blow */
+export function bossMusic(id) {
+  music.set(id);
+  if (G.run.restless && RELIT[id]) music.soon(RELIT[id]);
+}
 
 export function bossIntro() {
   const r = G.run;
@@ -65,7 +76,8 @@ export function bossIntro() {
   r.state = ROOM_STATE.FIGHT;
   r.t = 0;
   G.bosses = summonBoss(id);
-  music.set(id);
+  if (r.restless && RELIT[id]) keepFromDying(G.bosses[0]);
+  bossMusic(id);
   music.target = 1;
   p.yaw = p.aim = Math.PI * 1.25;
   modeOf(r).onBossMet(r);
@@ -113,8 +125,12 @@ export function bossDown() {
   }
   track('boss', { id, realm, heat: heat(G.save.vows) });
   mode.payForBoss(r);
+  if (isRisen(b)) {
+    G.save.bossKills[b.id] = (G.save.bossKills[b.id] || 0) + 1;
+    addShard(1);
+  }
   later(1.1, () => {
-    G.ui.bossCard(tr('run.bossDown.vanquished'), LAST[id]);
+    G.ui.bossCard(tr('run.bossDown.vanquished'), LAST[isRisen(b) ? b.id : id]);
     G.bosses = null;
   });
   cure();
@@ -124,7 +140,7 @@ export function bossDown() {
 
 /** the moments in which the hero stands and watches */
 export function tickCutscene(dt) {
-  if (G.cine) {
+  if (G.cine || G.rising) {
     tickIntro(dt);
   } else if (G.cutscene > 0) {
     G.cutscene = Math.max(0, G.cutscene - dt);

@@ -21,6 +21,7 @@ export async function play({
   diff = 'med',
   theme,
   boss: who,
+  restless,
   stopBoss,
 } = {}) {
   const t = T();
@@ -46,6 +47,8 @@ export async function play({
   let hit0 = 0;
   let taken0 = 0;
   let boss = null;
+  let rose = null; // when a Restless boss got up again
+  let first = null;
   let worst = 0;
   const step = (n = 1) => {
     for (let i = 0; i < n; i++) {
@@ -95,7 +98,7 @@ export async function play({
   t.start(diff);
   step(60);
   if (start) {
-    t.room(start[0], start[1], start[2] || 'combat', undefined, theme ? { theme, boss: who } : {});
+    t.room(start[0], start[1], start[2] || 'combat', undefined, theme ? { theme, boss: who, restless } : {});
     const ids = Object.keys(t.BOONS)
       .filter((k) => !t.BOONS[k].duo && !t.BOONS[k].leg)
       .sort(() => Math.random() - 0.5);
@@ -143,11 +146,15 @@ export async function play({
       hit0 = hits;
       taken0 = G.runStats.taken;
     }
+    first ||= bt && G.bosses?.[0];
+    if (first && !rose && G.bosses && G.bosses[0] !== first)
+      rose = { at: Math.round(secs - bt), taken: Math.round(G.runStats.taken - taken0) };
     if (bt && !boss && (!G.bosses || G.bosses.every((e) => e.dead))) {
       boss = {
         ttk: Math.round(secs - bt),
         refills: hits - hit0,
         taken: Math.round(G.runStats.taken - taken0),
+        rose,
       };
       if (stopBoss) {
         step(420);

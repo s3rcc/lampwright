@@ -75,6 +75,7 @@ export function newRun(level) {
       if (l[1] === s.lastHall?.[k]) [l[1], l[2]] = [l[2], l[1]];
       return l;
     }),
+    restless: false,
     first: s.relic && RELICS[s.relic]?.star,
   };
   G.run.lairs = chooseLairs(G.run.themes, s);

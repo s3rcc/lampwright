@@ -3,7 +3,7 @@
 import { G } from '../../core/state.js';
 import { audio, music } from '../../core/audio.js';
 import { REALM_ORDER, ROOM_STATE, ROOM_TYPE } from '../../constants/rooms.js';
-import { CALLS, MINIS, parts } from '../bosses.js';
+import { CALLS, MINIS, RELIT, parts } from '../bosses.js';
 import { buildEncounter } from '../encounters.js';
 import { spawnFoe } from '../foes/spawn.js';
 import { bossOf } from '../modes.js';
@@ -14,6 +14,9 @@ import { openDoors } from './doors.js';
 import { buildRoads, fightRoads } from './two-roads.js';
 import { planWaves, spawnWave } from './waves.js';
 import { tr } from '../../lang/index.js';
+
+/** a boss, whoever it calls, and who gets up in its place */
+const bossCast = (id, restless) => [...parts(id), ...(CALLS[id] || []), ...(restless ? [RELIT[id]] : [])];
 
 /** nobody to fight: the doors stand open as soon as the hero has arrived */
 const quiet = {
@@ -115,7 +118,8 @@ export const ROOM_TYPES = {
 
   [ROOM_TYPE.BOSS]: {
     arena: 'boss',
-    foes: (r) => [...parts(bossOf(r)), ...(CALLS[bossOf(r)] || [])],
+    tag: (r) => (r.restless ? tr('run.restless.tag') : ''),
+    foes: (r) => bossCast(bossOf(r), r.restless),
     begin: bossIntro,
     fight: () => G.bosses.every((b) => b.dead),
     won: bossDown,

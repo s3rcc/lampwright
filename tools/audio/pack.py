@@ -2,6 +2,7 @@
 
 python pack.py FX_RENDER[,LATER_FX_RENDER...]     (needs numpy and ffmpeg). Music comes from each piece's newest render, r1, r2, ...; a piece with none keeps what ships.
 With --sheet cards only that sheet of effects is packed; everything else stays as it ships, to the byte.
+The same with --songs relit_wood,relit_brass for pieces of music; it takes no FX_RENDER.
 An MP3 decoder may shift a file by a few hundredths of a second. A loop therefore carries a little of its own end in front and of its own
 start behind, so any window of exactly the loop's length is seamless; the effects sheet opens with a click the game finds and measures from."""
 import json, os, re, subprocess, sys
@@ -19,7 +20,8 @@ PRE, POST = 0.25, 0.35
 # semitones from D, the key the musical effects are written in; and how much louder the game plays the piece, in dB
 SONGS = {
     'hub': (0, 2), 'wood': (-5, 0), 'brass': (0, 0), 'abyss': (-2, 0), 'boss_wood': (2, 0), 'boss_brass': (0, 0),
-    'boss_abyss': (-2, 0), 'dawn': (0, 3), 'fall': (0, 1),
+    'boss_abyss': (-2, 0), 'dawn': (0, 3), 'fall': (0, 1), 'relit_wood': (2, 0), 'relit_brass': (0, 0),
+    'relit_abyss': (-2, 0),
 }
 # how loud each layer of a piece with a fight in it ships (LUFS). Places stay quiet; a fight is a wall and has no holes in it
 LOUD = {
@@ -29,6 +31,9 @@ LOUD = {
     'boss_wood': (-13.5, -14),
     'boss_brass': (-13.5, -14),
     'boss_abyss': (-13.5, -14),
+    'relit_wood': (-13.5, -14),
+    'relit_brass': (-13.5, -14),
+    'relit_abyss': (-13.5, -14),
 }
 # loudest 200 ms of each effect (dB RMS): the balance the fights were tuned with
 LEVEL = dict(
@@ -182,10 +187,10 @@ def song(name):
     return {**res, 'len': round(n / SR, 6), 'files': list(out.values())}
 
 
-def songs():
+def songs(names=SONGS):
     # ffmpeg does the work, so threads are enough
     with ThreadPoolExecutor(4) as pool:
-        return dict(zip(SONGS, pool.map(song, SONGS)))
+        return dict(zip(names, pool.map(song, names)))
 
 
 def effects(render, only=None):
@@ -240,18 +245,24 @@ def effects(render, only=None):
     return fx, beds
 
 
+def option(name):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else None
+
+
+def packed():
+    """what of the library changes: all of it, one sheet, or a few pieces"""
+    if pieces := option('--songs'):
+        return {'songs': {**OLD['songs'], **songs(pieces.split(','))}}
+    only = option('--sheet')
+    fx, beds = effects(sys.argv[1], only)
+    if only:
+        return {'sheets': SHEETS, 'fx': dict(sorted({**OLD['fx'], **fx}.items()))}
+    return {'pre': PRE, 'click': .1, 'songs': songs(), 'beds': beds, 'sheets': SHEETS, 'fx': dict(sorted(fx.items()))}
+
+
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    only = sys.argv[sys.argv.index('--sheet') + 1] if '--sheet' in sys.argv else None
-    fx, beds = effects(sys.argv[1], only)
-    lib = {
-        'pre': PRE,
-        'click': .1,
-        'songs': OLD['songs'] if only else songs(),
-        'beds': OLD['beds'] if only else beds,
-        'sheets': SHEETS,
-        'fx': dict(sorted({**(OLD['fx'] if only else {}), **fx}.items())),
-    }
+    lib = {**OLD, **packed()}
     LIB.write_text(
         json.dumps(lib, separators=(',', ':')).replace('},"', '},\n"').replace(']],"', ']],\n"') + '\n',
         encoding='utf-8',

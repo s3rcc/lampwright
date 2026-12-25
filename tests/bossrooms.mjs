@@ -14,14 +14,30 @@ const SECOND = {
   vael: 'trench',
 };
 
-/** everybody: nine halls and nine names, with the number of the realm */
-export const BOSS_ROOMS = {
-  ...HALLS,
-  ...Object.fromEntries(Object.entries(SECOND).map(([id, hall]) => [id, HALLS[hall]])),
-};
+/** who gets up again when they are Restless, asked for as harrowRelit: the hall or the name of the first form */
+const RELIT = { harrowRelit: 'harrow', halvardRelit: 'halvard', orrhalRelit: 'trench' };
+
+const realmOf = (key) => HALLS[SECOND[RELIT[key] || key] || RELIT[key] || key];
+
+/** everybody: nine halls, nine names, and those who get up again, with the number of the realm */
+export const BOSS_ROOMS = Object.fromEntries(
+  [HALLS, SECOND, RELIT].flatMap(Object.keys).map((key) => [key, realmOf(key)]),
+);
 
 /** what the test hook room() has to be told to open that place */
-export const place = (key) => ({ theme: SECOND[key] || key, boss: SECOND[key] ? key : undefined });
+export const place = (key) => {
+  const first = RELIT[key] || key;
+  return { theme: SECOND[first] || first, boss: SECOND[first] ? first : undefined, restless: !!RELIT[key] };
+};
 
-/** the whole call, for code that runs in the page */
-export const enterBoss = (key) => `g.room(${BOSS_ROOMS[key]}, 8, 'boss', undefined, ${JSON.stringify(place(key))});`;
+/** the first form has been fought and has one blow to go */
+const FELL = `
+  for (let i = 0; i < 1200 && (!g.G.bosses || g.G.cine); i++) g.sim(1 / 60);
+  g.G.player.god = true;
+`;
+
+/** the call that opens the hall, for code that runs in the page */
+export const enterHall = (key) => `g.room(${BOSS_ROOMS[key]}, 8, 'boss', undefined, ${JSON.stringify(place(key))});`;
+
+/** and until the one asked for stands there. A second form gets up without its scene */
+export const enterBoss = (key) => enterHall(key) + (RELIT[key] ? FELL + 'g.risen();' : '');

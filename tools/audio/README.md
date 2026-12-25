@@ -2,7 +2,7 @@
 
 | File | What it holds |
 |---|---|
-| `score.py`, `score_bosses.py` | the music, written as notes by bar |
+| `score.py`, `score_bosses.py`, `score_relit.py` | the music, written as notes by bar; the last one for the second forms of the bosses |
 | `kit.py` | the players (which recorded instrument, where it sits) and the small helpers the scores use |
 | `effects.py` | the 54 effects and 4 beds, as layers of recordings; `WEIGHT` holds what makes the fight sounds big |
 | `pack.py` | turns finished renders into `public/audio` and `src/audio/library.json` |
@@ -32,7 +32,8 @@ python pack.py fx_1                                           # takes the newest
 ```
 
 The sounds of the choosing screen ship in a file of their own (`cards.mp3`). To change them, render only those (`--sound card --sound deal ...`) and run
-`python pack.py fx_2 --sheet cards`: nothing else is touched. A full pack needs masters of every effect, so keep the renders.
+`python pack.py fx_2 --sheet cards`: nothing else is touched. For a few pieces of music it is
+`python pack.py --songs relit_wood,relit_brass`, which needs no effects at all. A full pack needs masters of every effect, so keep the renders.
 
 Loudness is set in `pack.py`, not in the renders: `LOUD` for the layers of a fight, `LEVEL` for the effects.
 

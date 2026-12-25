@@ -345,6 +345,8 @@ export function floorMaterial(map, ornament, zones = false) {
       uOrnPos: { value: new THREE.Vector4(0, 0, 5, 1) },
       uTone: { value: new THREE.Color(1, 1, 1) },
       uWet: { value: 0 },
+      uSplit: { value: new THREE.Vector4(0, 0, 0, 0) }, // cracks round the rim: their light, and how many
+      uFlood: { value: 0 }, // water that has come in from the rim, 0 to 1
     }),
     side: THREE.DoubleSide,
     stencilWrite: true,
@@ -379,9 +381,17 @@ export function floorMaterial(map, ornament, zones = false) {
         #endif
         uniform vec3 uOrnCol, uTone;
         uniform vec4 uOrnPos;
-        uniform float uWet;
+        uniform float uWet, uFlood;
+        uniform vec4 uSplit;
         void main() {
           vec2 uv = vW.xz*.11;
+          float sea = 0.;
+          if (uFlood>0.) {
+            vec2 s1 = texture2D(uNoise, vW.xz*.05+uTime*.012).rg;
+            sea = ss(0., 1.6, uFlood*20.-vE.x-2.+s1.x*2.);
+            // the ground is seen through water that moves
+            uv += (s1-.5)*.035*sea;
+          }
           vec4 t = texture2D(uMap, uv);
           float h2 = texture2D(uMap, uv+vec2(.0035, -.0025)).a;
           float bump = clamp((t.a-h2)*2.2, -.6, .6);
@@ -422,13 +432,29 @@ export function floorMaterial(map, ornament, zones = false) {
             c += vec3(.5, .07, .01)*w2*on*vZ.a*.5;
           } // the ground is split and something burns below
         #endif
-          if (uWet>0.) {
+          if (uWet>0. && sea<1.) {
             float w = ss(.46, .60, n2+n*.15);
             float r = texture2D(uNoise, vW.xz*.16+vec2(uTime*.02, -uTime*.015)).r
               +texture2D(uNoise, vW.xz*.13-vec2(uTime*.017, uTime*.011)).g;
             float s = 1.-ss(0., .07, abs(r-1.04));
             s *= s;
             c = mix(c, c*.5+uSkyCol*.1+L*s*vec3(.03, .055, .055), w*uWet);
+          }
+          if (uSplit.a>0.) {
+            float q = texture2D(uNoise, vW.xz*.045+.13).g+(n2-.5)*.22, far = abs(q-.52);
+            float on = uSplit.a*ss(6.5, 1.5, vE.x+n*3.)*(1.-t.a*.4); // the middle stays plain: that is where one fights
+            c = mix(c, c*.3, ss(.10, .0, far)*on);
+            c += uSplit.rgb*ss(.022, .0, far)*on*(.75+.35*sin(uTime*1.4+q*40.));
+            c += uSplit.rgb*ss(.10, .0, far)*on*.16;
+          }
+          if (sea>0.) {
+            vec2 p = vW.xz*.085;
+            float r = texture2D(uNoise, p+vec2(uTime*.016, -uTime*.011)).r+texture2D(uNoise, p*1.7-vec2(uTime*.013, uTime*.017)).g;
+            float s = 1.-ss(.0, .05, abs(r-1.03));
+            float d = distance(vW.xz, uHero.xz);
+            float ring = ss(.55, 1., sin(d*5.-uTime*6.))*ss(3.2, .6, d); // round whoever wades in it
+            vec3 w = c*vec3(.34, .56, .72)+uSkyCol*.16+L*(s*s*vec3(.05, .13, .17)+ring*vec3(.03, .08, .1));
+            c = mix(c, w, sea);
           }
           gl_FragColor = vec4(c, 1.);
         }

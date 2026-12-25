@@ -116,6 +116,9 @@ const HOW = {
   ysmere: { a: 0.35 },
   holm: { a: 0.4 },
   vael: { a: 0.35, crop: [0, 0, 1, 0.82] },
+  harrowRelit: { a: 0.3, crop: [0, 0, 1, 0.8] },
+  halvardRelit: { a: 0.2, crop: [0.12, 0, 0.88, 0.72] },
+  orrhalRelit: { a: -0.45, crop: [0, 0, 1, 0.8] },
 };
 
 const being = (id, w, h) => {
@@ -614,6 +617,9 @@ const BIG = [
   'ysmere',
   'holm',
   'vael',
+  'harrowRelit',
+  'halvardRelit',
+  'orrhalRelit',
 ];
 
 export const list = (set) =>

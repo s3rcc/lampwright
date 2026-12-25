@@ -1413,7 +1413,7 @@ const orrPose = poser(
   },
 );
 
-const ORR = [
+export const ORR = [
   {
     n: 'trident',
     w: 2,

@@ -55,6 +55,7 @@ isle (hub.js)
   placeGift()            rewards/gifts.js    the chest, and giving what is in it
   openDoors()            run/doors.js        and on to the next place
   bossIntro(), bossDown()  run/bossfight.js
+     relight            run/relight.js      a Restless boss gets up again (thrown in run/restless.js)
   endRun(), leaveRun()   run/leaving.js      lost, given up, put aside, picked up again
 ```
 
@@ -128,6 +129,10 @@ The rules open a window through `G.ui` and hand over what happens next as a func
 **…a foe.** `D('name', { … })` at the end of `src/game/foes/ordinary.js` or `tricksters.js`, with `realm`, `rank`, `from` and `cost` for the planner in `rules.js`, and `ai` and `pose`. Its model is an entry in `src/models/foes.js`. `FoeDef` in `types.js` lists the fields. `tests/unit/content.test.js` tells you what is missing. With `heads: 2` it only comes for two heroes or more and takes the place of another foe. One that seizes a hero (`foes/snatchers.js`) also needs `grip`, `touch: grab(e, …)` in its attack, `carry()` in its plan and `squeeze` in its `tick`, all from `foes/seize.js`. A trick for Hard, Hell and co-op is a line in the foe's `ai` behind `tricky(e)`, a text in `trick` and a sign in `tests/tricks.mjs`; from how many heroes on is `tricks` in `DIFF`.
 
 **…a boss.** `boss('name', { … })` in a file of `src/game/bosses/`, its model in `src/models/bosses/`, and its id at the end of a hall's list in `BOSSES` in `src/game/bosses.js`; who of the list waits is decided in `run/lairs.js`. It also needs an entrance in `bosses/intro2.js` (tools in `bosses/stage.js`) and a view in `bosses/intro.js`, its words in `TAUNT` and `LAST` in `run/bossfight.js`, its music in `BOSS` in `src/core/audio.js`, texts in `foes.json`, and a portrait in both packs (`BIG` in `tools/studio-sets.js`). `tests/unit/bosses.test.js` tells you what is missing.
+
+**…a second form of a boss.** `boss('nameRelit', { … })` with its own model, a `line` it says, a `wake` for the moment it stands up and the poses `rise` and `roar`; one line in `RELIT` in `src/game/bosses.js` makes the first form able to be Restless. It also needs a view in `bosses/intro.js`, its words in `LAST` in `run/bossfight.js`, texts in `foes.json`, a portrait in both packs, a line in `RELIT` in `tests/bossrooms.mjs`, its music in `BOSS` in `src/core/audio.js` (one piece for each realm) and `hall`, the name of what becomes of the hall. The first form must keep its `kneel` pose. `again(MOVES, 'name')` from `bosses/kit.js` keeps an old attack. The design of each is in `docs/second-forms.md`.
+
+**…a turn of a hall.** An entry in `TURNS` in `src/world/turns.js`: colours that replace those of the realm, how the models that stand there are painted (`cast`, with `more` for pieces added to them), cracks or water on the floor, and what moves there afterwards (`live`). It has to work in every hall, the Spire's too, so it names models it knows and has an `else` for all others. `src/models/recast.js` paints a copy of a finished model once; no draw call is added. `G.arena.prepare(name)` paints ahead, one model a frame, and `G.arena.turn(name)` turns the hall. It changes nothing a rule reads.
 
 **…a thrall.** One entry at the *end* of `THRALL` in `src/game/thralls/registry.js` (co-op sends the kind by number), a model of the same name in `src/models/thralls.js` with a bone called `candle`, its poses in `poseThrall()`, and a name under `heroes.thralls` in `src/lang/en/heroes.json`. Call it with `raiseThrall()`.
 

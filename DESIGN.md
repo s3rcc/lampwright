@@ -268,6 +268,28 @@ The second boss of every hall:
 | Wreck of the Mercy | **Captain Holm**, Master of the Mercy | drowned captain with his ship's anchor | the anchor's reach, its chain, and broadsides across the deck | a lantern comes along the sea floor and over the rail |
 | Crystal Trench | **Vael**, the Star That Fell Wrong | long-armed star, bones and broken light | gravity: wells that pull you in, a fall of stars, dusk | one light too many in the sky |
 
+**Restless bosses.** A boss you have beaten before may not stay down. The door to it says so: the skull over it burns, embers rise, and the text reads "Restless". In that fight the last blow is not the last. The boss falls, something lights inside it, and it gets up in a second form with another body, another name and a life bar of its own.
+
+| Boss | Second form | Look | One new rule | Opening |
+|---|---|---|---|---|
+| Harrow | **the King Who Burned** | the wicker is gone: a black cage, an ember, a crown of coal | where he has been, his shape in ash stays behind and bursts | strike the bare ember while he breathes in |
+| Halvard | **by Name** | the stone is broken; a figure made of the letters of his name, both hands on a longer sword | he answers: strike him while the blade is upright and the blow comes back | wait, and he strikes first and stumbles |
+| Orrhal | **the Tide Itself** | black water with a crown; the Sun floats free over the hall | outside the light of the Sun and of fallen stars the water drains you | strike his hand when he reaches for the Sun |
+
+- How often is up to the night (`restless` in `DIFF`, 7c). It is thrown when the door is built, with dice of its own, so the rest of a run stays as it was.
+- The second form has 60% of the first one's life, hits a quarter to 40% harder, has at least four attacks of its own and keeps one or two in their strongest version.
+- Every hero gets a quarter of their missing life back when it gets up, and nothing can be hurt meanwhile. Alone it is a scene of five seconds that can be skipped; in co-op it plays where it is.
+- The hall turns with it, in just under two seconds, and the realm has another piece of music for this fight (section 10). Walls, cover and hazards stay where they were.
+
+| Turn | Whose | The hall |
+|---|---|---|
+| `fire` | Harrow | the hedge round the floor burns, the plants are charcoal, ash falls, cracks full of embers at the rim |
+| `names` | Halvard | cold moonlight; names nobody can read shine on every tomb and obelisk, and the stone has cracked |
+| `flood` | Orrhal | the crystals and the towers behind them go dark, and water comes in from the rim until it covers the floor |
+
+- When both have fallen there is one more Starshard, and the Ledger shows the second form under the first.
+- The other fifteen are designed in [docs/second-forms.md](docs/second-forms.md) and not built yet. A boss without a second form is never Restless.
+
 Rules:
 - 6 to 10 attacks each, stronger versions and new attacks after a phase change. Every attack is drawn on the floor before it lands.
 - Entrances last 5 to 7 seconds and can be skipped with attack, dash or interact after 0.8 s.
@@ -298,6 +320,7 @@ Every chamber is built from a seed: realm -> theme -> pattern -> terraces and st
 | Dread and Crowned | -40% | 100% | +50% | +120% |
 | Affliction length | -40% | 100% | +20% | +40% |
 | Extra tricks | none | in co-op | yes | yes |
+| A beaten boss is Restless (7a) | never | 25% | 45% | 70% |
 | Stand firm (section 4) | no | yes | yes | yes |
 | Foes attacking at once, first realm | 2 | 4 | 5 | 6 |
 | Ash earned | -20% | 100% | +35% | +80% |
@@ -366,6 +389,7 @@ Black iron, old bone and fire from below. Every floor is a boss, and the order i
 
 - The **gatehall** gives three gifts before floor 1. Between floors there is a **landing** (the Loft, the Broken Stair or the Eye, each on several levels): take one gift of three, drink at the well, and sometimes meet someone.
 - The halls change as you climb: the Bone Gallery, the Furnace Heart, the Crown.
+- Bosses can be Restless here as well (7a).
 - Bosses have 90% of their life on floor 1 and 20 points more on each floor after it. Best floor and best time are kept for each climb.
 - Falling or giving up sets you down at the Spire's door.
 - Code: `src/game/run/spire.js` (rules), `src/world/spire.js` (rooms), `src/ui/screens/home.js` and `spire.css` (menus).
@@ -664,6 +688,9 @@ recordings of real instruments; every effect is made from recordings of real thi
 | The Hill Stands Up | every boss of the Sunken Wood | 7/8 at 170, guitars, horns, frame drums |
 | Furnace Hymn | every boss of the Brass Necropolis | 152, double kick, trombones, anvils, then the pipe organ |
 | The Drowned Court | every boss of the Tidal Abyss | a waltz at 192 over a six-beat gallop, then the brass and choir |
+| What the Fire Left | second forms of the Sunken Wood | 188, a 3+3+2 pull, fiddle, frame drum and double kick; the harp is gone |
+| The Name on the Stone | second forms of the Brass Necropolis | 6/8: a cello and a viola alone against each other over a slow beat, then everybody at once, then the organ |
+| The Names of the Drowned | second forms of the Tidal Abyss | a waltz at 208 that the choir sings, with the band far down on one low note before the end |
 | Lamps Along the Road | victory | the Lamphouse players, then everyone |
 | One Wick Short | defeat | cello, once |
 
@@ -684,7 +711,7 @@ recordings of real instruments; every effect is made from recordings of real thi
 - **Place.** A quiet looping bed for each realm: hearth, wind and drips, furnace, deep water.
 - **Mix.** Music, effects and air buses, and a small stone room for distant effects. Big sounds push the music back; a heavy blow does so for a fifth of a second, which is what makes it land. Menus muffle
   it. Sliders are squared so they feel even.
-- **Loading.** The sounds and the music of the isle come right after the start, all other music later in the background, into the browser's store and not into memory (section 11). A piece is decoded when it is about to play; only the current piece stays in memory.
+- **Loading.** The sounds and the music of the isle come right after the start, all other music later in the background, into the browser's store and not into memory (section 11). A piece is decoded when it is about to play; only the current piece stays in memory. The music of the second forms is fetched when a Restless fight begins, not before: most fights never need it.
 
 `listen.html` is a listening room for every track and effect. [tools/audio](tools/audio/README.md) has the scores and the way to
 render them again.

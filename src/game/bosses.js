@@ -17,12 +17,18 @@ import '../models/bosses/abyss.js';
 import '../models/bosses/wood2.js';
 import '../models/bosses/brass2.js';
 import '../models/bosses/abyss2.js';
+import '../models/bosses/relit-wood.js';
+import '../models/bosses/relit-brass.js';
+import '../models/bosses/relit-abyss.js';
 import './bosses/wood.js';
 import './bosses/brass.js';
 import './bosses/abyss.js';
 import './bosses/wood2.js';
 import './bosses/brass2.js';
 import './bosses/abyss2.js';
+import './bosses/relit-wood.js';
+import './bosses/relit-brass.js';
+import './bosses/relit-abyss.js';
 import { smash } from './bosses/ink.js';
 import { tr } from '../lang/index.js';
 
@@ -262,6 +268,13 @@ export const BOSSES = {
   reef: ['ormgrath', 'ysmere'],
   wreck: ['ygrith', 'holm'],
   trench: ['orrhal', 'vael'],
+};
+
+/** who does not stay down when Restless (run/restless.js), and who gets up in their place */
+export const RELIT = {
+  harrow: 'harrowRelit',
+  halvard: 'halvardRelit',
+  orrhal: 'orrhalRelit',
 };
 
 export const hallOf = (id) => Object.keys(BOSSES).find((hall) => BOSSES[hall].includes(id));

@@ -327,7 +327,7 @@ const loop = (b, len, to) => {
 };
 
 // ---------------------------------------------------------------- music
-// One piece for each place and one for the bosses of each realm. A piece has a layer that always plays and
+// One piece for each place, one for the bosses of each realm and one for those of them who get up again. A piece has a layer that always plays and
 // one that joins for the fight, or when a boss is half beaten.
 const BOSS = {
   hesk: 'boss_wood',
@@ -348,7 +348,12 @@ const BOSS = {
   ysmere: 'boss_abyss',
   holm: 'boss_abyss',
   vael: 'boss_abyss',
+  harrowRelit: 'relit_wood',
+  halvardRelit: 'relit_brass',
+  orrhalRelit: 'relit_abyss',
 };
+
+const SECOND = 'relit_'; // these files are only for whoever meets a Restless boss
 
 const SONG = (id) => lib.songs[BOSS[id] || id];
 
@@ -366,7 +371,8 @@ export const music = {
   target: 0,
   cur: null,
   key: 0,
-  names: [...Object.keys(lib.songs).filter((k) => !k.startsWith('boss')), ...Object.keys(BOSS)],
+  next: null,
+  names: [...Object.keys(lib.songs).filter((k) => !Object.values(BOSS).includes(k)), ...Object.keys(BOSS)],
 
   boot() {
     setInterval(() => this.tick(), 60);
@@ -380,6 +386,12 @@ export const music = {
     if (lib.beds[id]) audio.air(id);
     for (const f of SONG(id).files) fetched(f).catch(() => {});
     if (audio.ready) this.open(id);
+  },
+
+  /** this one will be needed in the middle of a fight: it is fetched now, and kept */
+  soon(id) {
+    this.next = id;
+    ahead(SONG(id).files);
   },
 
   async open(id) {
@@ -429,7 +441,8 @@ export const music = {
       if (this.cur === me && !me.dead) this.cur = this.song = this.want = null;
     };
     ahead((WITH[id] || []).flatMap((k) => lib.songs[k].files));
-    const keep = new Set(['fall', id, ...(WITH[id] || [])].flatMap((k) => SONG(k).files));
+    if (!boss || id === this.next) this.next = null;
+    const keep = new Set(['fall', id, this.next || id, ...(WITH[id] || [])].flatMap((k) => SONG(k).files));
     for (const f of raw.keys())
       if (!f.startsWith('bed') && f !== 'fx' && !(f in lib.sheets) && !keep.has(f)) raw.delete(f);
   },
@@ -483,7 +496,7 @@ ahead(['fx', 'cards'], SOON);
 ahead(['hub', 'bed_hub', 'fall']);
 // the music of the whole way down goes into the browser's own store, not into memory: nobody waits for it later
 for (const f of new Set([
-  ...Object.values(lib.songs).flatMap((s) => s.files),
+  ...Object.values(lib.songs).flatMap((s) => s.files.filter((f) => !f.startsWith(SECOND))),
   ...Object.keys(lib.beds).map((k) => 'bed_' + k),
 ])) {
   fetchAhead(SOMEDAY, () => raw.has(f) || load(f, { priority: 'low' }));

@@ -1,0 +1,302 @@
+// What becomes of a hall when its boss gets up a second time: the light, the ground and the things that stand there turn
+// into something else while the player looks. A second form names its turn (`hall` in its entry); it works in every hall,
+// because it paints the models it finds and builds nothing. Rules are not touched: walls, cover and hazards stay.
+import { G } from '../core/state.js';
+import { TAU, clamp, hypot, lerp, rgb } from '../core/utils.js';
+import { PROPS } from '../models/props.js';
+import { recast } from '../models/recast.js';
+import { fx } from '../render/fx.js';
+import { U } from '../render/materials.js';
+import { R } from '../render/renderer.js';
+
+const TIME = 1.8; // seconds until the hall is another
+const FIRE = [1.15, 0.36, 0.06];
+const COAL = [0.4, 0.07, 0.02];
+const PALE = [0.42, 0.8, 1.35];
+const DEEP = [0.16, 0.42, 0.75];
+
+// ---------------------------------------------------------------- paint: what happens to the points of a model
+const chance = (i) => (Math.sin(i * 127.1) * 43758.5453) % 1;
+const light = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+const into = (c, a, b, d) => {
+  c[0] = a;
+  c[1] = b;
+  c[2] = d;
+};
+
+/** what grew here is charcoal, and glows where it is thin */
+const burnt = (c, glow, y, i) => {
+  const l = light(c);
+  if (glow > 0.5 || chance(i) > 0.95) {
+    into(c, 0.8, 0.2, 0.03);
+    return 0.6;
+  }
+  into(c, 0.012 + l * 0.2, 0.01 + l * 0.13, 0.01 + l * 0.1);
+  return 0;
+};
+
+/** soot on stone: no moss left, no colour. What shone is a coal */
+const scorched = (c, glow) => {
+  const l = light(c);
+  if (glow > 0) {
+    into(c, l * 1.3, l * 0.42, l * 0.08);
+    return glow * 0.8;
+  }
+  into(c, c[0] * 0.2 + l * 0.52, c[1] * 0.14 + l * 0.4, c[2] * 0.14 + l * 0.36);
+  return 0;
+};
+
+/** what shone keeps shining, in this colour. The rest takes a little of it */
+const shines =
+  (to, stays = 1, dim = 0.85) =>
+  (c, glow) => {
+    if (glow > 0) {
+      const l = Math.max(...c) * stays;
+      into(c, to[0] * l, to[1] * l, to[2] * l);
+      return glow * stays;
+    }
+    const l = light(c) * 0.35;
+    into(c, c[0] * dim * 0.65 + l * to[0], c[1] * dim * 0.65 + l * to[1], c[2] * dim * 0.65 + l * to[2]);
+    return 0;
+  };
+
+// ---------------------------------------------------------------- more pieces: names and cracks
+const NAME = { c: 0x9fd2ff, glow: 0.95 };
+const CRACK = { c: 0x5fa8f0, glow: 0.7 };
+
+/** a line of letters nobody can read any more, w wide, on a wall that looks to +z */
+const letters = (g, x, y, z, w, h, seed, put = (p) => p) => {
+  const n = Math.max(2, Math.round(w / (h * 0.62)));
+  for (let i = 0; i < n; i++) {
+    const q = Math.abs(chance(seed * 31 + i));
+    if (q > 0.88) continue; // a gap between two words
+    const tall = h * (0.55 + q * 0.5);
+    g.box(h * 0.2, tall, 0.05, { ...NAME, ...put({ p: [x - w / 2 + (i + 0.5) * (w / n), y + (tall - h) / 2, z] }) });
+    if (q > 0.35)
+      g.box(h * 0.42, h * 0.16, 0.05, {
+        ...NAME,
+        ...put({ p: [x - w / 2 + (i + 0.5) * (w / n), y + (q - 0.6) * h, z] }),
+      });
+  }
+};
+
+/** a crack through these points of a wall that looks to +z */
+const crack = (g, pts, z, w = 0.07) => {
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1];
+    const [bx, by] = pts[i];
+    const l = hypot(bx - ax, by - ay);
+    g.box(w * (1.2 - i / pts.length), l * 1.06, 0.06, {
+      ...CRACK,
+      p: [(ax + bx) / 2, (ay + by) / 2, z],
+      r: [0, 0, -Math.atan2(bx - ax, by - ay)],
+    });
+  }
+};
+
+const onTomb = (g) => {
+  for (let i = 0; i < 5; i++) letters(g, 0, 1.85 - i * 0.34, 0.7, 0.8 - (i % 2) * 0.16, 0.22, i + 1);
+  crack(g, [[-0.5, 4.3], [-0.2, 3.95], [-0.42, 3.7], [0.05, 3.5]], 0.67); // prettier-ignore
+  crack(g, [[0.68, 3.1], [0.74, 2.5], [0.62, 2], [0.7, 1.3], [0.6, 0.7]], 0.62); // prettier-ignore
+  crack(
+    g,
+    [
+      [-0.66, 2.6],
+      [-0.72, 1.9],
+      [-0.62, 1.4],
+    ],
+    0.62,
+  );
+};
+
+const onObelisk = (g) => {
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * TAU;
+    const turned = ({ p: [x, y, z] }) => ({
+      p: [x * Math.cos(a) + z * Math.sin(a), y, z * Math.cos(a) - x * Math.sin(a)],
+      r: [0, a, 0],
+    });
+    for (let i = 0; i < 5; i++) letters(g, 0, 2.75 - i * 0.36, 0.36 + i * 0.035, 0.46, 0.2, k * 9 + i, turned);
+  }
+};
+
+const onSarcophagus = (g) => {
+  const lying = ({ p: [x, y, z] }) => ({ p: [x + 0.1, z, 0.42 - y], r: [-Math.PI / 2, 0, 0] });
+  letters(g, 0, 0.04, 1.02, 1.9, 0.18, 4, lying);
+  letters(g, 0, 0.66, 1.02, 1.7, 0.18, 7, lying);
+};
+
+const onWall = (g) => {
+  letters(g, 0, 9.6, 0.14, 13, 0.56, 3);
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 11; i++) letters(g, s * 6.45, 7.6 - i * 0.6, -1.16, 1, 0.34, i + 20 * s);
+    crack(g, [[s * 8.8, 9], [s * 8.6, 7.4], [s * 9, 6.2], [s * 8.5, 4.4], [s * 8.8, 2]], -1.15, 0.16); // prettier-ignore
+  }
+  crack(g, [[1.1, 14.2], [0.4, 12.9], [1.6, 11.8], [1.2, 10.4]], -0.55, 0.2); // prettier-ignore
+};
+
+// ---------------------------------------------------------------- what moves there afterwards
+/** places along the rim, a stride apart, where nobody can walk and no door will open */
+function rim(arena, gap) {
+  const out = [];
+  for (const e of arena.edge) {
+    const x = e.x + e.nx * 0.55;
+    const z = e.z + e.nz * 0.55;
+    if (e.pit || out.some((o) => hypot(o.x - x, o.z - z) < gap)) continue;
+    if (arena.doors.some((d) => hypot(d.x - x, d.z - z) < 2.6)) continue;
+    // the camera looks from the front: there the flames stay low
+    out.push({ x, y: e.y, z, s: e.back > 0.25 ? 1 : 0.55, ph: Math.abs(chance(out.length + 3)) });
+  }
+  return out;
+}
+
+const flame = (x, y, z, s, t) => fx.show('bonfire', x, y, z, FIRE, s, 0, t % 0.96, 1, COAL);
+
+const near = (n) => [R.focus.x + (Math.random() - 0.5) * 26, n, R.focus.z + (Math.random() - 0.5) * 26];
+
+function burn(arena, dt, k, own) {
+  own.rim ||= rim(arena, 2.7 / fx.density);
+  const t = G.time;
+  own.rim.forEach((q, i) => {
+    const up = clamp(k * 2 - i / own.rim.length, 0, 1); // it runs along the hedge
+    if (!up) return;
+    flame(q.x, q.y - 0.1, q.z, q.s * up * (1.5 + 0.5 * q.ph), t + q.ph);
+    fx.ambient(q.x, q.z, 3.4, FIRE, 0.13 * up);
+  });
+  if (Math.random() < dt * 26 * k) fx.mote(...near(0.3 + Math.random() * 3), FIRE, 0.05, 2.4, 1.3, 0.9);
+  if (Math.random() < dt * 20 * k) fx.mote(...near(4 + Math.random() * 3), [0.34, 0.3, 0.3], 0.09, 3.4, -1.1, 0.8); // ash
+}
+
+function haunt(arena, dt, k) {
+  for (const id of ['tomb', 'obelisk', 'sarco', 'candles']) {
+    for (const [x, , z] of arena.inst[id] || []) {
+      fx.ambient(x, z, 3, PALE, (0.12 + 0.05 * Math.sin(G.time * 1.7 + x)) * k);
+    }
+  }
+  if (Math.random() < dt * 16 * k) fx.mote(...near(0.2 + Math.random()), PALE, 0.05, 3.4, 0.9, 0.7);
+}
+
+function drown(arena, dt, k) {
+  if (Math.random() < dt * 22 * k) fx.mote(...near(0.1), DEEP, 0.06, 2.6, 1.5, 0.8); // bubbles
+}
+
+/**
+ * look: colours that take the place of the hall's own, as in REALMS. floor: cracks round the rim (red, green, blue, how
+ * much) or flood (0 to 1). cast: how a model is painted, by its name, with `else` for all others; more: pieces for it
+ */
+export const TURNS = {
+  fire: {
+    look: {
+      sun: [1.2, 0.88, 0.68],
+      shade: [0.16, 0.07, 0.09],
+      sky: [0.2, 0.1, 0.09],
+      rim: [1.6, 0.6, 0.2],
+      fog: 0x160604,
+      a: 0x160604,
+      b: 0x4a2408,
+      lift: 0x220a08,
+      orn: 0xff7a26,
+      lamp: 0xff7a2a,
+      tone: [0.6, 0.55, 0.58],
+    },
+    split: [1.7, 0.42, 0.08, 0.8],
+    cast: {
+      ...Object.fromEntries(
+        ['tree', 'bramblearch', 'fern', 'mush', 'bigmush', 'hedge', 'log', 'stump', 'L_briar'].map((id) => [id, burnt]),
+      ),
+      else: scorched,
+    },
+    live: burn,
+  },
+  names: {
+    look: {
+      sun: [0.98, 1.12, 1.42],
+      shade: [0.08, 0.09, 0.2],
+      sky: [0.12, 0.2, 0.36],
+      rim: [0.75, 1.1, 1.6],
+      fog: 0x060a16,
+      a: 0x060a16,
+      b: 0x1f3f74,
+      lift: 0x0c1428,
+      orn: 0xbfe4ff,
+      lamp: 0xa8d8ff,
+      tone: [0.8, 0.84, 0.95],
+    },
+    split: [0.55, 0.95, 1.5, 0.55],
+    cast: { else: shines(PALE, 0.5) },
+    more: { tomb: onTomb, obelisk: onObelisk, sarco: onSarcophagus, L_tombs: onWall },
+    live: haunt,
+  },
+  flood: {
+    look: {
+      sun: [0.5, 0.72, 1.35],
+      shade: [0.03, 0.05, 0.17],
+      sky: [0.07, 0.16, 0.36],
+      rim: [0.35, 0.75, 1.3],
+      fog: 0x020612,
+      a: 0x020612,
+      b: 0x0a2a5e,
+      lift: 0x050d22,
+      orn: 0x2f6fb0,
+      lamp: 0x2f6aa8,
+      tone: [0.72, 0.86, 1.05],
+    },
+    flood: 1,
+    cast: { else: shines(DEEP, 0.12, 0.6) },
+    live: drown,
+  },
+};
+
+/** every model of this hall as it looks after the turn, one at a time */
+export function* castsOf(arena, name) {
+  const { cast, more } = TURNS[name];
+  for (const id in arena.im) yield [id, recast(`${name} ${id}`, PROPS[id](), cast[id] || cast.else, more?.[id])];
+}
+
+/** one hall on its way from what it was to what it becomes */
+export class Turn {
+  constructor(arena, name) {
+    const turn = TURNS[name];
+    this.arena = arena;
+    this.turn = turn;
+    this.t = 0;
+    this.own = {}; // what `live` keeps
+    this.colors = colorsOf(arena, turn.look).map(([u, to]) => ({ u, from: u.toArray(), to }));
+    arena.realm = { ...arena.realm, ...turn.look };
+    const [r, g, b] = turn.split || [0, 0, 0];
+    arena.floorU.uSplit.value.set(r, g, b, 0);
+    for (const [id, model] of castsOf(arena, name)) for (const mesh of arena.im[id]) mesh.geometry = model;
+  }
+
+  update(dt) {
+    const { turn, arena } = this;
+    if (this.t < TIME) {
+      this.t = Math.min(TIME, this.t + dt);
+      const k = this.k;
+      for (const { u, from, to } of this.colors) u.setRGB(...from.map((v, i) => lerp(v, to[i], k)));
+      if (turn.split) arena.floorU.uSplit.value.w = turn.split[3] * k;
+      if (turn.flood) arena.floorU.uFlood.value = turn.flood * k;
+    }
+    if (dt > 0) turn.live(arena, dt, this.k, this.own);
+  }
+
+  /** 0 to 1, soft at both ends */
+  get k() {
+    const x = this.t / TIME;
+    return x * x * (3 - 2 * x);
+  }
+}
+
+/** every colour of the picture that belongs to the hall, and what it is to become */
+const colorsOf = (arena, look) => [
+  [U.uSunCol.value, look.sun],
+  [U.uShadeCol.value, look.shade],
+  [U.uSkyCol.value, look.sky],
+  [U.uRimCol.value, look.rim],
+  [U.uFogCol.value, rgb(look.fog)],
+  [R.mOut.uniforms.uLift.value, rgb(look.lift)],
+  [arena.seaU.uA.value, rgb(look.a)],
+  [arena.seaU.uB.value, rgb(look.b)],
+  [arena.floorU.uOrnCol.value, rgb(look.orn)],
+  [arena.floorU.uTone.value, look.tone],
+];

@@ -76,6 +76,7 @@ export const crownChance = (depth, D, vow = 0) =>
  * tricks: from how many heroes on foes use the trick some of them have (trick in FoeDef).
  * poise: seconds a foe keeps its feet after it was staggered. 0: any blow stops what it is about to do
  */
+/** restless: how often a boss that has been beaten before gets up again (run/restless.js) */
 export const DIFF = {
   easy: {
     name: tr('rules.diff.easy.name'),
@@ -92,6 +93,7 @@ export const DIFF = {
     poise: 0,
     ash: 0.8,
     gold: 1,
+    restless: 0,
   },
   med: {
     name: tr('rules.diff.med.name'),
@@ -108,6 +110,7 @@ export const DIFF = {
     poise: 2,
     ash: 1,
     gold: 1,
+    restless: 0.25,
   },
   hard: {
     name: tr('rules.diff.hard.name'),
@@ -124,6 +127,7 @@ export const DIFF = {
     poise: 2,
     ash: 1.35,
     gold: 1.15,
+    restless: 0.45,
   },
   hell: {
     name: tr('rules.diff.hell.name'),
@@ -140,6 +144,7 @@ export const DIFF = {
     poise: 2,
     ash: 1.8,
     gold: 1.3,
+    restless: 0.7,
   },
 };
 

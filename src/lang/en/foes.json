@@ -319,6 +319,15 @@
         "lookAtItLook": "Look at it! LOOK at what you came for!"
       }
     },
+    "orrhalRelit": {
+      "name": "Orrhal",
+      "title": "the Tide Itself",
+      "line": "There. Now nothing is holding it. And nothing is holding me.",
+      "bark": {
+        "everyTide": "Every tide there ever was.",
+        "backDown": "Back down. Back DOWN."
+      }
+    },
     "orrhal": {
       "name": "Orrhal",
       "init": {
@@ -344,6 +353,15 @@
         "roomForOneMore": "There is always room for one more."
       }
     },
+    "harrowRelit": {
+      "name": "Harrow",
+      "title": "the King Who Burned",
+      "line": "You brought the light after all. Look what it left.",
+      "bark": {
+        "whichOfUs": "Which of us was it?",
+        "closer": "Closer. It is almost out."
+      }
+    },
     "harrow": {
       "name": "Harrow",
       "title": "the King They Never Lit",
@@ -353,6 +371,14 @@
       "bark": {
         "inYouGo": "In you go.",
         "warmYourself": "Come. Warm yourself."
+      }
+    },
+    "halvardRelit": {
+      "name": "Halvard",
+      "title": "by Name",
+      "line": "So that is what it says. Thank you. Shall we?",
+      "bark": {
+        "andSoSay": "And so say all of these."
       }
     },
     "halvard": {

@@ -39,6 +39,7 @@ import { addWell } from '../well.js';
 import { openDoors } from './doors.js';
 import { newRun } from './new-run.js';
 import { spendOwed } from './owed.js';
+import { bossDoor } from './restless.js';
 import { ROOM_TYPES } from './room-types.js';
 import { tr } from '../../lang/index.js';
 
@@ -151,7 +152,7 @@ function toFloor(a) {
   const r = G.run;
   const id = deal(r);
   const known = G.save.met[id];
-  way(a, {
+  const door = {
     icon: 'skull',
     c: 0xff3a50,
     type: ROOM_TYPE.BOSS,
@@ -162,7 +163,8 @@ function toFloor(a) {
     }),
     sub: known ? bossInfo(id).title || tr('rush.toFloor.itIsWaiting') : tr('rush.toFloor.youHaveNotMet'),
     go: enterFloor,
-  });
+  };
+  way(a, bossDoor(door, id));
 }
 
 function cresset([x, z, yaw], hail) {

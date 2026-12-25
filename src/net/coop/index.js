@@ -50,6 +50,8 @@ export const net = {
   down: rescue.down,
   spawned: foes.spawned,
   fell: foes.fell,
+  falls: foes.falls,
+  rises: foes.rises,
   target: foes.target,
   near: foes.near,
   foes: foes.puppets,
