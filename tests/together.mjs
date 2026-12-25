@@ -9,6 +9,7 @@ import { join } from 'node:path';
 const url = process.argv[2] || 'http://localhost:5199/?debug&localnet';
 const PARTS = (process.env.PART || 'fight,fall').split(',');
 const N = +(process.env.PLAYERS || 3);
+const LAG = +(process.env.LAG || 0); // milliseconds every message is on its way, as over a real line
 const out = 'artifacts/shots';
 mkdirSync(out, { recursive: true });
 const exe = [
@@ -49,6 +50,10 @@ const check = (what, ok, more = '') => {
   checks.push(`${ok ? 'ok  ' : 'BAD '} ${what} ${typeof more === 'string' ? more : JSON.stringify(more)}`);
   console.log(checks.at(-1));
 };
+
+/** what one friend sends reaches the others so much later, still in order */
+const onItsWay = (ms) => `{ const send = RTCDataChannel.prototype.send;
+  RTCDataChannel.prototype.send = function (m) { setTimeout(() => this.readyState === 'open' && send.call(this, m), ${ms}); }; }`;
 
 async function tab(n) {
   let t;
@@ -120,11 +125,12 @@ async function tab(n) {
   await send('Page.enable');
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+  if (LAG) await send('Page.addScriptToEvaluateOnNewDocument', { source: onItsWay(LAG) });
   await send('Page.navigate', { url });
   if (!(await p.until('window.__THREE_GAME_DIAGNOSTICS__?.state.frame > 5', 25000)))
     throw new Error('no start ' + problems);
-  // only the part about them sits through the scenes
-  await p.eval(`G.settings.scenes = ${PARTS.includes('scenes')}`);
+  // only the part about them sits through the scenes, and it has them without asking, as a new player does
+  if (!PARTS.includes('scenes')) await p.eval('G.settings.scenes = false');
   return p;
 }
 

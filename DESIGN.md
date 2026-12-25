@@ -624,6 +624,7 @@ Every way into a run and out of it is a short scene, and most have several, so t
 - **Length**: an entrance takes 5 to 6 s alone and 7 to 8 s together, a victory 5 s and 7 to 9 s, a defeat about 3 s. Only the prologue (16 s) and the First Morning (20 s) are longer, and each is seen once.
 - **Sound**: only what the people in the picture do, close by: boots, cloth, a coat swept round, a knee on stone, a pouch, a wick lit or blown out, a hinge, water, hands. No blow, no spell, no fanfare, nothing deep; the rest of the world falls silent and the music steps back. Steps and cloth follow the body by themselves (`src/game/scenes/foley.js`).
 - The rules know nothing of it. The heroes in a scene are stand-ins; the real one is hidden and has not moved.
+- **On** for every player until they turn **Scenes** off in the settings. A scene keeps its own time on a slow machine, where a fight slows down: in a shared run everybody waits for the host's.
 - Code: `src/game/scenes/`; words in `src/lang/en/scenes.json`; captions in `src/ui/hud/captions.js`.
 
 ---

@@ -67,6 +67,7 @@ const fresh = () => ({
     quality: 'auto',
     effects: 'high', // how solid the effects of a fight are: high, medium, low or minimal (render/fx.js)
     shake: 1,
+    scenes: true, // a run begins and ends with one (game/scenes)
     reduced: false,
     pixelfx: true,
     art: 'print', // which pack of pictures the menus use: print or forged (ui/parts.js)

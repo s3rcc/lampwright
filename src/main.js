@@ -89,8 +89,12 @@ let held = false;
 let frames = 0;
 let still = false;
 
-/** Order: clock, input, cutscene, player, thralls, foes, shots, hazards, world, camera, effects, draw, HUD. */
-function sim(raw) {
+const FRAME = 0.05; // the longest step of the game, in seconds
+const SCENE_FRAME = 0.25; // and of a scene, in which nobody can walk through a wall
+
+/** Order: clock, input, cutscene, player, thralls, foes, shots, hazards, world, camera, effects, draw, HUD.
+ * late: seconds this frame took longer than a step may be. Fights slow down by them, scenes do not */
+function sim(raw, late = 0) {
   G.real += raw;
   let dt = raw;
   if (net.shared) G.hitstop = G.slowT = 0;
@@ -112,7 +116,7 @@ function sim(raw) {
   if (dt > 0) {
     net.begin(raw);
     tickLater(dt);
-    tickCutscene(dt);
+    tickCutscene(G.cine?.whole ? dt + late : dt);
     net.roll();
     G.player.update(dt);
     updateThralls(dt);
@@ -146,8 +150,9 @@ function frame(t) {
   const ms = t - lastT;
   lastT = t;
   if (held) return;
-  const raw = clamp(ms / 1000, 0.001, 0.05);
-  sim(raw);
+  const raw = clamp(ms / 1000, 0.001, FRAME);
+  // on a slow machine a scene still takes its own time: in a shared run everybody waits for the host's
+  sim(raw, clamp(ms / 1000, raw, SCENE_FRAME) - raw);
   R.render(raw);
   G.calls = R.r.info.render.calls;
   if (!G.paused && document.visibilityState === 'visible') R.adapt(ms);

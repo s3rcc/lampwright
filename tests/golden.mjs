@@ -20,6 +20,7 @@ const SETUP = `
   G.settings.quality = 'high';
   g.R.setTier('high');
   G.settings.reduced = false;
+  G.settings.scenes = false; // they have a test and a chance of their own
   const own = {};
   const stub = (k, f) => { own[k] = Object.hasOwn(u, k) ? u[k] : undefined; u[k] = (...a) => { log.push([k, ...a.filter((q) => typeof q !== 'object' && typeof q !== 'function')].join('|')); return f?.(...a); }; };
   stub('boons', (s, l, cb, reroll) => { log.push(l.map((b) => b.id + b.rar).join()); if (reroll) { const again = reroll(); if (again) { log.push('again ' + again.map((b) => b.id + b.rar).join()); l = again; } } cb(l[0]); });
