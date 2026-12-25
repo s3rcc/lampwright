@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { fx } from '../render/fx.js';
+import { G } from '../core/state.js';
 import { TAU } from '../core/utils.js';
 
 // Every icon is drawn in a -50..50 box, so one drawing serves the HUD, the menus and the in-world signs.
@@ -1087,6 +1088,7 @@ const WHITE = [1, 1, 1];
 
 /** an emblem standing in the world: the forged icon in its own colours, or the flat sign in colour c */
 export const emblem = (X, y, z, s, name, c, a = 1) => {
+  if (G.cine?.whole) return; // no signs in a picture
   const f = uv.get('@' + name);
   fx.icon(X, y, z, s, f || sign(name), f ? WHITE : c, a);
 };

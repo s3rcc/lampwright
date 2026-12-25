@@ -34,6 +34,9 @@ const fsVert = /* glsl */ `
   }
 `;
 
+/** nothing closer to the camera than this is drawn, in metres */
+const NEAR = 6;
+
 const pass = (frag, uniforms, opt = {}) =>
   new THREE.ShaderMaterial({
     vertexShader: fsVert,
@@ -81,7 +84,7 @@ export const R = {
     r.sortObjects = true;
     this.scene = new THREE.Scene();
     this.scene.matrixWorldAutoUpdate = true;
-    this.cam = new THREE.PerspectiveCamera(30, 1, 6, 190);
+    this.cam = new THREE.PerspectiveCamera(30, 1, NEAR, 190);
     this.fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const tri = new THREE.BufferGeometry();
     tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
@@ -491,8 +494,11 @@ export const R = {
     this.cam.lookAt(lx + ox, ly + 0.6 + oy, lz + oz);
     this.cam.rotateZ(fx.shakeAt(3));
     const fv = 30 + fx.fov;
-    if (Math.abs(this.cam.fov - fv) > 0.001) {
+    // a scene stands closer to the heroes than the game ever does, and must not cut into them
+    const near = G.cine?.whole ? Math.min(NEAR, Math.max(1.2, D * 0.33)) : NEAR;
+    if (Math.abs(this.cam.fov - fv) > 0.001 || this.cam.near !== near) {
       this.cam.fov = fv;
+      this.cam.near = near;
       this.cam.updateProjectionMatrix();
     }
     this.cam.updateMatrixWorld();
@@ -576,7 +582,9 @@ export const R = {
     u.t.value = this.main.texture;
     u.b.value = this.mips[0].texture;
     const lowHp =
-      G.player && G.mode === 'run' && G.player.hp < G.player.maxHp * 0.3 ? 0.22 + 0.1 * Math.sin(G.real * 5) : 0;
+      G.player && G.mode === 'run' && !G.cine?.whole && G.player.hp < G.player.maxHp * 0.3
+        ? 0.22 + 0.1 * Math.sin(G.real * 5)
+        : 0;
     u.uHurt.value = Math.max(this.hurt, lowHp);
     u.uChroma.value = G.settings.reduced ? 0 : this.chroma;
     u.uImp.value.set(fx.impact > 0 ? fx.solid('brief') : 0, fx.impactAng);

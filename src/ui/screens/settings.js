@@ -98,7 +98,7 @@ export const SETTINGS = {
                 `
                 : ''
             }
-            ${tg('reduced', tr('ui.settings.reducedMotion'), tr('ui.settings.noShakeFlashesOr'))}${tg(
+            ${tg('scenes', tr('ui.settings.scenes'), tr('ui.settings.scenesAre'))}${tg('reduced', tr('ui.settings.reducedMotion'), tr('ui.settings.noShakeFlashesOr'))}${tg(
               'holdOmega',
               tr('ui.settings.holdToCharge'),
               tr('ui.settings.holdingAButtonCharges'),

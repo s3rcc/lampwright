@@ -15,6 +15,7 @@ import { v3 } from '../foes/attacks.js';
 import { grade } from '../growth.js';
 import { heat } from '../meta.js';
 import { bossOf, modeOf } from '../modes.js';
+import { isScene, tickScene } from '../scenes/play.js';
 import { addShard } from '../purse.js';
 import { isRisen, keepFromDying } from './relight.js';
 import { tr } from '../../lang/index.js';
@@ -157,7 +158,9 @@ export function bossDown() {
 
 /** the moments in which the hero stands and watches */
 export function tickCutscene(dt) {
-  if (G.cine || G.rising) {
+  if (isScene()) {
+    tickScene(dt);
+  } else if (G.cine || G.rising) {
     tickIntro(dt);
   } else if (G.cutscene > 0) {
     G.cutscene = Math.max(0, G.cutscene - dt);

@@ -3,6 +3,8 @@ import { G } from '../../core/state.js';
 import { audio, music } from '../../core/audio.js';
 import { resumeRun } from '../../game/run/leaving.js';
 import { waiting } from '../../game/checkpoint.js';
+import { playScene } from '../../game/scenes/play.js';
+import { MOMENT } from '../../game/scenes/registry.js';
 import { REALMS } from '../../world/realms.js';
 import { pic, time, markup } from '../parts.js';
 import { HEROES } from '../../game/heroes.js';
@@ -34,6 +36,12 @@ const ago = (t) => {
         ? tr('ui.ago.hour', { n: Math.round(m / 60) })
         : tr('ui.ago.day', { n: Math.round(m / 1440) });
 };
+
+/** somebody who has never been down is told what this is about */
+function firstNight(then) {
+  G.hub.title = false;
+  playScene(MOMENT.PROLOGUE, then, { alone: true });
+}
 
 export const TITLE = {
   title() {
@@ -84,7 +92,7 @@ export const TITLE = {
         back: () => {
           audio.start();
           this.close();
-          if (!resumeRun()) {
+          if (!resumeRun(true)) {
             G.mode = 'hub';
             this.hubEnter();
           }
@@ -94,7 +102,8 @@ export const TITLE = {
           audio.start().then?.(() => music.set('hub'));
           this.close();
           G.mode = 'hub';
-          this.hubEnter();
+          if (G.save.runs) this.hubEnter();
+          else firstNight(() => this.hubEnter());
         },
 
         net: () => this.online('room'),
@@ -138,7 +147,7 @@ export const TITLE = {
       {
         back: () => {
           this.close();
-          resumeRun();
+          resumeRun(true);
         },
 
         new: () => {

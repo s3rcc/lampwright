@@ -30,16 +30,32 @@ export function buildBanners() {
   );
 }
 
+/** what waits while a scene is shown */
+const HELD = ['#fx .card', '#fx .tag', '#fx .saved'];
+
 export const BANNERS = {
   show(sel, ms, f) {
     const e = $(sel);
     if (/tag|card|lvl/.test(sel)) this.quiet = performance.now() + ms;
     f?.(e);
     e.classList.remove('on');
+    e._ms = ms;
+    if (this.held && HELD.includes(sel)) {
+      this.held.add(sel);
+      return;
+    }
     void e.offsetWidth;
     e.classList.add('on');
     clearTimeout(e._t);
     e._t = setTimeout(() => e.classList.remove('on'), ms);
+  },
+
+  /** v: from now on banners wait, also the one that has just come up. Then they are let go */
+  holdBanners(v) {
+    const held = this.held;
+    this.held = v ? new Set(HELD.filter((sel) => $(sel).classList.contains('on'))) : null;
+    for (const sel of this.held || []) $(sel).classList.remove('on');
+    if (!v) for (const sel of held || []) this.show(sel, $(sel)._ms);
   },
 
   realmCard(a, b) {
@@ -71,6 +87,7 @@ export const BANNERS = {
   },
 
   bark(n, t) {
+    if (this.held) return; // in a scene others speak
     this.show('#fx .bark', 1500 + t.length * 38, (e) => {
       e.children[0].textContent = n;
       e.children[1].textContent = t;

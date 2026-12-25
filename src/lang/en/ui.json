@@ -228,6 +228,8 @@
       "quality": "Quality",
       "effectQuality": "Effect quality",
       "effectQualityIs": "Fades hits and blasts, never warnings. Minimal has no glow and is the fastest",
+      "scenes": "Scenes",
+      "scenesAre": "Entrances, endings and the way home. Attack skips one",
       "reducedMotion": "Reduced motion",
       "noShakeFlashesOr": "No shake, flashes or freeze frames",
       "holdToCharge": "Hold to charge Ω",

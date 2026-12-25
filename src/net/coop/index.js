@@ -15,7 +15,7 @@ import { SOLO } from '../../game/party.js';
 import { link, all, fast } from '../link.js';
 import { encode, decode } from '../codec.js';
 import { tape, wire, rewind } from '../stage.js';
-import { session, hosting, guesting, here, emit } from './session.js';
+import { session, hosting, guesting, here, crew, emit } from './session.js';
 import { hear, receive } from './messages.js';
 import { Friend, packHero, readHero } from './friend.js';
 import * as foes from './foes.js';
@@ -54,6 +54,7 @@ export const net = {
   rises: foes.rises,
   target: foes.target,
   near: foes.near,
+  crew,
   foes: foes.puppets,
   hurt: foes.hurt,
   afflict: foes.afflictFriend,

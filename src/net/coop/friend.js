@@ -83,8 +83,8 @@ export class Friend {
   show(dt, beat) {
     this.seen = this.place >= 0 && this.place === here() && !G.swap?.f && !!this.hero;
     const r = this.rig;
-    r?.show(this.seen);
-    if (!this.seen) return;
+    r?.show(this.seen && !G.cine?.whole); // a scene has a stand-in for them
+    if (!this.seen || G.cine?.whole) return;
     if (hypot(this.tx - this.x, this.tz - this.z) > 6) {
       this.x = this.tx;
       this.z = this.tz;

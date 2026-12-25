@@ -23,6 +23,23 @@ export function rnd() {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
+let asideA = 0x5eed1e;
+
+/**
+ * runs something that only draws, with a chance of its own: the stream the rules ask is left as it was, however much
+ * there is to see
+ */
+export function aside(fn) {
+  const kept = seedA;
+  seedA = asideA;
+  try {
+    return fn();
+  } finally {
+    asideA = seedA;
+    seedA = kept;
+  }
+}
+
 export const rand = (a = 1, b) => (b === undefined ? rnd() * a : a + rnd() * (b - a));
 
 /** deterministic noise in [-1,1] */

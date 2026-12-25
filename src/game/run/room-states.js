@@ -20,7 +20,7 @@ const FIRST_LOOK = 0.9; // and until a fight can be won
 const ROOM_STATES = {
   [ROOM_STATE.ENTER](r) {
     const type = ROOM_TYPES[r.type];
-    if (r.t <= ARRIVED || G.swap || !type) return;
+    if (r.t <= ARRIVED || G.swap || G.cine || !type) return;
     // the host's room decides when a fight begins; a quiet room has nothing to decide
     if (type.quiet ? G.net.guest || G.net.ready() : !G.net.guest && G.net.ready()) type.begin(r);
   },

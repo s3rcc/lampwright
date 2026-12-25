@@ -1,5 +1,5 @@
 // Co-op in several tabs of one browser, joined over ?localnet (no server needed; works on the dev server only).
-// PART=meet,emote,fight,seize,roads,alone,gate,quiet,saint,late,boss,win,home,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
+// PART=meet,emote,scenes,fight,seize,roads,alone,gate,quiet,saint,late,boss,win,home,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
 import { enterHall } from './bossrooms.mjs';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
@@ -123,6 +123,8 @@ async function tab(n) {
   await send('Page.navigate', { url });
   if (!(await p.until('window.__THREE_GAME_DIAGNOSTICS__?.state.frame > 5', 25000)))
     throw new Error('no start ' + problems);
+  // only the part about them sits through the scenes
+  await p.eval(`G.settings.scenes = ${PARTS.includes('scenes')}`);
   return p;
 }
 
@@ -139,10 +141,13 @@ const state = `({ mode: G.mode, s: net.serial, here: net.here, live: net.live, s
   fr: [...net.friends.values()].map(f=>[f.peer.name,f.hid,f.place,f.seen,+f.x.toFixed(1),+f.z.toFixed(1),f.dead]),
   me: [+G.player.x.toFixed(1), +G.player.z.toFixed(1), G.player.hp, G.player.dead], fps: window.__THREE_GAME_DIAGNOSTICS__.state.fps })`;
 
-setTimeout(() => {
-  console.log('test ran out of time');
-  spawn('taskkill', ['/PID', String(proc.pid), '/T', '/F']).on('close', () => process.exit(2));
-}, 75e3).unref();
+setTimeout(
+  () => {
+    console.log('test ran out of time');
+    spawn('taskkill', ['/PID', String(proc.pid), '/T', '/F']).on('close', () => process.exit(2));
+  },
+  PARTS.includes('scenes') ? 110e3 : 75e3,
+).unref(); // the scenes run at their own pace
 
 try {
   const P = await Promise.all(Array.from({ length: N }, (_, i) => tab(i)));
@@ -252,9 +257,39 @@ try {
       console.error('NaN bones', n, i, JSON.stringify({x:r.x,y:r.y,z:r.z,yaw:r.yaw,p:r.pitch,ro:r.roll,b:r.base,s:r.scale,rate:r.rate,sq:r.sqT,ty:e.ty,tvy:e.tvy,smooth:!!r.smooth, bones:r.bones.map((b,j)=>[j,b.name,...b.r,...b.pc,b.s,b.sp?.p?.x]).filter(q=>q.slice(2,9).some(v=>v!==v)).slice(0,3)})); } } }; look();`;
   await Promise.all(P.map((p) => p.eval(watch)));
 
+  /** all of them see one scene, with everybody in it */
+  const theSame = async (what, picture, ms) => {
+    await every(`everybody sees a ${what}`, 'G.cine?.whole && !G.swap', 20000);
+    await wait(ms);
+    const seen = await Promise.all(P.map((p) => p.eval('return [G.cine?.id, G.cine?.cast.length]')));
+    check(`it is the same ${what}`, new Set(seen.map(String)).size === 1 && seen[0][1] === P.length, seen);
+    await Promise.all([host.shot(picture), guests[0].shot(picture + '-guest')]);
+  };
+
   if (PARTS.some((k) => k !== 'meet' && k !== 'climb')) {
     await host.eval("g.start('med')");
+    if (PARTS.includes('scenes')) await theSame('way in', 't-scene-in', 1500);
     await every('all in the first room', "G.mode==='run' && net.serial===1 && !G.swap && net.here===1", 15000);
+    if (PARTS.includes('scenes')) {
+      await every('the fight begins after it', "G.run.state==='fight' && !G.cine && G.player.rig.visible", 15000);
+      await Promise.all(P.map((p) => p.eval('G.save.wins ||= 1'))); // the First Morning is long, and tests/scenes.mjs has it
+      await host.eval("g.room(2,12,'boss')");
+      await every('the last boss', 'G.bosses?.length && G.enemies.some(e=>e.boss)', 25000);
+      for (let i = 0; i < 60; i++) {
+        await guests[0].eval('G.player.hp=G.player.maxHp;' + blow(4000));
+        await wait(250);
+        if ((await host.eval('return G.run.state')) !== 'fight') break;
+      }
+      await theSame('ending', 't-scene-won', 2600);
+      // one has seen enough: the others go on watching
+      await host.eval('g.input.pressed.attack = 1');
+      check('whoever skips has the summary', await host.until("document.querySelector('.end.won')", 3000));
+      check('the others are still watching', await guests[0].eval('return !!G.cine?.whole && !G.cine.held'));
+      await every('and have it in the end', "document.querySelector('.end.won')", 15000);
+      for (const p of P) await p.click('.modal [data-a=ok]');
+      await every('everybody is shown their own way home', "G.mode==='hub' && G.cine?.cast.length===1", 9000);
+      await every('and is home', "G.mode==='hub' && !G.cine && !G.swap && G.player.rig.visible", 30000);
+    }
     if (PARTS.includes('emote')) {
       await Promise.all(P.map((p) => p.eval('u.close(true)')));
       await signs('run');

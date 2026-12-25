@@ -15,6 +15,8 @@ import { spawnFoe } from './foes/spawn.js';
 import { addInteractable, removeInteractable } from './interactables.js';
 import { startMode } from './modes.js';
 import { placeHero, setArena, transition } from './scene.js';
+import { playScene } from './scenes/play.js';
+import { MOMENT } from './scenes/registry.js';
 import { GAME_MODE } from '../constants/modes.js';
 import { settleFolk, newcomer } from './folk.js';
 import { bloom, track, running, stateOf } from './quests.js';
@@ -37,7 +39,7 @@ const DO = {
     'gate',
     4.6,
     5.2,
-    () => G.ui.descend((level) => startMode(GAME_MODE.DESCENT, { level })),
+    () => G.ui.descend((level) => setOff(GAME_MODE.DESCENT, { level })),
   ],
   armoury: [
     tr('hub.do.armoury.0'),
@@ -62,8 +64,15 @@ const DO = {
     'spire',
     5.2,
     6,
-    () => G.ui.climb((options) => startMode(GAME_MODE.SPIRE, options)),
+    () => G.ui.climb((options) => setOff(GAME_MODE.SPIRE, options)),
   ],
+};
+
+/** a few steps for the camera, then the run. With friends in the room nobody waits for them */
+const setOff = (mode, options) => {
+  const go = () => startMode(mode, options);
+  if (G.net.on) go();
+  else playScene(MOMENT.LEAVE, go, { stay: true, facts: { spire: mode === GAME_MODE.SPIRE } });
 };
 
 const near = (x, z, d = 24) => {
@@ -154,7 +163,7 @@ function station(k, x, z) {
     const on = G.interact === it;
     const t = G.time;
     fx.pool(x, z, 2.8, c, on ? 0.7 : 0.35);
-    fx.glow(x, y, z, 0.95, c, 0.4);
+    if (!G.cine?.whole) fx.glow(x, y, z, 0.95, c, 0.4);
     emblem(x, y + Math.sin(t * 1.8 + x) * 0.08, z, on ? 0.66 : 0.54, ic, c);
     if (k === 'gate') {
       gateLight(x, z, c, 1.1, 1.1, on ? 1.3 : 1);

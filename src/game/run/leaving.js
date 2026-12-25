@@ -7,6 +7,8 @@ import { forget, revive, settle } from '../checkpoint.js';
 import { enterHub } from '../hub.js';
 import { currentMode } from '../modes.js';
 import { transition } from '../scene.js';
+import { clearScene, playScene } from '../scenes/play.js';
+import { MOMENT } from '../scenes/registry.js';
 
 on('playerDied', () => {
   if (G.net.down()) return;
@@ -20,11 +22,16 @@ export function endRun() {
   currentMode().lose(G.run);
 }
 
-/** back into a run that was left */
-export function resumeRun() {
+/** back into a run that was left. watch: with the scene of coming back */
+export function resumeRun(watch = false) {
   if (G.swap?.f || G.net.on) return false;
   const go = revive();
-  if (go) transition(go);
+  if (go)
+    transition(() => {
+      go();
+      clearScene(); // the way in was shown the first time
+      if (watch) playScene(MOMENT.RESUME);
+    });
   return !!go;
 }
 
@@ -45,5 +52,8 @@ export function quitRun() {
   forget();
   store();
   R.satT = 1;
-  transition(() => enterHub(home));
+  transition(() => {
+    enterHub(home);
+    playScene(MOMENT.HOME, null, { alone: true, facts: { from: 'quit', spire: home === 'spire' } });
+  });
 }

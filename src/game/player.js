@@ -995,6 +995,7 @@ export class Player {
     r.u.uGlow.value = 1 + (this.sure > 0 || this.hot > 0 ? 0.9 + Math.sin(G.time * 18) * 0.3 : 0);
     r.u.uFlash.value = Math.max(this.flash, this.inv > 0.4 && !this.dead && Math.sin(G.real * 40) > 0.3 ? 0.35 : 0);
     r.u.uFlashCol.value.setRGB(...(this.flash > 0.1 ? C.enemy : C.white));
+    if (!r.visible) return; // a scene is on, with somebody standing in
     r.update(dt);
     U.uHero.value.set(this.x, 1 + r.base, this.z);
     const f = 0.9 + 0.1 * Math.sin(G.time * 9) * Math.sin(G.time * 5.3);

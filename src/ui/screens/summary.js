@@ -6,6 +6,13 @@ import { css, pick } from '../../core/utils.js';
 import { DIFF } from '../../game/rules.js';
 import { tr, num, someone } from '../../lang/index.js';
 
+/** what became of the fallen, by the scene that shows it (game/scenes/defeats.js) */
+const FATE = {
+  relit: tr('ui.summary.someoneRelightsTheLamp'),
+  undertow: tr('ui.summary.theTideCarriesYou'),
+  starfall: tr('ui.summary.theStarsSawThey'),
+};
+
 export const SUMMARY = {
   summary(st, then) {
     const s = G.save;
@@ -29,7 +36,7 @@ export const SUMMARY = {
               ${
                 st.won
                   ? tr('ui.summary.youCarryTheSun')
-                  : `${st.by ? tr('ui.summary.youFellTo', { realm: st.realm, room: st.room, by: someone(st.by) }) : tr('ui.summary.youFellInChamber', { realm: st.realm, room: st.room })} ${pick([tr('ui.summary.someoneRelightsTheLamp'), tr('ui.summary.theTideCarriesYou'), tr('ui.summary.theStarsSawThey')])}`
+                  : `${st.by ? tr('ui.summary.youFellTo', { realm: st.realm, room: st.room, by: someone(st.by) }) : tr('ui.summary.youFellInChamber', { realm: st.realm, room: st.room })} ${FATE[G.cine?.id] || pick(Object.values(FATE))}`
               }
             </p>
             <p class="night" style="color:${css(DIFF[st.diff || 'med'].c)}">${DIFF[st.diff || 'med'].name}</p>

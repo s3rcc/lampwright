@@ -55,6 +55,8 @@ export const SOLO = {
   smashed: nothing, // (breakable, angle)
   /** whom a foe goes for */
   target: () => null,
+  /** the friends of this run as a scene shows them: { hid, hero, aspect, col, name, x, z, yaw, dead } and their TALLY */
+  crew: () => [],
   /** the hero closest to a point */
   near: () => null,
   /** foes on a guest's screen, once a frame */

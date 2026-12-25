@@ -349,6 +349,9 @@ export function clearFolk() {
   G.ui?.hush?.();
 }
 
+/** in a scene somebody may stand somewhere else for a moment (scenes/cast.js, Guest) */
+const playing = (n) => !!G.cine?.whole && G.cine.props.some((q) => q.id === n.id);
+
 export function tickFolk(dt) {
   const p = G.player;
   const still = G.swap || G.cutscene || G.mode === 'title';
@@ -365,7 +368,7 @@ export function tickFolk(dt) {
   const far = G.mode === 'title' ? 1e9 : 25 + (G.mode === 'hub' ? nearSpire(p.x, p.z) * 12 : 0);
   for (const n of G.folk) {
     if (G.mode !== 'run') {
-      const v = hypot(p.x - n.x, p.z - n.z) < far;
+      const v = hypot(p.x - n.x, p.z - n.z) < far && !playing(n);
       if (v !== n.rig.visible) n.rig.show(v);
       if (!v) continue;
     }
@@ -397,6 +400,7 @@ export function tickFolk(dt) {
 
 /** a gold mark over whoever has something to ask, a brighter one when they owe you thanks */
 function errandMark(n, d) {
+  if (G.cine?.whole) return;
   const q = current(n.id);
   if (!q || q.state === 'on' || G.ui.sp?.n === n || G.interact?.n === n) return;
   const ok = q.state === 'ready';

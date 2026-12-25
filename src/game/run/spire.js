@@ -35,6 +35,8 @@ import { rollBoonStar } from '../rewards/roll.js';
 import { diff } from '../rules.js';
 import { addSaint } from '../saint/saint.js';
 import { placeHero, setArena, transition, warmFoes } from '../scene.js';
+import { playScene } from '../scenes/play.js';
+import { MOMENT } from '../scenes/registry.js';
 import { buildStall } from '../shop.js';
 import { addWell } from '../well.js';
 import { openDoors } from './doors.js';
@@ -146,6 +148,7 @@ function gatehall() {
   S.gifts.forEach(([x, z], i) => placeGift(x, z, l[i]));
   cresset(S.who, tr('rush.gatehall.takeAllThreeYou'));
   toFloor(a);
+  playScene(MOMENT.START);
 }
 
 /** the way up is barred by nothing but the smell */
@@ -345,7 +348,7 @@ function roof() {
       });
     });
   }
-  later(2.2, () => over(true));
+  later(G.settings.scenes ? 1.1 : 2.2, () => over(true)); // a scene is a breath of its own
 }
 
 function over(won) {
@@ -367,10 +370,15 @@ function over(won) {
   check();
   store();
   emit('runEnded', st);
-  G.ui.climbEnd(st, () => {
+  const home = () => {
     R.satT = 1;
-    transition(() => enterHub('spire'));
-  });
+    transition(() => {
+      enterHub('spire');
+      playScene(MOMENT.HOME, null, { alone: true, facts: { from: won ? 'roof' : 'spill' } });
+    });
+  };
+  const id = playScene(won ? MOMENT.WON : MOMENT.LOST, () => G.ui.climbEnd(st, home), { stay: true });
+  if (id && !won) R.satT = 0.45; // a scene is dark enough by itself
 }
 
 /** straight to a floor, or to a landing of this kind, without the way there */

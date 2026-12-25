@@ -93,7 +93,7 @@ function fogGate() {
 }
 
 export function drawDoors() {
-  if (G.run.type === ROOM_TYPE.BOSS && G.run.state === ROOM_STATE.FIGHT) fogGate();
+  if (G.run.type === ROOM_TYPE.BOSS && G.run.state === ROOM_STATE.FIGHT && !G.cine?.whole) fogGate();
   for (const { d, t, open } of G.run.doors || []) {
     if (!open && G.run.type === ROOM_TYPE.BOSS) continue;
     const X = d.x + d.nx * 0.5;

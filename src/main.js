@@ -12,6 +12,7 @@ import './ui/growth.css';
 import './ui/spire.css';
 import './ui/heroes.css';
 import './ui/touch.css';
+import './ui/film.css';
 import './ui/online.css';
 import './ui/panel.css';
 import './ui/wheel.css';
@@ -47,6 +48,8 @@ import { updateRun } from './game/run/room-states.js';
 import { resumeRun, leaveRun } from './game/run/leaving.js';
 import { startMode } from './game/modes.js';
 import { tickSwap, transition } from './game/scene.js';
+import { playScene } from './game/scenes/play.js';
+import { SCENES } from './game/scenes/registry.js';
 import { updateWorld } from './game/world.js';
 import { DEF } from './game/foes/registry.js';
 import { spawnFoe } from './game/foes/spawn.js';
@@ -344,6 +347,9 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
     rebloom,
     quests: { QUESTS, accept, handIn, track, stateOf },
     BOSSES,
+    SCENES,
+    playScene,
+    enterHub,
 
     room(realm, room, type = 'combat', reward = { kind: 'boon', star: 'ember' }, o = {}) {
       if (!G.run) {

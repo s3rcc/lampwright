@@ -64,7 +64,7 @@ A phone keeps an app on the home screen in memory and does not load it again whe
 
 ## Tests
 
-`npm run check` runs the quick checks (style, unit tests, texts, maps); GitHub runs them too and publishes nothing if one fails. `npm run test:golden` plays recorded scenes again and compares every number, to show that a clean-up has not changed the game.
+`npm run check` runs the quick checks (style, unit tests, texts, maps); GitHub runs them too and publishes nothing if one fails. `tests/scenes.mjs` plays every scene a run begins or ends with and draws a strip of pictures of each; the other tests leave the scenes out unless `SCENES=1` is set. `npm run test:golden` plays recorded scenes again and compares every number, to show that a clean-up has not changed the game.
 
 The others drive the installed Edge or Chrome and need the dev server on port 5199 (`npm run dev -- --port 5199`).
 

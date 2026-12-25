@@ -865,12 +865,20 @@ export class Arena extends Field {
       if (shadow) mk(mats.shadow, 1);
       return out;
     };
+    this.stands = []; // scenery as tall as a hero, solid or not: what a camera close to the floor has to look past
     for (const n in inst) {
       const sw = set.sway?.[n] || 0;
       const mats = sw ? charMaterials(false, 0.035) : this.pm;
       mats.u.uSway.value = sw;
       if (sw) this.disposables.push(mats.main, mats.out, mats.shadow);
-      this.im[n] = batch(PROPS[n](), inst[n], mats, true, R.t.outline);
+      const geo = PROPS[n]();
+      this.im[n] = batch(geo, inst[n], mats, true, R.t.outline);
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      const b = geo.boundingBox;
+      for (const [x, y, z, , s] of inst[n]) {
+        if (b.max.y * s > 1)
+          this.stands.push({ x, y, z, r: Math.min(2, (b.max.x - b.min.x) * s * 0.4), h: b.max.y * s });
+      }
     }
     if (sky.length) this.sky = this.im[set.skyline] = batch(PROPS[set.skyline](), sky, this.pm, false, R.t.outline);
     // hand-placed scenery. `on` and `off` name things the player has done, so the house changes with them
@@ -1010,6 +1018,21 @@ export class Arena extends Field {
     abyss.position.x = this.cx;
     abyss.position.z = this.cz;
     this.seaU = abyss.material.uniforms;
+  }
+
+  /**
+   * the light of this place on its way to another: k 0 to 1. to: sun, shade, sky, rim as in REALMS, fog as a number.
+   * Without arguments it is again as it was before the first call, in a hall that has turned too
+   */
+  shine(to, k = 0) {
+    const lights = { sun: U.uSunCol, shade: U.uShadeCol, sky: U.uSkyCol, rim: U.uRimCol, fog: U.uFogCol };
+    if (!to && !this.own) return;
+    this.own ||= Object.fromEntries(Object.entries(lights).map(([n, u]) => [n, u.value.toArray()]));
+    for (const n in lights) {
+      const goal = !to ? this.own[n] : n === 'fog' ? rgb(to.fog) : to[n];
+      lights[n].value.setRGB(...this.own[n].map((v, i) => lerp(v, goal[i], k)));
+    }
+    if (!to) this.own = null;
   }
 
   /** it will turn soon: the models are painted now, one a frame, so that nothing stutters */

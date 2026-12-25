@@ -92,6 +92,11 @@ const send = (method, params = {}) =>
     ws.send(JSON.stringify({ id: n, method, params }));
   });
 
+// tests about other things do not sit through the scenes a run begins and ends with. SCENES=1 leaves them on
+const scenes = process.env.SCENES
+  ? ''
+  : 'const g = window.__THREE_GAME_TEST_HOOKS__; if (g) g.G.settings.scenes = false;';
+
 const page = {
   W,
   H,
@@ -141,7 +146,10 @@ const page = {
     for (let i = 0; i < 100; i++) {
       await wait(150);
       try {
-        if (await page.eval('return window.__THREE_GAME_DIAGNOSTICS__?.state.frame > 5')) return;
+        if (await page.eval('return window.__THREE_GAME_DIAGNOSTICS__?.state.frame > 5')) {
+          await page.eval(scenes);
+          return;
+        }
       } catch {}
     }
     throw new Error('game did not start: ' + problems.join('\n'));

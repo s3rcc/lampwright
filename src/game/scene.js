@@ -16,10 +16,12 @@ import { clearThralls } from './thralls/thralls.js';
 import { clearFolk } from './folk.js';
 import { clearChests } from './chests.js';
 import { clearSaint } from './saint/saint.js';
+import { clearScene } from './scenes/play.js';
 import { clearShells } from './spare/shells.js';
 import { clearSet } from './setpieces.js';
 
 export function setArena(opt) {
+  clearScene();
   G.arena?.dispose();
   clearCombat();
   clearFoes();
@@ -66,7 +68,7 @@ export function transition(f) {
   G.swap = { t: 0, f };
   R.fadeT = 1;
   R.fadeRate = 3.4;
-  audio.play('door', { v: 0.7 });
+  audio.play(G.cine ? 'hinge' : 'door', { v: 0.7 }); // from one scene to the next nobody slams a door
 }
 
 export function tickSwap(dt) {

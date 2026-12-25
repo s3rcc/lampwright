@@ -1,0 +1,176 @@
+{
+  "scenes": {
+    "pressToSkip": "Attack to skip",
+    "tapToSkip": "Tap to skip",
+    "friend": "as {hero}",
+    "ofTheNight": "Blow of the Night",
+    "theEnd": "Dawn",
+    "theEndSub": "Until the tide comes in again",
+    "say": {
+      "maren": {
+        "start": [
+          "Seven went before me. I will ask them how it was.",
+          "Wick trimmed. Oil full. Down we go.",
+          "If the lamp goes out, count to ten and light it again."
+        ],
+        "won": ["It is lighter than I thought it would be.", "There. Now somebody else can hold it."],
+        "home": ["Put the kettle on. No, wait. I will.", "Still here. So is the lamp."]
+      },
+      "sorrel": {
+        "start": ["In, out, and nobody counts the candles.", "I only want to look at it.", "Where is the back door?"],
+        "won": ["Biggest thing I ever took. And I am giving it back.", "Nobody saw that? Of course nobody saw that."],
+        "home": ["Who moved my bed?", "Check your pockets. That was not me."]
+      },
+      "bram": {
+        "start": ["I brought my own shovel.", "Six feet is nothing. Watch this.", "Somebody down there needs burying."],
+        "won": ["Deep enough. Fill it in.", "I would like a rest now. A short one."],
+        "home": ["Not yet. The hole can wait.", "I know this ceiling."]
+      },
+      "ilse": {
+        "start": ["Breathe in.", "One arrow each. Let us not be greedy.", "It is warmer down there than at home."],
+        "won": ["Breathe out.", "It was a long shot. I like long shots."],
+        "home": ["Cold. Good.", "I missed. Once. I will find out where."]
+      },
+      "odo": {
+        "start": [
+          "A hymn in four parts. I sing all of them.",
+          "Listen. They are flat.",
+          "The choir is waiting. It has been, for years."
+        ],
+        "won": ["Amen, and mind the step.", "That was the last verse. There is always another last verse."],
+        "home": ["I dreamed of water again.", "From the top, then."]
+      },
+      "tove": {
+        "start": [
+          "Boiler hot. Fists hot. Who is first?",
+          "Mind the pipes. Mind everything.",
+          "I can hear something that needs a good kick."
+        ],
+        "won": ["Ha! Shift is over!", "Somebody fetch me a bigger fire."],
+        "home": ["All right. Who let the fire go down?", "Nothing broken. Nothing of mine."]
+      },
+      "nerys": {
+        "start": ["Mind the gap.", "Low water. We should hurry.", "There are fares outstanding."],
+        "won": ["That will do for a fare.", "The tide owes me one. Now it knows."],
+        "home": ["The ferry always comes back. Ask anybody.", "High water. I should have looked."]
+      },
+      "morrow": {
+        "start": [
+          "Do not get up. Well. Do.",
+          "I have friends down there. Most of them, in fact.",
+          "One candle each. We are not made of candles."
+        ],
+        "won": [
+          "You can lie down again now. Thank you, everybody.",
+          "They are all applauding. You will have to believe me."
+        ],
+        "home": ["I have been dead. It is very quiet.", "They let me out early. They always do."]
+      }
+    },
+    "praise": {
+      "dealt": "Struck hardest: {n} damage",
+      "kills": "Felled the most: {n} foes",
+      "assists": "Always there: {n} foes felled together",
+      "streak": "Burned longest: a Blaze of {n}",
+      "downs": "Fell {n} times and got up every time",
+      "stood": "Never once fell"
+    },
+    "prologue": [
+      "The Sun did not set. It was drowned.",
+      "Every star that dived after it went dark. Seven Lampwrights went to look for them.",
+      "Three drowned realms lie under the isle, and the Tide King at the bottom of them.",
+      "There is one lamp left. This is who carries it."
+    ],
+    "leave": {
+      "folk": [
+        "Come back with both boots.",
+        "If you see my hammer down there, it is the heavy one.",
+        "We will keep the lamp in.",
+        "Left at the bottom. It is always left at the bottom.",
+        "I am not worried. Do I look worried?"
+      ]
+    },
+    "end": {
+      "near": "The Tide King had already begun to fall.",
+      "early": "Not every candle takes at the first try.",
+      "restless": "It got up again. So did you.",
+      "hell": "At midnight, with everything against you, the Sun came up.",
+      "unhurt": "Not a scratch. Nobody at home will believe it.",
+      "close": "One drop of oil. It was enough.",
+      "dawn": [
+        "The sea is letting go of it.",
+        "Twenty-four chambers up. It weighs nothing at all.",
+        "Somewhere above, a cock crows, badly out of practice.",
+        "The King is quiet. The tide does not know where to go."
+      ],
+      "spire": [
+        "There is nothing above this. You check.",
+        "From up here the isle is one small light.",
+        "The Spire holds its breath.",
+        "Nobody has ever swept up here."
+      ]
+    },
+    "lost": {
+      "gutter": "The flame looks round once, and leaves.",
+      "undertow": "The tide carries you home, as it always has.",
+      "starfall": "The stars saw. They will remember.",
+      "relit": "Someone relights the lamp.",
+      "conquered": "It has already forgotten your name.",
+      "darkStair": "One by one, the stair puts out its lights.",
+      "allDown": "One lamp after another. The last one took its time.",
+      "goneUp": "All that light has to go somewhere.",
+      "sideBySide": "Nobody was left behind. Everybody was."
+    },
+    "home": {
+      "won": [
+        "It will not stay. Tonight nobody minds.",
+        "Somebody has found the good cups.",
+        "So that is what colour the sea is."
+      ],
+      "lost": [
+        "The lamp is still lit. So are you.",
+        "That makes one more.",
+        "Somebody has put a blanket over you.",
+        "You remember falling. You do not remember landing."
+      ],
+      "wherry": [
+        "That is the third this week. All of them you.",
+        "Heavier than you look. It is the lamp.",
+        "No charge. You paid on the way out."
+      ],
+      "grave": [
+        "They have spelled your name right this time.",
+        "It has been dug so often that the earth is quite soft.",
+        "Fresh flowers. Somebody was quick."
+      ],
+      "over": [
+        "Not dead. Pity, I had just swept.",
+        "You were snoring. The dead do not snore.",
+        "Up you get. It is only a little death.",
+        "I made soup. I made it yesterday."
+      ],
+      "spill": [
+        "The Spire sets you down on the doorstep. From some height.",
+        "The door shuts. Something upstairs is laughing.",
+        "You have been returned."
+      ],
+      "cresset": [
+        "I kept the fire in.",
+        "How far? No. Do not tell me. Sit.",
+        "It let go of you. It does not let go of everybody."
+      ],
+      "roof": [
+        "It looks smaller from down here.",
+        "The door stays open behind you. It has never done that.",
+        "You will feel every one of those stairs tomorrow."
+      ],
+      "quit": ["Not today, then.", "The way down will still be there. It always is.", "You left the lamp on, at least."]
+    },
+    "firstMorning": [
+      "On the first morning nobody knew what it was.",
+      "Then the garden had colours, and the harbour had an end, and people had shadows, and were frightened of them, and laughed.",
+      "It will go down again. The King is patient, and the sea is deep.",
+      "But now there is somebody who knows the way."
+    ]
+  }
+}

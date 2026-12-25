@@ -111,6 +111,7 @@ const stone = () => {
 export const audio = {
   ready: false,
   place: null,
+  only: null, // a set of names: nothing else of the world is heard
   names: Object.keys(lib.fx),
   get loaded() {
     return !!sheets.fx;
@@ -197,6 +198,7 @@ export const audio = {
     const l = lib.fx[name];
     const sheet = sheets[home[name] || 'fx'];
     if (!this.ready || !sheet || !l) return;
+    if (this.only && !this.only.has(name) && !name.startsWith('ui')) return;
     const t = ctx.currentTime;
     if (t - (last[name] || -1) < (o.gap ?? 0.035) || (live[name] || 0) > 4 || voices > 36) return;
     last[name] = t;
@@ -235,8 +237,8 @@ export const audio = {
     }
     const h = HEAVY[name];
     if (h && v > 0.45) this.dip(1 - (1 - h[0]) * Math.min(1, v), h[1]);
-    const me = TAIL.has(name) && { g, s };
-    if (me) ringing.add(me);
+    const me = { g, s, tail: TAIL.has(name) };
+    ringing.add(me);
     s.onended = () => {
       live[name]--;
       voices--;
@@ -248,15 +250,24 @@ export const audio = {
     s.start(0, l[i][0] + sheet.skew, l[i][1]);
   },
 
-  /** what still rings from the world dies away, so that a window opens into quiet */
-  settle(sec = 0.3) {
+  /** the world falls silent but for these sounds and those of windows, and the music makes room. null: all of it is back */
+  hearOnly(names) {
+    this.only = names && new Set(names);
+    this.duckTo(names ? 0.6 : 1);
+    if (names) this.settle(0.12, true);
+  },
+
+  /** what still rings from the world dies away, so that a window opens into quiet. all: short sounds too */
+  settle(sec = 0.3, all = false) {
     if (!ctx) return;
     const t = ctx.currentTime;
-    for (const { g, s } of ringing) {
+    for (const me of ringing) {
+      if (!all && !me.tail) continue;
+      const { g, s } = me;
       g.gain.setTargetAtTime(0, t, sec / 3);
       s.stop(t + sec * 1.6);
+      ringing.delete(me);
     }
-    ringing.clear();
   },
 
   /** push the music back for a moment so a big sound has room */
@@ -507,7 +518,7 @@ export const music = {
   },
 };
 
-ahead(['fx', 'cards'], SOON);
+ahead(['fx', 'cards', 'foley'], SOON);
 ahead(['hub', 'bed_hub', 'fall']);
 // the music of the whole way down goes into the browser's own store, not into memory: nobody waits for it later
 for (const f of new Set([

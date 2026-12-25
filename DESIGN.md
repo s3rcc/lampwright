@@ -603,6 +603,29 @@ What was taken from where: striking a fallen friend to raise them, and each fall
 5. A new rule is a new file beside `ping.js`, not a longer one.
 6. Every new case gets a line in the table above and a check in `tests/together.mjs`.
 
+## 8e. Scenes: how a run begins and ends
+Every way into a run and out of it is a short scene, and most have several, so that the tenth descent does not open like the ninth. Attack, dash or interact skips one after 0.45 s, a tap does on a phone, and **Scenes** in the settings turns them all off.
+
+| Moment | Alone | Together |
+|---|---|---|
+| The very first game | The Drowned Sun: the pier, the graves, the way down, and who is left | |
+| Off the isle | a look back, a leap, neighbours who see them off, the lamp first; up the whole Spire and down again, arms crossed | nobody waits for the others at the gate |
+| Into the first chamber, and into each new realm | a plunge, a lift on a chain, mist, one candle, embers, boots first; sinking into the abyss; the Spire's door falls shut | one lift for four, four plunges, abreast out of the mist, an oath round one candle; then everybody has their name and their gesture |
+| Back into a run that was put aside | they were sitting there all the time | |
+| Won | the Sun lifted, seven stars going home, a lift out, an explosion nobody looks round at, a dance; a bow for a run without a scratch, a lamp that all but goes out for a close one. On the roof of the Spire a hole in the sky, nine floors of light, or a door that opens by itself | honours one by one, the Blow of the Night, the last one aboard, many hands on one Sun, a dance |
+| Lost | the lamp gutters, the tide, the stars, a stranger with a light, the boss from the floor, the stair going dark | from one to the next, all their light going up, side by side |
+| Home | with the Sun: the Great Lamp, a feast, the end of the pier. Without: by the lamp, washed ashore, at their own grave, under somebody with an opinion. From the Spire: thrown out, on the doorstep, or by the front door. Given up: out of the gate, shaking their head | everybody has their own way home |
+| The first Sun ever brought home | The First Morning, the end of the story | |
+
+- **What is shown** follows from the run: realm, boss, Spire or descent, a close or an untouched victory, difficulty, who has been met on the isle. The last three scenes of a moment do not come again while there are others.
+- **Gestures**: each Lampwright has one, made of their own Cast and Nova, and lines of their own for setting out, winning and waking up.
+- **Praise** in a shared run is true and different for everybody: struck hardest, felled the most, always there, burned longest, got up every time, never once fell.
+- **Together** all see the same scene with the same people in it, without a message: it is chosen by the seed of the chamber. The host's fight does not wait; if it begins, the scene ends for whoever is still watching. Each may skip for themselves.
+- **Length**: an entrance takes 5 to 6 s alone and 7 to 8 s together, a victory 5 s and 7 to 9 s, a defeat about 3 s. Only the prologue (16 s) and the First Morning (20 s) are longer, and each is seen once.
+- **Sound**: only what the people in the picture do, close by: boots, cloth, a coat swept round, a knee on stone, a pouch, a wick lit or blown out, a hinge, water, hands. No blow, no spell, no fanfare, nothing deep; the rest of the world falls silent and the music steps back. Steps and cloth follow the body by themselves (`src/game/scenes/foley.js`).
+- The rules know nothing of it. The heroes in a scene are stand-ins; the real one is hidden and has not moved.
+- Code: `src/game/scenes/`; words in `src/lang/en/scenes.json`; captions in `src/ui/hud/captions.js`.
+
 ---
 
 ## 9. Models and art direction

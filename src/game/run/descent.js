@@ -27,6 +27,8 @@ import { placeGift } from '../rewards/gifts.js';
 import { rollBoonStar, rollReward } from '../rewards/roll.js';
 import { OMEN, diff } from '../rules.js';
 import { placeHero, setArena, transition, warmFoes } from '../scene.js';
+import { playScene } from '../scenes/play.js';
+import { MOMENT } from '../scenes/registry.js';
 import { openDoors } from './doors.js';
 import { lairOf, noteLair } from './lairs.js';
 import { newRun } from './new-run.js';
@@ -128,6 +130,8 @@ export function enterRoom(d) {
   store();
   kind.build?.(r);
   if (kind.foes) warmFoes(kind.foes(r));
+  if (r.depth === 1) playScene(MOMENT.START);
+  else if (d.type === ROOM_TYPE.REALM) playScene(MOMENT.REALM);
 }
 
 /** a fight, a word or a wager */
@@ -274,30 +278,38 @@ function victory() {
   music.set('dawn');
   music.target = 0.8;
   R.satT = 1.15;
-  const v = later;
   for (let i = 0; i < 12; i++) {
-    v(i * 0.16, () => {
+    later(i * 0.16, () => {
       fx.light(0, 5, 0, C.gold, 20, 1.2, 5);
       fx.burst({ n: 30, x: rand(-6, 6), z: rand(-6, 6), y: 0.2, c: C.gold, sp: 3, up: 9, grav: -1, life: 2 });
     });
   }
-  v(2.2, () =>
-    G.ui.summary(finish(true), () => {
-      R.satT = 1;
-      transition(() => enterHub());
-    }),
-  );
+  // a scene is a breath of its own
+  later(G.settings.scenes ? 1.1 : 2.2, () => {
+    const facts = { first: !G.save.wins };
+    const st = finish(true);
+    playScene(MOMENT.WON, () => G.ui.summary(st, () => goHome({ from: 'won', ...facts })), { stay: true, facts });
+  });
+}
+
+/** the window is closed: back to the isle, and what happens there first */
+function goHome(facts) {
+  R.satT = 1;
+  transition(() => {
+    enterHub();
+    playScene(MOMENT.HOME, null, { alone: true, facts });
+  });
 }
 
 function lose() {
   const st = finish(false);
   R.satT = 0.15;
-  later(0.7, () =>
-    G.ui.summary(st, () => {
-      R.satT = 1;
-      transition(() => enterHub());
-    }),
-  );
+  later(0.7, () => {
+    const id = playScene(MOMENT.LOST, () => G.ui.summary(st, () => goHome({ from: 'lost' })), {
+      stay: true,
+    });
+    if (id) R.satT = 0.45; // a scene is dark enough by itself
+  });
 }
 
 ENTER.room = enterRoom;

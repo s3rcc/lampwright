@@ -43,11 +43,16 @@ LEVEL = dict(
     arrow=-19.5, bolt=-18.5, beam=-15, charge=-21, spawn=-20.5, roar=-11, bell=-17, gear=-24, temper=-19, door=-16,
     # the choosing screen: under the voice of the menu, up to three in a row
     card=-30, cardUp=-37, deal=-29, take=-27, rare=-30, oath=-25,
+    # what the people of a scene do: close, and never as loud as a fight
+    tread=-25, cloth=-28, coat=-25, settle=-22.5, pouch=-31, kindle=-27, snuff=-27, hinge=-24, lap=-26, clapping=-28,
     pickup=-20.5, boon=-18, heal=-20, clear=-16.5, blip=-28, battle=-12.5, wave=-15, kill=-11.5, rage=-10.5,
     bed_hub=-31, bed_wood=-34, bed_brass=-32, bed_abyss=-32,
 )
 # effects that ship in a file of their own, so that they can change without touching the rest
-SHEETS = {'cards': ['card', 'cardUp', 'deal', 'take', 'rare', 'oath']}
+SHEETS = {
+    'cards': ['card', 'cardUp', 'deal', 'take', 'rare', 'oath'],
+    'foley': ['tread', 'cloth', 'coat', 'settle', 'pouch', 'kindle', 'snuff', 'hinge', 'lap', 'clapping'],
+}
 NAMES = {'hit_h': 'hitH', 'ui_ok': 'uiOk', 'ui_no': 'uiNo', 'card_up': 'cardUp', 'card_take': 'take', 'card_rare': 'rare'}
 
 

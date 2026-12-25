@@ -1,0 +1,162 @@
+/* What is written over a scene: src/ui/hud/captions.js. The bars at the top and bottom are #fx .bar in style.css */
+#film {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.menu #film > :not(.f-veil) {
+  opacity: 0;
+}
+/* chat and the list of keys make room, unless somebody is writing */
+.filming :is(.pn.chat:not(:focus-within), .pn.keys) {
+  opacity: 0;
+  pointer-events: none;
+}
+#film > div {
+  position: absolute;
+}
+#film .f-veil {
+  inset: 0;
+  opacity: 0;
+  background: #05040a;
+  transition: opacity 0.5s linear;
+}
+#film .f-veil[data-c='light'] {
+  background: #fff1cf;
+}
+#film :is(.f-who, .f-line, .f-verse, .f-head, .f-skip) {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+#film .on {
+  opacity: 1;
+}
+
+#film .f-who {
+  left: calc(6vw + var(--sl, 0px));
+  bottom: 17vh;
+  max-width: 46vw;
+}
+#film .f-who b {
+  display: block;
+  font:
+    600 clamp(38px, 5.4vw, 74px)/0.95 'Grenze Gotisch',
+    serif;
+  color: #fff2d8;
+  text-shadow:
+    0 3px 18px #000,
+    0 0 40px rgba(255, 170, 60, 0.45);
+}
+#film .f-who span {
+  font-size: clamp(16px, 1.6vw, 21px);
+  color: var(--flame);
+  text-shadow: 0 2px 8px #000;
+}
+#film .f-who i {
+  display: block;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 2px solid var(--flame);
+  font-style: normal;
+  font-size: clamp(18px, 1.9vw, 25px);
+  text-shadow: 0 2px 8px #000;
+}
+#film .f-who i:empty {
+  display: none;
+}
+#film .f-who.on {
+  animation: arrive 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes arrive {
+  from {
+    transform: translateX(-36px);
+  }
+}
+
+#film .f-line {
+  left: 0;
+  right: 0;
+  bottom: calc(5.5vh + var(--sb, 0px));
+  transform: translateY(50%);
+  padding: 0 12vw;
+  text-align: center;
+  line-height: 1.2;
+  font-size: clamp(16px, 1.5vw, 20px);
+}
+#film .f-line b {
+  margin-right: 0.5em;
+  color: var(--flame);
+}
+#film .f-line b:empty {
+  display: none;
+}
+
+#film .f-verse {
+  left: 14vw;
+  right: 14vw;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  font:
+    500 clamp(24px, 3.1vw, 42px)/1.2 'Grenze Gotisch',
+    serif;
+  color: #fff2d8;
+  text-shadow:
+    0 2px 14px #000,
+    0 0 30px #000;
+}
+#film .f-verse.on {
+  transition-duration: 0.9s;
+}
+
+#film .f-head {
+  left: 0;
+  right: 0;
+  top: 15vh;
+  text-align: center;
+}
+#film .f-head b {
+  display: block;
+  font:
+    600 clamp(36px, 5.6vw, 76px)/1 'Grenze Gotisch',
+    serif;
+  color: #fff2d8;
+  text-shadow:
+    0 4px 24px #000,
+    0 0 46px rgba(255, 170, 60, 0.5);
+}
+#film .f-head span {
+  font-size: clamp(16px, 1.6vw, 21px);
+  color: var(--flame);
+  text-shadow: 0 2px 8px #000;
+}
+
+#film .f-skip {
+  right: calc(24px + var(--sr, 0px));
+  top: calc(5.5vh + var(--st, 0px));
+  transform: translateY(-50%);
+  font-size: 15px;
+  color: var(--dim);
+}
+#film .f-skip.on {
+  transition-delay: 0.8s;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #film .f-who {
+    max-width: 86vw;
+    bottom: 15vh;
+  }
+  #film .f-line {
+    padding: 0 5vw;
+  }
+  #film .f-verse {
+    left: 7vw;
+    right: 7vw;
+  }
+}
+@media (max-height: 460px) {
+  #film .f-who {
+    bottom: 14vh;
+  }
+}

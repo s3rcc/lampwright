@@ -28,6 +28,7 @@ The rules are in `AGENTS.md`, the structure in `ARCHITECTURE.md`. This is the or
 | Damage | `src/game/combat/damage.js` for sums, `src/game/combat/feedback.js` for what is seen |
 | Reward | `src/game/rewards/registry.js` |
 | Room, wave, end of a run | `src/game/run/` |
+| Scene at the start or the end of a run | `src/game/scenes/` |
 | Way to play | `src/game/modes.js` and a file beside `src/game/run/spire.js` |
 | Window | a file in `src/ui/screens/`, listed in `src/ui/ui.js` |
 | Display in a fight | `src/ui/hud/` |
@@ -48,6 +49,7 @@ Always `npm run check`. Then start the dev server with `npm run dev -- --port 51
 | rooms, rewards, doors | co-op parts `gate` and `quiet`, `roads` and `alone` for Two Roads; `tests/chest.mjs`, `tests/errands.mjs`, `tests/resume.mjs` |
 | the second hand, the One-Armed Saint | `tests/spare.mjs` (with `ONLY=pilgrim`), `tests/saint.mjs`, co-op part `saint` |
 | modes, end of a run | co-op parts `climb`, `win`, `home` and `fall`; `tests/climb.mjs`, `tests/death.mjs`, `tests/exit.mjs` |
+| scenes at the start and the end of a run | `tests/scenes.mjs` (with `ONLY=plunge,lift`, and look at the strips), co-op part `scenes`, and `test:golden` once more with `SCENES=1`. All other tests run without scenes |
 | bosses | co-op part `boss`; `tests/bossflow.mjs`, `tests/intro.mjs`. A second form is asked for as `harrowRelit`, with `TH` or with `BOSS` in co-op |
 | interface | `tests/home.mjs`, `tests/panels.mjs`, `tests/marks.mjs`, and look at a screenshot; `tests/emotes.mjs` for the emote wheel; for the touch buttons `tests/thumb.mjs` and `tests/arrange.mjs` with `--mobile`, in both directions |
 | signing in (`src/net/cloud.js`) | `tests/account.mjs`, `tests/onlineui.mjs` and `tests/stale.mjs`, only against `tests/standin.mjs` |

@@ -29,6 +29,18 @@ export const here = () =>
 /** friends standing in the same place as this player */
 export const beside = () => [...session.friends.values()].filter((f) => f.seen);
 
+/**
+ * the friends of this run for a scene. No two machines build a place in the same moment, and all have to see the same
+ * people in it: so friends count who are a place behind or have just arrived, and at the first place all in the room.
+ * When the run is over, it is whoever was last seen here
+ */
+const coming = (f) => session.live && (session.serial === 1 || f.place >= session.serial - 1);
+
+export const crew = () =>
+  [...session.friends.values()]
+    .filter((f) => f.hero && (f.seen || coming(f)))
+    .map((f) => ({ ...f, name: f.name, aspect: f.asp }));
+
 // ------------------------------------------------------------ what every module may want to know
 const lists = { run: [], place: [], came: [], gone: [], lone: [] };
 

@@ -7,6 +7,7 @@ import { page, combine } from './page.js';
 import { listen } from './listen.js';
 import { buildHud, HUD } from './hud/hud.js';
 import { buildBanners, BANNERS } from './hud/banners.js';
+import { buildCaptions, CAPTIONS } from './hud/captions.js';
 import { HOME_UI } from './screens/home.js';
 import { WINDOWS } from './windows.js';
 import { TOUCH } from './touch.js';
@@ -36,6 +37,7 @@ export const ui = (G.ui = combine(
       page.root = $('#ui');
       buildHud();
       buildBanners();
+      buildCaptions();
       page.root.append(el('<div id="modals"></div>'));
       warm();
       holdStill();
@@ -58,6 +60,7 @@ export const ui = (G.ui = combine(
   EMOJI_MARK,
   EMOTE_WHEEL,
   BANNERS,
+  CAPTIONS,
   CHOICES,
   GROWTH,
   MEETINGS,

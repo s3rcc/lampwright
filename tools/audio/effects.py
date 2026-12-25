@@ -74,6 +74,12 @@ FLESH = [d('348244'), d('187136'), d('346694'), d('346692'), d('346695')]
 CHOP = [d('269484', .446), d('269484', 1.361, 2), d('269484', 2.136, 4), d('269484', 3.284), d('386224')]
 BONE = [e('403645'), e('403642'), e('403644'), d('164472')]
 BOOM = [d('94185'), d('251759'), d('264031')]
+# cloth of a jacket and a coat, and coins in a cloth bag
+CLOTH = [d('13847', .7), d('13851', 4.1), d('13850', .4), d('13847', 1.9), d('13851', 1.2), d('13850', 1.1)]
+COAT = [e('389170', .06), d('330967', .56), e('389170', .1), d('330967', .75)]
+POUCH = [d('336577', 0), d('336573', 0), d('336578', .02), d('336574', .57)]
+close = {'eq': {'low_cut_hz': 190, 'low_shelf': {'hz': 200, 'gain_db': -6}}}  # nothing in it can boom
+near = {**close, 'room': {'size': .7, 'decay': .45, 'mix': .08}}
 hall = {'room': {'size': 1.1, 'decay': 0.8, 'mix': 0.12}}
 big = {'room': {'size': 1.8, 'decay': 1.6, 'mix': 0.18}}
 
@@ -1108,6 +1114,134 @@ def bed(ident, notes, layers, seconds=24, trim=-10):
 
 
 S += [
+    # scenes: what the people in them do, close by. No thump and nothing under 90 Hz: none of it may sound like a blow
+    sound(
+        'tread',
+        'foley',
+        'A boot set down on stone, and the coat that comes with it.',
+        [
+            r(
+                0, .16, d('363874', .815), d('251788', .206), d('264589', 3.508, 1), d('363874', .817, -1), d('251788', .207, 1),
+                d('264589', 1.968, 1), filt=lp(4200), cents=-200, env=clip(.16, .002, .08),
+            ),
+            r(0, .13, d('401346', .487), d('401346', .823), d('401346', .084), d('401346', .865), gain=-9, filt=bp(1500, .5)),
+            r(.03, .26, *COAT, gain=-11, filt=bp(1300, .5), env=clip(.26, .08, .15)),
+        ],
+        variants=6,
+        vary={'pitch_cents': 70, 'gain_db': 1},
+        chain=near,
+        trim_db=-13,
+    ),
+    sound(
+        'cloth',
+        'foley',
+        'A sleeve as the arm goes up.',
+        [
+            r(0, .42, *CLOTH, filt=bp(1100, .4), env=clip(.42, .1, .24)),
+            r(.04, .34, *COAT, gain=-7, filt=bp(700, .5), env=clip(.34, .1, .2)),
+        ],
+        variants=6,
+        vary={'pitch_cents': 120, 'gain_db': 1},
+        chain=close,
+        trim_db=-13,
+    ),
+    sound(
+        'coat',
+        'foley',
+        'A heavy coat swept round.',
+        [
+            r(0, .46, e('389170', .02), d('330967', .56), e('389170', .05), d('330967', .62), filt=hp(140), cents=-150),
+            r(.05, .4, *CLOTH, gain=-9, filt=bp(1500, .5), env=clip(.4, .1, .22)),
+        ],
+        variants=4,
+        vary={'pitch_cents': 90},
+        chain=close,
+        trim_db=-9,
+    ),
+    sound(
+        'settle',
+        'foley',
+        'Boots, a knee and a full coat come down on stone.',
+        [
+            r(
+                0, .22, d('264589', 1.968), d('264589', 2.8), d('264589', 3.508), d('264589', 2.801), filt=hp(95),
+                env=clip(.22, .002, .12),
+            ),
+            r(.045, .15, d('363874', .815), d('251788', .206), gain=-3, filt=lp(3600), cents=-300),
+            r(.02, .42, *COAT, gain=-5, filt=hp(200)),
+            r(.06, .4, *POUCH, gain=-17, filt=lp(2600), cents=-500),
+        ],
+        variants=4,
+        vary={'pitch_cents': 60},
+        chain=near,
+        trim_db=-8,
+    ),
+    sound(
+        'pouch',
+        'foley',
+        'What hangs at a belt, as the belt stops moving.',
+        [r(0, .55, *POUCH, filt=lp(2600), cents=-500), r(0, .3, *COAT, gain=-8, filt=bp(900, .5), env=clip(.3, .06, .2))],
+        variants=4,
+        vary={'pitch_cents': 90},
+        chain=close,
+        trim_db=-14,
+    ),
+    sound(
+        'kindle',
+        'foley',
+        'A wick takes the flame.',
+        [
+            r(0, .3, d('370362'), d('398448', .1), gain=-4, filt=bp(2600, .5), env=clip(.3, .004, .2)),
+            r(.03, .7, d('398448'), d('398448', .08), filt=bp(900, .4), cents=-300, env=clip(.7, .08, .5)),
+        ],
+        variants=2,
+        vary={'pitch_cents': 80},
+        trim_db=-12,
+    ),
+    sound(
+        'snuff',
+        'foley',
+        'A breath, and the wick is out.',
+        [r(0, .45, d('242867', .2), filt=bp(1100, .4), cents=-250, env=clip(.45, .05, .25))],
+        variants=2,
+        vary={'pitch_cents': 80},
+        trim_db=-12,
+    ),
+    sound(
+        'hinge',
+        'foley',
+        'An old door on its hinges, and it meets the frame.',
+        [
+            r(0, .75, d('273466', 3.3), d('273466', 2.9), filt=hp(200), cents=-350, env=clip(.75, .12, .2)),
+            r(.66, .3, d('367221', .56), gain=-7, filt=hp(120), env=clip(.3, .002, .22)),
+        ],
+        variants=2,
+        chain=near,
+        trim_db=-9,
+    ),
+    sound(
+        'lap',
+        'foley',
+        'Water against wood.',
+        [
+            r(0, .9, d('164594', .09), d('164594', .44), e('381243', .1), filt=bp(800, .4), cents=-700, env=clip(.9, .08, .6)),
+        ],
+        variants=3,
+        vary={'pitch_cents': 80},
+        trim_db=-10,
+    ),
+    sound(
+        'clapping',
+        'foley',
+        'A few pairs of hands.',
+        [
+            r(0, 2.2, d('138113', .4), d('138113', 2.1), gain=-5, filt=bp(1300, .4), env=clip(2.2, .3, 1.1)),
+            r(0, 2, d('125415', 1), d('125415', 5.2), filt=bp(1500, .4), env=clip(2, .2, 1)),
+        ],
+        variants=2,
+        chain=near,
+        trim_db=-10,
+    ),
     bed(
         'bed_hub',
         'A hearth.',
