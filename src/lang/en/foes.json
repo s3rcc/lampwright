@@ -373,6 +373,33 @@
         "warmYourself": "Come. Warm yourself."
       }
     },
+    "vesperRelit": {
+      "name": "Vesper",
+      "title": "the Unanswered",
+      "line": "All those years I knelt. Now I will come and ask.",
+      "bark": {
+        "count": "Count with me.",
+        "stay": "Stay by the light."
+      }
+    },
+    "vharokRelit": {
+      "name": "Vharok",
+      "title": "the Open Furnace",
+      "line": "The wings were never the dragon.",
+      "bark": {
+        "moreAir": "AIR. MORE AIR.",
+        "moulds": "FILL THE MOULDS."
+      }
+    },
+    "vaelRelit": {
+      "name": "Vael",
+      "title": "the Star That Went Out",
+      "line": "Do not look for the light. It fell in as well.",
+      "bark": {
+        "edge": "Nothing comes back from the edge.",
+        "light": "I had this much light in me. Look."
+      }
+    },
     "halvardRelit": {
       "name": "Halvard",
       "title": "by Name",

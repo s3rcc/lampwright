@@ -275,6 +275,9 @@ export const RELIT = {
   harrow: 'harrowRelit',
   halvard: 'halvardRelit',
   orrhal: 'orrhalRelit',
+  vesper: 'vesperRelit',
+  vharok: 'vharokRelit',
+  vael: 'vaelRelit',
 };
 
 export const hallOf = (id) => Object.keys(BOSSES).find((hall) => BOSSES[hall].includes(id));

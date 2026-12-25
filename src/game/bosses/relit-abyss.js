@@ -1,17 +1,19 @@
 // The Tidal Abyss when it gets up again. Orrhal: the Sun has torn itself out of his ribs and floats over the hall. Only
-// its light keeps the water off, it does not stay where it is, and he goes where it goes.
+// its light keeps the water off, it does not stay where it is, and he goes where it goes. Vael: a star that has fallen in
+// on itself. It pulls, and on the beat it pushes.
 import { go } from '../foes/poses.js';
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
-import { zone } from '../combat/hazards.js';
+import { hazard, zone } from '../combat/hazards.js';
 import { eachHero } from '../combat/space.js';
 import { hurtHero } from '../combat/blows.js';
-import { TAU, angOf, clamp, damp, hypot, rand } from '../../core/utils.js';
+import { TAU, angDiff, angOf, angTo, clamp, damp, hypot, rand, rgb } from '../../core/utils.js';
 import { RED, dmgOf, snd, shockring, blink } from '../foes/attacks.js';
-import { turn, wait } from '../foes/steering.js';
-import { AQ, GO, again, boss, crash, fight, mid, poser, spot, spray } from './kit.js';
-import { FLOW, deep, fall } from './ink.js';
+import { dist, turn, wait } from '../foes/steering.js';
+import { AQ, GO, VI, again, at, boss, crash, fight, mid, poser, spot, spray } from './kit.js';
+import { FLOW, deep, fall, smash } from './ink.js';
 import { ORR } from './abyss.js';
+import { VAEL } from './abyss2.js';
 import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
@@ -481,5 +483,439 @@ boss('orrhalRelit', {
     for (const q of e.stars) q.t += dt;
     e.stars = e.stars.filter((q) => q.t < q.life);
     if (s.r > LIGHT * 0.7 || s.held) drownHeroes(e, dt);
+  },
+});
+
+// ================================================================ VAEL, the Star That Went Out
+const WHITE = rgb(0xdfe2ff);
+const INK = [0.03, 0.015, 0.09];
+const ARMS = 6;
+const BEAT = 3.4; // seconds between one side of the pull and the other
+const SIZE = 1.25;
+const SHOULDER = [1.15, 3.5]; // how far out and how high an arm begins, and how long its two halves are
+const UPPER = 2.4;
+const LOWER = 3.6;
+
+/** puts the hand of arm i where it is wanted: ang as seen from the body, far and up in the body's own measure */
+function hold(r, i, ang, far, up, lift = 0) {
+  const x = Math.max(0.4, far - SHOULDER[0]);
+  const y = up - SHOULDER[1] - lift;
+  const d = clamp(hypot(x, y), 1.4, UPPER + LOWER - 0.05);
+  const down = Math.atan2(-y, x);
+  const a = Math.acos(clamp((UPPER * UPPER + d * d - LOWER * LOWER) / (2 * UPPER * d), -1, 1));
+  const b = Math.acos(clamp((UPPER * UPPER + LOWER * LOWER - d * d) / (2 * UPPER * LOWER), -1, 1));
+  const now = r.bones[r.ix['o' + i]].r[1];
+  r.set('o' + i, 0, now + angDiff(now, ang), 0); // the short way round
+  r.set('u' + i, down - a);
+  r.set('f' + i, Math.PI - b);
+}
+
+/** all six: f(i) says angle, distance and height */
+const six = (r, f, lift) => {
+  for (let i = 0; i < ARMS; i++) hold(r, i, ...f(i), lift);
+};
+const round = (i, t = 0) => (i / ARMS) * TAU + t;
+
+const CAMERA = Math.PI / 4;
+
+/** the white edge always looks at whoever is watching, as an edge of nothing does */
+const face = (r, e, lift = 0, k = 1) => {
+  r.pos('edge', 0, lift, 0);
+  if (G.cine)
+    r.set('edge', -0.12, 0, 0); // the scene is seen from in front of it, and from low down
+  else r.set('edge', -0.78, CAMERA - e.yaw, S(e.t * 0.3) * 0.2);
+  r.sc('edge', k);
+  r.snap('edge');
+};
+
+const vaePose = poser(
+  (r, e) => {
+    const { t } = e;
+    const lift = S(t * 1.1) * 0.2;
+    r.pos('core', 0, lift, 0);
+    r.set('head', 0.05 + S(t * 0.9) * 0.06, S(t * 0.6) * 0.15, S(t * 0.7) * 0.1);
+    r.set('jaw', 0.12 + S(t * 2) * 0.06);
+    r.set('ring', 0.35, t * 1.3 * (e.pull < 0 ? -1 : 1), 0.12);
+    r.snap('ring');
+    six(r, (i) => [round(i, 0.55 + t * 0.45), 3.3 + S(t * 0.9 + i * 2) * 0.35, 1.5 + S(t * 1.2 + i * 1.7) * 0.8], lift);
+    face(r, e, lift);
+  },
+  {
+    // the arms of the attack Orbit: every hand has its own way
+    orbit: (r, e) => {
+      six(r, (i) => [e.hands[i].a - e.yaw, e.hands[i].far / SIZE, 0.35]);
+      r.set('jaw', 0.4);
+      if (e.sweeps) for (let i = 0; i < ARMS; i++) r.snap('o' + i);
+    },
+    call: (r, e) => {
+      r.set('head', -0.15, 0, S(e.t * 12) * 0.06);
+      r.set('jaw', 0.55);
+      six(r, (i) => [round(i, 0.52), 4.4, 3.8 + S(e.t * 8 + i) * 0.12]);
+    },
+    grasp: (r, e) => {
+      r.pos('core', 0, -0.6, 0.3);
+      r.set('head', 0.2);
+      r.set('jaw', 0.7);
+      six(r, (i) => [(i - 2.5) * 0.22, 3.6 + (i % 2) * 0.5, 0.6], -0.6);
+      face(r, e, -0.6);
+    },
+    up: (r, e) => {
+      six(r, (i) => [round(i, e.t * 0.6), 2.6, 7.2 + S(e.t * 9 + i) * 0.1], 0.3);
+      r.set('head', -0.4);
+      r.set('jaw', 0.4);
+    },
+    // everything goes in: the hands lie on the edge
+    draw: (r, e) => {
+      six(r, (i) => [round(i, e.t * 2.2), 1.7, 3.5 + S(i * 2.1) * 1.2]);
+      r.set('jaw', 0.2);
+      face(r, e, 0, 1 - 0.12 * S(e.t * 22));
+    },
+    burst: (r, e) => {
+      six(r, (i) => [round(i, 0.3), 5.8, 3.6 + (i % 2) * 1.2]);
+      r.set('head', -0.3, 0, S(e.t * 40) * 0.08);
+      r.set('jaw', 0.9);
+      face(r, e, 0, 1.25);
+    },
+    // a star like any other, and rather a small one
+    small: (r, e) => {
+      const lift = -1.75 + S(e.t * 2) * 0.08;
+      r.pos('core', 0, lift, 0);
+      r.sc('core', 0.82);
+      r.set('head', 0.5, 0, S(e.t * 1.4) * 0.12);
+      r.set('jaw', 0.5);
+      six(r, (i) => [round(i, 0.4), 4.2 + (i % 2) * 0.5, 0.25], lift);
+      face(r, e, lift, 0.7);
+    },
+    rise: (r, e) => {
+      const lift = -2.3;
+      r.pos('core', 0, lift, 0);
+      r.sc('core', 0.6);
+      r.set('head', 0.7);
+      six(r, (i) => [round(i, 0.2), 1.9, 0.6], lift);
+      face(r, e, lift, 0.3);
+    },
+    roar: (r, e) => {
+      r.pos('core', 0, 0.5, 0);
+      r.set('head', -0.45, 0, S(e.t * 36) * 0.08);
+      r.set('jaw', 1);
+      six(r, (i) => [round(i, 0.52), 5.2, 4.6 + (i % 2) * 1.6 + S(e.t * 30 + i) * 0.06], 0.5);
+      face(r, e, 0.5, 1.2);
+    },
+    hurt: (r, e) => {
+      r.set('head', -0.5, 0.3, 0.2);
+      r.set('jaw', 0.8);
+      six(r, (i) => [round(i, e.t), 4.6, 2.4]);
+    },
+  },
+);
+
+// ------------------------------------------------------------ which way everything falls
+/** changes sides on the beat. An attack may hold it still: e.held is 1 for in, -1 for out, 0 for not at all */
+function beat(e, dt) {
+  e.clock += dt;
+  const left = BEAT - (e.clock % BEAT);
+  const now = e.held ?? (Math.floor(e.clock / BEAT) % 2 ? -1 : 1);
+  if (now !== e.pull) {
+    e.pull = now;
+    if (now) {
+      snd(e, 'bell', 0.45, now > 0 ? 0.8 : 1.3);
+      fx.ripple(FLOW.shock, e.x, e.z, now > 0 ? 9 : 1.5, now > 0 ? 1.5 : 9, 0.4, VI, deep(VI), 0.16);
+    }
+  }
+  if (e.held === undefined && left < 0.6) fx.ring(e.x, e.z, 2 + left * 3, WHITE, 1 - left, 0.08); // about to turn
+}
+
+const NEAR = 1.9;
+const FAR = 15;
+
+function pullAll(e, dt) {
+  const { pull } = e;
+  if (!pull) return;
+  eachHero((p) => {
+    const d = dist(e, p);
+    if (d > FAR || (pull > 0 && d < NEAR)) return;
+    const a = angOf(e.x - p.x, e.z - p.z);
+    const f = 14 * (1 - (d / FAR) * 0.5) * pull * dt;
+    p.kx += S(a) * f;
+    p.kz += K(a) * f;
+  });
+  for (const q of G.proj) {
+    const d = hypot(q.x - e.x, q.z - e.z);
+    if (d > 11 || d < 1) continue;
+    const to = angOf(e.x - q.x, e.z - q.z) + (pull < 0 ? Math.PI : 0);
+    q.ang = angTo(q.ang, to, 1.7 * (1 - d / 14) * dt);
+  }
+}
+
+function drawPull(e) {
+  if (!e.pull) return;
+  const k = (e.t * 0.62) % 0.34;
+  fx.show('closing', e.x, 0.12, e.z, VI, 6.4, 0, e.pull > 0 ? k : 0.339 - k, 0.45, deep(VI));
+  const a = Math.random() * TAU;
+  const d = 3 + Math.random() * 9;
+  const l = -e.pull * 1.3;
+  fx.streak(e.x + S(a) * d, 0.35, e.z + K(a) * d, S(a) * l, 0, K(a) * l, 0.045, WHITE, 0.5);
+}
+
+// ------------------------------------------------------------ what has fallen down and stays
+const ROCK = [0.46, 0.43, 0.58];
+const ROCK2 = [0.07, 0.05, 0.12];
+const STONE = 1.3;
+const STONES = 6;
+
+function stoneFalls(e, x, z, wait = 0) {
+  return hazard({
+    x,
+    z,
+    r: 2.2,
+    wait,
+    delay: 1,
+    dmg: dmgOf(e, 1.05),
+    from: e,
+    draw: fall('boulder', ROCK, 1.5, 17, 0.2),
+    fn: (h) => {
+      smash(h.x, h.z, 2.2, VI);
+      snd(h, 'slam', 0.7, 0.9);
+      fx.shake(0.25);
+      e.stones = e.stones.filter((q) => hypot(q.x - h.x, q.z - h.z) > 1.6);
+      e.stones.push({ x: h.x, z: h.z });
+      if (e.stones.length > STONES) crumble(e.stones.shift());
+    },
+  });
+}
+
+const crumble = (q) => fx.art('rubble', q.x, 0, q.z, ROCK, 1.6, 0, ROCK2);
+
+/** is somebody behind a stone, seen from Vael? */
+const sheltered = (e, p) =>
+  e.stones.some((q) => {
+    const d = hypot(q.x - e.x, q.z - e.z);
+    const l = dist(e, p);
+    const off = angDiff(angOf(q.x - e.x, q.z - e.z), angOf(p.x - e.x, p.z - e.z));
+    return l > d - 0.2 && Math.abs(off) < Math.PI / 2 && Math.abs(S(off) * l) < STONE + 0.1;
+  });
+
+/** a place for the next one, not on top of another and not outside */
+function placeForStone(e, d0, d1) {
+  const q = mid();
+  for (let i = 0; i < 14; i++) {
+    const a = rand(TAU);
+    const d = rand(d0, d1);
+    const [x, z] = [q[0] + S(a) * d, q[1] + K(a) * d];
+    if (G.arena.sdf(x, z) < -1.6 && !e.stones.some((o) => hypot(o.x - x, o.z - z) < 4)) return [x, z];
+  }
+  return [q[0] + d0, q[1]];
+}
+
+const goMiddle = function* (e) {
+  const q = mid();
+  if (hypot(q[0] - e.x, q[1] - e.z) > 1.5) yield* blink(e, q[0], q[1], 0.3);
+};
+
+const COLLAPSE = [
+  {
+    // six hands on three rounds, one against the other, and the pull will not let you stand between them
+    n: 'orbit',
+    w: 1.9,
+
+    *f(e) {
+      const RINGS = [3, 5.7, 8.2];
+      const WIDE = 0.95;
+      const way = Math.random() < 0.5 ? 1 : -1;
+      yield* goMiddle(e);
+      const a = rand(TAU);
+      e.hands = Array.from({ length: ARMS }, (_, i) => ({
+        far: RINGS[i % 3],
+        a: a + (i % 3) * 0.9 + (i > 2 ? Math.PI : 0),
+        v: way * [1.75, -1.25, 0.95][i % 3],
+      }));
+      go(e, 'orbit', 9);
+      snd(e, 'charge', 0.9, 0.7);
+      const spots = (k) => {
+        for (const h of e.hands) {
+          const [x, z] = [e.x + S(h.a) * h.far, e.z + K(h.a) * h.far];
+          fx.circ(x, z, WIDE, RED, 0.95, k);
+          for (let i = 1; i < 5; i++) {
+            const b = h.a + h.v * i * 0.16;
+            fx.circ(e.x + S(b) * h.far, e.z + K(b) * h.far, WIDE * 0.8, RED, 0.5 - i * 0.1, 1);
+          }
+          if (k < 1) continue;
+          fx.show('star', x, 0.7, z, VI, 0.9, 0, (e.t * 0.7 + h.far) % 0.3, 1, deep(VI));
+          fx.lamp(x, 0.8, z, VI, 5, 1.4);
+        }
+      };
+      yield* wait(e, 1.15, (k) => {
+        for (const r of RINGS) fx.ring(e.x, e.z, r + WIDE, RED, 0.4 + k * 0.4, (WIDE * 2) / (r + WIDE), 1);
+        spots(k);
+      });
+      snd(e, 'beam', 0.9, 0.7);
+      e.sweeps = true;
+      yield* wait(e, 5, (k) => {
+        for (const h of e.hands) {
+          h.a += h.v * Math.min(1, k * 8) * e.dt;
+          const [x, z] = [e.x + S(h.a) * h.far, e.z + K(h.a) * h.far];
+          eachHero((p) => hypot(p.x - x, p.z - z) < WIDE + 0.25 && hurtHero(p, dmgOf(e, 0.95), e));
+        }
+        spots(1);
+      });
+      e.sweeps = false;
+      yield* wait(e, 0.6);
+    },
+  },
+  {
+    // inside, outside, inside. Whatever is the wrong side, that is where it sends you
+    n: 'horizon',
+    w: 1.8,
+
+    *f(e) {
+      const R = 5;
+      const FARTHEST = 18;
+      yield* goMiddle(e);
+      G.ui?.bark(e.def.name, tr('bosses.vaelRelit.bark.edge'));
+      for (let i = 0; i < 3; i++) {
+        const inside = i !== 1; // is it safe in there?
+        go(e, 'draw', 9);
+        snd(e, 'charge', 0.8, inside ? 0.6 : 0.9);
+        e.held = inside ? -1 : 1;
+        yield* wait(e, i ? 1.25 : 1.6, (k) => {
+          if (inside) {
+            fx.ring(e.x, e.z, FARTHEST, RED, 0.6 + k * 0.4, (FARTHEST - R) / FARTHEST, 1);
+            fx.band(FLOW.shock, e.x, e.z, R + (1 - k) * 11, 0.4, VI, deep(VI), 1);
+          } else {
+            fx.circ(e.x, e.z, R + 1.3, RED, 0.95, k);
+          }
+          fx.ring(e.x, e.z, inside ? R : R + 1.3, WHITE, 1, 0.05);
+        });
+        go(e, 'burst', 34);
+        if (inside) {
+          snd(e, 'nova', 0.9, 0.7);
+          fx.shake(0.6);
+          fx.ripple(FLOW.shock, e.x, e.z, R, FARTHEST, 0.45, VI, deep(VI), 1.2);
+          fx.ripple(FLOW.light, e.x, e.z, R, R + 2, 0.4, WHITE, INK, 0.4);
+          eachHero((p) => dist(e, p) > R + 0.2 && hurtHero(p, dmgOf(e, 1.2), e));
+        } else {
+          crash(e, e.x, e.z, R + 1.3, { c: VI, p: 0.6 });
+          eachHero((p) => dist(e, p) < R + 1.5 && hurtHero(p, dmgOf(e, 1.2), e));
+        }
+        yield* wait(e, 0.35);
+      }
+      e.held = undefined;
+      yield* wait(e, 0.8);
+    },
+  },
+  {
+    // what it has pulled down stays where it lands. Remember where
+    n: 'debris',
+    w: 1.7,
+
+    *f(e) {
+      go(e, 'up', 9);
+      snd(e, 'charge', 0.9, 0.8);
+      yield* wait(e, 0.45, () => turn(e, 4));
+      for (let i = 0; i < 7; i++) {
+        const p = e.target;
+        const [x, z] = i % 2 ? placeForStone(e, 5, 11) : [p.x + p.vx * 0.3, p.z + p.vz * 0.3];
+        stoneFalls(e, x, z);
+        yield* wait(e, 0.3, () => turn(e, 4));
+      }
+      yield* wait(e, 0.9);
+    },
+  },
+  {
+    // everything it ever swallowed, all at once. Then there is only a small light left, and it is not even hot
+    n: 'nova',
+    w: 2,
+
+    *f(e) {
+      const R = 18;
+      const T = 2.7;
+      const REST = 3.4;
+      yield* goMiddle(e);
+      e.held = 0;
+      go(e, 'up', 10);
+      const missing = 3 - e.stones.length;
+      for (let i = 0; i < missing; i++) stoneFalls(e, ...placeForStone(e, 5, 8.5), i * 0.2);
+      if (missing > 0) yield* wait(e, 1 + missing * 0.2);
+      G.ui?.bark(e.def.name, tr('bosses.vaelRelit.bark.light'));
+      go(e, 'draw', 8);
+      snd(e, 'charge', 1, 0.4);
+      yield* wait(e, T, (k) => {
+        fx.circ(e.x, e.z, R, RED, 0.3 + k * 0.45, k);
+        for (const q of e.stones) {
+          const a = angOf(q.x - e.x, q.z - e.z);
+          fx.line(q.x, q.z, a, Math.max(2.5, R - 3 - hypot(q.x - e.x, q.z - e.z)), STONE, WHITE, 0.85, 1);
+        }
+        fx.show('closing', e.x, 0.5, e.z, WHITE, 9 - k * 3, 0, (e.t * 1.3) % 0.34, 1, INK);
+        fx.lamp(e.x, 3.5, e.z, WHITE, 6 + k * 12, k * 3);
+        fx.shake(k * 0.25);
+      });
+      go(e, 'burst', 40);
+      snd(e, 'nova', 1, 0.5);
+      fx.climax(e.x, e.z, 1);
+      fx.shake(1);
+      fx.punch(2);
+      for (const w of [0.7, 0.45]) fx.ripple(FLOW.light, e.x, e.z, 1, R, w, VI, deep(VI), 1);
+      eachHero((p) => dist(e, p) < R + 4 && !sheltered(e, p) && hurtHero(p, dmgOf(e, 1.8), e));
+      e.stones.forEach(crumble);
+      e.stones = [];
+      yield* wait(e, 0.3);
+      go(e, 'small', 6);
+      e.vuln = REST;
+      yield* wait(e, REST);
+      e.held = undefined;
+      go(e, 'burst', 20);
+      snd(e, 'boom', 0.7, 0.8);
+      yield* wait(e, 0.35);
+    },
+  },
+  again(VAEL, 'figure', { w: 1.4 }),
+  again(VAEL, 'grasp', { w: 1.4 }),
+];
+
+boss('vaelRelit', {
+  name: tr('bosses.vaelRelit.name'),
+  title: tr('bosses.vaelRelit.title'),
+  line: tr('bosses.vaelRelit.line'),
+  place: 'trench',
+  hall: 'void',
+  hp: 2600,
+  dmg: 19,
+  sp: 4,
+  r: 1.4,
+  h: 6.4,
+  scale: SIZE,
+  soul: 0xc8c4ff,
+  hue: 0xb070ff,
+  view: { zoom: 1.28, pitch: 0.8 },
+  pose: vaePose,
+  ai: (e) => fight(e, COLLAPSE),
+  moves: COLLAPSE,
+
+  init: (e) => {
+    e.phase = 2; // the old attacks in the strength they had at the end
+    e.stones = [];
+    e.clock = 0;
+    e.pull = 0;
+  },
+
+  wake: (e, k) => {
+    fx.show('closing', e.x, 0.6, e.z, WHITE, 8 - k * 4, 0, (k * 2) % 0.34, 1, INK);
+    fx.lamp(e.x, 2.4, e.z, WHITE, 6 + k * 8, 1 + k);
+  },
+
+  tick: (e, dt) => {
+    const p = at(e, 'core');
+    fx.lamp(p[0], p[1], p[2], VI, 9, 1.3);
+    for (const q of e.stones) fx.show('boulder', q.x, 0.75, q.z, ROCK, STONE, 0, 0, 1, ROCK2, q.x > 0);
+    if (e.pn === 'small') {
+      // in front of the dark, seen from where the camera is
+      fx.show('ball', p[0] + 0.75, p[1] + 1, p[2] + 0.75, GO, 1.15 + S(e.t * 4) * 0.05, 0, e.t % 0.4, 1, deep(GO));
+      fx.lamp(p[0], p[1], p[2], GO, 11, 2.4);
+      fx.pool(e.x, e.z, 5, GO, 0.5);
+    }
+    if (e.inv > 1) return; // still getting up
+    beat(e, dt);
+    pullAll(e, dt);
+    drawPull(e);
   },
 });

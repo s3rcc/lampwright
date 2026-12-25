@@ -6,6 +6,7 @@ import { TAU, clamp, hypot, lerp, rgb } from '../core/utils.js';
 import { PROPS } from '../models/props.js';
 import { recast } from '../models/recast.js';
 import { fx } from '../render/fx.js';
+import { FLOW } from '../render/flow.js';
 import { U } from '../render/materials.js';
 import { R } from '../render/renderer.js';
 
@@ -14,6 +15,10 @@ const FIRE = [1.15, 0.36, 0.06];
 const COAL = [0.4, 0.07, 0.02];
 const PALE = [0.42, 0.8, 1.35];
 const DEEP = [0.16, 0.42, 0.75];
+const WAX = [1.15, 0.66, 0.24];
+const WAX2 = [0.36, 0.1, 0.01];
+const SLAG = [0.7, 0.16, 0.02];
+const BONE = [0.86, 0.86, 1.1];
 
 // ---------------------------------------------------------------- paint: what happens to the points of a model
 const chance = (i) => (Math.sin(i * 127.1) * 43758.5453) % 1;
@@ -59,6 +64,29 @@ const shines =
     into(c, c[0] * dim * 0.65 + l * to[0], c[1] * dim * 0.65 + l * to[1], c[2] * dim * 0.65 + l * to[2]);
     return 0;
   };
+
+/** iron that has stood in the fire too long: red at the foot, grey at the top */
+const heated = (c, glow, y, i) => {
+  const l = light(c);
+  const k = clamp(1.05 - y / 1.7 + chance(i) * 0.12, 0, 1);
+  if (glow > 0) {
+    into(c, l * 1.2, l * 0.3, l * 0.04);
+    return glow * 0.35;
+  }
+  into(c, l * 0.5 + k * k * 0.5, l * 0.4 + k * k * 0.09, l * 0.42 + k * k * 0.01);
+  return k * k * 0.4;
+};
+
+/** nothing left of it but where it ends */
+const emptied = (c, glow) => {
+  const l = light(c);
+  if (glow > 0) {
+    into(c, BONE[0] * l * 0.7, BONE[1] * l * 0.7, BONE[2] * l * 0.7);
+    return glow * 0.3;
+  }
+  into(c, l * 0.2, l * 0.18, l * 0.3);
+  return 0;
+};
 
 // ---------------------------------------------------------------- more pieces: names and cracks
 const NAME = { c: 0x9fd2ff, glow: 0.95 };
@@ -180,6 +208,38 @@ function drown(arena, dt, k) {
   if (Math.random() < dt * 22 * k) fx.mote(...near(0.1), DEEP, 0.06, 2.6, 1.5, 0.8); // bubbles
 }
 
+/** hundreds of candles, and not one of them stands on anything */
+function vigil(arena, dt, k, own) {
+  own.rim ||= rim(arena, 2.1 / fx.density);
+  const t = G.time;
+  own.rim.forEach((q, i) => {
+    const up = clamp(k * 2.2 - (i % 7) / 6, 0, 1);
+    if (!up) return;
+    const y = q.y + (0.7 + q.ph * 3.4 * q.s + Math.sin(t * 0.7 + q.ph * 20) * 0.25) * up;
+    fx.show('blaze', q.x, y, q.z, WAX, 0.3 + q.ph * 0.14, 0, (t * 0.8 + q.ph) % 0.5, up, WAX2);
+    if (i % 2) fx.ambient(q.x, q.z, 2.6, WAX, 0.16 * up);
+  });
+  if (Math.random() < dt * 9 * k) fx.mote(...near(0.3 + Math.random() * 2), WAX, 0.04, 3.4, 0.8, 0.7);
+}
+
+/** iron comes over the edge of the walls and runs away under the floor */
+function pour(arena, dt, k, own) {
+  own.rim ||= rim(arena, 5.2 / fx.density).filter((q) => q.s === 1);
+  own.rim.forEach((q, i) => {
+    const up = clamp(k * 2 - i / own.rim.length, 0, 1);
+    if (!up) return;
+    const high = q.y + 4.6 + q.ph * 2.4;
+    fx.ray(FLOW.fire, q.x, high, q.z, q.x, high - (high - q.y) * up, q.z, 0.12 + q.ph * 0.1, SLAG, COAL, 1);
+    fx.ambient(q.x, q.z, 3.2, FIRE, 0.13 * up);
+  });
+  if (Math.random() < dt * 30 * k) fx.mote(...near(0.2 + Math.random() * 2), FIRE, 0.05, 1.8, 2.2, 0.9);
+}
+
+/** dust goes up, and does not come down again */
+function empty(arena, dt, k) {
+  if (Math.random() < dt * 24 * k) fx.mote(...near(0.1 + Math.random()), BONE, 0.045, 4, 1.1, 0.75);
+}
+
 /**
  * look: colours that take the place of the hall's own, as in REALMS. floor: cracks round the rim (red, green, blue, how
  * much) or flood (0 to 1). cast: how a model is painted, by its name, with `else` for all others; more: pieces for it
@@ -244,6 +304,59 @@ export const TURNS = {
     flood: 1,
     cast: { else: shines(DEEP, 0.12, 0.6) },
     live: drown,
+  },
+  vigil: {
+    look: {
+      sun: [0.42, 0.66, 0.72],
+      shade: [0.02, 0.05, 0.08],
+      sky: [0.05, 0.14, 0.18],
+      rim: [1.25, 0.85, 0.45],
+      fog: 0x020709,
+      a: 0x020709,
+      b: 0x0c2e34,
+      lift: 0x050e12,
+      orn: 0xc89048,
+      lamp: 0xffc060,
+      tone: [0.72, 0.8, 0.84],
+    },
+    cast: { else: shines(WAX, 0.55, 0.62) },
+    live: vigil,
+  },
+  molten: {
+    look: {
+      sun: [1.02, 0.84, 0.78],
+      shade: [0.13, 0.05, 0.06],
+      sky: [0.16, 0.08, 0.08],
+      rim: [1.4, 0.45, 0.14],
+      fog: 0x120403,
+      a: 0x1c0502,
+      b: 0x6e1c06,
+      lift: 0x140605,
+      orn: 0xff6418,
+      lamp: 0xff6a20,
+      tone: [0.56, 0.52, 0.56],
+    },
+    split: [1.9, 0.5, 0.07, 0.95],
+    cast: { L_foundry: scorched, cogs: scorched, else: heated },
+    live: pour,
+  },
+  void: {
+    look: {
+      sun: [0.82, 0.82, 1.08],
+      shade: [0.02, 0.015, 0.05],
+      sky: [0.09, 0.08, 0.16],
+      rim: [1.1, 1.1, 1.5],
+      fog: 0x010103,
+      a: 0x000001,
+      b: 0x120c26,
+      lift: 0x06050e,
+      orn: 0xc8c8f0,
+      lamp: 0xb0aee0,
+      tone: [0.92, 0.72, 0.4],
+    },
+    split: [0.75, 0.74, 1.1, 0.4],
+    cast: { else: emptied },
+    live: empty,
   },
 };
 

@@ -35,6 +35,9 @@ export const VIEW = {
   harrowRelit: [4.4, 21],
   halvardRelit: [4.6, 22],
   orrhalRelit: [5.6, 27],
+  vesperRelit: [4.8, 22],
+  vharokRelit: [3.4, 25],
+  vaelRelit: [4.6, 24],
 };
 
 export const INTRO = {

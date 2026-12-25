@@ -275,6 +275,9 @@ The second boss of every hall:
 | Harrow | **the King Who Burned** | the wicker is gone: a black cage, an ember, a crown of coal | where he has been, his shape in ash stays behind and bursts | strike the bare ember while he breathes in |
 | Halvard | **by Name** | the stone is broken; a figure made of the letters of his name, both hands on a longer sword | he answers: strike him while the blade is upright and the blow comes back | wait, and he strikes first and stumbles |
 | Orrhal | **the Tide Itself** | black water with a crown; the Sun floats free over the hall | outside the light of the Sun and of fallen stars the water drains you | strike his hand when he reaches for the Sun |
+| Vesper | **the Unanswered** | the stone skin has fallen off; thin and black, hair rising as if under water, a candle as long as a sword in each of six hands | the candles light up one after another, and the arms strike in that order | after the sixth cut all six blades are stuck in the floor |
+| Vharok | **the Open Furnace** | an iron skeleton that crawls, a furnace door in its chest, a hammer for a tail | he drips iron: hot it burns, cold it is the only place to stand when he floods the hall. His hammer breaks it | after he has emptied the furnace the door will not shut |
+| Vael | **the Star That Went Out** | a black disc with a white edge, a skull before it, six long arms round it | the pull changes sides on a beat, in and out, and every shot bends with it, yours too | after its nova, which you survive behind a fallen rock, it is a small golden star |
 
 - How often is up to the night (`restless` in `DIFF`, 7c). It is thrown when the door is built, with dice of its own, so the rest of a run stays as it was.
 - The second form has 60% of the first one's life, hits a quarter to 40% harder, has at least four attacks of its own and keeps one or two in their strongest version.
@@ -286,9 +289,12 @@ The second boss of every hall:
 | `fire` | Harrow | the hedge round the floor burns, the plants are charcoal, ash falls, cracks full of embers at the rim |
 | `names` | Halvard | cold moonlight; names nobody can read shine on every tomb and obelisk, and the stone has cracked |
 | `flood` | Orrhal | the crystals and the towers behind them go dark, and water comes in from the rim until it covers the floor |
+| `vigil` | Vesper | the teal light goes out; hundreds of candle flames hang in the air round the floor |
+| `molten` | Vharok | the brass is grey iron, red at the foot; liquid metal runs down round the hall and glows in the cracks at the rim |
+| `void` | Vael | colour goes out of everything: black, grey, thin white edges |
 
 - When both have fallen there is one more Starshard, and the Ledger shows the second form under the first.
-- The other fifteen are designed in [docs/second-forms.md](docs/second-forms.md) and not built yet. A boss without a second form is never Restless.
+- The other twelve are designed in [docs/second-forms.md](docs/second-forms.md) and not built yet. A boss without a second form is never Restless.
 
 Rules:
 - 6 to 10 attacks each, stronger versions and new attacks after a phase change. Every attack is drawn on the floor before it lands.

@@ -229,7 +229,7 @@ const vesPose = poser(
   },
 );
 
-const VESPER = [
+export const VESPER = [
   {
     n: 'censer',
     w: 2,

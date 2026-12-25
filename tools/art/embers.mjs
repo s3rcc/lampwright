@@ -1,5 +1,5 @@
 // What goes on burning where it stands.
-import { tone, noise2, weave, clamp, rand, LUX, S, TAU } from './kit.mjs';
+import { tone, smoke, noise2, weave, clamp, rand, LUX, S, K, TAU } from './kit.mjs';
 
 const LONG = 0.96; // seconds until it begins again
 const RUN = 58; // how far the heat has climbed by then
@@ -66,6 +66,43 @@ export const EMBERS = {
       p.glow(0, -22, 34, LUX, 0.3);
       p.glow(-18, -16, 20, LUX, 0.16);
       p.glow(18, -16, 20, LUX, 0.16);
+    },
+  },
+  // iron poured on the floor. The moment is how far it has cooled: white hot at 0, grey at 1
+  plate: {
+    at: 'lay',
+    ref: 40,
+    size: [100, 100],
+    d: 1,
+    n: 9,
+    glow: 0.5,
+    draw(p, t) {
+      const cool = clamp(t / 0.88);
+      p.shade(-48, -48, 48, 48, (x, y, o) => {
+        const a = Math.atan2(y, x);
+        const r = Math.hypot(x, y);
+        const rim = 40 + (noise2(K(a) * 2.2 + 9, S(a) * 2.2 + 9, 3) - 0.5) * 11;
+        const q = r / rim;
+        if (q > 1) return;
+        const skin = noise2(x * 0.11 + 40, y * 0.11 + 40, 7);
+        const fine = noise2(x * 0.32 + 80, y * 0.32 + 80, 2);
+        // it cools from the edge, and last of all in the cracks of its skin
+        const crack = 1 - clamp(Math.abs(skin - 0.5) * 11);
+        const heat = 1.25 - cool * 1.5 - q ** 3 * 0.35 * cool * 2 + crack * 0.55 * (1 - cool) + (fine - 0.5) * 0.4;
+        if (heat > 0.3 + weave(x, y) * 0.25) {
+          o.c = tone(2 + clamp(heat) * 4.4);
+          return;
+        }
+        // a raised lip, lit from the upper left, and dents
+        const lip = clamp((q - 0.82) / 0.18);
+        const side = (-x - y) / Math.max(1, r * 1.42);
+        let v = 0.42 + (fine - 0.5) * 0.24 + (skin - 0.5) * 0.3 + lip * side * 0.34;
+        if (q > 0.76 && q < 0.83) v -= 0.16;
+        if (q > 0.95) v -= 0.2;
+        const g = Math.round(30 + clamp(v) * 112);
+        o.c = smoke(g);
+      });
+      if (cool < 0.8) p.glow(0, 0, 44, LUX, 0.34 * (1 - cool));
     },
   },
 };

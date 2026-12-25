@@ -785,7 +785,7 @@ function* land(e, R = 5, x, z) {
   yield* wait(e, 0.75);
 }
 
-const VHAROK = [
+export const VHAROK = [
   {
     n: 'claws',
     w: 2,

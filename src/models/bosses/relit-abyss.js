@@ -1,4 +1,4 @@
-// The bosses of the Tidal Abyss as they get up again: Orrhal.
+// The bosses of the Tidal Abyss as they get up again: Orrhal, Vael.
 import { model } from '../../render/sculpt.js';
 import { FOES } from '../foes.js';
 import { TAU } from '../../core/utils.js';
@@ -250,4 +250,162 @@ FOES.orrhalRelit = model(
       { n: ['e1', 'e2'], tip: [0, -0.6, -0.1], k: 26, d: 3.5, g: 6 },
     ],
   },
+);
+
+// ================================================================ VAEL: a star that fell once more, this time inward
+const VAEL_ARMS = 6;
+/** how long the pieces of an arm are: from the middle to the shoulder, to the elbow, to the wrist */
+const REACH = [1.15, 2.4, 2.5];
+
+FOES.vaelRelit = model(
+  {
+    core: [null, 0, 3.5, 0],
+    head: ['core', 0, -0.05, 0.86],
+    jaw: ['head', 0, -0.2, 0.02],
+    edge: [null, 0, 3.5, 0], // turned to the camera by its pose, whichever way the body looks
+    ring: ['core', 0, 0, 0],
+    ...Object.fromEntries(
+      Array.from({ length: VAEL_ARMS }, (_, i) => [
+        ['o' + i, ['core', 0, 0, 0]],
+        ['u' + i, ['o' + i, 0, 0, REACH[0]]],
+        ['f' + i, ['u' + i, 0, 0, REACH[1]]],
+        ['g' + i, ['f' + i, 0, 0, REACH[2]]],
+      ]).flat(),
+    ),
+  },
+  (S) => {
+    const N = 0x3a3468;
+    const N2 = 0x07050f;
+    const W = 0xeef0ff;
+    const V = 0x9a86e8;
+    const V2 = 0x1c1240;
+    const B = 0xe9e4f2;
+    const B2 = 0x4a4462;
+
+    // nothing at all, and the last light going round it
+    S.b('core').ico(0.98, { c: 0x020106, c2: 0x000000 }, 3);
+    S.b('edge')
+      .tor(1.24, 0.055, { c: W, c2: W, glow: 2.4 }, TAU, 48)
+      .tor(1.42, 0.02, { c: V, c2: V, glow: 1.2 }, TAU, 40);
+    // seven points it used to have. They are black now
+    ringN(7, (a, i) => {
+      const h = [1.35, 0.85, 1.05, 0.55, 0.75, 1.1, 0.8][i];
+      const out = 1.3 + h / 2;
+      S.b('edge')
+        .cone(
+          0.2,
+          h,
+          { c: 0x100c22, c2: 0x000000, p: [sin(a) * out, cos(a) * out, -0.12], r: [0, 0, -a], s: [1, 1, 0.4] },
+          4,
+        )
+        .box(0.028, h * 0.8, 0.03, {
+          c: W,
+          c2: V,
+          glow: 1.3,
+          p: [sin(a) * (out - 0.02), cos(a) * (out - 0.02), 0.0],
+          r: [0, 0, -a],
+        });
+    });
+    // what is going round and has not fallen in yet
+    ringN(11, (a, i) => {
+      const r = 1.72 + (i % 3) * 0.14;
+      S.b('ring').ico(0.07 + (i % 4) * 0.045, {
+        c: i % 3 ? N : V,
+        c2: N2,
+        glow: i % 3 ? 0 : 0.6,
+        p: [sin(a) * r, sin(a * 2) * 0.1, cos(a) * r],
+        r: [i, i * 2, 0],
+        s: [1.5, 0.7, 0.9],
+      });
+    });
+
+    // the skull. It is the only thing that did not go in
+    S.paint(B, B2)
+      .b('head')
+      .ball([0, 0.2, 0.02], 0.42, { s: [0.9, 1.05, 0.95] })
+      .cap3([0, 0.02, 0.18], [0, -0.16, 0.26], 0.24, 0.17)
+      .cap3([-0.27, 0, 0.14], [0.27, 0, 0.14], 0.1, 0.1)
+      .cut([0.17, 0.12, 0.5], [0.17, 0.11, 0.2], 0.145, 0.12, { k: 0.04, s: [0.95, 1.25, 1] })
+      .cut([-0.17, 0.12, 0.5], [-0.17, 0.11, 0.2], 0.145, 0.12, { k: 0.04, s: [0.95, 1.25, 1] })
+      .cut([0, -0.06, 0.56], [0, -0.04, 0.32], 0.055, 0.04, { k: 0.02, s: [0.9, 1.6, 1] })
+      .skin({ cell: 0.06, rough: 0.025, freq: 6 });
+    S.paint(B, B2)
+      .b('jaw')
+      .cap3([0.2, 0.06, 0.06], [0.08, -0.2, 0.32], 0.07, 0.08)
+      .cap3([-0.2, 0.06, 0.06], [-0.08, -0.2, 0.32], 0.07, 0.08)
+      .cap3([-0.08, -0.2, 0.33], [0.08, -0.2, 0.33], 0.08, 0.08)
+      .skin({ cell: 0.055, rough: 0.02 });
+    for (const s of S2) S.b('head').sph(0.06, { c: W, glow: 3.4, p: [s * 0.17, 0.12, 0.3] }, 6);
+    for (let i = 0; i < 6; i++) {
+      const x = (i - 2.5) * 0.07;
+      S.b('head').box(0.045, 0.1, 0.05, { c: B, c2: B2, p: [x, -0.28, 0.4 - x * x * 1.5] });
+      S.b('jaw').box(0.045, 0.09, 0.05, { c: B, c2: B2, p: [x, -0.1, 0.39 - x * x * 1.5] });
+    }
+    // a crack from the brow back, white inside
+    S.b('head').tube(
+      [
+        [0.05, 0.36, 0.4],
+        [-0.03, 0.5, 0.27],
+        [0.08, 0.61, 0.08],
+        [0.0, 0.62, -0.15],
+      ],
+      0.028,
+      { c: W, glow: 1.7 },
+      8,
+      0.01,
+    );
+
+    // six arms on nothing, long enough for the whole hall
+    for (let i = 0; i < VAEL_ARMS; i++) {
+      const s = i % 2 ? -1 : 1;
+      const [, u, f] = REACH;
+      S.paint(N, N2)
+        .b('u' + i)
+        .ball([0, 0, 0], 0.24)
+        .cap3([0, 0, 0], [0, 0.04, u], 0.19, 0.12)
+        .b('f' + i)
+        .ball([0, 0, 0], 0.17)
+        .cap3([0, 0, 0], [0, 0.02, f], 0.145, 0.085)
+        .b('g' + i)
+        .ball([0, 0, 0.05], 0.15, { s: [1.1, 0.7, 1] })
+        .skin({ cell: 0.09, rough: 0.07, freq: 4 });
+      S.b('u' + i)
+        .cone(0.13, 0.75, { c: V, c2: V2, glow: 0.3, p: [0, 0.34, 0.12], r: [-0.7, 0, 0] }, 4)
+        .cone(0.09, 0.55, { c: V, c2: V2, glow: 0.3, p: [s * 0.1, 0.24, 0.62], r: [-0.8, 0, -s * 0.3] }, 4)
+        .b('f' + i)
+        .cone(0.11, 0.95, { c: V, c2: V2, glow: 0.3, p: [0, 0.32, -0.16], r: [-1.0, 0, 0] }, 4);
+      for (let j = 0; j < 5; j++) {
+        S.b('u' + i).sph(0.032, { c: W, glow: 1.8, p: [s * (0.11 - j * 0.03), 0.12, 0.35 + j * 0.4] }, 4);
+        S.b('f' + i).sph(0.028, { c: W, glow: 1.8, p: [-s * (0.08 - j * 0.03), 0.1, 0.3 + j * 0.42] }, 4);
+      }
+      // four fingers of broken light and a thumb
+      for (let j = 0; j < 4; j++) {
+        const k = j - 1.5;
+        S.b('g' + i).tube(
+          [
+            [k * 0.08, 0, 0.1],
+            [k * 0.2, 0.09, 0.55],
+            [k * 0.24, -0.02, 1.0],
+            [k * 0.2, -0.22, 1.35],
+          ],
+          0.075,
+          { c: V, c2: W, glow: 0.45 },
+          6,
+          0.01,
+        );
+      }
+      S.b('g' + i).tube(
+        [
+          [s * 0.12, 0, 0.05],
+          [s * 0.36, 0.03, 0.28],
+          [s * 0.38, -0.1, 0.62],
+        ],
+        0.065,
+        { c: V, c2: W, glow: 0.45 },
+        5,
+        0.01,
+      );
+    }
+  },
+  { outline: 0.05 },
 );

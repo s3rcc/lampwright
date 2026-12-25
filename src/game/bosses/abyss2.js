@@ -1175,7 +1175,7 @@ const starfall = (e, x, z, r = 2, o = {}) =>
     ...o,
   });
 
-const VAEL = [
+export const VAEL = [
   {
     n: 'claws',
     w: 2.1,

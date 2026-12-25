@@ -209,7 +209,12 @@ const groundMk = (relief) =>
             float front = ss(.06, 0., abs(r-p))*.5;
             a = edge*.95+fill+front;
           } else if (k<1.5) {
-            if (q>.5) {
+            if (q>1.5) {
+              // everything out there, and nothing in here: it ends exactly where the safe floor begins
+              if (r>1.||r<1.-p) discard;
+              a = .42+ss(1.-p+.09/vS.x*3., 1.-p, r)*.6;
+              a *= ss(1., .9, r);
+            } else if (q>.5) {
               // a warning, not an effect: plain, like the other warnings
               a = ss(p, 0., abs(r-(1.-p)));
               a *= a;
@@ -796,8 +801,9 @@ export const fx = {
   circ(x, z, r, c, a = 1, p = 1) {
     this.ground.push(x, 0, z, 0, r, r, 0, 0, c[0], c[1], c[2], a, 0, p, 0, 0);
   },
-  ring(x, z, r, c, a = 1, th = 0.12) {
-    this.ground.push(x, 0.01, z, 0, r, r, 0, 0, c[0], c[1], c[2], a, 1, th, c === warning ? 1 : 0, 0);
+  /** hard 1: a warning for everything between the outside and th inwards, with a sharp inner edge */
+  ring(x, z, r, c, a = 1, th = 0.12, hard = 0) {
+    this.ground.push(x, 0.01, z, 0, r, r, 0, 0, c[0], c[1], c[2], a, 1, th, hard ? 2 : c === warning ? 1 : 0, 0);
   },
   gapRing(x, z, r, c, a, th, gapHalf, gapAng) {
     this.ground.push(x, 0.01, z, 0, r, r, 0, 0, c[0], c[1], c[2], a, 7, th, gapHalf, gapAng);

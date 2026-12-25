@@ -1,16 +1,18 @@
 // The Sunken Wood when it gets up again. Harrow: nothing but the ember is left of him, and he is quick now. Wherever he
-// has been, his shape stays behind in ash, and bursts.
+// has been, his shape stays behind in ash, and bursts. Vesper: under the stone there was somebody. She no longer waits
+// to be answered, and the candles that burn are the arms that will strike.
 import { go } from '../foes/poses.js';
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { hazard, zone } from '../combat/hazards.js';
 import { eachHero } from '../combat/space.js';
 import { hurtHero } from '../combat/blows.js';
-import { TAU, angOf, rand } from '../../core/utils.js';
+import { TAU, angOf, clamp, hypot, rand, shuffle } from '../../core/utils.js';
 import { RED, dmgOf, snd, strike, rush, shockring, blink } from '../foes/attacks.js';
-import { dist, turn, wait } from '../foes/steering.js';
-import { FI, again, at, boss, crash, fight, mid, poser } from './kit.js';
-import { burst, deep, ground } from './ink.js';
+import { aimAt, approach, dist, move, strafe, turn, wait } from '../foes/steering.js';
+import { FI, GO, again, at, boss, crash, fight, mid, poser } from './kit.js';
+import { FLOW, burst, deep, gash, ground, vanish } from './ink.js';
+import { VESPER } from './wood.js';
 import { HARROW } from './wood2.js';
 import { tr } from '../../lang/index.js';
 
@@ -423,6 +425,514 @@ boss('harrowRelit', {
     if (Math.random() < 0.5) {
       const a = at(e, Math.random() < 0.5 ? 'a3' : 'b3', 0, -0.6, -0.3);
       fx.mote(a[0], a[1], a[2], ASH, 0.1, 1.4, 0.3);
+    }
+  },
+});
+
+// ================================================================ VESPER, the Unanswered
+const NIGHT = [0.02, 0.085, 0.115];
+const NIGHT2 = [0.002, 0.01, 0.018];
+/** her arms, and every arm its candle: which pair, which side, and where round her it cuts */
+const CANDLES = ['a', 'b', 'c'].flatMap((n, row) =>
+  SIDES.map(([q, s]) => ({ n, q, s, row, ang: s * (0.5236 + row * 1.0472) })),
+);
+const STUCK = 2.7; // seconds until she has pulled six swords out of the floor
+
+/** f(row, side, which) says how the upper arm, the forearm and the candle of one arm lie */
+const arms = (r, f) =>
+  CANDLES.forEach(({ n, q, s, row }, i) => {
+    const [u, l, c] = f(row, s, i);
+    r.set(n + q, ...u);
+    r.set(n + 'f' + q, ...l);
+    r.set(n + 'c' + q, ...c);
+  });
+
+/** raised like a fan, flames up */
+const fan =
+  (t, k = 0) =>
+  (row, s, i) => [
+    [-2.5 + row * 0.6 + S(t * 2.2 + i) * 0.03, 0, s * (0.35 + row * 0.5)],
+    [-0.35, 0, -s * 0.15],
+    [0.35 + k],
+  ];
+
+/** one side cuts and the other makes room */
+const oneSide = (side, back) => (row, s) => {
+  if (s !== side) return [[-0.4 + row * 0.3, 0, s * (0.7 + row * 0.2)], [-1.1], [0.2]];
+  return back
+    ? [[-2.0 + row * 0.35, 0, s * (0.7 + row * 0.3)], [-0.7], [0.3]]
+    : [[-1.5 + row * 0.25, -s * 0.5, -s * (0.25 - row * 0.2)], [-0.1], [1.25]];
+};
+
+const vesPose = poser(
+  (r, e) => {
+    const { t, moveAmt: m, walk: w } = e;
+    r.pos('hips', 0, S(t * 1.7) * 0.05 - 0.1 - Math.abs(K(w)) * 0.07 * m, 0);
+    r.set('hips', 0.12 + m * 0.14, S(w) * 0.1 * m, S(t * 0.9) * 0.03);
+    r.set('spine', 0.1 + m * 0.06, S(t * 0.8) * 0.05);
+    r.set('chest', 0.12 + S(t * 1.7 - 0.4) * 0.04, S(t * 0.7) * 0.06);
+    r.set('head', -0.18, S(t * 0.6) * 0.2, S(t * 1.1) * 0.12);
+    arms(r, (row, s, i) => [
+      [-0.45 + row * 0.12 + S(t * 1.5 - i) * 0.06, 0, s * (0.35 + row * 0.35)],
+      [-1.05 + S(t * 1.9 - row) * 0.08, 0, -s * 0.15],
+      [0.55 + S(t * 1.2 + i) * 0.05],
+    ]);
+    if (e.bare) for (const { n, q } of CANDLES) r.sc(n + 'c' + q, 0.01);
+  },
+  {
+    wind: (r) => {
+      r.set('chest', -0.1, -0.55);
+      r.set('head', 0, 0.55);
+      arms(r, oneSide(-1, true));
+    },
+    hit: (r) => {
+      r.set('hips', 0.3);
+      r.set('chest', 0.35, 0.6);
+      r.set('head', -0.3, -0.5);
+      arms(r, oneSide(-1));
+    },
+    wind2: (r) => {
+      r.set('chest', -0.1, 0.55);
+      r.set('head', 0, -0.55);
+      arms(r, oneSide(1, true));
+    },
+    hit2: (r) => {
+      r.set('hips', 0.3);
+      r.set('chest', 0.35, -0.6);
+      r.set('head', -0.3, 0.5);
+      arms(r, oneSide(1));
+    },
+    up: (r, e) => {
+      r.pos('hips', 0, 0.15, 0);
+      r.set('chest', -0.25);
+      r.set('head', -0.3);
+      arms(r, fan(e.t));
+    },
+    // the arms whose candle is out are done, the others wait for their turn
+    fan: (r, e) => {
+      r.set('spine', 0);
+      r.set('chest', -0.12);
+      r.set('head', 0.12, S(e.t * 9) * 0.05);
+      const up = fan(e.t);
+      arms(r, (row, s, i) => (e.lit.has(i) ? up(row, s, i) : [[0.1, 0, s * (0.45 + row * 0.25)], [-0.5], [0.5]]));
+    },
+    cut: (r, e) => {
+      const { row, s } = CANDLES[e.cut];
+      r.set('hips', 0.2);
+      r.set('chest', [0.35, 0.05, -0.3][row], s * [0.45, 0.8, 1][row]);
+      r.set('head', -0.2, -s * 0.3);
+      const up = fan(e.t);
+      arms(r, (b, z, i) => {
+        if (i === e.cut) return [[[-1.35, 0.1, 1.0][row], 0, s * [0.05, 1.45, 0.75][row]], [-0.05], [1.35]];
+        return e.lit.has(i) ? up(b, z, i) : [[0.1, 0, z * (0.45 + b * 0.25)], [-0.5], [0.5]];
+      });
+    },
+    // six swords in the floor, and she hangs between them
+    stuck: (r, e) => {
+      r.pos('hips', 0, -1.05, 0.1);
+      r.set('hips', 0.55, 0, S(e.t * 13) * 0.02);
+      r.set('spine', 0.35);
+      r.set('chest', 0.3 + S(e.t * 6) * 0.04);
+      r.set('head', -0.3, S(e.t * 3) * 0.2);
+      arms(r, (row, s) => [[-1.55 + row * 0.4, 0, s * (0.4 + row * 0.3)], [-0.15], [2.05 - row * 0.4]]);
+    },
+    slam: (r) => {
+      r.pos('hips', 0, -0.65, 0);
+      r.set('hips', 0.4);
+      r.set('chest', 0.45);
+      r.set('head', -0.5);
+      arms(r, (row, s) => [[-1.15 - row * 0.15, 0, s * (0.15 + row * 0.35)], [-0.1], [1.2]]);
+    },
+    // all six flames to one point
+    wheel: (r, e) => {
+      r.set('chest', -0.2);
+      arms(r, (row, s) => [
+        [-1.7 + row * 0.3, -s * 0.35, -s * (0.05 + row * 0.05)],
+        [-0.35, 0, S(e.t * 25) * 0.02],
+        [1],
+      ]);
+    },
+    reach: (r, e) => {
+      r.set('hips', 0.05);
+      r.set('chest', -0.25);
+      r.set('head', 0.1, 0, S(e.t * 14) * 0.06);
+      arms(r, (row, s) => [[-0.6 + row * 0.25, 0, s * (1.35 - row * 0.2)], [-0.25], [0.3]]);
+    },
+    grab: (r) => {
+      r.set('hips', 0.35);
+      r.set('chest', 0.35);
+      r.set('head', -0.3);
+      arms(r, (row, s) => [[-1.5 + row * 0.15, -s * 0.5, -s * (0.1 + row * 0.05)], [-0.5], [0.8]]);
+    },
+    // one light held up, the other five behind her back
+    vigil: (r, e) => {
+      r.set('chest', -0.1);
+      r.set('head', -0.45);
+      arms(r, (row, s, i) =>
+        i
+          ? [[0.7 - row * 0.1, 0, s * 0.3], [-0.7], [0.4]]
+          : [[-2.9, 0, 0.12], [-0.05, 0, 0], [0.1 + S(e.t * 2) * 0.03]],
+      );
+    },
+    kneel: (r) => {
+      r.pos('hips', 0, -1.1, 0);
+      r.set('chest', 0.5);
+      r.set('head', 0.6);
+      arms(r, (row, s) => [[-0.4, 0, s * 0.3], [-0.6], [0.5]]);
+    },
+    // wrapped in her own arms, as she lay under the stone
+    rise: (r) => {
+      r.pos('hips', 0, -1.45, 0);
+      r.set('hips', 0.5);
+      r.set('spine', 0.6);
+      r.set('chest', 0.5);
+      r.set('head', 0.7);
+      arms(r, (row, s) => [[-1.1 + row * 0.2, -s * 0.7, -s * 0.2], [-1.7], [0.6]]);
+    },
+    roar: (r, e) => {
+      r.pos('hips', 0, 0.2, 0);
+      r.set('chest', -0.45);
+      r.set('head', -0.5, 0, S(e.t * 38) * 0.07);
+      arms(r, (row, s) => [
+        [-0.9 + row * 0.55, 0, s * (1.5 - row * 0.12)],
+        [-0.35, 0, S(e.t * 33 + row) * 0.05],
+        [0.5],
+      ]);
+    },
+    hurt: (r) => {
+      r.set('chest', -0.4);
+      r.set('head', -0.5);
+      arms(r, (row, s) => [[0.3, 0, s * (0.7 + row * 0.2)], [-0.5], [0.5]]);
+    },
+  },
+);
+
+/** which candles burn: those of an attack that has chosen, or else those of the arms that are drawn back */
+const BURN = { wind: (o) => o.s < 0, hit: (o) => o.s < 0, wind2: (o) => o.s > 0, hit2: (o) => o.s > 0 };
+for (const n of ['up', 'slam', 'wheel', 'roar']) BURN[n] = () => true;
+BURN.vigil = (o) => !o.row && o.s > 0;
+const burns = (e, i) => e.lit?.has(i) || !!BURN[e.pn]?.(CANDLES[i]);
+
+const candle = (x, y, z, s, t) => {
+  fx.show('blaze', x, y, z, GO, s, 0, (t * 0.9) % 0.5, 1, deep(GO));
+  fx.lamp(x, y + 0.3, z, GO, 4 + s * 4, s * 1.5);
+};
+
+/** the wheel of six candles on its way: out to the rim, round, closer with every turn, and home */
+function wheel(e, ang, dir) {
+  const q = mid();
+  const [x0, z0] = [e.x, e.z];
+  const OUT = 0.7;
+  const ROUND = 4.3;
+  const HOME = 0.8;
+  const at = (t) => {
+    const k = clamp((t - OUT) / ROUND, 0, 1);
+    const a = ang + dir * k * TAU * 1.5;
+    const R = 12.6 - k * 7.4;
+    const [x, z] = [q[0] + S(a) * R, q[1] + K(a) * R];
+    if (t < OUT) return [x0 + (x - x0) * (t / OUT), z0 + (z - z0) * (t / OUT)];
+    const h = clamp((t - OUT - ROUND) / HOME, 0, 1);
+    return [x + (e.x - x) * h, z + (e.z - z) * h];
+  };
+  let next = 0.3;
+  return zone({
+    x: x0,
+    z: z0,
+    r: 1.7,
+    dur: OUT + ROUND + HOME,
+    every: 0.1,
+    own: 1,
+    dmg: dmgOf(e, 1.1),
+    from: e,
+    move: (o) => {
+      [o.x, o.z] = at(o.t);
+      if (o.t < next || o.t > OUT + ROUND) return;
+      next = o.t + 0.17;
+      zone({ x: o.x, z: o.z, r: 1.1, dur: 1.7, every: 0.4, own: 1, dmg: dmgOf(e, 0.4), from: e, c: GO, draw: ground(GO, 1.1) }); // prettier-ignore
+    },
+    draw: (o) => {
+      fx.circ(o.x, o.z, o.r, RED, 0.85, 1);
+      for (let i = 1; i < 6; i++) {
+        const [x, z] = at(Math.min(o.dur, o.t + i * 0.16)); // where it is going
+        fx.circ(x, z, 1.3, RED, 0.5 - i * 0.07, 1);
+      }
+      fx.show('disc', o.x, 1, o.z, GO, 1.7, o.t * 13 * dir, o.t % 0.3, 1, deep(GO));
+      for (let i = 0; i < 6; i++) {
+        const a = o.t * 7 * dir + (i / 6) * TAU;
+        fx.show('blaze', o.x + S(a) * 1.4, 0.8, o.z + K(a) * 1.4, GO, 0.42, 0, (o.t + i * 0.1) % 0.5, 1, deep(GO));
+      }
+      fx.lamp(o.x, 1.6, o.z, GO, 10, 2.4);
+    },
+  });
+}
+
+/** a place in the hall about so far from another one */
+function placeNear(x, z, d) {
+  const a = rand(TAU);
+  for (let i = 0; i < 12; i++) {
+    const b = a + i * 2.4;
+    const [X, Z] = [x + S(b) * d, z + K(b) * d];
+    if (G.arena.sdf(X, Z) < -3) return [X, Z];
+  }
+  const q = mid();
+  return [q[0], q[1]];
+}
+
+/** everybody who is not in this light */
+function darkFalls(e, x, z, r) {
+  snd({ x, z }, 'nova', 0.8, 0.6);
+  fx.shake(0.45);
+  fx.ripple(FLOW.shock, x, z, r, 18, 0.5, NIGHT, NIGHT2, 1.1);
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * TAU + Math.random() * 0.4;
+    const d = r + 1 + Math.random() * 7;
+    fx.art('puff', x + S(a) * d, 0.1, z + K(a) * d, NIGHT, 1.7, 0, NIGHT2, i % 2, 0.8);
+  }
+  eachHero((p) => hypot(p.x - x, p.z - z) > r + 0.2 && hurtHero(p, dmgOf(e, 1.25), e));
+}
+
+const UNANSWERED = [
+  {
+    // she counts them out for you, one light after the other. Then she strikes in the same order
+    n: 'sixVespers',
+    w: 2.3,
+
+    *f(e) {
+      const R = 7.6;
+      const LIGHT = 0.26;
+      const CUT = 0.36;
+      const order = shuffle(CANDLES.map((_, i) => i));
+      yield* approach(e, 5, 1.4, 1.5);
+      G.ui?.bark(e.def.name, tr('bosses.vesperRelit.bark.count'));
+      const first = 6 * LIGHT + 0.5;
+      e.lit = new Set();
+      go(e, 'fan', 12);
+      const near = (t, f) => wait(e, t, (k) => (f?.(k), dist(e) > 3 && move(e, aimAt(e), 3.4))); // no running away
+      for (let i = 0; i < 6; i++) {
+        const c = CANDLES[order[i]];
+        const p = at(e, c.n + 'c' + c.q, 0, 0, 2.6);
+        e.lit.add(order[i]);
+        snd(e, 'bell', 0.55, 1.1 + i * 0.09);
+        fx.art('star', p[0], p[1], p[2], GO, 0.9, 0, deep(GO));
+        hazard({
+          shape: 'cone',
+          x: e.x,
+          z: e.z,
+          r: R,
+          half: 0.5,
+          ang: e.yaw + c.ang,
+          delay: first - i * LIGHT + i * CUT,
+          dmg: dmgOf(e, 0.95),
+          from: e,
+          follow: (h) => {
+            [h.x, h.z] = [e.x, e.z];
+          },
+          fn: (h) => {
+            gash(e, h.x, h.z, h.ang, R, c.s, GO);
+            snd(e, 'heavy', 0.7, 1 + i * 0.05);
+            fx.shake(0.2);
+          },
+        });
+        yield* near(LIGHT);
+      }
+      yield* near(0.5);
+      for (const i of order) {
+        e.cut = i;
+        go(e, 'cut', 34);
+        yield* near(CUT * 0.55);
+        e.lit.delete(i);
+        go(e, 'fan', 20);
+        yield* near(CUT * 0.45);
+      }
+      go(e, 'stuck', 26);
+      snd(e, 'slam', 0.9, 0.9);
+      for (const { n, q } of CANDLES) {
+        const p = at(e, n + 'c' + q, 0, 0, 1.6);
+        fx.art('rubble', p[0], 0, p[2], [0.5, 0.42, 0.36], 1.1, 0, [0.1, 0.06, 0.06]);
+      }
+      e.lit = null;
+      e.vuln = STUCK;
+      yield* wait(e, STUCK);
+    },
+  },
+  {
+    // the wheel she carried rolls once and a half round the hall. She has six empty hands to spend the time with
+    n: 'wheel',
+    w: 1.7,
+
+    *f(e) {
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      go(e, 'wheel', 10);
+      snd(e, 'charge', 0.8, 0.8);
+      yield* wait(e, 0.8, (k) => {
+        if (k < 0.7) turn(e, 6);
+        const p = at(e, 'chest', 0, 0.2, 2.2);
+        fx.show('disc', p[0], p[1], p[2], GO, 0.6 + k * 1.1, k * 9 * dir, (k * 0.6) % 0.3, 1, deep(GO));
+        fx.line(e.x, e.z, e.yaw, 12, 1.5, RED, 0.9, k);
+      });
+      const q = mid();
+      const o = wheel(e, angOf(e.x + S(e.yaw) * 12 - q[0], e.z + K(e.yaw) * 12 - q[1]), dir);
+      snd(e, 'heavy', 1, 0.8);
+      e.bare = true;
+      go(e, 'grab', 30);
+      yield* wait(e, 0.5);
+      for (let i = 0; i < 3 && G.zones.includes(o); i++) {
+        yield* approach(e, 4, 1.1, 1.8);
+        yield* strike(e, {
+          r: 5.4,
+          half: 0.8,
+          t: 0.62,
+          wind: 'reach',
+          hit: 'grab',
+          lunge: 9,
+          m: 0.9,
+          rec: 0.3,
+          snd: 'slam',
+        });
+      }
+      while (G.zones.includes(o)) yield* wait(e, 0.05, () => turn(e, 4));
+      e.bare = false;
+      snd(e, 'bell', 0.8, 0.7);
+      go(e, 'up', 16);
+      yield* wait(e, 0.4);
+    },
+  },
+  {
+    // the dark comes all the way in, but for one light. Then that light is somewhere else
+    n: 'vigil',
+    w: 1.6,
+
+    *f(e) {
+      const R = 3.1;
+      G.ui?.bark(e.def.name, tr('bosses.vesperRelit.bark.stay'));
+      go(e, 'vigil', 8);
+      snd(e, 'charge', 0.9, 0.4);
+      let [x, z] = [e.target.x, e.target.z];
+      for (let i = 0; i < 4; i++) {
+        [x, z] = placeNear(x, z, i ? 6.4 : 4);
+        snd({ x, z }, 'bell', 0.8, 1.2 + i * 0.12);
+        fx.art('star', x, 1.2, z, GO, 1.6, 0, deep(GO));
+        yield* wait(e, i ? 1.35 : 1.9, (k) => {
+          e.night = 0.8;
+          const far = 34; // the hall from one side to the other
+          fx.ring(x, z, far, RED, 0.6 + k * 0.4, (far - R) / far, 1);
+          fx.ring(x, z, R, GO, 1, 0.09);
+          fx.band(FLOW.shock, x, z, R + (1 - k) * 9, 0.35, NIGHT, NIGHT2, 1);
+          candle(x, 0.9, z, 0.6, k * 1.4);
+          fx.pool(x, z, R * 1.3, GO, 0.5);
+        });
+        darkFalls(e, x, z, R);
+        yield* wait(e, 0.12);
+      }
+      yield* wait(e, 0.6);
+    },
+  },
+  {
+    // every light goes out. One is lit again behind you, and she is holding it
+    n: 'snuffed',
+    w: 1.8,
+
+    *f(e) {
+      for (let i = 0; i < 3; i++) {
+        const p = e.target;
+        snd(e, 'dash', 0.6, 0.6);
+        vanish(e);
+        fx.art('snuff', e.x, 1.6, e.z, NIGHT, 2.2, 0, NIGHT2);
+        e.ghost = true;
+        yield* wait(e, 0.3, (k) => {
+          e.fadeV = k;
+          e.night = 0.75;
+        });
+        const a = p.yaw + Math.PI + rand(-0.5, 0.5);
+        [e.x, e.z] = [p.x + S(a) * 4.3, p.z + K(a) * 4.3];
+        G.arena.collide(e, 1.2);
+        e.gy = e.vy = fx.H(e.x, e.z);
+        e.yaw = aimAt(e);
+        e.lit = new Set([i % 2]);
+        snd(e, 'bell', 0.7, 1.5);
+        const left = i % 2;
+        const blow = strike(e, {
+          r: 6.4,
+          half: 0.85,
+          t: 0.86,
+          wind: left ? 'wind' : 'wind2',
+          hit: left ? 'hit' : 'hit2',
+          dir: left ? 1 : -1,
+          lunge: 9,
+          m: 1.15,
+          rec: 0.3,
+          snd: 'heavy',
+          hue: GO,
+        });
+        let t = 0;
+        while (!blow.next().done) {
+          t += e.dt;
+          e.night = 0.75;
+          if (t < 0.4) candle(e.x, 1.7, e.z, 0.65, t);
+          e.fadeV = clamp(1 - (t - 0.32) / 0.3, 0, 1);
+          e.ghost = t < 0.4;
+          yield;
+        }
+        e.lit = null;
+      }
+      yield* wait(e, 0.5);
+    },
+  },
+  again(VESPER, 'censer', { w: 1.6 }),
+  again(VESPER, 'toll', { w: 1.2 }),
+];
+
+boss('vesperRelit', {
+  name: tr('bosses.vesperRelit.name'),
+  title: tr('bosses.vesperRelit.title'),
+  line: tr('bosses.vesperRelit.line'),
+  place: 'chapel',
+  hall: 'vigil',
+  hp: 1900,
+  dmg: 19,
+  sp: 4.6,
+  r: 1.1,
+  h: 6.6,
+  scale: 1.22,
+  soul: 0xffd27a,
+  view: { zoom: 1.2, pitch: 0.8 },
+  thud: 0.4,
+  stride: 1,
+  stepT: 0.26,
+  lift: 0.4,
+  pose: vesPose,
+  ai: (e) => fight(e, UNANSWERED, (o, t) => strafe(o, t, 2.5, 4.5)),
+  moves: UNANSWERED,
+
+  init: (e) => {
+    e.phase = 2; // her old attacks in the strength they had at the end
+    e.lit = null;
+  },
+
+  wake: (e, k) => {
+    // what was stone falls off her
+    if (Math.random() < 0.3) {
+      const a = Math.random() * TAU;
+      fx.art('rubble', e.x + S(a) * 2, 0, e.z + K(a) * 2, [0.75, 0.8, 0.78], 1.2, 0, [0.12, 0.18, 0.2]);
+    }
+    e.lit ||= new Set();
+    if (k * 6 > e.lit.size) e.lit.add(e.lit.size);
+    if (k === 1) e.lit = null;
+  },
+
+  tick: (e, dt) => {
+    e.night = Math.max(0, (e.night || 0) - dt * 2.5);
+    G.darkT = Math.max(0.18, e.night);
+    if (!e.bare && !e.ghost) {
+      CANDLES.forEach(({ n, q }, i) => {
+        if (!burns(e, i)) return;
+        const p = at(e, n + 'c' + q, 0, 0, 2.68);
+        candle(p[0], p[1] - 0.05, p[2], 0.36, e.t + i * 0.13);
+      });
+    }
+    if (Math.random() < 0.25) {
+      const p = at(e, Math.random() < 0.5 ? 'h3' : 'l3', 0, 0.6, -0.3);
+      fx.mote(p[0], p[1], p[2], [0.45, 0.85, 0.8], 0.06, 1.6, 0.8);
     }
   },
 });

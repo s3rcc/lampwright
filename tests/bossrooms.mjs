@@ -15,7 +15,14 @@ const SECOND = {
 };
 
 /** who gets up again when they are Restless, asked for as harrowRelit: the hall or the name of the first form */
-const RELIT = { harrowRelit: 'harrow', halvardRelit: 'halvard', orrhalRelit: 'trench' };
+const RELIT = {
+  harrowRelit: 'harrow',
+  halvardRelit: 'halvard',
+  orrhalRelit: 'trench',
+  vesperRelit: 'chapel',
+  vharokRelit: 'foundry',
+  vaelRelit: 'vael',
+};
 
 const realmOf = (key) => HALLS[SECOND[RELIT[key] || key] || RELIT[key] || key];
 
