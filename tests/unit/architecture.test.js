@@ -9,8 +9,8 @@ const name = (file) => relative(SRC, file).replaceAll('\\', '/');
 const files = readdirSync(SRC, { recursive: true })
   .filter((f) => f.endsWith('.js'))
   .map((f) => join(SRC, f));
-// read once: on a busy disk, reading them again in every test took longer than a test may
-const code = new Map(files.map((f) => [f, readFileSync(f, 'utf8')]));
+// read once: on a busy disk, reading them again in every test took longer than a test may. Git on Windows ends lines its own way
+const code = new Map(files.map((f) => [f, readFileSync(f, 'utf8').replaceAll('\r\n', '\n')]));
 
 const graph = new Map(
   files.map((file) => {
