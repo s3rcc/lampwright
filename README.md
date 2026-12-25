@@ -60,7 +60,7 @@ To add a language, copy the `en` folder (for example to `src/lang/vi`), translat
 
 Android: *Full screen* on the title screen or in the settings. An iPhone does not let a page hide Safari's bars; add the game to the home screen (Share > Add to Home Screen) and start it from there. That icon keeps its own save, so sign in to bring progress along.
 
-A phone keeps an app on the home screen in memory and does not load it again when it is opened. So the game asks the server when it wakes, and shows *Update the game* on the title screen and in the pause menu when there is a newer version (`src/ui/version.js`). *Settings > Load the game again* is always there. It never loads by itself, and never offers it during a night with friends, which is not kept.
+A phone keeps an app on the home screen in memory and does not load it again when it is opened. So the game asks the server as it opens and when it wakes, and loads a newer version by itself (`src/ui/version.js`): at once while it starts and on the title screen, on the isle only as it wakes. It never does so in a run, whose chamber would start again, during a scene, or during a night with friends; then it waits for the next title screen. It does it at most once in ten minutes, so it cannot go round in circles. *Settings > Load the game again* does it by hand.
 
 ## Tests
 

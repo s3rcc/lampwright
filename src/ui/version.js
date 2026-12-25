@@ -1,13 +1,18 @@
 // Is there a newer game on the server? A phone does not load an app on the home screen again when it is opened: it wakes
-// the page it kept, for days. So the page asks when it wakes, and offers a button. It never loads again by itself.
+// the page it kept, for days. So the page asks when it opens and when it wakes, and loads again by itself where nobody
+// loses anything by it.
 import { G } from '../core/state.js';
 import { store } from '../core/save.js';
 import { tr } from '../lang/index.js';
+import { stack } from './page.js';
 
 /** no more than one question in this time, and one now and then while the game stays open. ms */
 const REST = 20e3;
 const NOW_AND_THEN = 15 * 60e3;
 const PATIENCE = 8e3;
+/** by itself it loads again once in this time: while a new version spreads, one server may still hand out the old page */
+const ONCE = 10 * 60e3;
+const RENEWED = 'lampwright.renewed';
 
 /** names of the scripts and style sheets a page asks for. The build puts a mark of the content into every name */
 export const filesOf = (html) =>
@@ -38,18 +43,50 @@ async function ask() {
   }
 }
 
+/** may the page load again by itself? While the game starts and on the bare title at once. On the isle only when the
+ *  player has just come back to it (`woken`), and in a run not at all: the chamber would start again */
+export function mayRenew({ mode, windows, together, scene, moving, signingIn, woken }) {
+  if (together || scene || signingIn) return false;
+  if (mode === 'boot') return true;
+  if (mode === 'title') return windows === 1;
+  return mode === 'hub' && woken && !windows && !moving;
+}
+
+const now = (woken) => ({
+  mode: G.mode,
+  windows: stack.length,
+  together: G.net.on,
+  scene: !!G.cine,
+  moving: !!G.swap,
+  signingIn: /[?&](code|error_description)=/.test(location.search), // back from Google, say: the code works only once
+  woken,
+});
+
+/** true once in a while. Where nothing can be remembered never, or the page might load for ever */
+function myTurn() {
+  try {
+    if (Date.now() - (+sessionStorage.getItem(RENEWED) || 0) < ONCE) return false;
+    sessionStorage.setItem(RENEWED, Date.now());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 let newer = false;
 let asked = 0;
 
-async function look(tell) {
-  if (newer || document.hidden || Date.now() - asked < REST) return;
-  asked = Date.now();
-  const html = await ask();
-  // just awake, a phone often has no line yet
-  if (!html) asked = 0;
-  if (newer || !isNewer(MINE, html)) return;
-  newer = true;
-  tell();
+async function look(woken) {
+  if (document.hidden) return;
+  if (!newer) {
+    if (Date.now() - asked < REST) return;
+    asked = Date.now();
+    const html = await ask();
+    // just awake, a phone often has no line yet
+    if (!html) asked = 0;
+    newer ||= isNewer(MINE, html);
+  }
+  if (newer && mayRenew(now(woken)) && myTurn()) location.reload();
 }
 
 /** loading again costs nothing: at home, or in a run that is kept at its last door. A night with friends is not kept */
@@ -57,29 +94,21 @@ const free = () => !G.net.on && (!G.run || !!G.save.run);
 
 export const VERSION = {
   watchVersion() {
-    const go = () => look(() => this.newVersion());
-    go();
-    setInterval(go, NOW_AND_THEN);
-    for (const k of ['pageshow', 'online', 'focus']) addEventListener(k, go);
-    document.addEventListener('visibilitychange', go);
+    look();
+    setInterval(look, NOW_AND_THEN);
+    for (const k of ['pageshow', 'online', 'focus']) addEventListener(k, () => look(true));
+    document.addEventListener('visibilitychange', () => look(true));
   },
 
-  /** a window that is open shows its button at once. A fight is not disturbed */
-  newVersion() {
-    for (const b of document.querySelectorAll('#modals [data-a=renew]')) b.hidden = !free();
-    if (G.mode === 'hub' && !G.net.on) this.toast(tr('ui.version.ready'), tr('ui.version.openTheMenu'));
-  },
+  /** the title has come up: a good moment. A step later, when whoever opened it is done */
+  atTitle: () => setTimeout(look),
 
-  /** for the title and the pause: there from the start, seen once there is something to load */
-  renewButton: () =>
-    `<button class="btn new" data-a="renew" ${newer && free() ? '' : 'hidden'}>${tr('ui.version.update')}</button>`,
-
-  /** for the settings: always there, because an app on the home screen has no other way to load again */
+  /** for the settings: by hand, for somebody who does not want to wait for a good moment */
   renewRow: () =>
     free()
       ? `<div class="set">
-          <span>${tr('ui.version.reload')}<small>${newer ? tr('ui.version.ready') : tr('ui.version.getsTheNewest')}</small></span>
-          <span class="seg"><button data-a="renew" class="${newer ? 'on' : ''}">${newer ? tr('ui.version.update') : tr('ui.version.reloadNow')}</button></span>
+          <span>${tr('ui.version.reload')}<small>${tr('ui.version.getsTheNewest')}</small></span>
+          <span class="seg"><button data-a="renew">${tr('ui.version.reloadNow')}</button></span>
         </div>`
       : '',
 

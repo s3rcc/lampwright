@@ -762,11 +762,6 @@ h4 {
 .btn[hidden] {
   display: none;
 }
-/* a newer version of the game: gold, so that it is not taken for one more line of the menu */
-.btn.new {
-  color: #ffd05e;
-  white-space: nowrap;
-}
 .btn.sm {
   min-height: 50px;
   padding: 0 2px 3px;

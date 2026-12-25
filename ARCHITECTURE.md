@@ -112,7 +112,7 @@ They strike with `damageEnemy()` and the source `thrall`. A hero hears of them t
 | `ui/windows.js`, `ui/listen.js` | opening and closing; clicks, keys, gamepad |
 | `ui/touch.js`, `ui/controls.js` | the stick and buttons of a phone; where a player has put them |
 | `ui/wheel.js` | the emote wheel; `ui/screens/emotes.js` fills it, `ui/hud/emoji.js` draws the picture over a head |
-| `ui/version.js` | asks the server for a newer version when the page wakes, and the button that loads it |
+| `ui/version.js` | asks the server for a newer version when the page opens or wakes, and loads it where nobody loses anything |
 | `ui/parts.js`, `ui/panel.js`, `ui/page.js` | the reusable pieces: icons, cards, prices; folding panels; what several files share |
 
 The rules open a window through `G.ui` and hand over what happens next as a function, so they never know what it looks like.

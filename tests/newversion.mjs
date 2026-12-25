@@ -1,5 +1,5 @@
-// A newer game on the server: the button that loads it, on the title, in the pause and in the settings. The server's
-// answer is made up here, so any version of the game will do.
+// A newer game on the server: the page loads it by itself where nobody loses anything, never in a run or with friends,
+// and does not go round in circles. The server's answer is made up here, so any version of the game will do.
 //   node tests/cdp.mjs tests/newversion.mjs --url http://localhost:5199/?debug --size 390x844 --mobile --iphone
 export default async (p) => {
   const e = (s) =>
@@ -8,89 +8,114 @@ export default async (p) => {
     );
   const out = {};
   const check = (what, ok, more) => (out[what] = ok ? 'ok' : `BAD ${JSON.stringify(more ?? '')}`);
-  const B = '#modals [data-a=renew]';
-  const wake = async () => {
-    await e("document.dispatchEvent(new Event('visibilitychange'))");
-    await p.wait(500);
+  const NEWER = '<script type="module" src="./assets/index-other.js"></script>';
+
+  // in every page from now on: count it, and let the test speak for the server. _far: minutes the clock is ahead
+  await p.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `{
+      const keep = sessionStorage, real = fetch, now = Date.now;
+      keep.t_loads = +(keep.t_loads || 0) + 1;
+      window._asked = 0;
+      window.fetch = (a, o) => {
+        if (o?.cache !== 'reload') return real(a, o);
+        _asked++;
+        const say = keep.t_say;
+        return say ? Promise.resolve(new Response(say)) : Promise.reject(new TypeError('no line'));
+      };
+      Date.now = () => now() + 6e4 * (keep.t_far || 0);
+    }`,
+  });
+  const say = (html) => e(`sessionStorage.t_say = ${JSON.stringify(html)}`);
+  const loads = () => e('return +sessionStorage.t_loads');
+  const settled = async () => {
+    await p.wait(700);
+    await p.ready();
+    await p.wait(300);
   };
-  await p.wait(800);
-  await e('if (!$(".titlem")) u.title()');
-  check('no button while the version is the newest', !(await e(`return seen('${B}')`)));
+  /** the player comes back to the page after so many minutes. true: it has loaded again */
+  const wake = async (minutes = 11) => {
+    const before = await loads();
+    await e(`sessionStorage.t_far = +(sessionStorage.t_far || 0) + ${minutes};
+      document.dispatchEvent(new Event('visibilitychange'))`);
+    await settled();
+    return (await loads()) > before;
+  };
+  const isle = () => e("while (u.busy) u.close(true); G.mode = 'hub'");
 
-  // no line, a sign-in page of a hotel, then a newer game
-  await e(`
-    window._real = fetch; window._say = null; window._asked = 0;
-    window.fetch = (a, o) => {
-      if (o?.cache !== 'reload') return _real(a, o);
-      _asked++;
-      return _say === null ? Promise.reject(new TypeError('no line')) : Promise.resolve(new Response(_say));
-    };
-    const now = Date.now; window._skip = 60e3; Date.now = () => now() + _skip`);
-  await wake();
-  check('without a line nothing happens', !(await e(`return seen('${B}')`)) && (await e('return _asked')) === 1);
-  await e("_say = '<html><form></form></html>'");
-  await wake();
-  check('a sign-in page is not a newer game', !(await e(`return seen('${B}')`)) && (await e('return _asked')) === 2);
-  await e(`_say = '<script type="module" src="./assets/index-other.js"></script>'`);
-  await wake();
-  check('it does not ask at every blink', (await e('return _asked')) === 2);
-  await e('_skip += 60e3');
-  await wake();
-  check('waking shows the button on the title', await e(`return seen('${B}')`));
-  await p.shot('version-title');
+  await say('');
+  await p.send('Page.reload');
+  await settled();
+  check('no button on the title', !(await e("return seen('.titlem [data-a=renew]')")));
+  check('without a line nothing happens', !(await wake()) && (await e('return _asked')) > 0);
+  await say('<html><form></form></html>');
+  check('a sign-in page is not a newer game', !(await wake()));
 
-  await e("u.settings(); $('.sets [data-a=renew]').closest('.set').scrollIntoView({ block: 'center' })");
+  await say(NEWER);
+  const asked = await e('return _asked');
+  await wake(0);
+  check('it does not ask at every blink', (await e('return _asked')) === asked);
+  check('on the title it loads by itself', await wake());
+  check('but not again and again', !(await wake(1)) && !(await wake(1)));
+  check('later it tries once more', await wake());
+
+  // the server says so already while the game starts, and always
+  const first = await loads();
+  await e('sessionStorage.t_far = +sessionStorage.t_far + 11');
+  await p.send('Page.reload');
+  await settled();
+  await settled();
+  check('a start with an old page loads once more, and only once', (await loads()) === first + 2, [
+    first,
+    await loads(),
+  ]);
+
+  await e('u.settings()');
+  check('a window over the title is left alone', !(await wake()));
+  await e("$('.sets [data-a=renew]').closest('.set').scrollIntoView({ block: 'center' })");
   await p.wait(400);
-  check('the settings have it', await e("return seen('.sets [data-a=renew].on')"));
+  check('the settings can load it by hand', await e("return seen('.sets [data-a=renew]')"));
   await p.shot('version-settings');
-  await e("u.close(true); u.close(true); G.mode = 'hub'; u.pause()");
-  await p.wait(400);
-  check('the pause has it', await e(`return seen('${B}')`));
 
-  await e("u.close(true); g.start('med')");
+  await isle();
+  await e('u.pause()');
+  await p.wait(300);
+  check('no button in the pause', !(await e("return seen('#modals [data-a=renew]')")));
+  check('an open window on the isle is left alone', !(await wake()));
+  await isle();
+  await e(`window._on = Object.getOwnPropertyDescriptor(G.net, 'on');
+    Object.defineProperty(G.net, 'on', { value: true, configurable: true, writable: true })`);
+  check('a night with friends is left alone', !(await wake()));
+  await e("if (_on) Object.defineProperty(G.net, 'on', _on); else delete G.net.on");
+  await e('G.save.ash = 4321');
+  check('on the isle it loads as the player comes back', await wake());
+  check('and the save is whole', (await e('return G.save.ash')) === 4321);
+
+  await e("while (u.busy) u.close(true); g.start('med')");
   await p.wait(1500);
-  await e('while (u.busy) u.close(true); u.pause()');
-  await p.wait(400);
-  const kept = await e('return !!G.save.run');
-  check('a run that is kept may load again', kept && (await e(`return seen('${B}')`)), kept);
-  await e(`$('${B}').click()`);
-  check('but it asks first', await e(`return !!$('${B}').dataset.sure`));
-  // the panel beside the menu lies over the end of the buttons on a phone held sideways
-  const room = await e(`
-    const b = $('${B}'), r = document.createRange(), side = $('.cols .body').getBoundingClientRect();
-    r.selectNodeContents(b);
-    const text = r.getBoundingClientRect(), box = b.getBoundingClientRect();
-    const end = side.top < box.bottom && side.left > box.left ? Math.min(box.right, side.left) : box.right;
-    return Math.round(Math.min(text.left - box.left, end - text.right))`);
-  check('and the question fits', room >= 4, room);
-  const last = await e(`
-    const l = [...document.querySelectorAll('.menu .btn')].at(-1);
-    l.scrollIntoView({ block: 'nearest' });
-    const r = l.getBoundingClientRect(), at = document.elementFromPoint(r.left + 40, r.top + r.height / 2);
-    const ok = r.bottom <= innerHeight && l.contains(at);
-    $('.menu').scrollTop = 0;
-    return ok`);
-  check('the last line of the menu can still be reached', last);
-  await p.shot('version-run');
-  await e(`_say = null; $('${B}').click()`);
+  await e('while (u.busy) u.close(true)');
+  check('a run is left alone', !(await wake()) && (await e('return G.mode')) === 'run');
+  await e('u.settings()');
+  await p.wait(300);
+  await e("$('.sets [data-a=renew]').click()");
+  check('by hand it asks first in a run', await e("return !!$('.sets [data-a=renew]').dataset.sure"));
+  await say('');
+  await e("$('.sets [data-a=renew]').click()");
   await p.wait(400);
   check(
     'without a line the page stays',
-    await e(`return !$('${B}').disabled && /connection/.test($('${B}').textContent)`),
+    await e("const b = $('.sets [data-a=renew]'); return !b.disabled && /connection/.test(b.textContent)"),
   );
+
+  // out to the title with the run kept: now is the time
+  await say(NEWER);
+  const before = await loads();
   await e(
-    "u.close(true); const on = Object.getOwnPropertyDescriptor(G.net, 'on'); window._on = on; Object.defineProperty(G.net, 'on', { value: true, configurable: true, writable: true }); u.pause()",
+    "sessionStorage.t_far = +sessionStorage.t_far + 11; while (u.busy) u.close(true); u.pause(); $('#modals [data-a=leave]').click()",
   );
-  await p.wait(300);
-  check('a night with friends is left alone', !(await e(`return seen('${B}')`)));
-  await e(
-    "u.close(true); if (_on) Object.defineProperty(G.net, 'on', _on); else delete G.net.on; u.pause(); window._old = 1; _say = '<html></html>'",
-  );
-  await e(`$('${B}').click(); $('${B}').click()`);
-  await p.wait(1000);
-  await p.ready();
-  await p.wait(800);
-  check('the page has loaded again', (await e('return window._old')) === undefined);
-  check('the run is waiting on the title', await e("return seen('.titlem [data-a=back]')"));
+  await p.wait(1500);
+  await settled();
+  check('back on the title it loads', (await loads()) === before + 1, [before, await loads()]);
+  check('and the run is waiting there', await e("return seen('.titlem [data-a=back]')"));
+  await p.shot('version-title');
   return out;
 };
