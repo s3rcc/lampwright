@@ -65,10 +65,10 @@ test.each(Object.entries(RELIT))('%s gets up again as %s, complete and harder', 
 });
 
 test('only who has been beaten before is Restless, and as often as the night says', () => {
-  const o = { beaten: { harrow: 1, groth: 3 }, odds: 1, seed: 7 };
+  const o = { beaten: { harrow: 1, ygrith: 3 }, odds: 1, seed: 7 };
   expect(isRestless('harrow', o)).toBe(true);
   expect(isRestless('halvard', o)).toBe(false); // never beaten
-  expect(isRestless('groth', o)).toBe(false); // stays down for good
+  expect(isRestless('ygrith', o)).toBe(false); // stays down for good
   expect(isRestless('harrow', { ...o, odds: 0 })).toBe(false);
   const nights = Array.from({ length: 4000 }, (_, seed) => isRestless('harrow', { ...o, odds: 0.25, seed }));
   const share = nights.filter(Boolean).length / nights.length;

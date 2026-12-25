@@ -505,8 +505,8 @@ boss('halvard', {
 });
 
 // ================================================================ BRANNOCK: every move is heat, and heat has to go somewhere
-const STEAM = [0.72, 0.74, 0.8];
-const GREY = [0.16, 0.16, 0.22];
+export const STEAM = [0.72, 0.74, 0.8];
+export const GREY = [0.16, 0.16, 0.22];
 const COAL = [0.16, 0.12, 0.12];
 
 const braPose = poser(
@@ -674,7 +674,7 @@ function* breather(e, t) {
   yield;
 }
 
-const BRANNOCK = [
+export const BRANNOCK = [
   {
     n: 'press',
     w: 2.2,

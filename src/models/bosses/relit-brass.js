@@ -1,4 +1,4 @@
-// The bosses of the Brass Necropolis as they get up again: Halvard, Vharok, Quillon.
+// The bosses of the Brass Necropolis as they get up again: Halvard, Vharok, Quillon, Brannock.
 import { Euler, Matrix4, Vector3 } from 'three';
 import { model } from '../../render/sculpt.js';
 import { FOES } from '../foes.js';
@@ -856,5 +856,351 @@ FOES.quillonRelit = model(
       { n: ['d1'], tip: [0, -0.9, 0], k: 26, d: 2.5, g: 14 },
       { n: ['d2'], tip: [0, -0.7, 0], k: 26, d: 2.5, g: 14 },
     ],
+  },
+);
+
+// ================================================================ BRANNOCK: the boiler has burst, and he was in it
+const BRA_LEGS = [
+  ['1', 1, 1],
+  ['2', -1, 1],
+  ['3', -1, -1],
+  ['4', 1, -1],
+];
+/** the five plates of the boiler, and which way each has fallen. None lies in front of the furnace */
+export const PETALS = [0.62, 1.7, 2.85, -2.35, -0.95];
+
+FOES.brannockRelit = model(
+  {
+    hips: [null, 0, 2.15, 0],
+    ...Object.fromEntries(
+      BRA_LEGS.flatMap(([n, x, z]) => [
+        ['p' + n, ['hips', x * 0.42, -0.15, z * 0.36]],
+        ['s' + n, ['p' + n, x * 0.72, 0.42, z * 0.56]],
+      ]),
+    ),
+    ...Object.fromEntries(PETALS.map((a, i) => ['pl' + i, ['hips', sin(a) * 0.72, 0.12, cos(a) * 0.62]])),
+    torso: ['hips', 0, 0.3, 0],
+    chest: ['torso', 0, 0.72, 0],
+    core: ['chest', 0, 0.02, 0.06],
+    head: ['chest', 0.03, 0.82, 0.26],
+    jaw: ['head', 0, -0.04, 0.12],
+    gauge: ['chest', 0, 0.55, -0.62],
+    dial: ['gauge', 0, 0.08, -0.1],
+    vL: ['chest', 0.62, 0.12, -0.62],
+    vR: ['chest', -0.62, 0.12, -0.62],
+    armL: ['chest', 0.72, 0.42, 0],
+    foreL: ['armL', 0.08, -0.82, 0],
+    haL: ['foreL', 0, -0.8, 0.04],
+    armR: ['chest', -0.72, 0.42, 0],
+    foreR: ['armR', -0.08, -0.82, 0],
+    fist: ['foreR', 0, -0.72, 0.02],
+    h1: ['head', 0.2, -0.02, -0.18],
+    h2: ['h1', 0.05, -0.4, -0.15],
+  },
+  (S) => {
+    const I = 0x66606a;
+    const I2 = 0x120e12;
+    const A = 0xc8883c;
+    const A2 = 0x4a2412;
+    const C = 0xa83a2c;
+    const C2 = 0x240a08;
+    const F = 0xffa030;
+    const B = 0xb8b4bc; // bright rod, still oiled
+    const B2 = 0x4a4650;
+    const P = 0x8a5c40; // copper pipe
+    const P2 = 0x24120c;
+
+    // the floor of the boiler is all he has for hips
+    S.b('hips')
+      .lathe(
+        [
+          [0.02, -0.38],
+          [0.42, -0.34],
+          [0.72, -0.12],
+          [0.8, 0.12],
+          [0.7, 0.14],
+          [0.02, 0.05],
+        ],
+        { c: C, c2: C2, s: [1, 1, 0.88] },
+        18,
+      )
+      .tor(0.77, 0.075, { c: A, c2: A2, p: [0, 0.12, 0], r: [1.57, 0, 0], s: [1.02, 0.88, 1] }, TAU, 22)
+      .cyl(0.55, 0.6, 0.05, { c: F, c2: 0xff5a18, glow: 1.5, p: [0, 0.09, 0], s: [1, 1, 0.86] }, 14);
+    ringN(14, (a) => S.b('hips').sph(0.05, { c: 0xe0b060, p: [sin(a) * 0.86, 0.12, cos(a) * 0.76] }, 5));
+
+    // iron petals: sheets that were torn from top to bottom
+    PETALS.forEach((a, i) => {
+      const n = 'pl' + i;
+      const tall = [1.25, 1.5, 1.35, 1.55, 1.2][i];
+      const put = (u, v) => {
+        // u: across, -1 to 1, v: up, 0 to 1. It bellies out as the boiler did
+        const w = a + u * (0.5 - v * 0.1 + (v > 0.95 ? (Math.abs(u * 7) % 2) * 0.03 : 0));
+        const r = 0.1 + sin(v * 2.4) * 0.2 + v * 0.16;
+        const y = v * tall - (v > 0.95 ? Math.abs(sin(u * 5 + i)) * 0.24 : 0);
+        return [sin(w) * (0.72 + r) - sin(a) * 0.72, y, cos(w) * (0.62 + r) - cos(a) * 0.62];
+      };
+      const us = [-1, -0.6, -0.2, 0.2, 0.6, 1];
+      S.web(
+        us.map((u) => [0, 0.25, 0.5, 0.75, 1].map((v) => [n, put(u, v)])),
+        { c: C, c2: 0x5a1a16, t: 0.045 },
+      );
+      for (const v of [0.3, 0.72]) {
+        S.b(n).tube(
+          us.map((u) => put(u, v).map((q, j) => q * (j === 1 ? 1 : 1.05))),
+          0.06,
+          { c: A, c2: A2 },
+          8,
+          0.06,
+        );
+      }
+      for (const u of [-0.75, 0, 0.75]) S.sph(0.05, { c: 0xe0b060, p: put(u, 0.5).map((q) => q * 1.06) }, 5);
+      // the torn edge is still hot
+      S.tube(
+        us.map((u) => put(u, 1)),
+        0.035,
+        { c: F, c2: 0xc03a10, glow: 1.1 },
+        10,
+        0.035,
+      );
+      S.sph(0.13, { c: A, c2: A2 }, 8);
+    });
+
+    // spine and gut: pipes, and nothing else
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * TAU + 0.3;
+      S.b('torso').tube(
+        [
+          [sin(a) * 0.34, -0.3, cos(a) * 0.28],
+          [sin(a + 0.6) * 0.2, 0.1, cos(a + 0.6) * 0.18],
+          [sin(a + 1.2) * 0.24, 0.45, cos(a + 1.2) * 0.2],
+          [sin(a + 1.6) * 0.34, 0.75, cos(a + 1.6) * 0.26],
+        ],
+        i ? 0.085 : 0.12,
+        { c: i % 2 ? P : I, c2: i % 2 ? P2 : I2 },
+        9,
+        0.075,
+      );
+    }
+    S.b('torso').tor(0.27, 0.05, { c: A, c2: A2, p: [0, 0.22, 0], r: [1.57, 0, 0] }, TAU, 14);
+
+    // ribs with the fire behind them
+    S.b('core')
+      .sph(0.4, { c: 0xffc060, c2: 0xff5a18, glow: 2.6, s: [1, 1.15, 0.85] }, 12)
+      .sph(0.5, { c: 0x7a1c08, c2: 0x2a0804, glow: 0.5, p: [0, 0, -0.14], s: [1, 1.1, 0.7] }, 10);
+    for (const s of S2) {
+      for (let i = 0; i < 4; i++) {
+        const y = 0.42 - i * 0.25;
+        const w = [0.6, 0.66, 0.6, 0.46][i];
+        S.b('chest').tube(
+          [
+            [s * 0.06, y + 0.12, -0.46],
+            [s * w, y + 0.1, -0.2],
+            [s * w * 1.02, y - 0.02, 0.22],
+            [s * w * 0.55, y - 0.1, 0.55],
+            [s * (i > 2 ? 0.2 : 0.09), y - 0.12, 0.6],
+          ],
+          0.075,
+          { c: i % 2 ? I : A, c2: i % 2 ? I2 : A2 },
+          11,
+          0.05,
+        );
+      }
+      // collar bones: a pipe with a flange at each end
+      S.b('chest')
+        .cyl(0.085, 0.085, 0.75, { c: P, c2: P2, p: [s * 0.36, 0.5, 0.12], r: [0, 0, s * 1.4] }, 8)
+        .cyl(0.17, 0.17, 0.08, { c: A, c2: A2, p: [s * 0.68, 0.45, 0.1], r: [0, 0, s * 1.4] }, 10);
+    }
+    S.b('chest')
+      .tube(
+        [
+          [0, 0.62, 0.42],
+          [0, 0.3, 0.63],
+          [0, -0.2, 0.62],
+        ],
+        0.08,
+        { c: I, c2: I2 },
+        7,
+        0.06,
+      )
+      .tube(
+        [
+          [0, 0.66, -0.4],
+          [0, 0.2, -0.52],
+          [0, -0.4, -0.42],
+          [0, -0.75, -0.2],
+        ],
+        0.13,
+        { c: I, c2: I2 },
+        8,
+        0.11,
+      );
+    // two stacks, one of them only a stump
+    for (const [x, h, r] of [
+      [0.32, 1.15, 0.15],
+      [-0.34, 0.5, 0.17],
+    ]) {
+      S.b('chest')
+        .cyl(r, r * 1.15, h, { c: I, c2: I2, p: [x, 0.55 + h / 2, -0.38], r: [-0.22, 0, -x * 0.4] }, 9)
+        .cyl(
+          r * 0.72,
+          r * 0.72,
+          0.06,
+          { c: F, glow: 1.3, p: [x * 1.25, 0.56 + h, -0.4 - h * 0.12], r: [-0.22, 0, -x * 0.4] },
+          8,
+        )
+        .tor(r * 1.1, 0.045, { c: A, c2: A2, p: [x * 1.22, 0.5 + h, -0.39 - h * 0.11], r: [1.35, 0, 0] }, TAU, 11);
+    }
+
+    // the gauge between his shoulders: whoever stands behind him can read it
+    S.b('gauge')
+      .cyl(0.42, 0.42, 0.14, { c: A, c2: A2, p: [0, 0.08, 0], r: [-1.1, 0, 0] }, 18)
+      .cyl(0.35, 0.35, 0.05, { c: 0xf4e8cc, c2: 0xc8b48c, p: [0, 0.12, -0.075], r: [-1.1, 0, 0] }, 18)
+      .tor(0.38, 0.05, { c: 0xe0a850, c2: A2, p: [0, 0.13, -0.09], r: [0.47, 0, 0] }, TAU, 18);
+    for (let i = 0; i < 7; i++) {
+      const a = -1.9 + i * 0.63;
+      const [x, y] = [-sin(a) * 0.27, cos(a) * 0.27];
+      S.box(0.035, 0.09, 0.02, {
+        c: i > 4 ? 0xd02018 : 0x2a1a14,
+        p: [x, 0.14 + y * 0.89, -0.12 + y * 0.45],
+        r: [0.47, 0, a],
+      });
+    }
+    S.b('dial')
+      .box(0.045, 0.28, 0.025, { c: 0xc01c1c, p: [0, 0.16, 0.03], r: [0.47, 0, 0] })
+      .sph(0.055, { c: A, c2: A2, p: [0, 0.05, -0.02] }, 7);
+    // and a valve on each side of it, big enough to be struck
+    for (const [n, s] of [
+      ['vL', 1],
+      ['vR', -1],
+    ]) {
+      const face = { r: [0.3, s * 0.55, 0] };
+      S.b('chest').tube(
+        [
+          [s * 0.2, 0.0, -0.42],
+          [s * 0.5, -0.12, -0.5],
+          [s * 0.62, 0.12, -0.62],
+        ],
+        0.1,
+        { c: P, c2: P2 },
+        7,
+        0.1,
+      );
+      S.b(n)
+        .tor(0.31, 0.06, { c: 0xe04428, c2: 0x4a100a, p: [s * 0.1, 0, -0.18], ...face }, TAU, 16)
+        .cyl(0.1, 0.12, 0.3, { c: A, c2: A2, p: [s * 0.05, 0, -0.1], r: [1.27, s * 0.55, 0] }, 9)
+        .sph(0.085, { c: 0xffe0a0, glow: 1.8, p: [s * 0.13, 0, -0.26] }, 8);
+      for (let i = 0; i < 2; i++) {
+        S.box(0.06, 0.58, 0.05, {
+          c: 0xe04428,
+          c2: 0x4a100a,
+          p: [s * 0.1, 0, -0.18],
+          r: [0.3, s * 0.55, i * 1.57 + 0.5],
+        });
+      }
+    }
+
+    // the lamp, the cap, and under them a jaw that was never needed before
+    S.b('head')
+      .cyl(0.09, 0.12, 0.42, { c: P, c2: P2, p: [0, -0.22, -0.1], r: [0.4, 0, 0] }, 8)
+      .ico(0.27, { c: I, c2: I2, p: [0, 0.16, -0.02], s: [0.95, 1.05, 1.05] }, 1)
+      .cyl(0.17, 0.2, 0.14, { c: A, c2: A2, p: [0.05, 0.18, 0.24], r: [1.57, 0, 0] }, 12)
+      .sph(0.15, { c: F, glow: 3.2, p: [0.05, 0.18, 0.29], s: [1, 1, 0.5] }, 9)
+      .sph(0.055, { c: F, glow: 2.8, p: [-0.17, 0.2, 0.23] }, 6)
+      .cyl(0.32, 0.34, 0.12, { c: 0x4a3a34, c2: 0x181010, p: [0, 0.4, -0.04], r: [0.02, 0, 0.2] }, 12)
+      .dome(0.33, { c: 0x5a463c, c2: 0x181010, p: [0.01, 0.45, -0.06], s: [1, 0.5, 1], r: [0.02, 0, 0.2] }, 1.57, 12)
+      .box(0.48, 0.045, 0.24, { c: 0x181010, p: [0, 0.36, 0.3], r: [0.2, 0, 0.17] });
+    S.b('jaw').box(0.36, 0.12, 0.26, { c: I, c2: I2, p: [0, -0.06, 0.04], t: [0.85, 0.85] });
+    for (let i = 0; i < 4; i++) {
+      S.b('jaw').box(0.045, 0.09, 0.03, { c: 0xe8d8b0, p: [-0.12 + i * 0.08, 0.03, 0.17] });
+    }
+    S.rope(['h1', 'h2'], [0.05, -0.45, -0.05], [0.055, 0.05, 0.035], { c: P, c2: P2 }, 4, 6);
+
+    // the arm that throws: two pipes and three fingers
+    S.b('armL')
+      .sph(0.2, { c: A, c2: A2 }, 10)
+      .cyl(0.085, 0.085, 0.72, { c: P, c2: P2, p: [0.1, -0.42, 0.04], r: [0, 0, 0.1] }, 7)
+      .cyl(0.06, 0.06, 0.72, { c: B, c2: B2, p: [-0.04, -0.42, -0.03], r: [0, 0, 0.1] }, 6);
+    S.b('foreL')
+      .sph(0.16, { c: A, c2: A2 }, 8)
+      .cyl(0.08, 0.13, 0.66, { c: I, c2: I2, p: [0, -0.38, 0.02] }, 9)
+      .cyl(0.04, 0.04, 0.62, { c: P, c2: P2, p: [0.13, -0.38, 0.04] }, 6)
+      .tor(0.14, 0.04, { c: A, c2: A2, p: [0, -0.68, 0.02], r: [1.57, 0, 0] }, TAU, 11);
+    S.b('haL').sph(0.13, { c: I, c2: I2 }, 8);
+    for (const [x, z] of [
+      [0.13, 0.08],
+      [-0.13, 0.08],
+      [0, -0.14],
+    ]) {
+      S.tube(
+        [
+          [x * 0.6, -0.05, z * 0.6],
+          [x * 2.1, -0.24, z * 2.1],
+          [x * 1.3, -0.5, z * 1.3],
+        ],
+        0.06,
+        { c: I, c2: I2 },
+        6,
+        0.022,
+      );
+    }
+    // and the press, on a bare rod
+    S.b('armR')
+      .sph(0.27, { c: A, c2: A2 }, 11)
+      .cyl(0.15, 0.17, 0.72, { c: I, c2: I2, p: [-0.05, -0.42, 0], r: [0, 0, -0.1] }, 9)
+      .cyl(0.05, 0.05, 0.7, { c: P, c2: P2, p: [-0.2, -0.42, 0.05], r: [0, 0, -0.1] }, 6);
+    S.b('foreR')
+      .sph(0.22, { c: A, c2: A2 }, 9)
+      .cyl(0.24, 0.2, 0.42, { c: C, c2: C2, p: [0, -0.24, 0.02] }, 11)
+      .cyl(0.12, 0.12, 0.6, { c: B, c2: B2, p: [0, -0.52, 0.02] }, 9);
+    S.b('fist')
+      .box(0.82, 0.55, 0.78, { c: I, c2: I2, p: [0, -0.2, 0], t: [0.72, 0.72] })
+      .box(0.9, 0.14, 0.86, { c: 0x8a848e, c2: 0x2a262c, p: [0, -0.48, 0] })
+      .box(0.6, 0.05, 0.05, { c: F, glow: 1.6, p: [0, -0.16, 0.37], r: [0.13, 0, 0] });
+
+    // four pistons to stand on
+    BRA_LEGS.forEach(([n, x, z]) => {
+      const w = Math.atan2(x, z);
+      S.b('p' + n)
+        .sph(0.2, { c: A, c2: A2 }, 9)
+        .tube(
+          [
+            [0, 0, 0],
+            [x * 0.32, 0.34, z * 0.25],
+            [x * 0.72, 0.42, z * 0.56],
+          ],
+          0.16,
+          { c: C, c2: C2 },
+          8,
+          0.13,
+        )
+        .tube(
+          [
+            [x * 0.1, -0.14, z * 0.08],
+            [x * 0.42, 0.06, z * 0.34],
+            [x * 0.7, 0.2, z * 0.55],
+          ],
+          0.05,
+          { c: B, c2: B2 },
+          6,
+          0.05,
+        );
+      S.b('s' + n)
+        .sph(0.23, { c: A, c2: A2 }, 10)
+        .cyl(0.21, 0.24, 0.95, { c: I, c2: I2, p: [0, -0.5, 0] }, 11)
+        .tor(0.24, 0.05, { c: A, c2: A2, p: [0, -0.2, 0], r: [1.57, 0, 0] }, TAU, 13)
+        .tor(0.265, 0.055, { c: A, c2: A2, p: [0, -0.95, 0], r: [1.57, 0, 0] }, TAU, 13)
+        .cyl(0.12, 0.12, 1.1, { c: B, c2: B2, p: [0, -1.5, 0] }, 9)
+        .cyl(0.04, 0.04, 1.0, { c: P, c2: P2, p: [x * 0.27, -0.55, z * 0.1] }, 5)
+        .cyl(0.3, 0.44, 0.24, { c: I, c2: I2, p: [0, -2.06, 0] }, 10)
+        .cyl(0.46, 0.46, 0.09, { c: 0x8a848e, c2: 0x2a262c, p: [0, -2.2, 0] }, 12)
+        .box(0.12, 0.05, 0.05, { c: F, glow: 1.5, p: [sin(w) * 0.23, -0.62, cos(w) * 0.23], r: [0, w, 0] });
+    });
+  },
+  {
+    outline: 0.045,
+    legs: BRA_LEGS.map(([n, x, z], i) =>
+      leg('p' + n, 's' + n, [0, -2.16, 0], [x * 1.55, z * 1.35], [x, 1.4, z], i % 2),
+    ),
+    springs: [{ n: ['h1', 'h2'], tip: [0.05, -0.45, -0.05], k: 30, d: 2.5, g: 10 }],
   },
 );

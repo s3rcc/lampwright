@@ -91,7 +91,7 @@ export const layTrail = (e, fx0) => {
   for (let i = 0; i < 150; i++) e.path.push(fx0(i * 0.25));
 };
 
-function coil(r, e, dt) {
+export function coil(r, e, dt) {
   if (!e.path) {
     const a = angOf(e.x, e.z);
     layTrail(e, (s) => [
@@ -254,7 +254,7 @@ const arcTo = (from, to, h, n = 9) =>
     ];
   });
 
-function* under(e) {
+export function* under(e) {
   go(e, 'swim');
   e.rearT = 0.4;
   const a = out(e);
@@ -289,12 +289,12 @@ export function* surface(e, a, d = 8.5) {
   go(e, null);
 }
 
-const face = function* (e, t) {
+export const face = function* (e, t) {
   e.rearT = 4.4;
   yield* wait(e, t, () => turn(e, 5));
 };
 
-const prowl = function* (e, t) {
+export const prowl = function* (e, t) {
   go(e, null);
   e.rearT = 4.2;
   e.hot = 0;
@@ -323,7 +323,7 @@ const prowl = function* (e, t) {
   }
 };
 
-const ORM = [
+export const ORM = [
   {
     n: 'lunge',
     w: 2,
@@ -604,6 +604,33 @@ const ORM = [
   },
 ];
 
+/** the rest of her: burns while it is hot, can be struck where it touches the floor, and carries its lamps */
+export function drag(e, c) {
+  if (e.hot > 0) {
+    eachHero((p) => {
+      if (p.inv > 0) return false;
+      for (let i = 3; i < SPINE - 1; i++) {
+        const q = e.pts[i];
+        if (q[1] < 2.2 && q[1] > -0.5 && hypot(q[0] - p.x, q[2] - p.z) < 1.35) {
+          return hurtHero(p, dmgOf(e, 0.8), e);
+        }
+      }
+      return false;
+    });
+  }
+  if (!e.pts) return;
+  const L = (e.limbs ||= []);
+  L.length = 0;
+  for (let i = 3; i < SPINE - 2; i += 2) {
+    const q = e.pts[i];
+    if (q[1] < 2.4 && q[1] > -0.6) L.push({ x: q[0], z: q[2], r: 0.95 - i * 0.022 });
+  }
+  for (const i of [0, 7, 14]) {
+    const q = e.pts[i];
+    if (q[1] > -2) fx.lamp(q[0], q[1] + 0.8, q[2], c, 5, 0.9);
+  }
+}
+
 boss('ormgrath', {
   name: tr('bosses.ormgrath.name'),
   title: tr('bosses.ormgrath.title'),
@@ -637,34 +664,7 @@ boss('ormgrath', {
       ],
     ),
 
-  tick: (e) => {
-    if (e.hot > 0) {
-      eachHero((p) => {
-        if (p.inv > 0) return false;
-        for (let i = 3; i < SPINE - 1; i++) {
-          const q = e.pts[i];
-          if (q[1] < 2.2 && q[1] > -0.5 && hypot(q[0] - p.x, q[2] - p.z) < 1.35) {
-            return hurtHero(p, dmgOf(e, 0.8), e);
-          }
-        }
-        return false;
-      });
-    }
-    if (e.pts) {
-      const L = (e.limbs ||= []);
-      L.length = 0;
-      for (let i = 3; i < SPINE - 2; i += 2) {
-        const q = e.pts[i];
-        if (q[1] < 2.4 && q[1] > -0.6) L.push({ x: q[0], z: q[2], r: 0.95 - i * 0.022 });
-      }
-    }
-    if (e.pts) {
-      for (const i of [0, 7, 14]) {
-        const q = e.pts[i];
-        if (q[1] > -2) fx.lamp(q[0], q[1] + 0.8, q[2], PK, 5, 0.9);
-      }
-    }
-  },
+  tick: (e) => drag(e, PK),
 });
 
 // ================================================================ YGRITH: eight arms laid on curves

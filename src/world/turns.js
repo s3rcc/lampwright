@@ -26,6 +26,13 @@ const WET = [0.05, 0.02, 0.12];
 const PAPER = [0.74, 0.66, 0.5];
 const STORM = [0.42, 1.05, 0.78];
 const STORM2 = [0.02, 0.16, 0.14];
+const GUM = [0.62, 0.2, 0.26];
+const BILE = [0.95, 1.0, 0.28];
+const ALARM = [1.35, 0.24, 0.08];
+const STEAM = [0.6, 0.62, 0.68];
+const GREY = [0.13, 0.13, 0.18];
+const PEARL = [0.95, 0.84, 1.1];
+const LAMP = [1.3, 0.86, 0.36];
 
 // ---------------------------------------------------------------- paint: what happens to the points of a model
 const chance = (i) => (Math.sin(i * 127.1) * 43758.5453) % 1;
@@ -118,6 +125,44 @@ const printed = (c, glow, y, i) => {
   }
   const k = l > 0.17 ? 1 : l > 0.07 ? 0.62 : 0.06;
   into(c, PAPER[0] * k, PAPER[1] * k, PAPER[2] * k * 0.94 + 0.02);
+  return 0;
+};
+
+/** chewed: raw and wet from the floor up to where he could reach, and bare wood above it */
+const chewed = (c, glow, y, i) => {
+  const l = light(c);
+  if (glow > 0) {
+    into(c, BILE[0] * l, BILE[1] * l, BILE[2] * l);
+    return glow * 0.75;
+  }
+  const k = clamp(1.3 - y / 2.6 + chance(i) * 0.3, 0, 1);
+  const dry = 0.06 + l * 0.8;
+  into(c, lerp(dry * 0.92, GUM[0] * (0.25 + l), k), lerp(dry * 0.78, GUM[1] * (0.22 + l * 0.8), k), lerp(dry * 0.6, GUM[2] * (0.25 + l * 0.8), k)); // prettier-ignore
+  return 0;
+};
+
+/** scoured by steam: the soot is gone and the metal is bright, and every light on it says stop */
+const scoured = (c, glow) => {
+  const l = light(c);
+  if (glow > 0) {
+    into(c, ALARM[0] * l * 1.2, ALARM[1] * l, ALARM[2] * l);
+    return glow * 0.9;
+  }
+  const warm = c[0] > c[2] * 1.25 ? 1 : 0;
+  into(c, 0.04 + l * (0.8 + warm * 0.3), 0.04 + l * (0.78 - warm * 0.1), 0.05 + l * (0.9 - warm * 0.4));
+  return 0;
+};
+
+/** mother-of-pearl, and the lamps of a ball that is nearly over */
+const pearled = (c, glow, y, i) => {
+  if (glow > 0) {
+    const m = Math.max(...c);
+    into(c, LAMP[0] * m, LAMP[1] * m, LAMP[2] * m);
+    return glow * 0.85;
+  }
+  const l = 0.05 + light(c) * 0.8;
+  const k = 0.5 + 0.5 * Math.sin(y * 2.3 + chance(i) * 0.8);
+  into(c, l * PEARL[0], l * (PEARL[1] - k * 0.16), l * (PEARL[2] - (1 - k) * 0.12));
   return 0;
 };
 
@@ -319,6 +364,46 @@ function storm(arena, dt, k, own) {
   }
 }
 
+/** it drips from above, and the whole hall breathes with him */
+function digest(arena, dt, k, own) {
+  own.falls ||= rim(arena, 3.8 / fx.density);
+  const breath = 0.5 + 0.5 * Math.sin(G.time * 1.4);
+  own.falls.forEach((q, i) => {
+    if (i % 2) fx.ambient(q.x, q.z, 3.2, GUM, (0.12 + breath * 0.12) * k);
+    if (q.s === 1 && Math.random() < dt * 0.9 * k) fx.mote(q.x, q.y + 5.5, q.z, BILE, 0.085, 1.3, -4.4, 0.95);
+  });
+  if (Math.random() < dt * 13 * k) fx.mote(...near(0.1 + Math.random()), BILE, 0.05, 3, 0.8, 0.65);
+}
+
+/** every joint in the walls blows, one after another, and the lamps go round */
+function blowOff(arena, dt, k, own) {
+  own.jets ||= rim(arena, 4.6 / fx.density);
+  const t = G.time;
+  own.jets.forEach((q, i) => {
+    const on = (t * 0.23 + q.ph * 5) % 1;
+    if (on < 0.32) {
+      const up = Math.min(1, on * 12, (0.32 - on) * 9) * k;
+      const high = (2.2 + q.ph * 1.8) * q.s;
+      fx.ray(FLOW.cloud, q.x, q.y + 0.2, q.z, q.x, q.y + 0.2 + high, q.z, 0.3 + q.ph * 0.15, STEAM, GREY, 0.75 * up);
+    }
+    if (i % 2) fx.ambient(q.x, q.z, 3.2, ALARM, 0.2 * k * Math.max(0, Math.sin(t * 3.1 + i * 0.9)));
+  });
+  if (Math.random() < dt * 14 * k) fx.mote(...near(0.3 + Math.random() * 3), STEAM, 0.08, 2.6, 1.2, 0.4);
+}
+
+/** lamps on their way down through the water, and light that goes up */
+function ball(arena, dt, k, own) {
+  own.lamps ||= rim(arena, 3.3 / fx.density);
+  const t = G.time;
+  own.lamps.forEach((q, i) => {
+    const y = q.y + 0.8 + (((q.ph * 7 - t * 0.12) % 1) + 1) * 2.6 * q.s;
+    const a = k * (0.75 + 0.25 * Math.sin(t * 2.3 + q.ph * 30));
+    fx.show('blaze', q.x, y, q.z, LAMP, 0.26 + q.ph * 0.1, 0, (t * 0.9 + q.ph) % 0.5, a, WAX2);
+    if (i % 2) fx.ambient(q.x, q.z, 2.8, LAMP, 0.15 * a);
+  });
+  if (Math.random() < dt * 20 * k) fx.mote(...near(0.1 + Math.random()), LAMP, 0.045, 3.2, 1.2, 0.8);
+}
+
 /**
  * look: colours that take the place of the hall's own, as in REALMS. floor: cracks round the rim (red, green, blue, how
  * much) or flood (0 to 1). cast: how a model is painted, by its name, with `else` for all others; more: pieces for it
@@ -490,6 +575,59 @@ export const TURNS = {
     flood: 0.4,
     cast: { else: shines(STORM, 0.55, 0.72) },
     live: storm,
+  },
+  eaten: {
+    look: {
+      sun: [1.12, 0.94, 0.7],
+      shade: [0.12, 0.03, 0.07],
+      sky: [0.18, 0.09, 0.1],
+      rim: [1.2, 1.15, 0.4],
+      fog: 0x0e0407,
+      a: 0x12040a,
+      b: 0x54162a,
+      lift: 0x16070c,
+      orn: 0xc8d048,
+      lamp: 0xd8e060,
+      tone: [0.92, 0.62, 0.6],
+    },
+    split: [0.85, 0.16, 0.24, 0.6],
+    cast: { else: chewed },
+    live: digest,
+  },
+  steam: {
+    look: {
+      sun: [1.12, 1.06, 1.04],
+      shade: [0.12, 0.09, 0.12],
+      sky: [0.2, 0.18, 0.2],
+      rim: [1.5, 0.4, 0.2],
+      fog: 0x1c1a1e,
+      a: 0x141216,
+      b: 0x4a4048,
+      lift: 0x141216,
+      orn: 0xff4a28,
+      lamp: 0xff4422,
+      tone: [0.86, 0.86, 0.92],
+    },
+    split: [1.3, 0.24, 0.08, 0.5],
+    cast: { else: scoured },
+    live: blowOff,
+  },
+  gala: {
+    look: {
+      sun: [0.86, 0.78, 1.18],
+      shade: [0.05, 0.04, 0.16],
+      sky: [0.13, 0.12, 0.28],
+      rim: [1.4, 0.95, 0.5],
+      fog: 0x070516,
+      a: 0x060414,
+      b: 0x2a2066,
+      lift: 0x0c0920,
+      orn: 0xffc070,
+      lamp: 0xffd080,
+      tone: [0.9, 0.86, 1.08],
+    },
+    cast: { else: pearled },
+    live: ball,
   },
 };
 

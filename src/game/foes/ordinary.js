@@ -19,7 +19,7 @@ export const D = (id, o) => {
   DEF[id] = Object.assign({ mass: 1, r: 0.5, h: 1.7, cost: 1, soul: 0xffa050 }, o);
 };
 
-/** arcing shell that lands on a telegraphed circle */
+/** arcing shell that lands on a telegraphed circle. o.soft: how it lands is drawn by o.fn alone */
 export function lob(e, x, z, o) {
   const x0 = e.x;
   const z0 = e.z;
@@ -57,8 +57,8 @@ export function lob(e, x, z, o) {
     },
 
     fn: (h) => {
-      if (great) burst(h.x, h.z, h.r, c);
-      else fx.boom(h.x, h.z, h.r, c, 0.5);
+      if (great && !o.soft) burst(h.x, h.z, h.r, c);
+      else if (!great) fx.boom(h.x, h.z, h.r, c, 0.5);
       audio.play('boom', { x: h.x, z: h.z, v: 0.4, p: 1.3 });
       o.fn?.(h);
     },

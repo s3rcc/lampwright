@@ -1,20 +1,22 @@
 // The Brass Necropolis when it gets up again. Halvard: the stone has broken, and his name was on the inside all along.
 // He is polite to the end: he answers, he signs, he bows. Vharok: the wings are gone and the scales have run off him. He
 // drips. What he loses burns while it is hot and carries you once it is cold. Quillon: a great bird of wet ink, and the
-// ink runs after you along the way you have walked.
+// ink runs after you along the way you have walked. Brannock: the boiler has burst, he was in it, and nothing cools him any
+// more but whoever strikes his valves.
 import { go } from '../foes/poses.js';
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { hazard, zone } from '../combat/hazards.js';
 import { eachHero, inLine } from '../combat/space.js';
 import { hurtHero } from '../combat/blows.js';
-import { angOf, angTo, clamp, hypot, rand, TAU } from '../../core/utils.js';
-import { RED, dmgOf, snd, strike, rush, shockring, shot } from '../foes/attacks.js';
+import { angDiff, angOf, angTo, clamp, hypot, rand, TAU } from '../../core/utils.js';
+import { RED, dmgOf, done, snd, strike, rush, shockring, shot } from '../foes/attacks.js';
 import { approach, aimAt, dist, turn, wait } from '../foes/steering.js';
 import { FI, GO, VI, again, at, boss, breath, crash, fight, lane, mid, poser } from './kit.js';
 import { burst, deep, fall, FLOW, DUST } from './ink.js';
 import { VHAROK } from './brass.js';
-import { HALVARD, INK, PALE, QUILLON, WET } from './brass2.js';
+import { BRANNOCK, GREY, HALVARD, INK, PALE, QUILLON, STEAM, WET } from './brass2.js';
+import { PETALS } from '../../models/bosses/relit-brass.js';
 import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
@@ -1600,6 +1602,654 @@ boss('quillonRelit', {
     if (Math.random() < 0.14) {
       const d = at(e, Math.random() < 0.5 ? 'd1' : 'd2', 0, -0.8, 0);
       fx.art('drop', d[0], 0.1, d[2], INK, 0.35, 0, WET);
+    }
+  },
+});
+
+// ================================================================ BRANNOCK, Off the Clock
+const HANDS = [
+  ['L', 1],
+  ['R', -1],
+];
+const FILL = 19; // seconds until the gauge is full
+const LET_OFF = 0.34; // how much one valve lets off
+const KNEEL = 3; // seconds on his knees when both are open
+const HOTTER = [1, 0.42, 0.1];
+/** the two valves on his back, and where he has to be struck to reach them: an angle from the way he looks */
+const VALVES = [
+  ['vL', 2.25],
+  ['vR', -2.25],
+];
+/** his four legs, in the order of the model */
+const FEET = [
+  [1, 1],
+  [-1, 1],
+  [-1, -1],
+  [1, -1],
+];
+
+/** boiler plates: how far they have fallen open, and how they shake */
+const plates = (r, e, open) => {
+  const p = e.press || 0;
+  PETALS.forEach((a, i) => {
+    const k = open + S(e.t * (3 + p * 22) + i * 2) * (0.02 + p * 0.05);
+    r.set('pl' + i, k * K(a), 0, -k * S(a));
+  });
+};
+
+const braPose = poser(
+  (r, e) => {
+    const { t, moveAmt: m, walk: w } = e;
+    const p = e.press || 0;
+    const f = 2.4 + p * 6;
+    r.pos('hips', S(w) * 0.05 * m, S(t * f) * 0.035 - 0.05 - Math.abs(K(w * 2)) * 0.05 * m, 0);
+    r.set('hips', m * 0.06, 0, S(w) * 0.05 * m);
+    r.set('torso', 0.06 + m * 0.06, S(t * 0.7) * 0.08);
+    r.set('chest', 0.08 + S(t * f - 0.5) * 0.02);
+    r.set('head', -0.1, S(t * 0.8) * 0.3, 0.08 + S(t * 1.3) * 0.06);
+    r.set('jaw', 0.12 + S(t * f) * 0.08);
+    r.sc('core', 0.9 + p * 0.35 + S(t * f * 2) * 0.05);
+    r.set('dial', 0, 0, 1.9 - Math.min(1, p) * 3.8 + S(t * 31) * 0.1 * p);
+    plates(r, e, 0.62);
+    for (const [i, [v]] of VALVES.entries()) {
+      r.set(v, 0, 0, e.open?.[i] ? t * 5 : 0);
+      if (e.open?.[i]) r.pos(v, 0, 0.1, -0.12);
+    }
+    r.set('armL', -0.3 + S(w) * 0.15 * m, 0, 0.35);
+    r.set('foreL', -0.75);
+    r.set('armR', -0.2 - S(w) * 0.15 * m, 0, -0.3);
+    r.set('foreR', -0.55);
+  },
+  {
+    wind: {
+      torso: [0, -0.4, 0],
+      chest: [-0.1, -0.4, 0],
+      head: [0, 0.7, 0],
+      armR: [-1.0, -0.2, -1.1],
+      foreR: [-1.4],
+      $fist: [0, 0.2, 0],
+      armL: [-0.8, 0, 0.5],
+    },
+    hit: {
+      $hips: [0, -0.15, 0.2],
+      torso: [0.2, 0.4, 0],
+      chest: [0.15, 0.4, 0],
+      head: [-0.1, -0.6, 0],
+      armR: [-1.45, 0.4, 0.2],
+      foreR: [-0.05],
+      $fist: [0, -0.35, 0],
+      armL: [0.5, 0, 0.7],
+    },
+    wind2: {
+      torso: [0, 0.45, 0],
+      chest: [-0.1, 0.45, 0],
+      head: [0, -0.6, 0],
+      armL: [-1.4, 0, 1.4],
+      foreL: [-1.0],
+      armR: [-0.5, 0, -0.5],
+    },
+    hit2: {
+      torso: [0.15, -0.4, 0],
+      chest: [0.15, -0.5, 0],
+      head: [0, 0.6, 0],
+      armL: [-1.5, -0.6, -0.2],
+      foreL: [-0.05],
+      armR: [0.3, 0, -0.6],
+    },
+    up: {
+      $hips: [0, 0.15, -0.1],
+      torso: [-0.2, 0.1, 0],
+      chest: [-0.25],
+      head: [0.2],
+      armR: [-2.8, 0, -0.2],
+      foreR: [-0.5],
+      $fist: [0, 0.2, 0],
+      armL: [-0.7, 0, 0.7],
+    },
+    slam: {
+      $hips: [0, -0.4, 0.1],
+      torso: [0.35, 0.1, 0],
+      chest: [0.35],
+      head: [-0.6],
+      armR: [-1.05, 0.1, 0.1],
+      foreR: [-0.05],
+      $fist: [0, -0.35, 0],
+      armL: [0.3, 0, 0.8],
+    },
+    open: (r, e) => {
+      r.pos('hips', 0, -0.15, 0);
+      r.set('torso', -0.12);
+      r.set('chest', -0.2, 0, S(e.t * 27) * 0.02);
+      r.set('head', -0.25);
+      r.set('jaw', 0.5);
+      r.sc('core', 1.4 + S(e.t * 30) * 0.08);
+      plates(r, e, 1.05);
+      for (const [q, s] of HANDS) {
+        r.set('arm' + q, -0.4, 0, s * 1.1);
+        r.set('fore' + q, -0.9);
+      }
+    },
+    // the weight on three legs, and then on four
+    stamp: (r, e) => {
+      r.pos('hips', 0, -0.1 + S(e.t * 11) * 0.04, 0);
+      r.set('torso', 0.12, 0, S(e.t * 5.5) * 0.06);
+      r.set('chest', 0.15);
+      r.set('head', -0.3, S(e.t * 5.5) * 0.15);
+      r.set('armL', -0.7, 0, 0.9);
+      r.set('foreL', -1.2);
+      r.set('armR', -0.7, 0, -0.9);
+      r.set('foreR', -1.2);
+    },
+    whistle: (r, e) => {
+      r.pos('hips', 0, 0.12, 0);
+      r.set('torso', -0.15);
+      r.set('chest', -0.25, 0, S(e.t * 43) * 0.02);
+      r.set('head', -0.8, 0, S(e.t * 41) * 0.05);
+      r.set('jaw', 0.75);
+      plates(r, e, 0.85);
+      r.set('armL', 0.4, 0, 0.8);
+      r.set('foreL', -0.4);
+      r.set('armR', -2.6, 0, -0.2); // his hand is on the cord
+      r.set('foreR', -0.9 + S(e.t * 9) * 0.1);
+    },
+    // full: nothing on him is still
+    burst: (r, e) => {
+      const j = () => (Math.random() - 0.5) * 0.09;
+      r.pos('hips', j(), -0.25 + j(), j());
+      r.set('torso', 0.25 + j(), j());
+      r.set('chest', 0.3 + j(), 0, j());
+      r.set('head', 0.35 + j(), j(), j());
+      r.set('jaw', 0.6);
+      r.sc('core', 1.75 + j());
+      plates(r, e, 0.25);
+      r.set('armL', -1.5, 0.6, 0.15);
+      r.set('foreL', -1.6);
+      r.set('armR', -1.5, -0.6, -0.15);
+      r.set('foreR', -1.6);
+    },
+    // both valves are open, and there is nothing left to stand up with
+    stall: (r, e) => {
+      r.pos('hips', 0, -1.05 + S(e.t * 2) * 0.03, 0);
+      r.set('hips', 0.15);
+      r.set('torso', 0.4, 0, 0.08);
+      r.set('chest', 0.45);
+      r.set('head', 0.4, 0, 0.3);
+      r.set('jaw', 0.45);
+      r.sc('core', 0.55);
+      plates(r, e, 1.3);
+      r.set('armL', -0.9, 0, 0.2);
+      r.set('foreL', -0.05);
+      r.set('armR', -1.0, 0, -0.15);
+      r.set('foreR', 0);
+      r.pos('fist', 0, -0.2, 0);
+    },
+    kneel: { $hips: [0, -0.9, 0], torso: [0.4], chest: [0.3], head: [0.4], armR: [-0.9], foreR: [-0.1], armL: [-0.7] },
+    // folded into the boiler, and the boiler opens
+    rise: (r, e) => {
+      r.pos('hips', 0, -1.1, 0);
+      r.set('torso', 0.55);
+      r.set('chest', 0.6, 0, S(e.t * 29) * 0.03);
+      r.set('head', 0.7);
+      plates(r, e, -0.3);
+      r.set('armL', -1.3, 0.8, 0.1);
+      r.set('foreL', -2);
+      r.set('armR', -1.3, -0.8, -0.1);
+      r.set('foreR', -2);
+    },
+    roar: (r, e) => {
+      r.pos('hips', 0, 0.15, 0);
+      r.set('torso', -0.2);
+      r.set('chest', -0.3, 0, S(e.t * 44) * 0.03);
+      r.set('head', -0.5, 0, S(e.t * 40) * 0.08);
+      r.set('jaw', 0.8);
+      r.sc('core', 1.35);
+      plates(r, e, 1.1);
+      r.set('armL', -1.0, 0, 1.3);
+      r.set('foreL', -1.0);
+      r.set('armR', -1.0, 0, -1.3);
+      r.set('foreR', -1.0);
+    },
+    hurt: {
+      torso: [-0.15],
+      chest: [-0.25, 0.1, 0],
+      head: [-0.4, 0, 0.3],
+      jaw: [0.6],
+      armL: [0.3, 0, 0.8],
+      armR: [0.3, 0, -0.8],
+    },
+  },
+);
+
+// ------------------------------------------------------------ what is too much for him
+const steamAt = (x, z, r, n = 5) => {
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU + Math.random();
+    fx.art('puff', x + S(a) * r * 0.6, 0.3, z + K(a) * r * 0.6, STEAM, r * 0.6, 0, GREY, i % 2, 1);
+  }
+};
+
+/** the place on the floor from which a valve can be reached */
+const valveSpot = (e, i) => {
+  const a = e.yaw + VALVES[i][1];
+  return [e.x + S(a) * 2.5, e.z + K(a) * 2.5];
+};
+
+/** struck: was anybody standing where one of the valves is? */
+function strikeValve(e) {
+  if (e.inv > 1 || e.down) return;
+  VALVES.forEach(([bone, side], i) => {
+    if (e.open[i]) return;
+    const there = eachHero((p) => {
+      const a = angDiff(e.yaw, aimAt(e, 0, p));
+      return Math.abs(a) > 1.15 && a * side > 0 && dist(e, p) < 12;
+    });
+    if (!there) return;
+    e.open[i] = true;
+    e.press = Math.max(0, e.press - LET_OFF);
+    const v = at(e, bone, 0, 0, -0.2);
+    const out = e.yaw + side;
+    snd(e, 'water', 1, 1.8);
+    snd(e, 'gear', 0.9, 1.5);
+    fx.shake(0.3);
+    fx.gout(FLOW.cloud, v[0], v[1], v[2], 4.5, out, 0.4, STEAM, GREY, 0.9);
+    steamAt(e.x + S(out) * 3.2, e.z + K(out) * 3.2, 1.8);
+    fx.climax(v[0], v[2], 0.35);
+    if (e.open[0] && e.open[1]) e.cut = onHisKnees;
+  });
+}
+
+/** both are open. All of it goes, and he goes down */
+function* onHisKnees(e) {
+  e.down = true;
+  e.rig.legs.forEach((l) => (l.free = null));
+  go(e, 'stall', 9);
+  G.ui?.bark(e.def.name, tr('bosses.brannockRelit.bark.down'));
+  snd(e, 'water', 1, 1.2);
+  snd(e, 'slam', 0.8, 0.6);
+  fx.ripple(FLOW.cloud, e.x, e.z, 1, 8, 0.9, STEAM, GREY, 0.8);
+  steamAt(e.x, e.z, 3, 8);
+  fx.climax(e.x, e.z, 0.7);
+  e.vuln = KNEEL;
+  yield* wait(e, KNEEL, (k) => {
+    e.press = Math.max(0, e.press - e.dt * 0.6);
+    if (Math.random() < 0.25)
+      fx.art('puff', e.x + rand(-2, 2), 0.3, e.z + rand(-2, 2), STEAM, 1.2 * (1.2 - k), 0, GREY, false, 0.9);
+  });
+  cool(e);
+  yield* wait(e, 0.35);
+}
+
+const cool = (e) => {
+  e.press = 0;
+  e.open = [false, false];
+  e.down = false;
+};
+
+/** steam from the walls to the middle, with one door in it */
+function* fromOutside(e, x, z, gap) {
+  const HALF = 0.42;
+  const FROM = 17;
+  const V = 8.2;
+  const T = 0.85;
+  const hit = new Set();
+  let R = FROM;
+  zone({
+    x,
+    z,
+    r: 1,
+    dur: T + FROM / V,
+    every: 99,
+    own: 1,
+    from: e,
+    move: (o, dt) => {
+      if (o.t < T) return;
+      R -= V * dt;
+      if (R < 1) o.kill = true;
+      eachHero((p) => {
+        const d = hypot(p.x - x, p.z - z);
+        if (hit.has(p) || Math.abs(d - R) > 0.6) return;
+        if (d > 1.4 && Math.abs(angDiff(gap, angOf(p.x - x, p.z - z))) < HALF) return;
+        if (hurtHero(p, dmgOf(e, 0.95), e)) hit.add(p);
+      });
+    },
+    draw: (o) => {
+      const k = Math.min(1, o.t / T);
+      if (R > 1.5) fx.gapRing(x, z, R + 0.45, RED, 0.5 + k * 0.4, 0.9 / (R + 0.45), HALF, gap);
+      fx.line(x, z, gap, 16, 1.1, GO, 0.16 * k, 1); // the way in
+      if (o.t > T) fx.band(FLOW.cloud, x, z, R, 0.75, STEAM, GREY, 1.6, HALF, gap);
+    },
+  });
+  yield* wait(e, T + (FROM - 2) / V);
+}
+
+/** a gear out of his own chest. It rolls until it has met three walls, and shows where to before it does */
+function gear(e, x, z, a, late) {
+  const V = 11;
+  const W = 1.1;
+  const T = 0.75 + late;
+  const way = [[x, z]];
+  let [X, Z, A] = [x, z, a];
+  let long = 0;
+  while (way.length < 5 && long < 46) {
+    let d = 0;
+    while (d < 40 && G.arena.sdf(X + S(A) * (d + 0.4), Z + K(A) * (d + 0.4)) < -1.2) d += 0.4;
+    X += S(A) * d;
+    Z += K(A) * d;
+    long += d;
+    way.push([X, Z]);
+    // away from the wall as it came
+    const g = 0.5;
+    const n = angOf(G.arena.sdf(X + g, Z) - G.arena.sdf(X - g, Z), G.arena.sdf(X, Z + g) - G.arena.sdf(X, Z - g));
+    A = 2 * n - A + Math.PI;
+    if (Math.abs(angDiff(A, n)) < 1.75) A = n + Math.PI + rand(-0.7, 0.7); // never along it
+  }
+  let i = 0;
+  let d = 0;
+  const leg = () => {
+    const [p, q] = [way[i], way[i + 1]];
+    return { p, a: angOf(q[0] - p[0], q[1] - p[1]), l: hypot(q[0] - p[0], q[1] - p[1]) };
+  };
+  let now = leg();
+  zone({
+    x,
+    z,
+    r: W,
+    dur: 20,
+    every: 99,
+    own: 1,
+    from: e,
+    move: (o, dt) => {
+      if (o.t < T) return;
+      d += V * dt;
+      if (d >= now.l) {
+        d -= now.l;
+        i++;
+        snd(o, 'gear', 0.6, 1.2);
+        fx.art('gush', way[i][0], 0.4, way[i][1], FI, 0.8, 0, deep(FI));
+        if (i >= way.length - 1) return void (o.kill = true);
+        now = leg();
+      }
+      o.x = now.p[0] + S(now.a) * d;
+      o.z = now.p[1] + K(now.a) * d;
+      eachHero((p) => {
+        if ((o.hit?.get(p) || 0) > o.t || hypot(p.x - o.x, p.z - o.z) > W + 0.25) return;
+        if (hurtHero(p, dmgOf(e, 0.9), e)) (o.hit ||= new Map()).set(p, o.t + 0.8);
+      });
+    },
+    draw: (o) => {
+      const k = Math.min(1, o.t / T);
+      if (o.t < late) return;
+      fx.line(o.x, o.z, now.a, Math.max(0.1, now.l - d), W, RED, 0.9, k);
+      // and where it will go from there
+      if (o.t > T && way[i + 2]) {
+        const [p, q] = [way[i + 1], way[i + 2]];
+        fx.line(p[0], p[1], angOf(q[0] - p[0], q[1] - p[1]), hypot(q[0] - p[0], q[1] - p[1]), W, RED, 0.45, d / now.l);
+      }
+      fx.show(
+        'cog',
+        o.x,
+        1.15 + (1 - k) * 1.6,
+        o.z,
+        GO,
+        1.25,
+        0,
+        o.t * (o.t < T ? 0.4 : 1),
+        1,
+        deep(GO),
+        S(now.a) < K(now.a),
+      );
+    },
+    end: (o) => {
+      fx.art('rubble', o.x, 0, o.z, DUST, 1.1, 0, GREY);
+      snd(o, 'shatter', 0.4, 0.8);
+    },
+  });
+}
+
+const OVERTIME = [
+  {
+    // one foot after another, each with a road in front of it, and then all of them
+    n: 'fourPistons',
+    w: 2.3,
+
+    *f(e) {
+      yield* approach(e, 7, 1.2, 1.5);
+      const LEN = 17;
+      const W = 1.3;
+      const dir = rand() < 0.5 ? 1 : -1;
+      go(e, 'stamp', 9);
+      for (let round = 0; round < 2; round++) {
+        const a0 = e.yaw;
+        const first = Math.floor(rand(4));
+        for (let i = 0; i < 4; i++) {
+          const n = (first + i * dir + 8) % 4;
+          const [x, z] = FEET[n];
+          const a = a0 + angOf(x, z);
+          const l = e.rig.legs[n];
+          l.free = [x * 1.9, 1.5, z * 1.7];
+          snd(e, 'gear', 0.4, 1.4 + i * 0.1);
+          yield* wait(e, i ? 0.44 : 0.7, (k) => fx.line(e.x, e.z, a, LEN, W, RED, 0.95, k));
+          l.free = null;
+          tread(e, a, LEN, W, 0.95);
+        }
+        // and all four, on the roads between
+        e.rig.legs.forEach((l, i) => (l.free = [FEET[i][0] * 1.7, 0.9, FEET[i][1] * 1.5]));
+        go(e, 'up', 11);
+        snd(e, 'charge', 0.7, 1.1);
+        yield* wait(e, 0.85, (k) => {
+          for (let i = 0; i < 4; i++) fx.line(e.x, e.z, a0 + i * (TAU / 4), LEN, W, RED, 0.95, k);
+          fx.circ(e.x, e.z, 3.2, RED, 0.8, k);
+        });
+        e.rig.legs.forEach((l) => (l.free = null));
+        go(e, 'slam', 34);
+        for (let i = 0; i < 4; i++) tread(e, a0 + i * (TAU / 4), LEN, W, 1.2, i);
+        crash(e, e.x, e.z, 3.2, { c: GO });
+        eachHero((p) => dist(e, p) < 3.4 && hurtHero(p, dmgOf(e, 1.2), e));
+        yield* wait(e, 0.4);
+        if (round) break;
+        go(e, 'stamp', 9);
+        yield* wait(e, 0.35, () => turn(e, 7));
+      }
+      yield* wait(e, 0.7);
+    },
+  },
+  {
+    // out, and in again. The second one has a door
+    n: 'whistle',
+    w: 1.3,
+
+    *f(e) {
+      go(e, 'whistle', 9);
+      G.ui?.bark(e.def.name, tr('bosses.brannockRelit.bark.whistle'));
+      snd(e, 'charge', 0.9, 1.7);
+      yield* wait(e, 0.9, (k) => {
+        turn(e, 3);
+        fx.circ(e.x, e.z, 3, RED, 0.95, k);
+        fx.shake(k * 0.12);
+      });
+      for (let i = 0; i < 2; i++) {
+        snd(e, 'boon', 1, 1.9);
+        snd(e, 'water', 0.9, 2);
+        steamAt(e.x, e.z, 2.4, 6);
+        if (!i) eachHero((p) => dist(e, p) < 3.2 && hurtHero(p, dmgOf(e, 1), e));
+        shockring(e.x, e.z, {
+          r0: 2.4,
+          r1: 17,
+          v: 10,
+          dmg: dmgOf(e, 0.95),
+          from: e,
+          c: STEAM,
+          flow: FLOW.cloud,
+          th: 0.6,
+        });
+        yield* wait(e, 0.75);
+        yield* fromOutside(e, e.x, e.z, aimAt(e) + rand(-0.9, 0.9));
+        yield* wait(e, 0.2);
+      }
+      yield* wait(e, 0.7);
+    },
+  },
+  {
+    // they were in him all these years, and now they are on their way
+    n: 'looseParts',
+    w: 2,
+
+    *f(e) {
+      for (let i = 0; i < 3; i++) {
+        go(e, 'wind2', 11);
+        const h = at(e, 'core');
+        fx.art('gush', h[0], h[1], h[2], FI, 0.9, 0, deep(FI));
+        snd(e, 'gear', 0.7, 0.8);
+        yield* wait(e, i ? 0.4 : 0.6, () => turn(e, 8));
+        go(e, 'hit2', 32);
+        snd(e, 'throw', 0.9, 0.7);
+        const a = aimAt(e, 0.35) + (i - 1) * 0.35;
+        gear(e, e.x + S(a) * 1.8, e.z + K(a) * 1.8, a, 0);
+        yield* wait(e, 0.35);
+      }
+      yield* wait(e, 0.9);
+    },
+  },
+  {
+    // the needle is at the end of the dial. Nobody has struck his valves
+    n: 'bursting',
+    w: 1000,
+    if: (e) => e.press >= 1,
+
+    *f(e) {
+      const R = 10.5;
+      go(e, 'burst', 12);
+      G.ui?.bark(e.def.name, tr('bosses.brannockRelit.bark.full'));
+      snd(e, 'charge', 1, 1.6);
+      let tick = 0;
+      yield* wait(e, 2.3, (k) => {
+        fx.circ(e.x, e.z, R, RED, 0.95, k);
+        fx.shake(0.08 + k * 0.35);
+        fx.show('closing', e.x, 1, e.z, FI, 8 - k * 3, 0, (k * 7 * 0.34) % 0.34, 1, deep(FI));
+        if (k > tick) {
+          tick += 0.11 * (1.15 - k);
+          snd(e, 'gear', 0.7, 1 + k);
+        }
+      });
+      go(e, 'roar', 40);
+      snd(e, 'nova', 1, 0.6);
+      snd(e, 'boom', 1, 0.5);
+      crash(e, e.x, e.z, 5, { c: FI });
+      fx.climax(e.x, e.z, 1.4);
+      fx.punch(2.4);
+      fx.ripple(FLOW.fire, e.x, e.z, 1, R + 1, 0.7, FI, deep(FI), 1);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TAU;
+        const d = i % 2 ? R * 0.85 : R * 0.5;
+        fx.art('blaze', e.x + S(a) * d, 0, e.z + K(a) * d, FI, 1.7, 0, deep(FI), i % 2, 0.8);
+      }
+      eachHero((p) => dist(e, p) < R + 0.2 && hurtHero(p, dmgOf(e, 2), e));
+      cool(e);
+      yield* wait(e, 0.5);
+      steamAt(e.x, e.z, 3, 7);
+      yield* wait(e, 1);
+    },
+  },
+  again(BRANNOCK, 'press', { w: 1.6 }),
+  again(BRANNOCK, 'stoke', { w: 1.2 }),
+  again(BRANNOCK, 'jets', { w: 1 }),
+];
+
+/** a foot comes down, and the floor in front of it opens as far as the road goes */
+function tread(e, a, len, w, m, quiet = 0) {
+  const n = angOf(S(a), K(a));
+  fx.row('blaze', e.x + S(a) * 2, e.z + K(a) * 2, n, len - 3, 7, FI, 1.1, deep(FI), 0.014, w * 0.4);
+  fx.art('quake', e.x + S(a) * 2.6, 0, e.z + K(a) * 2.6, FI, 1.7, 0, deep(FI));
+  if (!quiet) snd(e, 'slam', 0.8, 1.1);
+  fx.shake(0.3);
+  eachHero((p) => inLine({ x: p.x, z: p.z, r: 0.25 }, e.x, e.z, a, len, w) && hurtHero(p, dmgOf(e, m), e));
+}
+
+/** what he is doing can be broken off in the middle: whoever strikes his second valve does that */
+function* work(e) {
+  for (;;) {
+    const shift = fight(e, OVERTIME);
+    while (!e.cut) {
+      if (shift.next().done) break;
+      yield;
+    }
+    const stop = e.cut;
+    e.cut = null;
+    e.spinA = 0;
+    done(e);
+    if (stop) yield* stop(e);
+  }
+}
+
+/** the gauge goes up by itself. Two rings on the floor show where he can be helped */
+function boil(e, dt) {
+  if (!e.down && e.pn !== 'burst') e.press = Math.min(1, e.press + dt / FILL);
+  const p = e.press;
+  if (p > 0.72 && !e.warned) {
+    e.warned = true;
+    G.ui?.bark(e.def.name, tr('bosses.brannockRelit.bark.hot'));
+  }
+  if (p < 0.4) e.warned = false;
+  const c = p > 0.72 ? HOTTER : GO;
+  if (!e.down && p > 0.12) {
+    VALVES.forEach(([bone], i) => {
+      if (e.open[i]) return;
+      const [x, z] = valveSpot(e, i);
+      const beat = 0.5 + 0.5 * S(e.t * (3 + p * 11));
+      fx.ring(x, z, 0.95 + beat * 0.12, c, 0.55 + beat * 0.4, 0.16);
+      fx.pool(x, z, 1.3, c, 0.16 + p * 0.2);
+      const v = at(e, bone, 0, 0, -0.25);
+      fx.glow(v[0], v[1], v[2], 0.5 + beat * 0.5, c, 0.7);
+    });
+  }
+  // how full it is: a ring round his feet that closes
+  if (p > 0.02 && p < 1) fx.gapRing(e.x, e.z, 2.1, c, 0.75, 0.1, Math.PI * (1 - p), e.yaw);
+}
+
+boss('brannockRelit', {
+  name: tr('bosses.brannockRelit.name'),
+  title: tr('bosses.brannockRelit.title'),
+  line: tr('bosses.brannockRelit.line'),
+  place: 'foundry',
+  hall: 'steam',
+  hp: 2480,
+  dmg: 20,
+  sp: 3.7,
+  r: 1.6,
+  h: 6,
+  scale: 1.4,
+  soul: 0xffa030,
+  view: { zoom: 1.24, pitch: 0.82 },
+  thud: 1.1,
+  stride: 0.75,
+  stepT: 0.22,
+  lift: 0.5,
+  pose: braPose,
+  ai: work,
+  moves: OVERTIME,
+
+  init: (e) => {
+    e.phase = 2; // his old attacks in the strength they had at the end
+    cool(e);
+    e.onDamage = strikeValve;
+  },
+
+  wake: (e, k) => {
+    if (Math.random() < 0.5) {
+      const a = Math.random() * TAU;
+      const d = 1 + k * 3;
+      fx.art('puff', e.x + S(a) * d, 0.3 + Math.random() * 2, e.z + K(a) * d, STEAM, 1.4, 0, GREY, a > 3, 0.9);
+      if (Math.random() < 0.4) fx.art('blaze', e.x + S(a) * d, 0, e.z + K(a) * d, FI, 1, 0, deep(FI), a > 3, 0.7);
+    }
+  },
+
+  tick: (e, dt) => {
+    if (e.inv <= 1) boil(e, dt);
+    const c = at(e, 'core');
+    fx.lamp(c[0], c[1], c[2], FI, 7 + e.press * 6, 1.2 + e.press * 2);
+    if (Math.random() < 0.06 + e.press * 0.25) {
+      const s = at(e, 'chest', Math.random() < 0.5 ? 0.4 : -0.38, 1.4, -0.5);
+      fx.art('puff', s[0], s[1], s[2], STEAM, 0.7 + e.press * 0.7, 0, GREY, Math.random() < 0.5, 0.8);
     }
   },
 });

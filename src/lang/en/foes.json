@@ -380,6 +380,36 @@
         "hands": "You heard the bell. On deck!"
       }
     },
+    "grothRelit": {
+      "name": "Groth",
+      "title": "the Hill That Walks",
+      "line": "Forest gone. Cold now. HUNGRY.",
+      "bark": {
+        "mouth": "This one eats too.",
+        "toads": "Out. Out. Get fat. Come back."
+      }
+    },
+    "brannockRelit": {
+      "name": "Brannock",
+      "title": "Off the Clock",
+      "line": "Boiler's gone. Doesn't matter. I was never in it for the boiler.",
+      "bark": {
+        "hot": "Gauge is high. Somebody see to the valves.",
+        "full": "Too late. Everybody out!",
+        "whistle": "Hear that? That's the whistle. For you.",
+        "down": "There. That's better. Give me a minute."
+      }
+    },
+    "ormgrathRelit": {
+      "name": "Ormgrath",
+      "title": "the Bare Coil",
+      "line": "I held this floor up for you. I have changed my mind.",
+      "bark": {
+        "closer": "Closer. It is a slow one.",
+        "dance": "The last dance. Nobody sits this one out.",
+        "letGo": "Let it go."
+      }
+    },
     "harrowRelit": {
       "name": "Harrow",
       "title": "the King Who Burned",

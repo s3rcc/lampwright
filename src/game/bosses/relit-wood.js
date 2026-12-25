@@ -1,20 +1,22 @@
 // The Sunken Wood when it gets up again. Harrow: nothing but the ember is left of him, and he is quick now. Wherever he
 // has been, his shape stays behind in ash, and bursts. Vesper: under the stone there was somebody. She no longer waits
 // to be answered, and the candles that burn are the arms that will strike. Morchel: something pale has climbed out of
-// the beetle. The shell still stands there, and its graves stay open.
+// the beetle. The shell still stands there, and its graves stay open. Groth: the hill has got to its feet, and it eats what is
+// in the hall. What he has eaten does him good.
 import { go } from '../foes/poses.js';
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { hazard, zone } from '../combat/hazards.js';
-import { eachHero } from '../combat/space.js';
-import { hurtHero } from '../combat/blows.js';
-import { TAU, angOf, angTo, clamp, damp, hypot, rand, shuffle } from '../../core/utils.js';
+import { eachHero, inLine } from '../combat/space.js';
+import { hurtHero, killEnemy } from '../combat/blows.js';
+import { TAU, angDiff, angOf, angTo, clamp, damp, hypot, rand, rgb, shuffle } from '../../core/utils.js';
 import { RED, dmgOf, snd, strike, rush, shockring, blink } from '../foes/attacks.js';
 import { aimAt, approach, dist, move, strafe, turn, wait } from '../foes/steering.js';
+import { lob } from '../foes/ordinary.js';
 import { spawnFoe } from '../foes/spawn.js';
-import { FI, GO, again, at, boss, count, crash, fight, local, mid, poser, rock, spot } from './kit.js';
-import { FLOW, burst, deep, gash, ground, vanish } from './ink.js';
-import { VESPER } from './wood.js';
+import { FI, GO, PK, add, again, at, boss, count, crash, fight, local, mid, poser, rock, root, spot } from './kit.js';
+import { FLOW, WOOD, burst, deep, gash, ground, vanish } from './ink.js';
+import { GROTH, VESPER } from './wood.js';
 import { HARROW, LIME, MORCHEL } from './wood2.js';
 import { tr } from '../../lang/index.js';
 
@@ -1478,5 +1480,520 @@ boss('morchelRelit', {
     const p = at(e, 'ab2', 0, 0, -0.2);
     fx.lamp(p[0], p[1], p[2], LIME, 7, 1.2);
     if (Math.random() < 0.12) fx.mote(p[0], p[1] - 0.4, p[2], LIME, 0.07, 1.4, -0.5);
+  },
+});
+
+// ================================================================ GROTH, the Hill That Walks
+const BILE = rgb(0xc9d44a); // what is inside of him
+const MOSS = [0.24, 0.42, 0.16];
+const MEAL = 0.035; // how much of his life one sporecap is worth
+const TOADS = 4; // no more of them than this at a time
+const REACH = 2.7; // how near a sporecap has to come to be eaten
+const DOWN = 2.8; // seconds on his belly
+
+/** the mouth across the belly: 0 shut, 1 as wide as it goes */
+const maw = (r, k) => r.set('mU', -0.42 * k).set('mL', 0.5 * k);
+
+const groPose = poser(
+  (r, e) => {
+    const { t, moveAmt: m, walk: w } = e;
+    r.pos('hips', S(w) * 0.14 * m, S(t * 1.4) * 0.04 - 0.08 - Math.abs(K(w)) * 0.12 * m, 0);
+    r.set('hips', 0.06, S(w) * 0.14 * m, S(w) * 0.11 * m);
+    r.set('belly', 0.03 + S(t * 1.4) * 0.03, 0, -S(w) * 0.07 * m);
+    r.set('chest', 0.14 + S(t * 1.4 - 0.5) * 0.04, -S(w) * 0.12 * m);
+    r.set('head', -0.18, S(t * 0.6) * 0.22, S(t * 0.9) * 0.06);
+    r.set('jaw', 0.08 + Math.max(0, S(t * 0.8)) * 0.12);
+    maw(r, 0.12 + Math.max(0, S(t * 1.4)) * 0.16);
+    const bl = t % 4.1 < 0.14 ? 0.35 : 1;
+    r.sc('eyL', bl);
+    r.sc('eyR', bl);
+    r.set('armL', 0.05 + S(w) * 0.45 * m, 0, 0.26 + S(t * 1.4) * 0.03);
+    r.set('foreL', -0.35);
+    r.set('armR', 0.05 - S(w) * 0.45 * m, 0, -0.26 - S(t * 1.4) * 0.03);
+    r.set('foreR', -0.35);
+    r.sc('tree', e.armed ? 0.01 : (e.grown ?? 1));
+    r.sc('club', e.armed ? 1 : 0.01);
+    if (e.armed) r.snap('club');
+  },
+  {
+    wind: {
+      hips: [0, -0.35, 0],
+      belly: [-0.05, -0.3, 0],
+      chest: [-0.05, -0.45, 0],
+      head: [0, 0.7, 0],
+      armR: [-1.2, 0, -1.35],
+      foreR: [-0.5],
+      armL: [-0.5, 0, 0.7],
+    },
+    hit: {
+      $hips: [0, -0.2, 0.15],
+      hips: [0.12, 0.4, 0],
+      belly: [0.12, 0.3, 0],
+      chest: [0.25, 0.45, 0],
+      head: [-0.25, -0.5, 0],
+      jaw: [0.5],
+      armR: [-1.35, 0.75, 0.35],
+      foreR: [-0.05],
+      armL: [0.6, 0, 0.9],
+    },
+    wind2: {
+      hips: [0, 0.35, 0],
+      belly: [0, 0.3, 0],
+      chest: [0, 0.5, 0],
+      head: [0, -0.7, 0],
+      armR: [-1.4, 1.0, 0.75],
+      foreR: [-0.7],
+      armL: [-0.4, 0, 0.5],
+    },
+    hit2: {
+      $hips: [0, -0.2, 0.15],
+      hips: [0.12, -0.4, 0],
+      belly: [0.1, -0.3, 0],
+      chest: [0.2, -0.45, 0],
+      head: [-0.2, 0.5, 0],
+      jaw: [0.5],
+      armR: [-1.35, -0.3, -1.05],
+      foreR: [-0.05],
+      armL: [0.5, 0, 0.6],
+    },
+    up: {
+      $hips: [0, 0.12, -0.1],
+      hips: [-0.1],
+      belly: [-0.15],
+      chest: [-0.25],
+      head: [0.1],
+      jaw: [0.4],
+      armL: [-2.7, 0, 0.3],
+      foreL: [-0.4],
+      armR: [-2.7, 0, -0.3],
+      foreR: [-0.4],
+    },
+    slam: {
+      $hips: [0, -0.55, 0.1],
+      hips: [0.35],
+      belly: [0.3],
+      chest: [0.35],
+      head: [-0.7],
+      jaw: [0.5],
+      armL: [-1.1, 0, 0.12],
+      foreL: [-0.08],
+      armR: [-1.1, 0, -0.12],
+      foreR: [-0.08],
+    },
+    crouch: {
+      $hips: [0, -0.65, 0],
+      hips: [0.3],
+      belly: [0.2],
+      chest: [0.2],
+      head: [-0.5],
+      armL: [-0.5, 0, 0.4],
+      armR: [-0.5, 0, -0.4],
+    },
+    // a hand goes over the shoulder
+    reach: (r, e) => {
+      r.set('belly', 0.1);
+      r.set('chest', 0.3, 0.45, S(e.t * 23) * 0.03);
+      r.set('head', -0.2, 0.5, 0);
+      r.set('armR', -2.75, 0.35, 0.35);
+      r.set('foreR', -1.5 + S(e.t * 19) * 0.06);
+      r.set('armL', -0.5, 0, 0.5);
+    },
+    maw: (r, e) => {
+      r.pos('hips', 0, -0.35, 0.1);
+      r.set('hips', -0.2);
+      r.set('belly', -0.18, S(e.t * 27) * 0.02);
+      r.set('chest', -0.1);
+      r.set('head', 0.3);
+      maw(r, 1 + S(e.t * 30) * 0.05);
+      r.set('armL', -0.5, 0, 1.15 + S(e.t * 3) * 0.06);
+      r.set('foreL', -0.5);
+      r.set('armR', -0.5, 0, -1.15 - S(e.t * 3) * 0.06);
+      r.set('foreR', -0.5);
+    },
+    bite: (r) => {
+      r.pos('hips', 0, -0.1, 0.5);
+      r.set('hips', 0.12);
+      r.set('belly', -0.12);
+      r.set('chest', 0.3);
+      maw(r, -0.1);
+      r.set('armL', -1.0, -0.6, 0.3);
+      r.set('foreL', -0.8);
+      r.set('armR', -1.0, 0.6, -0.3);
+      r.set('foreR', -0.8);
+    },
+    spit: (r, e) => {
+      r.pos('hips', 0, 0, -0.1);
+      r.set('belly', -0.2);
+      r.set('chest', -0.3, 0, S(e.t * 31) * 0.03);
+      r.set('head', -0.75);
+      r.set('jaw', 0.95);
+      maw(r, 0.3 + S(e.t * 24) * 0.3);
+      r.set('armL', 0.1, 0, 0.8);
+      r.set('armR', 0.1, 0, -0.8);
+    },
+    // on his toes, arms wide, and then he lets go
+    tower: (r, e) => {
+      r.pos('hips', 0, 0.3, -0.25);
+      r.set('hips', -0.16);
+      r.set('belly', -0.14);
+      r.set('chest', -0.2, 0, S(e.t * 21) * 0.02);
+      r.set('head', 0.35);
+      r.set('jaw', 0.6);
+      r.set('armL', -1.9, 0, 1.0);
+      r.set('foreL', -0.2);
+      r.set('armR', -1.9, 0, -1.0);
+      r.set('foreR', -0.2);
+    },
+    flat: (r, e) => {
+      r.pos('hips', 0, -0.75, 0.4);
+      r.set('hips', 1.38);
+      r.set('belly', 0.12 + S(e.t * 5) * 0.02);
+      r.set('chest', -0.05);
+      r.set('head', -0.9, S(e.t * 7) * 0.12, 0.15);
+      r.set('jaw', 0.35);
+      r.set('armL', -2.5, 0, 0.75 + S(e.t * 6) * 0.08);
+      r.set('foreL', -0.2);
+      r.set('armR', -2.5, 0, -0.75 - S(e.t * 6 + 1) * 0.08);
+      r.set('foreR', -0.2);
+    },
+    // and nothing but his arms to get up with
+    push: (r, e) => {
+      r.pos('hips', 0, -0.6, 0.2);
+      r.set('hips', 0.85);
+      r.set('belly', 0.05);
+      r.set('chest', -0.15, 0, S(e.t * 33) * 0.03);
+      r.set('head', -0.8);
+      r.set('armL', -0.85, 0, 0.35);
+      r.set('foreL', -0.1);
+      r.set('armR', -0.85, 0, -0.35);
+      r.set('foreR', -0.1);
+    },
+    kneel: { $hips: [0, -0.7, 0], hips: [0.3], belly: [0.2], chest: [0.35], head: [0.2], jaw: [0] },
+    rise: (r, e) => {
+      r.pos('hips', 0, -0.7, 0.1);
+      r.set('hips', 0.75);
+      r.set('belly', 0.25);
+      r.set('chest', 0.3, 0, S(e.t * 17) * 0.02);
+      r.set('head', 0.1);
+      maw(r, 0);
+      r.set('armL', -1.0, 0, 0.4);
+      r.set('foreL', -0.1);
+      r.set('armR', -1.0, 0, -0.4);
+      r.set('foreR', -0.1);
+    },
+    roar: (r, e) => {
+      r.pos('hips', 0, 0.1, 0);
+      r.set('hips', -0.12);
+      r.set('belly', -0.15);
+      r.set('chest', -0.25);
+      r.set('head', -0.4, 0, S(e.t * 38) * 0.06);
+      r.set('jaw', 1.0);
+      maw(r, 0.9 + S(e.t * 35) * 0.12);
+      r.set('armL', -0.7, 0, 1.3);
+      r.set('foreL', -0.6);
+      r.set('armR', -0.7, 0, -1.3);
+      r.set('foreR', -0.6);
+    },
+    hurt: {
+      belly: [-0.15],
+      chest: [-0.25, 0.15, 0],
+      head: [-0.4],
+      jaw: [0.7],
+      armL: [0.3, 0, 0.8],
+      armR: [0.3, 0, -0.8],
+    },
+  },
+);
+
+/** gone down the second mouth, and it does him good */
+function eat(e, o) {
+  const gain = Math.min(e.maxHp * MEAL, e.maxHp - e.hp);
+  killEnemy(o, 'net'); // nobody's kill
+  e.hp += gain;
+  if (gain > 1) fx.number(e.x, e.h * 0.8, e.z, Math.round(gain), BILE, 1.1);
+  fx.art('splat', o.x, 0, o.z, PK, 1.8, 0, deep(PK));
+  fx.show('closing', e.x, 1.6, e.z, BILE, 3, 0, 0.1, 1, MOSS);
+  snd(e, 'pickup', 0.9, 0.5);
+}
+
+const capsOf = (e) => G.enemies.filter((o) => o.id === 'sporecap' && o.minion === e.uid && !o.dead);
+
+/** the shock when something of his size comes down on x, z */
+const thump = (e, x, z, r) => {
+  crash(e, x, z, r, { c: BILE, stone: SOIL });
+};
+
+const HILL = [
+  {
+    // the last tree on his back. It is good for three swings, and a fourth
+    n: 'uproot',
+    w: 2.3,
+
+    *f(e) {
+      go(e, 'reach', 9);
+      snd(e, 'charge', 0.8, 0.5);
+      yield* wait(e, 0.65, () => turn(e));
+      e.armed = true;
+      snd(e, 'shatter', 1, 0.5);
+      fx.art('rubble', e.x, 0, e.z, SOIL, 2.4, 0, SHADE);
+      fx.shake(0.35);
+      yield* approach(e, 6.5, 1.3, 1.6);
+      const swing = { r: 8.4, half: 1.57, lunge: 7, rec: 0.12, snd: 'heavy', hue: WOOD, art: 'reap', tr: 5 };
+      yield* strike(e, { ...swing, t: 0.9 });
+      yield* strike(e, { ...swing, t: 0.68, wind: 'wind2', hit: 'hit2', dir: -1 });
+      yield* strike(e, { ...swing, t: 0.68 });
+      yield* strike(e, {
+        shape: 'line',
+        len: 11.5,
+        w: 1.6,
+        t: 0.95,
+        m: 1.35,
+        wind: 'up',
+        hit: 'slam',
+        rec: 0.1,
+        snd: 'slam',
+        noSlash: 1,
+        fn: (s) => {
+          thump(e, e.x + S(s.ang) * 7, e.z + K(s.ang) * 7, 3);
+          root(e.x, e.z, 1.5, s.ang, 11.5);
+        },
+      });
+      // it breaks, and another one will take its time to grow
+      e.armed = false;
+      e.grown = 0.01;
+      const tip = at(e, 'club', 0, -0.5, 0);
+      for (let i = 0; i < 3; i++) fx.art('rubble', tip[0] + rand(-1, 1), 0, tip[2] + rand(-1, 1), WOOD, 1.5, 0, SHADE);
+      yield* wait(e, 0.9);
+    },
+  },
+  {
+    // everything in front of him goes in. Behind him there is no wind at all
+    n: 'secondMouth',
+    w: 2,
+
+    *f(e) {
+      const WIDE = 1.35;
+      const T = 2.8;
+      G.ui?.bark(e.def.name, tr('bosses.grothRelit.bark.mouth'));
+      go(e, 'maw', 8);
+      snd(e, 'charge', 1, 0.45);
+      yield* wait(e, 0.7, (k) => {
+        turn(e);
+        fx.cone(e.x, e.z, 5.8, e.yaw, 1.1, RED, 0.8, k * 0.3);
+      });
+      snd(e, 'dash', 1, 0.35);
+      yield* wait(e, T, (k) => {
+        turn(e, 1);
+        eachHero((p) => {
+          const d = dist(e, p);
+          if (d > 17 || d < 1.6 || Math.abs(angDiff(e.yaw, aimAt(e, 0, p))) > WIDE) return;
+          const a = aimAt(e, 0, p) + Math.PI;
+          const f = 36 + k * 12;
+          p.kx += S(a) * f * e.dt;
+          p.kz += K(a) * f * e.dt;
+        });
+        for (const o of capsOf(e)) {
+          const a = angOf(e.x - o.x, e.z - o.z);
+          o.x += S(a) * 6 * e.dt;
+          o.z += K(a) * 6 * e.dt;
+        }
+        fx.cone(e.x, e.z, 5.8, e.yaw, 1.1, RED, 0.95, 0.3 + k * 0.7);
+        for (let i = 0; i < 3; i++) {
+          const f = (k * 3.6 + i / 3) % 1;
+          const R = 15 - 12 * f;
+          fx.show('shove', e.x + S(e.yaw), 0.4 + f, e.z + K(e.yaw), BILE, R, e.yaw, 0.12 + 0.1 * f, 0.8, MOSS);
+        }
+        if (Math.random() < 0.4) {
+          const w = e.yaw + rand(-1, 1);
+          const q = rand(5, 14);
+          fx.art('puff', e.x + S(w) * q, 0.3, e.z + K(w) * q, SOIL, 0.6, 0, SHADE, false, 0.5);
+        }
+      });
+      yield* strike(e, {
+        r: 5.8,
+        half: 1.1,
+        t: 0.22,
+        track: 0,
+        wind: 'maw',
+        hit: 'bite',
+        lunge: 10,
+        m: 1.6,
+        rec: 1,
+        snd: 'slam',
+        hue: BILE,
+        art: 'fang',
+        fn: () => {
+          fx.shake(0.7);
+          fx.climax(e.x, e.z, 0.5);
+        },
+      });
+    },
+  },
+  {
+    // what he had in him. Some of it stays, and he wants it back
+    n: 'toads',
+    w: 1.8,
+
+    *f(e) {
+      go(e, 'crouch', 9);
+      snd(e, 'charge', 0.8, 0.7);
+      yield* wait(e, 0.5, () => turn(e));
+      go(e, 'spit', 20);
+      G.ui?.bark(e.def.name, tr('bosses.grothRelit.bark.toads'));
+      let stay = TOADS - count('sporecap');
+      for (let i = 0; i < 15; i++) {
+        const p = e.target;
+        const a = rand(TAU);
+        const d = i % 3 ? rand(2, 8.5) : 0;
+        const [x, z] = [p.x + p.vx * 0.3 + S(a) * d, p.z + p.vz * 0.3 + K(a) * d];
+        lob(e, x, z, {
+          t: 1.05,
+          r: 1.75,
+          y: e.h * 0.85,
+          arc: 6,
+          c: BILE,
+          art: 'toad',
+          size: 0.95,
+          soft: true,
+          fn: (h) => {
+            fx.art('splat', h.x, 0, h.z, BILE, 1.7, 0, MOSS);
+            if (i % 4 === 1 && stay-- > 0 && G.arena.sdf(h.x, h.z) < -0.8)
+              spawnFoe('sporecap', h.x, h.z, { minion: e.uid });
+          },
+        });
+        if (i % 3 === 0) snd(e, 'throw', 0.7, 0.55);
+        yield* wait(e, 0.14, () => turn(e, 3));
+      }
+      yield* wait(e, 1.1);
+    },
+  },
+  {
+    // the shadow comes first, and it is as long as he is
+    n: 'bellyDown',
+    w: 2.1,
+
+    *f(e) {
+      const L = 11;
+      const W = 3;
+      yield* approach(e, 7.5, 1.4, 1.5);
+      go(e, 'tower', 8);
+      snd(e, 'roar', 0.8, 0.6);
+      yield* wait(e, 1.25, (k) => {
+        if (k < 0.48) turn(e, 4);
+        fx.line(e.x, e.z, e.yaw, L, W, RED, 0.95, k);
+        fx.shake(k * 0.12);
+      });
+      go(e, 'flat', 17);
+      yield* wait(e, 0.17, () => fx.line(e.x, e.z, e.yaw, L, W, RED, 1, 1));
+      const [s, c] = [S(e.yaw), K(e.yaw)];
+      for (const d of [2.6, 6, 9.2]) thump(e, e.x + s * d, e.z + c * d, d === 6 ? 3.6 : 2.6);
+      fx.climax(e.x + s * 6, e.z + c * 6, 1);
+      fx.shake(1);
+      fx.punch(1.6);
+      eachHero((p) => inLine({ x: p.x, z: p.z, r: 0.3 }, e.x, e.z, e.yaw, L, W) && hurtHero(p, dmgOf(e, 1.6), e));
+      // there he lies, all of him within reach
+      e.limbs = [3, 5.6, 7.8].map((d) => ({ x: e.x + s * d, z: e.z + c * d, r: 1.5 }));
+      e.vuln = DOWN;
+      snd(e, 'hurt', 0.9, 0.5);
+      yield* wait(e, 0.35, (k) => fx.ring(e.x + s * 5, e.z + c * 5, 4.5, RED, 0.4 + k * 0.5, 0.14));
+      shockring(e.x + s * 5, e.z + c * 5, { r0: 4.5, r1: 16, v: 9.5, dmg: dmgOf(e, 0.8), from: e, c: BILE });
+      yield* wait(e, DOWN - 0.35);
+      go(e, 'push', 6);
+      yield* wait(e, 0.65);
+      e.limbs = null;
+      go(e, null);
+      yield* wait(e, 0.35);
+    },
+  },
+  {
+    // four steps, and where a foot will come down can be seen
+    n: 'strides',
+    w: 1.7,
+
+    *f(e) {
+      for (let i = 0; i < 4; i++) {
+        const side = i % 2 ? -1 : 1;
+        const last = i === 3;
+        const R = last ? 3.9 : 2.9;
+        const long = last ? 0.95 : i ? 0.62 : 0.75;
+        const [x0, z0] = [e.x, e.z];
+        let [x, z] = [x0, z0];
+        go(e, last ? 'up' : 'crouch', 9);
+        yield* wait(e, long, (k) => {
+          // it stays where it is early enough to walk out of
+          if (k < 0.28) {
+            turn(e, 7);
+            const d = clamp(dist(e), 2.2, 4.6);
+            x = x0 + S(e.yaw) * d + K(e.yaw) * side * (last ? 0 : 0.9);
+            z = z0 + K(e.yaw) * d - S(e.yaw) * side * (last ? 0 : 0.9);
+            if (G.arena.sdf(x, z) > -1) [x, z] = [x0, z0];
+          }
+          fx.circ(x, z, R, RED, 0.95, k);
+        });
+        go(e, last ? 'slam' : null, 26);
+        e.x += (x - e.x) * 0.55;
+        e.z += (z - e.z) * 0.55;
+        thump(e, x, z, R);
+        eachHero((p) => hypot(p.x - x, p.z - z) < R + 0.25 && hurtHero(p, dmgOf(e, last ? 1.2 : 0.95), e));
+        if (last) shockring(x, z, { r0: R, r1: 13, v: 9, dmg: dmgOf(e, 0.75), from: e, c: BILE });
+        yield* wait(e, 0.12);
+      }
+      yield* wait(e, 0.8);
+    },
+  },
+  again(GROTH, 'quake', { w: 1.1 }),
+  again(GROTH, 'pods', { w: 1 }),
+];
+
+boss('grothRelit', {
+  name: tr('bosses.grothRelit.name'),
+  title: tr('bosses.grothRelit.title'),
+  line: tr('bosses.grothRelit.line'),
+  place: 'hollow',
+  hall: 'eaten',
+  hp: 2500,
+  dmg: 21,
+  sp: 3.4,
+  r: 1.9,
+  h: 7.2,
+  scale: 1.5,
+  soul: 0xd8e060,
+  hue: 0x9ae04a,
+  view: { zoom: 1.28, pitch: 0.8 },
+  thud: 1.5,
+  stride: 1.0,
+  stepT: 0.36,
+  lift: 0.45,
+  pose: groPose,
+  ai: (e) => fight(e, HILL),
+  moves: HILL,
+
+  init: (e) => {
+    e.phase = 2; // his old attacks in the strength they had at the end
+    e.armed = false;
+    e.grown = 1;
+    add('sporecap', 2, e, 5);
+  },
+
+  wake: (e, k) => {
+    // the forest comes off him in pieces
+    if (Math.random() < 0.5) {
+      const a = e.yaw + Math.PI + rand(-1.3, 1.3);
+      const d = 1.5 + k * 3.5;
+      fx.art(Math.random() < 0.4 ? 'thorns' : 'rubble', e.x + S(a) * d, 0, e.z + K(a) * d, Math.random() < 0.5 ? MOSS : SOIL, 1.6, 0, SHADE); // prettier-ignore
+    }
+  },
+
+  tick: (e, dt) => {
+    if (e.grown < 1) e.grown = Math.min(1, e.grown + dt / 7);
+    if (e.inv > 1) return;
+    for (const o of capsOf(e)) {
+      o.age = (o.age || 0) + dt;
+      if (o.age > 1.6 && hypot(o.x - e.x, o.z - e.z) < REACH) eat(e, o);
+      else if (Math.random() < 0.08) fx.art('snuff', o.x, 1.7, o.z, BILE, 0.4, 0, MOSS);
+    }
+    const p = at(e, 'belly', 0, 0.05, 0.9);
+    fx.lamp(p[0], p[1], p[2], PK, 6, 0.9);
+    if (Math.random() < 0.1) fx.mote(e.x + rand(-1.5, 1.5), 4 + rand(2), e.z + rand(-1.5, 1.5), SOIL, 0.1, 1.2, -2.6);
   },
 });

@@ -41,6 +41,9 @@ export const VIEW = {
   morchelRelit: [3.8, 21],
   quillonRelit: [4.4, 23],
   holmRelit: [4.8, 24],
+  grothRelit: [5, 25],
+  brannockRelit: [4.4, 23],
+  ormgrathRelit: [5, 25],
 };
 
 export const INTRO = {

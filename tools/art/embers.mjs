@@ -319,4 +319,145 @@ export const EMBERS = {
       });
     },
   },
+  // a little toad in the air, all legs. It turns over as it goes
+  toad: {
+    solid: 1,
+    at: 'stand',
+    ref: 20,
+    size: [58, 58],
+    d: 0.6,
+    n: 8,
+    loop: 1,
+    draw(p, t) {
+      const w = (t / 0.6) * TAU;
+      const [c, s] = [K(w), S(w)];
+      const kick = 0.75 + S(w * 2) * 0.2;
+      const leg = (u, v, side, long) => {
+        const knee = [u - long * 0.45 * kick, side * (v + 7)];
+        const foot = [u - long * kick, side * (v + 2)];
+        return (x, y) =>
+          top(bar(x, y, u, side * v, ...knee, 3.4, 2.4), bar(x, y, ...knee, ...foot, 2.3, 1.5), bar(x, y, ...foot, foot[0] - 4, foot[1] + side * 3, 1.5, 0.8)); // prettier-ignore
+      };
+      const legs = [leg(-6, 6, 1, 16), leg(-6, 6, -1, 16), leg(6, 7, 1, 7), leg(6, 7, -1, 7)];
+      const own = (x, y) => [x * c + y * s, -x * s + y * c];
+      form(
+        p,
+        -28,
+        -28,
+        28,
+        28,
+        (x, y) => {
+          const [u, v] = own(x, y);
+          return top(
+            ((z) => z && z + 1)(ball(u * 0.82, v, 10.5)),
+            ((z) => z && z * 1.2 + 2)(ball(u - 8, v * 0.9, 7)),
+            ((z) => z && z + 9)(ball(u - 9.5, v - 5, 3)),
+            ((z) => z && z + 9)(ball(u - 9.5, v + 5, 3)),
+            ...legs.map((f) => f(u, v)),
+          );
+        },
+        {
+          bump: 0.55,
+          scale: 0.42,
+          gloss: 0.7,
+          rim: 1.1,
+          skin: (x, y) => {
+            const [u, v] = own(x, y);
+            if (Math.hypot(u - 10.4, Math.abs(v) - 5) < 1.5) return 0.05;
+            return 0.42 + 0.4 * noise2(u * 0.34 + 20, v * 0.34 + 9, 4);
+          },
+          glow: (x, y) => {
+            const [u, v] = own(x, y);
+            const d = Math.hypot(u - 9.5, Math.abs(v) - 5);
+            return d < 3 && d > 1.5 ? 2.6 : 0;
+          },
+        },
+      );
+    },
+  },
+  // a gear on its edge, on the run
+  cog: {
+    solid: 1,
+    at: 'stand',
+    ref: 24,
+    size: [62, 62],
+    d: 0.5,
+    n: 6,
+    loop: 1,
+    draw(p, t) {
+      const TEETH = 10;
+      const w = ((t / 0.5) * TAU * 2) / TEETH; // two teeth further it looks the same again
+      form(
+        p,
+        -30,
+        -30,
+        30,
+        30,
+        (x, y) => {
+          const X = x / 0.84;
+          const r = Math.hypot(X, y);
+          const a = Math.atan2(y, X) - w;
+          const tooth = K(a * TEETH) > -0.1 ? 26.5 : 21;
+          if (r > tooth) return x > 0 && Math.hypot((x - 3.5) / 0.84, y + 0.5) < tooth ? -4 : null; // how thick it is
+          if (r < 4) return 9;
+          const spoke = Math.abs(S((a * 5) / 2)) * r < 4.4;
+          if (r > 8.5 && r < 15.5 && !spoke) return null;
+          return r > 19 ? 5 : r > 15.5 || r < 8.5 ? 7 : 4;
+        },
+        {
+          bump: 0.35,
+          scale: 0.4,
+          gloss: 0.9,
+          rim: 1.4,
+          skin: (x, y) => 0.42 + 0.34 * noise2(x * 0.2 + 7, y * 0.2, 4),
+          glow: (x, y) => {
+            const r = Math.hypot(x / 0.84, y);
+            return r > 20 ? clamp((r - 20) / 6) * 1.7 : 0;
+          },
+        },
+      );
+      p.glow(0, 0, 30, LUX, 0.2);
+    },
+  },
+  // a lamp out of a chandelier, still lit, with its chain behind it
+  lantern: {
+    solid: 1,
+    at: 'stand',
+    ref: 22,
+    size: [54, 96],
+    origin: [27, 76],
+    d: 0.4,
+    n: 4,
+    loop: 1,
+    draw(p, t) {
+      const flick = S((t / 0.4) * TAU) * 1.5;
+      form(
+        p,
+        -26,
+        -74,
+        26,
+        18,
+        (x, y) =>
+          top(
+            // chain
+            y < -22 && y > -72 && Math.abs(Math.hypot((x - S(y * 0.12 + (t / 0.4) * TAU) * 1.4) * 1.3, ((y + 400) % 8) - 4) - 3) < 1.3 ? 3 : null, // prettier-ignore
+            y > -23 && y < -13 && Math.abs(x) < (y + 23) * 1.15 + 2 ? Math.sqrt(Math.max(0, ((y + 23) * 1.15 + 2) ** 2 - x * x)) : null, // prettier-ignore
+            ((z) => z && z)(ball(x, y + 1, 12.5)),
+            Math.abs(Math.abs(x) - 11.5) < 1.5 && y > -13 && y < 11 ? 9 : null,
+            y > 10 && y < 15 && Math.abs(x) < 13 - (y - 10) ? 9 : null,
+          ),
+        {
+          bump: 0.2,
+          gloss: 0.7,
+          rim: 1.1,
+          skin: (x, y) => (Math.hypot(x, y + 1) < 11 ? 0.9 : 0.45),
+          glow: (x, y) => {
+            const d = Math.hypot(x, y + 1);
+            return d < 11 ? 4.6 - (d / 11) * 2.6 + (y < 0 ? flick * 0.15 : 0) : 0;
+          },
+        },
+      );
+      p.glow(0, -1, 26 + flick, LUX, 0.6);
+    },
+  },
 };

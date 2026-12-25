@@ -577,7 +577,7 @@ const spore = (x, z, r, c = PK) => {
   audio.play('boom', { x, z, v: 0.45, p: 1.2 });
 };
 
-const GROTH = [
+export const GROTH = [
   {
     n: 'hops',
     w: 2,

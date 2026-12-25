@@ -67,6 +67,9 @@ export const LAST = {
   morchelRelit: tr('run.last.morchelRelit'),
   quillonRelit: tr('run.last.quillonRelit'),
   holmRelit: tr('run.last.holmRelit'),
+  grothRelit: tr('run.last.grothRelit'),
+  brannockRelit: tr('run.last.brannockRelit'),
+  ormgrathRelit: tr('run.last.ormgrathRelit'),
 };
 
 /** the music of this fight, and what follows if it is not over after the last blow */

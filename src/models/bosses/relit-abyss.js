@@ -1,7 +1,8 @@
-// The bosses of the Tidal Abyss as they get up again: Orrhal, Vael, Holm.
+// The bosses of the Tidal Abyss as they get up again: Orrhal, Vael, Holm, Ormgrath.
 import { model } from '../../render/sculpt.js';
 import { FOES } from '../foes.js';
 import { TAU } from '../../core/utils.js';
+import { SL, SPINE } from './abyss.js';
 
 const S2 = [-1, 1];
 const sin = Math.sin;
@@ -841,5 +842,219 @@ FOES.holmRelit = model(
       { n: ['bell'], tip: [0, -0.6, 0], k: 26, d: 1.6, g: 14 },
       { n: ['lamp'], tip: [0, -0.6, 0], k: 26, d: 2, g: 14 },
     ],
+  },
+);
+
+// ================================================================ ORMGRATH: without the skin she held the court up with
+const coilOf = {};
+for (let i = 0; i < SPINE; i++) coilOf['s' + i] = [null, 0, 0, -i * SL];
+const bare = (f) =>
+  f < 0.12 ? 0.6 + f * 2 : f < 0.45 ? 0.84 + (f - 0.12) * 0.4 : 0.96 * (1 - (f - 0.45) / 0.58) ** 0.8;
+/** where a pair of fans stands, and how long it is */
+const FANS = [
+  [3, 2.1],
+  [8, 1.75],
+  [13, 1.35],
+];
+
+FOES.ormgrathRelit = model(
+  {
+    ...coilOf,
+    head: ['s0', 0, 0.12, 0.2],
+    jaw: ['head', 0, -0.26, 0.1],
+    frL: ['head', 0.42, 0.12, -0.3],
+    frR: ['head', -0.42, 0.12, -0.3],
+    ring: ['head', 0, 1.3, -0.35],
+    ...Object.fromEntries(
+      FANS.flatMap(([i]) => [
+        ['f' + i + 'L', ['s' + i, 0.6, 0.35, 0]],
+        ['f' + i + 'R', ['s' + i, -0.6, 0.35, 0]],
+      ]),
+    ),
+  },
+  (S) => {
+    const P = 0xa89cdc; // the new skin
+    const P2 = 0x2a1f5c;
+    const B = 0xe2d8f6;
+    const B2 = 0x54468c;
+    const F = 0xffa0d8;
+    const F2 = 0x5a2a9a;
+    const L = 0xffdc94;
+    const L2 = 0xff9a50;
+    const T = 0x7ffff0;
+    const A = 0xd8b070;
+    const A2 = 0x5a3c40;
+
+    for (let i = 0; i < SPINE; i++) {
+      const f = i / SPINE;
+      const r = bare(f);
+      const n = 's' + i;
+      // two ribs to a joint, open below, and the spine that carries them
+      for (let k = 0; k < 2; k++) {
+        const z = -0.12 - k * 0.41;
+        const pts = [];
+        for (let j = 0; j <= 8; j++) {
+          const a = 0.35 + (j / 8) * (TAU - 0.7) + Math.PI;
+          pts.push([sin(a) * r, cos(a) * r * 0.95, z - (1 + cos(a)) * -0.05]);
+        }
+        S.b(n).tube(pts, 0.075 * (1.15 - f * 0.5), { c: B, c2: B2 }, 13, 0.075 * (1.15 - f * 0.5));
+      }
+      S.tube(
+        [
+          [0, r * 0.92, 0.1],
+          [0, r * 1.02, -SL * 0.5],
+          [0, r * 0.92, -SL * 1.04],
+        ],
+        0.2 * (1.1 - f * 0.6),
+        { c: P, c2: P2 },
+        4,
+        0.2 * (1.1 - f * 0.6),
+      );
+      if (i < SPINE - 1) {
+        // clear skin along her sides, and the light comes through between
+        for (const s of S2) {
+          S.box(0.06, r * 0.5, SL * 0.96, { c: P, c2: P2, p: [s * r * 0.93, -0.02, -SL * 0.45], r: [0, 0, s * 0.05] });
+          S.box(0.06, r * 0.34, SL * 0.96, {
+            c: P,
+            c2: P2,
+            p: [s * r * 0.62, -r * 0.72, -SL * 0.45],
+            r: [0, 0, -s * 0.85],
+          });
+        }
+      }
+      // a lamp of the ballroom behind every other rib
+      if (i % 2 === 0 && i < 24) {
+        S.sph(r * 0.46, { c: L, c2: L2, glow: 1.75, p: [0, -r * 0.05, -0.32], s: [1, 1.05, 0.9] }, 9)
+          .cyl(0.035, 0.035, r * 0.6, { c: A, c2: A2, p: [0, r * 0.6, -0.32] }, 5)
+          .cone(r * 0.34, r * 0.26, { c: A, c2: A2, p: [0, r * 0.42, -0.32] }, 8);
+      }
+      // a crest like folded fans
+      if (i > 0 && i < 25 && i % 5 !== 3) {
+        const h = (0.95 + (i % 2) * 0.3) * (1.15 - f * 0.8);
+        S.ext(
+          [
+            [-0.36, -0.05],
+            [0.28, -0.05],
+            [0.12, h * 0.62],
+            [-0.2, h * 0.86],
+            [-0.52, h],
+          ],
+          0.05,
+          { c: F, c2: F2, glow: 0.2, p: [0, r * 0.98, -0.35], r: [0, -1.57, 0] },
+          0.01,
+        );
+      }
+    }
+    /** ribs of a fan with skin between them */
+    const fan = (n, s, len, a0, a1, m, back) => {
+      const rows = [];
+      for (let i = 0; i <= m; i++) {
+        const a = a0 + ((a1 - a0) * i) / m;
+        const l = len * (i % 2 ? 0.86 : 1);
+        const p = (k) => [s * cos(a) * l * k, sin(a) * l * k, -l * back * k * k];
+        rows.push([0, 0.5, 1].map((k) => [n, p(k)]));
+        if (i % 2) continue;
+        S.b(n)
+          .tube([p(0), p(0.5), p(1.06)], 0.06, { c: B, c2: B2 }, 5, 0.018)
+          .sph(0.075, { c: T, glow: 1.7, p: p(1.08) }, 6);
+      }
+      S.web(rows, { c: F, c2: F2, fade: 1, glow: 0.12 });
+    };
+    for (const [n, s] of [
+      ['L', 1],
+      ['R', -1],
+    ]) {
+      fan('fr' + n, s, 2.15, 1.45, -0.95, 8, 0.28);
+      for (const [i, len] of FANS) fan(`f${i}${n}`, s, len, 1.25, -0.15, 6, 0.2);
+    }
+
+    // a long bare skull
+    S.paint(P, P2)
+      .b('head')
+      .ball([0, 0.08, -0.08], 0.55, { s: [1, 0.86, 1.1] })
+      .cap3([0, 0.05, 0.35], [0, -0.06, 1.75], 0.42, 0.2, { s: [1.05, 0.7, 1], k: 0.3 })
+      .cap3([0.32, 0.3, 0.05], [0.2, 0.17, 1.0], 0.14, 0.08)
+      .cap3([-0.32, 0.3, 0.05], [-0.2, 0.17, 1.0], 0.14, 0.08)
+      .cut([0.46, 0.14, 0.5], [0.44, 0.1, 0.74], 0.17, 0.12, { k: 0.05 })
+      .cut([-0.46, 0.14, 0.5], [-0.44, 0.1, 0.74], 0.17, 0.12, { k: 0.05 })
+      .cut([0.17, 0.12, 1.5], [0.12, 0.1, 1.75], 0.07, 0.05, { k: 0.03 })
+      .cut([-0.17, 0.12, 1.5], [-0.12, 0.1, 1.75], 0.07, 0.05, { k: 0.03 })
+      .skin({ cell: 0.08, rough: 0.04, freq: 5 });
+    S.paint(B, B2)
+      .b('jaw')
+      .cap3([0.26, -0.03, -0.05], [0.05, -0.05, 1.5], 0.13, 0.09)
+      .cap3([-0.26, -0.03, -0.05], [-0.05, -0.05, 1.5], 0.13, 0.09)
+      .skin({ cell: 0.08 });
+    S.b('head').sph(0.26, { c: L, c2: L2, glow: 1.9, p: [0, -0.16, 0.3], s: [1, 0.6, 1.7] }, 9);
+    for (const s of S2) {
+      S.b('head').sph(0.12, { c: T, glow: 3.4, p: [s * 0.38, 0.13, 0.6], s: [0.7, 0.8, 1.2] }, 8);
+      for (let i = 0; i < 9; i++) {
+        const z = 0.45 + i * 0.15;
+        const big = i === 7 ? 0.3 : i % 3 === 1 ? 0.1 : 0;
+        S.b('head').cone(
+          0.045,
+          0.24 + big,
+          { c: B, c2: B2, p: [s * (0.35 - i * 0.022), -0.2 - big / 2, z], r: [3.05, 0, s * 0.12] },
+          4,
+        );
+        S.b('jaw').cone(
+          0.04,
+          0.22 + (i === 6 ? 0.2 : 0),
+          { c: B, c2: B2, p: [s * (0.27 - i * 0.022), 0.13, z - 0.1], r: [0.05, 0, -s * 0.12] },
+          4,
+        );
+      }
+      // the coral broke off, and the horns under it are thin
+      S.b('head').tube(
+        [
+          [s * 0.28, 0.42, -0.1],
+          [s * 0.5, 0.95, -0.45],
+          [s * 0.95, 1.35, -0.95],
+          [s * 1.05, 1.95, -1.5],
+        ],
+        0.11,
+        { c: B, c2: B2 },
+        9,
+        0.025,
+      );
+    }
+    // the great chandelier came down on her, and she kept it
+    S.b('ring')
+      .tor(0.92, 0.07, { c: A, c2: A2, r: [1.57, 0, 0] }, TAU, 22)
+      .tor(0.5, 0.045, { c: A, c2: A2, p: [0, 0.32, 0], r: [1.57, 0, 0] }, TAU, 16)
+      .cone(0.09, 0.5, { c: A, c2: A2, p: [0, 0.62, 0] }, 6);
+    ringN(8, (a, i) => {
+      const [x, z] = [sin(a), cos(a)];
+      S.b('ring')
+        .cyl(0.05, 0.06, 0.2, { c: B, c2: B2, p: [x * 0.92, 0.14, z * 0.92] }, 6)
+        .cone(0.075, 0.24, { c: L, c2: L2, glow: 2.2, p: [x * 0.92, 0.36, z * 0.92] }, 6);
+      S.tube(
+        [
+          [x * 0.92, -0.02, z * 0.92],
+          [x * 0.72, -0.24 - (i % 2) * 0.14, z * 0.72],
+          [x * 0.5, 0.3, z * 0.5],
+        ],
+        0.024,
+        { c: A, c2: A2 },
+        6,
+        0.024,
+      );
+      if (i % 2) S.oct(0.09, { c: T, c2: 0x3a8ab0, glow: 0.5, p: [x * 0.92, -0.2, z * 0.92], s: [0.7, 1.5, 0.7] });
+    });
+    // and at the other end a train of silk
+    for (const s of S2) {
+      S.web(
+        [0, 1, 2, 3].map((i) => [
+          ['s25', [s * i * 0.06, 0, 0.1]],
+          ['s25', [s * (0.1 + i * 0.32), 0.05, -0.9 - (i % 2) * 0.3]],
+          ['s25', [s * (0.15 + i * 0.55), 0, -2.1 + i * 0.32 - (i % 2) * 0.3]],
+        ]),
+        { c: F, c2: F2, fade: 1, glow: 0.15 },
+      );
+    }
+  },
+  {
+    outline: 0.05,
+    springs: [{ n: ['ring'], tip: [0, 0.8, 0], k: 60, d: 4, g: 0 }],
   },
 );

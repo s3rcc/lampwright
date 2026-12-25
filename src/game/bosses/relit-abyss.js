@@ -1,19 +1,20 @@
 // The Tidal Abyss when it gets up again. Orrhal: the Sun has torn itself out of his ribs and floats over the hall. Only
 // its light keeps the water off, it does not stay where it is, and he goes where it goes. Vael: a star that has fallen in
 // on itself. It pulls, and on the beat it pushes. Holm: the ship has taken him back. Her floor leans to
-// one side, and everything on it slides.
+// one side, and everything on it slides. Ormgrath: she has let the skin go, and now the court. Its rim sinks piece by piece.
 import { go } from '../foes/poses.js';
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { hazard, zone } from '../combat/hazards.js';
 import { eachHero, inLine } from '../combat/space.js';
+import { afflict } from '../afflict.js';
 import { hurtHero } from '../combat/blows.js';
 import { TAU, angDiff, angOf, angTo, clamp, damp, hypot, rand, rgb } from '../../core/utils.js';
 import { RED, dmgOf, snd, shockring, blink, strike } from '../foes/attacks.js';
 import { aimAt, approach, dist, turn, wait } from '../foes/steering.js';
-import { AQ, GO, VI, again, at, boss, crash, fight, mid, poser, spot, spray } from './kit.js';
-import { FLOW, WOOD, deep, fall, plunge, smash } from './ink.js';
-import { ORR } from './abyss.js';
+import { AQ, GO, PK, VI, again, at, boss, crash, fight, mid, poser, spot, spray } from './kit.js';
+import { FLOW, WOOD, burst, deep, fall, ground, plunge, smash } from './ink.js';
+import { ORM, ORR, coil, drag, face as watch, prowl, swim } from './abyss.js';
 import { HOLM, IRON, VAEL } from './abyss2.js';
 import { tr } from '../../lang/index.js';
 
@@ -1542,6 +1543,523 @@ boss('holmRelit', {
     if (Math.random() < 0.2) {
       const c = at(e, 'c3', rand(-0.9, 0.9), -0.8, -0.2);
       fx.mote(c[0], c[1], c[2], AQ, 0.06, 0.9, -2);
+    }
+  },
+});
+
+// ================================================================ ORMGRATH, the Bare Coil
+const SILK = [0.72, 0.66, 0.95];
+const SILK2 = [0.16, 0.1, 0.34];
+const RIM = 10.2; // from here outward the floor can sink
+const PIECES = 8; // so many pieces the rim has
+const LEFT = 2; // and so many of them always stay
+const PIECE = TAU / PIECES;
+const DEEP = [0.05, 0.16, 0.34];
+const DEEP2 = [0.005, 0.02, 0.07];
+const LIE = 2.9; // seconds her head lies there
+
+const ormPose = poser(
+  (r, e) => {
+    const t = e.t;
+    r.set('head', 0.05 + S(t * 1.3) * 0.05, 0, S(t * 0.8) * 0.08);
+    r.set('jaw', 0.12 + S(t * 1.5) * 0.05);
+    r.set('ring', S(t * 1.1) * 0.06, 0, S(t * 0.9) * 0.08);
+    fans(r, 0.12 + S(t * 1.4) * 0.1, t);
+  },
+  {
+    wind: (r, e) => {
+      r.set('head', -0.25);
+      r.set('jaw', 0.5);
+      fans(r, -0.3, e.t);
+    },
+    hit: (r, e) => {
+      r.set('head', 0.1);
+      r.set('jaw', 0.95);
+      fans(r, 0.9, e.t);
+    },
+    swim: (r, e) => {
+      r.set('jaw', 0.3);
+      fans(r, 0.95, e.t * 2);
+    },
+    inhale: (r, e) => {
+      r.set('head', -0.35);
+      r.set('jaw', 0.35);
+      fans(r, -0.35, e.t);
+    },
+    breath: (r, e) => {
+      r.set('head', 0.05, 0, S(e.t * 30) * 0.03);
+      r.set('jaw', 0.95);
+      fans(r, -0.4 + S(e.t * 25) * 0.08, e.t);
+    },
+    up: (r, e) => {
+      r.set('head', -0.5);
+      r.set('jaw', 0.65);
+      fans(r, -0.4, e.t);
+    },
+    // she shakes herself, and what hangs in her comes off
+    shake: (r, e) => {
+      r.set('head', -0.3, S(e.t * 13) * 0.25, S(e.t * 13 + 1) * 0.2);
+      r.set('jaw', 0.8);
+      r.set('ring', S(e.t * 17) * 0.3, 0, S(e.t * 15) * 0.3);
+      fans(r, -0.2 + S(e.t * 19) * 0.3, e.t);
+    },
+    // stretched out where the floor was
+    lie: (r, e) => {
+      r.set('head', 0.22, 0.1, 0.2 + S(e.t * 3) * 0.03);
+      r.set('jaw', 0.35 + S(e.t * 4) * 0.08);
+      r.set('ring', 0.5, 0, 0.35);
+      fans(r, 1.05, e.t);
+    },
+    kneel: (r, e) => {
+      r.set('head', 0.5);
+      fans(r, 0.95, e.t);
+    },
+    rise: (r, e) => {
+      r.set('head', 0.4 + S(e.t * 9) * 0.05);
+      r.set('jaw', 0.2);
+      fans(r, 1.2, e.t);
+    },
+    roar: (r, e) => {
+      r.set('head', -0.4, 0, S(e.t * 38) * 0.05);
+      r.set('jaw', 1.1);
+      r.set('ring', 0, 0, S(e.t * 29) * 0.12);
+      fans(r, -0.5 + S(e.t * 34) * 0.1, e.t);
+    },
+    hurt: (r, e) => {
+      r.set('head', -0.4, 0.3, 0.2);
+      r.set('jaw', 0.7);
+      fans(r, 0.4, e.t);
+    },
+  },
+);
+/** every fan she has: below 0 wide open, 1 folded back along her */
+function fans(r, k, t) {
+  for (const [q, s] of BOTH) {
+    r.set('fr' + q, 0, s * k, 0);
+    for (const [i, n] of [3, 8, 13].entries()) {
+      r.set(`f${n}${q}`, 0, s * (k * 0.9 + 0.05 + S(t * 1.7 - i * 0.8) * 0.14), s * S(t * 1.2 - i) * 0.08);
+    }
+  }
+}
+
+// ------------------------------------------------------------ the floor that is no longer there
+const pieceOf = (a) => ((Math.round(a / PIECE) % PIECES) + PIECES) % PIECES;
+const isSunk = (e, x, z) => {
+  const q = mid();
+  return hypot(x - q[0], z - q[1]) > RIM && e.sunk.some((o) => o.i === pieceOf(angOf(x - q[0], z - q[1])));
+};
+/** how fast she is: the more water there is, the more of the way she swims */
+const quick = (e) => 1 + e.sunk.length * 0.04;
+
+function water(e, dt) {
+  const q = mid();
+  for (const o of e.sunk) {
+    o.t += dt;
+    const k = Math.min(1, o.t * 1.4);
+    const a = o.i * PIECE;
+    for (const [d, w] of [
+      [12.6, -0.2],
+      [12.6, 0.2],
+      [15.6, 0],
+    ]) {
+      const [x, z] = [q[0] + S(a + w) * d, q[1] + K(a + w) * d];
+      fx.show('pool', x, 0, z, DEEP, 3.3 * k, a + d, (o.t * 0.6 + w) % 1, 0.9, DEEP2);
+    }
+    for (const d of [RIM + 0.4, RIM + 3.2]) {
+      const beat = d > RIM + 1 ? 0.45 : 0.9;
+      // only this piece of the ring: everything else is the gap
+      fx.band(FLOW.surf, q[0], q[1], d + S(o.t * 1.3) * 0.15, 0.3, AQ, deep(AQ), beat * k, Math.PI - PIECE * 0.47, a + Math.PI); // prettier-ignore
+    }
+  }
+  e.wade -= dt;
+  if (e.wade > 0) return;
+  e.wade = 0.25;
+  eachHero((p) => {
+    if (p.dashT > 0 || !isSunk(e, p.x, p.z)) return;
+    afflict(p, 'slow', 0.6, e);
+    fx.art('gush', p.x, 0, p.z, AQ, 0.45, 0, deep(AQ));
+  });
+}
+
+/** a lamp out of her ribs: it breaks, and burns where it lies */
+const lampAt = (e, x, z, o = {}) =>
+  spot(e, x, z, 1.9, {
+    delay: 1,
+    m: 0.95,
+    draw: fall('lantern', GO, 1.05, 13),
+    ...o,
+    f: (X, Z) => {
+      burst(X, Z, 1.15, GO); // low, so that it hides no warning behind it
+      snd({ x: X, z: Z }, 'shatter', 0.5, 1.3);
+      zone({ x: X, z: Z, r: 1.35, dur: 3.4, every: 0.4, own: 1, dmg: dmgOf(e, 0.45), from: e, c: GO, draw: ground(GO, 1.35) }); // prettier-ignore
+    },
+  });
+
+/** what she took off, still in her shape, on its way through the hall */
+function skinRun(e, x, z, a, late) {
+  const W = 1.75;
+  const T = 1.05;
+  const V = 21;
+  const LONG = 10;
+  const q = mid();
+  // from one end of the hall to the other
+  let back = 0;
+  while (back < 30 && G.arena.sdf(x - S(a) * back, z - K(a) * back) < -0.4) back += 0.5;
+  let len = 0;
+  const [x0, z0] = [x - S(a) * back, z - K(a) * back];
+  while (len < 40 && G.arena.sdf(x0 + S(a) * (len + 1), z0 + K(a) * (len + 1)) < -0.4) len += 0.5;
+  const hit = new Set();
+  const line = (d) => {
+    const w = S(d * 0.85) * 1.05;
+    return [x0 + S(a) * d + K(a) * w, z0 + K(a) * d - S(a) * w];
+  };
+  let loud = false;
+  zone({
+    x: q[0],
+    z: q[1],
+    r: 1,
+    dur: late + T + (len + LONG) / V,
+    every: 99,
+    own: 1,
+    from: e,
+    move: (o) => {
+      const d = (o.t - late - T) * V;
+      if (d < 0) return;
+      if (!loud) {
+        loud = true;
+        snd({ x: x0, z: z0 }, 'swing2', 1, 0.6);
+        snd({ x: x0, z: z0 }, 'water', 0.6, 1.4);
+      }
+      eachHero((p) => {
+        const along = (p.x - x0) * S(a) + (p.z - z0) * K(a);
+        const off = (p.x - x0) * K(a) - (p.z - z0) * S(a);
+        if (hit.has(p) || Math.abs(off) > W + 0.2 || along > d || along < d - LONG) return;
+        if (hurtHero(p, dmgOf(e, 1), e)) hit.add(p);
+      });
+    },
+    draw: (o) => {
+      const t = o.t - late;
+      if (t < 0) return;
+      const d = Math.max(0, (t - T) * V);
+      const from = Math.max(0, d - LONG);
+      if (len > from) fx.line(x0 + S(a) * from, z0 + K(a) * from, a, len - from, W, RED, 0.9, Math.min(1, t / T));
+      if (!d) return;
+      const N = 7;
+      for (let i = 0; i < N; i++) {
+        const [u, v] = [d - (i * LONG) / N, d - ((i + 1) * LONG) / N];
+        if (v > len || u < 0) continue;
+        const [p, r] = [line(Math.min(len, u)), line(Math.max(0, v))];
+        fx.ray(FLOW.flesh, p[0], 0.8, p[1], r[0], 0.8, r[1], 0.62 * (1 - i * 0.09), SILK, SILK2, 0.85);
+      }
+    },
+  });
+}
+
+/** where the figure of eight goes: k from 0 to 1 is once round */
+const eight = (a, k) => {
+  const q = mid();
+  const w = k * TAU;
+  const d = 1 + S(w) ** 2;
+  const u = (12.4 * K(w)) / d;
+  const v = (15.5 * S(w) * K(w)) / d;
+  return [q[0] + S(a) * u + K(a) * v, 0, q[1] + K(a) * u - S(a) * v];
+};
+
+const onFire = (e) => {
+  for (let n = 0; n < 2; n++) {
+    const q = e.pts[1 + Math.floor(Math.random() * 20)];
+    if (q[1] > -0.5)
+      fx.art('blaze', q[0], Math.max(0, q[1] - 0.6), q[2], GO, 0.85, 0, deep(GO), Math.random() < 0.5, 0.5);
+  }
+};
+
+const LETGO = [
+  {
+    // round and round you, and the ring comes closer. There is one way out of it
+    n: 'constrict',
+    w: 2.1,
+
+    *f(e) {
+      const q = mid();
+      const p = e.target;
+      const far = hypot(p.x - q[0], p.z - q[1]);
+      const m = Math.min(1, 4.5 / Math.max(far, 0.1));
+      const [cx, cz] = [q[0] + (p.x - q[0]) * m, q[1] + (p.z - q[1]) * m];
+      const R = 8.4;
+      const V = 5.6;
+      const HALF = 0.46;
+      go(e, 'swim');
+      e.rearT = 0.6;
+      const a0 = angOf(e.x - cx, e.z - cz);
+      const way = rand() < 0.5 ? 1 : -1;
+      snd(e, 'water', 0.9, 0.7);
+      G.ui?.bark(e.def.name, tr('bosses.ormgrathRelit.bark.closer'));
+      const rings = [];
+      let gap = aimAt(p, 0, { x: cx, z: cz, vx: 0, vz: 0 }) + rand(-0.6, 0.6);
+      const ringOf = (at) => {
+        gap += (rand() < 0.5 ? 1 : -1) * rand(0.9, 1.5);
+        rings.push({ t: -0.9, at, gap, hit: new Set() });
+      };
+      for (let i = 0; i < 4; i++) ringOf(0.25 + i * 1.5);
+      const T = 0.25 + 3 * 1.5 + 0.9 + R / V;
+      const path = [];
+      const turns = (T * 17 * quick(e)) / (TAU * R);
+      const n = Math.round(turns * 28);
+      for (let i = 0; i <= n; i++) {
+        const a = a0 + way * (i / n) * turns * TAU;
+        path.push([cx + S(a) * (R + 0.9), 0, cz + K(a) * (R + 0.9)]);
+      }
+      let t = 0;
+      zone({
+        x: cx,
+        z: cz,
+        r: 1,
+        dur: T,
+        every: 99,
+        own: 1,
+        from: e,
+        move: (o, dt) => {
+          t += dt;
+          for (const g of rings) {
+            if (t < g.at) continue;
+            g.t += dt;
+            if (g.t < 0) continue;
+            const r = R - g.t * V;
+            if (r < 0.5) continue;
+            eachHero((h) => {
+              const d = hypot(h.x - cx, h.z - cz);
+              if (g.hit.has(h) || Math.abs(d - r) > 0.55) return;
+              if (d > 0.9 && Math.abs(angDiff(g.gap, angOf(h.x - cx, h.z - cz))) < HALF) return;
+              if (hurtHero(h, dmgOf(e, 0.95), e)) g.hit.add(h);
+            });
+          }
+        },
+        draw: () => {
+          for (const g of rings) {
+            if (t < g.at) continue;
+            const r = R - Math.max(0, g.t) * V;
+            if (r < 0.5) continue;
+            const k = clamp(1 + g.t / 0.9, 0, 1);
+            fx.gapRing(cx, cz, r + 0.4, RED, 0.35 + k * 0.6, 0.85 / (r + 0.4), HALF, g.gap);
+            if (g.t > 0) fx.band(FLOW.surf, cx, cz, r, 0.55, PK, deep(PK), 1.4, HALF, g.gap);
+          }
+        },
+      });
+      e.hot = 0.6;
+      yield* swim(e, path, 17 * quick(e), { turn: 9 });
+      e.hot = 0;
+      e.rearT = 4.4;
+      yield* watch(e, 0.8);
+    },
+  },
+  {
+    // every lamp of the ballroom, one after another
+    n: 'chandelier',
+    w: 1.8,
+
+    *f(e) {
+      go(e, 'shake', 10);
+      e.rearT = 5.6;
+      snd(e, 'shatter', 0.8, 0.8);
+      yield* wait(e, 0.6, () => turn(e));
+      const p = e.target;
+      // a ring of them round you, and you may not stand still in the middle of it
+      const a0 = rand(TAU);
+      const [x0, z0] = [p.x, p.z];
+      for (let i = 0; i < 8; i++) {
+        const a = a0 + (i / 8) * TAU;
+        const [x, z] = [x0 + S(a) * 5.2, z0 + K(a) * 5.2];
+        if (i % 4 !== 3 && G.arena.sdf(x, z) < -0.5) lampAt(e, x, z, { wait: i * 0.05 });
+      }
+      yield* wait(e, 0.5);
+      for (let i = 0; i < 16; i++) {
+        const a = rand(TAU);
+        const d = i % 3 ? rand(2.2, 9) : 0;
+        const [x, z] = [p.x + p.vx * 0.25 + S(a) * d, p.z + p.vz * 0.25 + K(a) * d];
+        if (G.arena.sdf(x, z) < -0.5) lampAt(e, x, z);
+        yield* wait(e, 0.17, () => turn(e, 3));
+      }
+      yield* wait(e, 1.2);
+    },
+  },
+  {
+    // it is empty, and it still knows how she moved
+    n: 'skin',
+    w: 1.9,
+
+    *f(e) {
+      go(e, 'up', 9);
+      e.rearT = 6;
+      snd(e, 'charge', 0.7, 1.2);
+      yield* wait(e, 0.45, () => turn(e));
+      const a = rand(TAU);
+      for (let i = 0; i < 5; i++) {
+        const p = e.target;
+        const side = a + i * 1.2566 * 2;
+        skinRun(e, p.x + p.vx * 0.3, p.z + p.vz * 0.3, side, 0);
+        if (i === 4) skinRun(e, p.x, p.z, side + Math.PI / 2, 0.25);
+        yield* wait(e, 0.72, () => turn(e, 4));
+      }
+      yield* wait(e, 1.5, () => turn(e, 3));
+    },
+  },
+  {
+    // the figure lies on the floor before she dances it, twice, and she burns
+    n: 'lastDance',
+    w: 1.7,
+
+    *f(e) {
+      const q = mid();
+      const a = angOf(e.x - q[0], e.z - q[1]);
+      G.ui?.bark(e.def.name, tr('bosses.ormgrathRelit.bark.dance'));
+      go(e, 'swim');
+      e.rearT = 0.6;
+      const N = 26;
+      const mark = (from, to, alpha, k) => {
+        for (let i = 0; i < N; i++) {
+          const m = i / N;
+          if (m < from || m > to) continue;
+          const [p, r] = [eight(a, i / N), eight(a, (i + 1) / N)];
+          const l = hypot(r[0] - p[0], r[2] - p[2]);
+          fx.line(p[0], p[2], angOf(r[0] - p[0], r[2] - p[2]), l * 1.1, 1.35, RED, alpha, k);
+        }
+      };
+      yield* swim(e, [eight(a, 0)], 14 * quick(e), { f: () => mark(0, 1, 0.5, 0.2) });
+      snd(e, 'charge', 0.9, 0.8);
+      yield* wait(e, 0.85, (k) => mark(0, 1, 0.95, 0.2 + k * 0.8));
+      e.hot = 1;
+      snd(e, 'fire', 1, 0.6);
+      const ROUNDS = 2;
+      const steps = 44 * ROUNDS;
+      const path = [...Array(steps)].map((_, i) => eight(a, (i + 1) / 44));
+      let now = 0;
+      let next = 0.6;
+      yield* swim(e, path, 18.5 * quick(e), {
+        turn: 11,
+        at: (i) => (now = (i + 1) / 44),
+        f: (d) => {
+          const m = now % 1;
+          mark(m, Math.min(1, m + 0.4), 0.6, 1);
+          if (now < ROUNDS - 1 && m > 0.6) mark(0, m - 0.6, 0.6, 1);
+          onFire(e);
+          next -= d;
+          if (next > 0) return;
+          next = 0.62;
+          const p = e.target;
+          lampAt(e, p.x + rand(-1.5, 1.5), p.z + rand(-1.5, 1.5));
+        },
+      });
+      e.hot = 0;
+      e.rearT = 4.4;
+      go(e, 'hurt', 6);
+      yield* wait(e, 1.1);
+    },
+  },
+  {
+    // she lets go of a piece of it, and it takes her head down with it
+    n: 'courtFalls',
+    w: 2.4,
+
+    *f(e) {
+      const q = mid();
+      const p = e.target;
+      const here = angOf(p.x - q[0], p.z - q[1]);
+      const free = [...Array(PIECES)].map((_, i) => i).filter((i) => !e.sunk.some((o) => o.i === i));
+      const near = (i) => Math.abs(angDiff(here, i * PIECE));
+      const i = free.sort((m, n) => near(m) - near(n))[0];
+      const a = i * PIECE;
+      const put = (d, w = 0) => [q[0] + S(a + w) * d, q[1] + K(a + w) * d];
+      const stand = put(4.5);
+      go(e, 'swim');
+      e.rearT = 3;
+      yield* swim(e, [[stand[0], 0, stand[1]]], 15 * quick(e));
+      go(e, 'up', 9);
+      e.rearT = 7;
+      e.rearK = 6;
+      snd(e, 'roar', 0.8, 0.8);
+      G.ui?.bark(e.def.name, tr('bosses.ormgrathRelit.bark.letGo'));
+      const falls = [put(13, -0.25), put(13, 0.25), put(16), put(10)];
+      yield* wait(e, 1.3, (k) => {
+        e.yaw = angTo(e.yaw, a, 8 * e.dt);
+        for (const [x, z] of falls) fx.circ(x, z, 3.1, RED, 0.95, k);
+        fx.line(e.x, e.z, a, 6.5, 1.5, RED, 0.95, k);
+        fx.shake(k * 0.15);
+      });
+      go(e, 'hit', 34);
+      e.rearK = 15;
+      e.rearT = 0.1;
+      const lies = put(10.2);
+      const [x0, z0] = [e.x, e.z];
+      yield* swim(e, [[lies[0], 0, lies[1]]], 34);
+      eachHero((h) => {
+        const o = { x: h.x, z: h.z, r: 0.3 };
+        const under = falls.some(([x, z]) => hypot(h.x - x, h.z - z) < 3.25) || inLine(o, x0, z0, a, 6.5, 1.5);
+        if (under) hurtHero(h, dmgOf(e, 1.5), e);
+      });
+      crash(e, lies[0], lies[1], 3.4, { c: AQ });
+      for (const [x, z] of falls) {
+        plunge(x, z, 1.25, AQ);
+        fx.art('rubble', x, 0, z, SILK, 2, 0, SILK2, x > z);
+      }
+      snd(e, 'boom', 1, 0.5);
+      snd(e, 'water', 1, 0.5);
+      fx.shake(1);
+      if (e.sunk.length < PIECES - LEFT) e.sunk.push({ i, t: 0 });
+      else e.sunk = [...e.sunk.slice(1), { i, t: 0 }]; // the oldest one comes up again
+      go(e, 'lie', 12);
+      e.vuln = LIE;
+      yield* wait(e, LIE);
+      e.rearK = 4;
+      go(e, null);
+      yield* watch(e, 0.7);
+    },
+  },
+  again(ORM, 'lunge', { w: 1.4 }),
+  again(ORM, 'pearls', { w: 1.1 }),
+];
+
+boss('ormgrathRelit', {
+  name: tr('bosses.ormgrathRelit.name'),
+  title: tr('bosses.ormgrathRelit.title'),
+  line: tr('bosses.ormgrathRelit.line'),
+  place: 'reef',
+  hall: 'gala',
+  hp: 2300,
+  dmg: 20.5,
+  sp: 4.4,
+  free: true,
+  r: 1.9,
+  h: 6.4,
+  top: 8,
+  scale: 1.25,
+  soul: 0xffc8f0,
+  hue: 0xff8ae0,
+  view: { zoom: 1.28, pitch: 0.82 },
+  pose: ormPose,
+  solve: coil,
+  ai: (e) => fight(e, LETGO, prowl),
+  moves: LETGO,
+
+  init: (e) => {
+    e.phase = 2; // her old attacks in the strength they had at the end
+    e.sunk = [];
+    e.wade = 0;
+  },
+
+  wake: (e, k) => {
+    // the old skin comes off her all along
+    if (!e.pts || Math.random() > 0.6) return;
+    const q = e.pts[Math.floor(k * 20)];
+    fx.art('puff', q[0], Math.max(0.2, q[1] - 0.5), q[2], SILK, 1.5, 0, SILK2, Math.random() < 0.5, 0.9);
+    if (Math.random() < 0.5) fx.art('rubble', q[0], 0, q[2], [0.3, 0.28, 0.6], 1.2, 0, SILK2);
+  },
+
+  tick: (e, dt) => {
+    if (e.inv <= 1) water(e, dt);
+    drag(e, GO);
+    if (e.pts && Math.random() < 0.2) {
+      const q = e.pts[Math.floor(Math.random() * 20)];
+      if (q[1] > -1) fx.mote(q[0], q[1], q[2], GO, 0.06, 1.6, 0.7);
     }
   },
 });

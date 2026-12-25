@@ -25,6 +25,9 @@ const RELIT = {
   morchelRelit: 'morchel',
   quillonRelit: 'quillon',
   holmRelit: 'holm',
+  grothRelit: 'hollow',
+  brannockRelit: 'brannock',
+  ormgrathRelit: 'reef',
 };
 
 const realmOf = (key) => HALLS[SECOND[RELIT[key] || key] || RELIT[key] || key];

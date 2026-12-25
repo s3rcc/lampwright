@@ -125,6 +125,9 @@ const HOW = {
   morchelRelit: { a: 0.5 },
   quillonRelit: { a: 0.5 },
   holmRelit: { a: 0.35 },
+  grothRelit: { a: 0.45 },
+  brannockRelit: { a: 0.5 },
+  ormgrathRelit: { a: 0.75, crop: [0.1, 0, 1.15, 0.25] },
 };
 
 const being = (id, w, h) => {
@@ -632,6 +635,9 @@ const BIG = [
   'morchelRelit',
   'quillonRelit',
   'holmRelit',
+  'grothRelit',
+  'brannockRelit',
+  'ormgrathRelit',
 ];
 
 export const list = (set) =>

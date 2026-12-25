@@ -357,6 +357,9 @@ const BOSS = {
   morchelRelit: 'relit_wood',
   quillonRelit: 'relit_brass',
   holmRelit: 'relit_abyss',
+  grothRelit: 'relit_wood',
+  brannockRelit: 'relit_brass',
+  ormgrathRelit: 'relit_abyss',
 };
 
 const SECOND = 'relit_'; // these files are only for whoever meets a Restless boss

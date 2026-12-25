@@ -281,6 +281,9 @@ The second boss of every hall:
 | Morchel | **the Exhumed** | something pale and long has climbed out of the shell: thin legs, four blades, wet wings; the empty shell stays in the hall | its graves stay open; it goes into one and comes out of another, and the soil trembles at the right one | break the shell while it is inside, and it lies on its back |
 | Quillon | **the Last Page** | a great bird of wet ink with pages for wings and a white mask far too small | ink runs along the way you walked, a few seconds behind you | after Blot his mask lies on the floor |
 | Holm | **and the Mercy** | the ship has grown into him: her ribs from his shoulders, a sail for a cloak, an anchor in each hand | the floor leans. A bell rings, and everybody slides to another side | when both anchors are thrown he has nothing in his hands |
+| Groth | **the Hill That Walks** | the forest slides off his back; he stands up on his hind legs, with a second mouth across the belly | he eats. Every sporecap that goes down gives him life back, so kill them first | after he has thrown himself on his belly he needs his arms to get up |
+| Brannock | **Off the Clock** | the boiler has burst open like a flower; a man of pipes on four pistons, the fire behind his ribs | a gauge fills. Strike him from behind at one of two valves to let it down, or he blows up | when both valves are open he sinks to his knees in steam |
+| Ormgrath | **the Bare Coil** | she has shed her skin: pale bones, the lamps of the ballroom shining inside them, fins like fans | the rim of the court sinks piece by piece. Water slows you and makes her faster | after she has broken off a piece, her head lies there |
 
 - How often is up to the night (`restless` in `DIFF`, 7c). It is thrown when the door is built, with dice of its own, so the rest of a run stays as it was.
 - The second form has 60% of the first one's life, hits a quarter to 40% harder, has at least four attacks of its own and keeps one or two in their strongest version.
@@ -298,9 +301,12 @@ The second boss of every hall:
 | `opened` | Morchel | earth as high as a knee on everything, no colour above it; a sick green shines through the cracks and the ceiling lets go of its soil |
 | `paper` | Quillon | everything is printed: paper and ink in three tones, violet light, loose pages coming down for ever |
 | `gale` | Holm | ghost-ship green, cold fire on everything that stands up, slanting rain, water over the deck |
+| `eaten` | Groth | raw and wet as far up as he could reach, bile-green lights, it drips from above |
+| `steam` | Brannock | the metal is scoured bright, red lamps go round, steam blows from the joints of the walls |
+| `gala` | Ormgrath | mother-of-pearl, and warm lamps on their way down through the water |
 
 - When both have fallen there is one more Starshard, and the Ledger shows the second form under the first.
-- The other nine are designed in [docs/second-forms.md](docs/second-forms.md) and not built yet. A boss without a second form is never Restless.
+- The other six are designed in [docs/second-forms.md](docs/second-forms.md) and not built yet. A boss without a second form is never Restless.
 
 Rules:
 - 6 to 10 attacks each, stronger versions and new attacks after a phase change. Every attack is drawn on the floor before it lands.
