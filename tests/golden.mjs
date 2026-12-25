@@ -125,6 +125,8 @@ const PARTS = {
 /**
  * Loads the page again with its clock and chance fixed and no frames of its own. Otherwise the title runs for as long
  * as the page took to load, leaves the camera a hair elsewhere, and the hero aims a hair differently.
+ * It also waits for the picture of the effects, which the game itself does not: until that is there a hit throws sparks
+ * instead, and those ask the same stream of chance as the rules.
  */
 async function freeze(p) {
   const url = await p.eval('return location.href');
@@ -141,7 +143,10 @@ async function freeze(p) {
     await p.wait(200);
     if (
       await p
-        .eval(`return !!window.__THREE_GAME_TEST_HOOKS__?.G.arena && !document.querySelector('#load:not(.done)')`)
+        .eval(
+          `return !!window.__THREE_GAME_TEST_HOOKS__?.G.arena && !document.querySelector('#load:not(.done)')
+          && (await import('/src/render/pixelfx.js')).pfx.on`,
+        )
         .catch(() => false)
     )
       return;

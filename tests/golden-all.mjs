@@ -12,7 +12,7 @@ const play = (part) =>
     for (const s of [p.stdout, p.stderr]) s.on('data', (d) => (text += d));
     p.on('close', (code) => {
       const ok = !code && /"(same|recorded)"/.test(text) && text.includes('page problems: none');
-      console.log(ok ? `ok   ${part}` : `BAD  ${part}\n${text}`);
+      console.log(ok ? `ok   ${part}` : `BAD  ${part} (exit code ${code})\n${text}`);
       done(ok);
     });
   });
