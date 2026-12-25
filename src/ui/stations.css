@@ -1485,6 +1485,66 @@ aside.detail p {
 .uses b.on {
   background: #ffc65a;
 }
+/* the second hand: a ring that runs down, how much is left, and under it the hull of what is worn */
+.abil [data-k='spare'] {
+  --left: 100%;
+  --hull: 1;
+  margin-right: 14px;
+}
+.abil [hidden] {
+  display: none;
+}
+.abil [data-k='spare']::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(#ffc65a var(--left), #3a1f18 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+}
+.abil [data-k='spare'].low::before {
+  background: conic-gradient(#ff6a3a var(--left), #3a1f18 0);
+}
+.abil .ic0 {
+  display: grid;
+}
+.abil .ic0 .ic {
+  width: 38px;
+  height: 38px;
+}
+.abil [data-k='spare'].out {
+  --c: #d08a20 !important;
+  filter: drop-shadow(0 0 9px #ffb03a);
+}
+.abil .left {
+  position: absolute;
+  z-index: 2;
+  right: -7px;
+  top: -9px;
+  min-width: 25px;
+  padding: 3px 5px;
+  border-radius: 13px;
+  text-align: center;
+  font:
+    800 17px/1.1 'Alegreya Sans',
+    sans-serif;
+  color: #fff0cc;
+  background: #1a0d10;
+  border: 1px solid #a8742c;
+}
+.abil .hull {
+  display: none;
+}
+.abil .worn .hull {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  inset: auto 8px 8px;
+  height: 6px;
+  border-radius: 3px;
+  border: 1px solid #1a0d10;
+  background: linear-gradient(to right, #7ee0e8 calc(var(--hull) * 100%), #3a1f18 0);
+}
 .abil u,
 .nova u {
   position: absolute;

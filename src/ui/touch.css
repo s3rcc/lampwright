@@ -105,6 +105,29 @@
   --y: calc(100% - 184px);
   border-color: #ffc65a;
 }
+.acts [data-t='swap'] {
+  --x: calc(100% - 172px);
+  --y: calc(100% - 92px);
+}
+.acts .ic0 {
+  display: contents;
+}
+.acts .left {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  font:
+    800 17px/1 'Alegreya Sans',
+    sans-serif;
+  color: #ffe9bd;
+  text-shadow:
+    0 0 4px #000,
+    0 1px 3px #000;
+}
+.acts .out {
+  border: 2.5px solid #ffc65a;
+  box-shadow: 0 0 14px #ffb03a;
+}
 .acts .dn {
   background: #ffffff59;
 }
@@ -557,6 +580,7 @@ body.cine .dock :is(.pn, .pn-h, button) {
   opacity: var(--pads);
 }
 .arranging .acts button[data-t] {
+  display: grid !important;
   opacity: 1 !important;
   visibility: visible !important;
 }

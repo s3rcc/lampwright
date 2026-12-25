@@ -204,6 +204,86 @@ export function showHeal(hero, life) {
   audio.play('heal', { v: 0.6 });
 }
 
+// ------------------------------------------------------------ the second hand (game/spare)
+/** it is out, or away again */
+export function showDrawn(hero, { def, out }) {
+  const { x, z } = hero;
+  hero.flash = 0;
+  hero.rig.squash(out ? 1.2 : 0.85);
+  audio.play(def.hull ? 'gear' : 'swing2', { v: 0.6, p: out ? 1 : 0.8 });
+  if (!out) return;
+  audio.play('ready', { v: 0.35, p: 1.2 });
+  fx.wave(x, z, def.hull ? 3.4 : 2.2, def.c, 0.3);
+  fx.light(x, 1.4, z, def.c, 6, 0.3, 2.5);
+  fx.burst({ n: 12, x, z, y: 1.1, c: def.c, sp: 5, up: 4 });
+  if (def.hull) {
+    fx.art('rubble', x, 0, z, def.c, 1.6);
+    audio.play('slam', { v: 0.6, p: 0.8 });
+    fx.shake(0.3);
+  }
+}
+
+/** there was one blow left in it, and that was it */
+export function showSpent(hero, def) {
+  const { x, z } = hero;
+  audio.play('shatter', { v: 0.8, p: 0.8 });
+  fx.px('shatter', x, 1.2, z, def.c, 0.04);
+  fx.burst({ n: 22, x, z, y: 1.2, c: def.c, sp: 7, up: 5 });
+  fx.number(x, 2.6, z, 0, def.c, 1, tr('spare.broken', { name: def.name }));
+}
+
+/** a hull has taken a blow */
+export function showHull(hero, dmg) {
+  const { x, z } = hero;
+  audio.play('block', { v: 0.7, p: 0.7 });
+  fx.burst({ n: 14, x, z, y: 2, c: C.ember, sp: 8, up: 4 });
+  fx.number(x, 4.2, z, dmg, C.armor, 0.95);
+  hero.rig.squash(0.95);
+  hero.flash = 0.1;
+  fx.shake(0.2);
+  input.rumble(90, 0.4, 0.2);
+}
+
+/** smoke from the chimneys; the emptier it is, the blacker, and at the end it burns */
+export function showSmoke(hero, spare, dt) {
+  const share = Math.min(spare.left / spare.def.most, spare.hull / spare.def.hull);
+  if (Math.random() > dt * 16) return;
+  const side = Math.random() < 0.5 ? 1 : -1;
+  const x = hero.x + Math.cos(hero.yaw) * side * 0.58 - Math.sin(hero.yaw) * 0.84;
+  const z = hero.z - Math.sin(hero.yaw) * side * 0.58 - Math.cos(hero.yaw) * 0.84;
+  const g = 0.1 + share * 0.16;
+  fx.burst({
+    n: 1,
+    x,
+    z,
+    y: 3.6 + hero.y,
+    c: [g, g, g],
+    kind: 2,
+    size: 0.55,
+    sp: 0.3,
+    up: 2,
+    grav: -1.4,
+    life: 0.9,
+    a: 0.45,
+  });
+  if (share < 0.25) fx.burst({ n: 1, x, z, y: 2.4 + hero.y, c: C.ember, sp: 1.5, up: 3, life: 0.5 });
+}
+
+/** what was worn bursts */
+export function showWreck(hero, def) {
+  const { x, z } = hero;
+  const { r } = def.blast;
+  hitstop(0.06);
+  audio.play('boom', { v: 1, p: 0.75 });
+  audio.play('shatter', { v: 0.8, p: 0.6 });
+  fx.boom(x, z, r, def.c, 1.3);
+  fx.climax(x, z, 0.6);
+  fx.art('rubble', x, 0, z, def.c, 2.4);
+  fx.shards(x, z, 14, { r: 1.6, h: 0.9, w: 0.26, c: [0.42, 0.26, 0.12], d: 0.9, lean: 0.8 });
+  fx.number(x, 2.8, z, 0, def.c, 1.15, tr('spare.broken', { name: def.name }));
+  input.rumble(300, 1, 0.6);
+}
+
 // ------------------------------------------------------------ thralls (game/thralls)
 const v3 = new Vector3();
 /** the shadows in the light of each kind */

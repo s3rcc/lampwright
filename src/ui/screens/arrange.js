@@ -11,7 +11,7 @@ import { tr } from '../../lang/index.js';
 const NEAR = 12; // px beside a button that still count as on it
 const STILL = 5; // px a finger may slip before it drags
 
-const ICON = { stick: 'speed', interact: 'event' };
+const ICON = { stick: 'speed', interact: 'event', swap: 'armoury' };
 const percent = (v) => `${Math.round(v * 100)}%`;
 
 export const ARRANGE = {

@@ -160,6 +160,7 @@ export const KEY = {
   dash: [tr('parts.key.dash.0'), 'A'],
   nova: ['F', 'RT'],
   interact: ['E', 'RB'],
+  swap: ['R', 'LB'],
 };
 
 export const key = (a) => {

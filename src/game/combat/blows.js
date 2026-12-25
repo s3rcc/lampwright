@@ -219,6 +219,7 @@ export function hurtHero(p, dmg, from, o = {}) {
     }
     return false;
   }
+  if (p.soak(dmg, o.dot)) return false;
   p.hp -= dmg;
   if (p.unfall > 0) {
     p.hp = Math.max(1, p.hp);

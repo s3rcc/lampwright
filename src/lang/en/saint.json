@@ -1,0 +1,14 @@
+{
+  "saint": {
+    "name": "The One-Armed Saint",
+    "door": "The One-Armed Saint",
+    "doorSub": "No fighting. Pull the arm and see what falls",
+    "tag": "It has one arm left. Pull it",
+    "free": "Pull the arm. The first time it asks for nothing",
+    "again": "Pull the arm again",
+    "nothing": "Nothing",
+    "warmer": "Nothing. It nods",
+    "instead": "Takes the place of {name}",
+    "taken": "In your second hand. Its button brings it out"
+  }
+}

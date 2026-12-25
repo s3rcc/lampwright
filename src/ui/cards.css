@@ -824,6 +824,9 @@
     0 0 3px #000,
     0 1px 3px #000;
 }
+.fresh .abil [data-k='spare'] em {
+  white-space: nowrap;
+}
 .fresh .abil {
   bottom: calc(44px + var(--sb));
 }

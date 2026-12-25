@@ -58,6 +58,8 @@ import { DIFF, OMEN, plan, RANK } from './game/rules.js';
 import { addXp, gainWick } from './game/growth.js';
 import { waiting } from './game/checkpoint.js';
 import { enterHub, goTo, rebloom } from './game/hub.js';
+import { giveSpare } from './game/spare/hand.js';
+import { SPARES } from './game/spare/spares.js';
 import { HEROES, STEP, migrate, mine } from './game/heroes.js';
 import { QUESTS, accept, handIn, track, stateOf } from './game/quests.js';
 import { BOSSES } from './game/bosses.js';
@@ -323,6 +325,8 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
     },
 
     HEROES,
+    SPARES,
+    giveSpare,
     mine,
     migrate,
     waiting,

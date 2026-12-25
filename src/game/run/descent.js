@@ -36,6 +36,7 @@ import { ROOM_TYPES } from './room-types.js';
 import { tr } from '../../lang/index.js';
 
 const LAST_REALM = REALM_ORDER.length - 1;
+const MIDWAY = 3; // the chamber before the middle of a realm: its doors lead to a guardian, a wanderer and the Saint
 const ROADS_ROOM = 5; // where several heroes find two roads instead of an ordinary chamber, once in every realm
 
 function start({ level } = {}) {
@@ -66,7 +67,7 @@ export function enterRoom(d) {
   const realm = REALM_ORDER[r.realm];
   const L = REALMS[realm];
   const n = r.room;
-  const next = n === ROOMS_PER_REALM ? 1 : n === 3 ? 2 : n === 6 || n === 7 ? 1 : 2 + (chance(0.55) ? 1 : 0);
+  const next = n === ROOMS_PER_REALM ? 1 : n === MIDWAY ? 3 : n === 6 || n === 7 ? 1 : 2 + (chance(0.55) ? 1 : 0);
   r.type = n === ROOMS_PER_REALM ? ROOM_TYPE.BOSS : d.type === ROOM_TYPE.REALM ? ROOM_TYPE.COMBAT : d.type;
   if (!Object.hasOwn(ROOM_TYPES, r.type)) r.type = ROOM_TYPE.COMBAT; // a door from a friend's newer or older game
   if (r.type === ROOM_TYPE.ROADS && G.net.heads < 2) r.type = ROOM_TYPE.COMBAT; // the friends have left at the door
@@ -129,6 +130,28 @@ export function enterRoom(d) {
   if (kind.foes) warmFoes(kind.foes(r));
 }
 
+/** a fight, a word or a wager */
+function midwayDoor(i) {
+  if (i === 1) {
+    return { type: ROOM_TYPE.EVENT, reward: null, icon: 'event', c: 0xc8b0ff, label: tr('run.buildDoors.aWanderer') };
+  }
+  if (i === 2) {
+    return {
+      type: ROOM_TYPE.FORTUNE,
+      reward: null,
+      icon: 'saint',
+      c: 0xffb84a,
+      label: tr('saint.door'),
+      sub: tr('saint.doorSub'),
+    };
+  }
+  return {
+    type: ROOM_TYPE.GUARDIAN,
+    reward: { ...rollReward([{ kind: 'gold' }, { kind: 'ash' }, { kind: 'vial' }]), bonus: 0.3 },
+    label: tr('run.buildDoors.guardian'),
+  };
+}
+
 function buildDoors() {
   const r = G.run;
   const D = G.arena.doors;
@@ -160,15 +183,8 @@ function buildDoors() {
       t = bossDoor(door, id);
     } else if (n === ROOMS_PER_REALM - 2) {
       t = { type: ROOM_TYPE.SHOP, reward: null, icon: 'shop', c: 0x8affc0, label: tr('run.buildDoors.theFerryStall') };
-    } else if (n === 3) {
-      t =
-        i % 2
-          ? { type: ROOM_TYPE.EVENT, reward: null, icon: 'event', c: 0xc8b0ff, label: tr('run.buildDoors.aWanderer') }
-          : {
-              type: ROOM_TYPE.GUARDIAN,
-              reward: { ...rollReward([{ kind: 'gold' }, { kind: 'ash' }, { kind: 'vial' }]), bonus: 0.3 },
-              label: tr('run.buildDoors.guardian'),
-            };
+    } else if (n === MIDWAY) {
+      t = midwayDoor(i);
     } else {
       const rw = i === 0 && n % 2 ? { kind: 'boon', star: null } : rollReward(taken);
       if (rw.kind === 'boon' && !rw.star) Object.assign(rw, { star: rollBoonStar(taken) });

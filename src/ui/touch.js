@@ -5,6 +5,7 @@ import { audio } from '../core/audio.js';
 import { $, el, img, markup } from './parts.js';
 import { icon } from './icons.js';
 import { ROOM_STATE } from '../constants/rooms.js';
+import { tr } from '../lang/index.js';
 import { page, H, set } from './page.js';
 import { chosen, dressControls, onTurn, way } from './controls.js';
 
@@ -23,6 +24,7 @@ export const TOUCH = {
                   `<button data-t="${k}" aria-label="${k}">${flat(k === 'interact' ? 'event' : k)}${k === 'special' ? '<i class="uses"></i>' : ''}</button>`,
               )
               .join('')}
+            <button data-t="swap" aria-label="${tr('spare.hand')}" hidden><i class="ic0">${img('armoury')}</i><b class="left"></b></button>
           </div>
         </div>
       `,

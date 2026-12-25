@@ -35,7 +35,7 @@ Lamphouse (hub) -> pick a hero and aspect, constellations, relic, vows, difficul
 |---|---|
 | 1 | Combat, guaranteed star Kindling |
 | 2-3 | Choice of 2-3 doors, reward shown on each |
-| 4 | Miniboss door or Wanderer (story event) door |
+| 4 | Miniboss door, Wanderer (story event) door, or the door to the One-Armed Saint (4a) |
 | 5-6 | Door choice, elites start to appear |
 | 7 | Respite: shop + healing spring |
 | 8 | Boss |
@@ -56,6 +56,7 @@ Heartwick (+max life), Lumen Vial (+max Lumen), Glints (gold), Ash / Starshard (
 | Dash (hold to sprint) | Space / Shift | A |
 | Nova (ultimate) | F | RT |
 | Interact | E | RB |
+| Second hand: bring out what is in it, or put it away | R | LB |
 | Build / pause | Tab / Esc | Start |
 | Emote wheel: hold, point, let go; or tap, then pick | B, mouse | D-pad down, right stick |
 | With friends: chat, voice, point | Enter, V, G | |
@@ -89,6 +90,42 @@ All sources flow through one function (`damageEnemy`) so every blessing hooks on
 
 **Feel budget per hit:** hit-stop 30-90 ms, white flash, directional sparks, camera kick, layered sound, damage number,
 knockback. Crits and kills scale each.
+
+---
+
+## 4a. The second hand and the One-Armed Saint
+
+A hero has a second hand. What is in it is very strong and does not last. One button brings it out and puts it away; while it is out, Attack and Special are its own, and Cast, Nova and the hero's gifts stay as they are.
+
+| Votive arm | Attack | Special | Blows |
+|---|---|---|---|
+| Noon Lance | a beam through everyone in its way | noon stands still, and you turn it | 16 |
+| Passing Bell | slams the floor | tolls: everyone near is stunned | 14 |
+| Storm Distaff | lightning from foe to foe | a storm where you aim | 18 |
+| Drowned Anchor | flies out on its chain and drags foes back | round and round | 14 |
+| Midwinter | mows wide and freezes | three rings of ice | 16 |
+| The Undertaker | a shell that buries whoever stands together | seven of them | 12 |
+
+- A blow costs one use, a Special three, and only in a fight. After the last one it breaks, and the hero's own weapon is back. Taking another one gives up the one before.
+- They count as Attack and Special for every blessing, and take the colour of the star on that slot.
+
+**The Iron Pilgrim** is worn. It is nearly twice as tall as a hero, has their skeleton with ankles added, their scarf and their face in the cage of its chest.
+
+| Button | What it does |
+|---|---|
+| Attack | five blows in a row: cross, hook, uppercut, twice round with both arms out, and a jump that comes down with both fists |
+| Special | both shoulders fire six shells; every shot kicks the shoulder back |
+| Dash | a jump on two flames, over everybody. The landing shakes the floor and ends on one knee |
+| Attack out of the jump, or asked for in the air | a long low flight behind one fist |
+
+- It has 42 seconds of fuel, which burn only in a fight; a Special costs 3 more. Its hull takes 260 damage in place of the hero's life. The emptier it is, the blacker the smoke. When fuel or hull is gone it bursts, hurts everybody near, and throws the hero out safely.
+
+**The One-Armed Saint** is a drowned reliquary, taller than the Pilgrim. Three drums turn in its chest, and the arm it has left is the lever.
+
+- It stands in a quiet chamber of its own, in the middle of each realm (chamber 4, a third door), and once in every nine floors of the Spire on the middle landing (the Loft or the Broken Stair; the Eye has no room for it).
+- The first pull is free, the second costs 40 Glints before the markup, and each one after it 1.4 times as much.
+- It pays arms, the Pilgrim, Glints, life or nothing. Each pull without arms makes them likelier, and after four such pulls the next one is sure (`PAYS`, `SURE` in `src/game/saint/rolls.js`). It never gives what you already carry.
+- **Fat-Belly Brian** stands beside it. He tosses a coin, points at the Saint when he talks, throws up both arms when you win, and has something to say to every kind of luck and to an empty purse.
 
 ---
 
@@ -417,7 +454,7 @@ Black iron, old bone and fire from below. Every floor is a boss, and the order i
 | All Nine | 9 of the 18 | at once |
 | No Roof | endless | after clearing All Nine |
 
-- The **gatehall** gives three gifts before floor 1. Between floors there is a **landing** (the Loft, the Broken Stair or the Eye, each on several levels): take one gift of three, drink at the well, and sometimes meet someone.
+- The **gatehall** gives three gifts before floor 1. Between floors there is a **landing** (the Loft, the Broken Stair or the Eye, each on several levels): take one gift of three, drink at the well, and sometimes meet someone. On the landing halfway up stands the One-Armed Saint (4a).
 - The halls change as you climb: the Bone Gallery, the Furnace Heart, the Crown.
 - Bosses can be Restless here as well (7a).
 - Bosses have 90% of their life on floor 1 and 20 points more on each floor after it. Best floor and best time are kept for each climb.
@@ -426,7 +463,7 @@ Black iron, old bone and fire from below. Every floor is a boss, and the order i
 
 ## 8c. Saving
 - **What is kept**: everything permanent, and one run under way. It lives in this browser; the player can save it to a file and load it on another machine (Settings).
-- **Checkpoints** (`src/game/checkpoint.js`): written as each chamber, landing or floor is entered. A checkpoint holds the run, the hero's build, the set-up (aspect, Nova, relic, cards, Vows, difficulty) and the random seed, so coming back builds the same place with the same foes, doors and gifts, from its beginning.
+- **Checkpoints** (`src/game/checkpoint.js`): written as each chamber, landing or floor is entered. A checkpoint holds the run, the hero's build, what is in the second hand and how much of it is left, the set-up (aspect, Nova, relic, cards, Vows, difficulty) and the random seed, so coming back builds the same place with the same foes, doors and gifts, from its beginning.
 - **Ways back**: Continue on the title, or either gate on the isle. Starting another run gives the old one up. Death, victory and Abandon clear it at once.
 - **No farming**: Ash and Starshards found since the checkpoint are taken back before the chamber is played again.
 - **Safety** (`src/core/save.js`): a spare copy is made each time a good save is opened and is used if the main one is damaged. Loaded files are checked field by field. The game says so once if the browser will not store anything.
@@ -466,6 +503,7 @@ Bosses gain more than others because four heroes can all strike one body, and th
 | Everybody has voted | The party moves. Most votes win; the host's breaks a tie. |
 | Somebody is not ready | Once half have voted, the rest have 30 seconds. The count runs at a third of the speed while one of them has a choice open. |
 | Moved on with a gift untaken | Nothing is lost: the gift comes along and is opened after the next fight. Of three landing gifts where one may be taken, one comes along. |
+| The One-Armed Saint | Everybody pulls for themselves, at their own price, and only sees their own prize. What a friend has out of the second hand is sent with their aspect, as `aspect+id`; a game that does not know the id shows their own weapon. |
 | The next place loads slowly for one | The fight waits for them, 6 seconds at most. |
 | A hero falls | They are down, not out. Foes leave them alone. |
 | A foe seizes a hero | They can do nothing; the foe squeezes them once a second for 35% of its blow. Any friend's own blow frees them, also from afar. Fires that still burn and thralls do not count. Everybody else sees a light over that foe and a line that says what to strike. |
@@ -612,7 +650,7 @@ The beast says which power the card changes; the colours say which star gave it.
 `tools/arcana-forge.js` draws 8 beasts for 7 stars (56 images, about 1.5 MB; those of a star are fetched when it is near, the rest in the background). `npm run bake:arcana` writes them; `ONLY=a,b` limits a `bake:ui` or `bake:arcana` run to the names given.
 
 ### The people
-Nine characters stand in the world (`src/models/folk.js` and `folk2.js` for the bodies, `src/game/folk.js` for who they are, what they say and where they live).
+Ten characters stand in the world (`src/models/folk.js` and `folk2.js` for the bodies, `src/game/folk.js` for who they are, what they say and where they live).
 
 | Who | Where you meet them | What they do |
 |---|---|---|
@@ -625,9 +663,10 @@ Nine characters stand in the world (`src/models/folk.js` and `folk2.js` for the 
 | Tamsin, knight of one door | the Lamphouse, in the Yard | drills you on the straw partners |
 | Fen, gardener | the Lamphouse, in the Quiet Garden | plants what you bring back; the beds bloom |
 | Cresset, doorward | the foot of the Ninefold Spire, and some landings inside | opens the Spire |
+| Fat-Belly Brian, keeper of the arm | beside the One-Armed Saint, and nowhere else | cheers, or is sorry for you |
 
 - They turn their head to you, speak one line in a bubble when you come near, and never stop play to do it. Lines move on each time you meet.
-- Whoever you have met below comes to live in the Lamphouse, beside the station that suits them.
+- Whoever you have met below (all but Brian, who does not leave the Saint) comes to live in the Lamphouse, beside the station that suits them.
 - The shop shows three wares on plinths, each with only its picture and price. Everything else (broth, a bottled Spark, new stock) is asked for by talking to the ferryman, who answers a sale, or an empty purse, in his own words.
 - The camera leans toward the person waiting and comes a little closer once you stand together.
 

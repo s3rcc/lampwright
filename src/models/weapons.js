@@ -25,7 +25,7 @@ const H = Math.PI / 2;
 const FWD = [H, 0, 0];
 
 /** the same words as Geo, spoken cheaply */
-const lite = (g) => ({
+export const lite = (g) => ({
   b: (b) => g.b(b),
   add: (q, o) => g.add(q, o),
   box: (w, h, d, o) => g.box(w, h, d, o),
@@ -65,7 +65,7 @@ const lite = (g) => ({
  * a forged blade: stations [along, left, right, thickness, ridge 0-1]; four faces meet on a ridge so light
  * always finds an edge
  */
-function blade(g, st, o) {
+export function blade(g, st, o) {
   const v = [];
   const T = (...p) => p.forEach((q) => v.push(...q));
   const n = st.length - 1;
@@ -97,10 +97,10 @@ function blade(g, st, o) {
 }
 
 /** flat shape cut from plate, x across and z along the weapon */
-const plate = (g, pts, d, o) => g.ext(pts, d, { r: FWD, ...o });
-const band = (g, r, z, w, c = GOLD, seg = 10) => g.cyl(r, r, w, { c, p: [0, 0, z], r: FWD }, seg);
+export const plate = (g, pts, d, o) => g.ext(pts, d, { r: FWD, ...o });
+export const band = (g, r, z, w, c = GOLD, seg = 10) => g.cyl(r, r, w, { c, p: [0, 0, z], r: FWD }, seg);
 
-const wrap = (g, r, z0, z1, n, c) => {
+export const wrap = (g, r, z0, z1, n, c) => {
   for (let i = 0; i < n; i++) {
     g.cyl(
       r + 0.006,
@@ -135,7 +135,7 @@ const crescent = (R, r, off, n = 14, a0 = 0.55) => {
   return p;
 };
 
-const each = (n, f, a0 = 0) => {
+export const each = (n, f, a0 = 0) => {
   for (let i = 0; i < n; i++) f(a0 + (i / n) * TAU, i);
 };
 

@@ -6,9 +6,8 @@ import { input } from '../core/input.js';
 import { fx } from '../render/fx.js';
 import { R } from '../render/renderer.js';
 import { U } from '../render/materials.js';
-import { Rig } from '../render/rig.js';
 import { audio, music } from '../core/audio.js';
-import { heroDef, posePlayer, MOTION } from '../models/player.js';
+import { heroRig, motionOf, posePlayer } from '../models/player.js';
 import { HEROES, mine, aspectOf, novaOf } from './heroes.js';
 import { BOONS, STARS, boonValue } from './boons.js';
 import { CARDS, RELICS } from './meta.js';
@@ -21,6 +20,7 @@ import { nearest } from './combat/space.js';
 import { status } from './combat/status.js';
 import { hitCircle, heal } from './combat/blows.js';
 import { struggle } from './foes/seize.js';
+import { drawn, soak, stow, swap, tickSpare, useSpare } from './spare/hand.js';
 import { updateEmote, stopEmote } from './emotes.js';
 import { rnd, rgb, clamp, damp, hypot, angOf, angDiff, lerp, rand, TAU } from '../core/utils.js';
 import { tr } from '../lang/index.js';
@@ -115,7 +115,7 @@ const MARK = [1, 0.4, 0.075];
 
 export class Player {
   constructor(hero) {
-    this.r = 0.45;
+    this.r = this.ownR = 0.45;
     this.x = this.z = 0;
     this.vx = this.vz = 0;
     this.yaw = this.aim = Math.PI * 1.25;
@@ -128,6 +128,7 @@ export class Player {
     this.nova = 0;
     this.wicks = 0;
     this.baseWicks = 0;
+    this.spare = null; // what is in the second hand (spare/hand.js)
     this.reset();
     this.setHero(hero || G.save.hero);
     this.recalc();
@@ -184,6 +185,7 @@ export class Player {
     this.marked = null; // the foe their thralls go for first
     this.look = 0; // how far the move under way looks for a foe
     this.aimed = null; // the foe it is aimed at
+    this.swapT = 0; // until the second hand can be changed again
     resetAff(this);
   }
 
@@ -201,13 +203,25 @@ export class Player {
     this.trMax = h.trait.max;
     this.charges = full(this.chargesOf());
     this.rig?.free();
-    this.rig = Rig.get(`hero_${h.id}_${this.aspect.id}`, heroDef(h.id, this.aspect));
+    this.rig = heroRig(h.id, this.aspect);
+    this.spare = null;
+    this.r = this.ownR;
     this.combo = 0;
   }
 
   /** how many Specials the weapon in hand holds, and how soon one is back */
   chargesOf() {
     return this.moves.charges || CHARGES;
+  }
+
+  /** how they get out of the way: what is worn has a way of its own */
+  dashOf() {
+    return drawn(this)?.dash || this.hero.dash;
+  }
+
+  /** true if something they wear has taken the blow instead */
+  soak(dmg, dot) {
+    return soak(this, dmg, dot);
   }
 
   /** a new chamber: barrier back up, and whatever the gauge should start with */
@@ -549,7 +563,7 @@ export class Player {
       this.castCd = this.castMax = h.castCd * k * (1 - (this.st.castHaste || 0));
     };
     this.yaw = this.aim;
-    this.pose = MOTION[h.id].cast;
+    this.pose = motionOf(this).cast;
     this.poseRate = 30;
     let k = 0;
     while (k < 0.1) {
@@ -604,7 +618,7 @@ export class Player {
   /** every hero leaves in their own way: D = { t, v, inv, cd, n charges, start, during, end } */
   dash() {
     const m = hypot(input.mx, input.my);
-    const D = this.hero.dash;
+    const D = this.dashOf();
     let a = this.aim;
     if (m > 0.2) {
       const [wx, wz] = this.inputDir();
@@ -682,6 +696,7 @@ export class Player {
     this.hp = 0;
     this.dead = true;
     this.stop();
+    stow(this);
     this.deadT = 0;
     audio.play('death');
     if (!G.net.on) music.set('fall');
@@ -757,11 +772,12 @@ export class Player {
     const ml = hypot(mv[0], mv[1]);
     if (canAct) {
       if (this.dashCd <= 0) this.dashN = 0;
+      if (input.take('swap')) swap(this);
       if (
         input.pressed.dash > 0 &&
         this.dashT <= 0 &&
-        this.dashN < this.hero.dash.n + s.dashes &&
-        (this.dashN === 0 || this.dashCd < this.hero.dash.cd * 0.7) &&
+        this.dashN < this.dashOf().n + s.dashes &&
+        (this.dashN === 0 || this.dashCd < this.dashOf().cd * 0.7) &&
         this.actKind !== 'nova'
       ) {
         input.take('dash');
@@ -780,8 +796,10 @@ export class Player {
           this.inv = Math.max(this.inv, 0.6);
           this.start(this.novaDef.run(this), 'nova', LOOK.nova);
           this.yaw = this.aim;
-          this.pose = MOTION[this.hid].nova;
+          this.pose = motionOf(this).nova;
           G.ui?.novaFlash(this.novaDef.name);
+        } else if (useSpare(this)) {
+          this.dashWin = 0;
         } else if (input.take('attack')) {
           if (this.dashWin > 0) {
             const me = this;
@@ -813,6 +831,7 @@ export class Player {
       const r = this.act.next();
       if (r.done) this.stop();
     }
+    tickSpare(this, dt);
     if (this.comboT > 0) {
       if (!this.act) this.comboT -= dt;
     } else {
@@ -823,13 +842,14 @@ export class Player {
     this.sprint = sprintOk;
     let sp =
       this.hero.base.speed *
+      (drawn(this)?.speed || 1) *
       (1 + s.speed) *
       (this.sprint ? 1.42 : 1) *
       (this.slowT > 0 ? 0.55 : 1) *
       (this.rushT > 0 ? 1.25 : 1);
     if (this.act) sp *= this.charge ? 0.42 : this.free || 0.12;
     if (this.dashT > 0) {
-      const D = this.hero.dash;
+      const D = this.dashOf();
       this.dashT -= dt;
       const v = D.v * (1 + s.speed * 0.5);
       D.during?.(this, dt);
@@ -923,7 +943,7 @@ export class Player {
     if (this.moveAmt > 0.5 && this.dashT <= 0) {
       this.step -= dt * (this.sprint ? 1.35 : 1);
       if (this.step <= 0) {
-        const F = MOTION[this.hid].step || { t: 0.27, v: 0.5, p: 1 };
+        const F = motionOf(this).step || { t: 0.27, v: 0.5, p: 1 };
         this.step = F.t;
         if (F.v) audio.play('step', { v: F.v, p: F.p });
         if (this.sprint) {
@@ -968,7 +988,7 @@ export class Player {
     r.base = this.vy || 0;
     r.z = this.z;
     r.yaw = this.yaw + this.spin + (this.twirl > 0 ? (this.twirl / 0.26) * TAU : 0);
-    r.u.uDiss.value = this.hero.dash.blink && this.dashT > 0 ? 0.85 : this.veil;
+    r.u.uDiss.value = this.dashOf().blink && this.dashT > 0 ? 0.85 : this.veil;
     r.u.uGlow.value = 1 + (this.sure > 0 || this.hot > 0 ? 0.9 + Math.sin(G.time * 18) * 0.3 : 0);
     r.u.uFlash.value = Math.max(this.flash, this.inv > 0.4 && !this.dead && Math.sin(G.real * 40) > 0.3 ? 0.35 : 0);
     r.u.uFlashCol.value.setRGB(...(this.flash > 0.1 ? C.enemy : C.white));

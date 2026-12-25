@@ -233,6 +233,48 @@
       "handInTheErrand": "Hand in the errand",
       "hasAnErrandFor": "Has an errand for you",
       "talk": "Talk"
+    },
+    "brian": {
+      "name": "Fat-Belly Brian",
+      "title": "Keeper of the Arm",
+      "story": {
+        "0": "Ha! A customer. Brian. Fat-Belly to my friends, and to everybody else.",
+        "1": "I dragged this lady up from the bottom of the sea. On my own. Well. The belly floats.",
+        "2": "They all ask who pulled off the other arm. It was not me. It was not only me.",
+        "3": "First pull I ever had, she dropped a whole ham. I have been here since.",
+        "4": "The candles? She likes them. I tried to blow one out once. Once."
+      },
+      "idle": {
+        "0": "One more. It is always one more.",
+        "1": "I never lose. I only stop before I win.",
+        "2": "Pat the belly for luck. My belly. Go on. No? Suit yourself.",
+        "3": "She was looking at you. I saw it."
+      },
+      "poor": {
+        "0": "Empty pockets? I know the feeling. I know it in both pockets.",
+        "1": "She does not do favours, friend. Only the first."
+      },
+      "none": {
+        "0": "Ooh. So close. It was not, but it is polite to say so.",
+        "1": "Nothing! Very fresh, though.",
+        "2": "She is thinking about it. Again!"
+      },
+      "gold": {
+        "0": "Ha! Coins! Mind your toes!",
+        "1": "Look at that. She likes you."
+      },
+      "heart": {
+        "0": "There. You have some colour again.",
+        "1": "Good as soup, that one."
+      },
+      "arms": {
+        "0": "Now that is a weapon! It will not last. What does?",
+        "1": "Oh, she had that one for years. Swing it hard."
+      },
+      "engine": {
+        "0": "THE PILGRIM! Get in! Get in! I am too wide for it!",
+        "1": "Ha! The big fellow! Mind the ceiling!"
+      }
     }
   },
   "quests": {

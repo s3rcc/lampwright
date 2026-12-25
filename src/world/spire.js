@@ -36,11 +36,13 @@ const bits = (p, n, l) => {
   for (const [x, z, a = 0, s = 1] of l) p.deco(n, x, z, { yaw: a, s });
 };
 
-const spots = (p, gifts, well, who) => {
+/** saint: only where there is room for the One-Armed Saint and its keeper */
+const spots = (p, gifts, well, who, saint) => {
   p.spots = {
     gifts: gifts.map((q) => p.t(...q)),
     well: p.t(...well),
     who: [...p.t(...who), p.m[0] ? 0.9 : H - 0.9],
+    saint: saint && p.t(...saint),
   };
 };
 
@@ -160,6 +162,7 @@ export const LANDINGS = {
       ],
       [-6.6, 5.6],
       [-2.6, 1.0],
+      [-2.6, 6.2],
     );
     drift(p);
   },
@@ -232,6 +235,7 @@ export const LANDINGS = {
       ],
       [-6.4, 8.8],
       [-7.8, -4.0],
+      [-4.2, -6.2],
     );
     drift(p);
   },

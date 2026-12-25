@@ -1,5 +1,5 @@
 // Co-op in several tabs of one browser, joined over ?localnet (no server needed; works on the dev server only).
-// PART=meet,emote,fight,seize,roads,alone,gate,quiet,late,boss,win,home,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
+// PART=meet,emote,fight,seize,roads,alone,gate,quiet,saint,late,boss,win,home,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
 import { enterHall } from './bossrooms.mjs';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
@@ -604,6 +604,32 @@ try {
       await guests[0].shot('t-gate');
       await every('nobody is waited for for ever', 'net.serial===3 && !G.swap && net.here===3', 38000);
       check('the gift not taken comes along', (await guests[0].eval('return G.run.carry.length')) === 1);
+    }
+    if (PARTS.includes('saint')) {
+      const s = (await host.eval('return net.serial')) + 1;
+      await host.eval(`g.room(0,4,'fortune')`);
+      await every('the Saint for all', `net.here===${s} && !G.swap && G.run.type==='fortune'`, 12000);
+      const both = `G.interactables.some(i=>i.mark==='saint') && G.folk.some(n=>n.id==='brian')`;
+      await every('it stands there, and its keeper beside it', both, 4000);
+      // one pulls: only their own arm comes down
+      const [one] = guests;
+      await one.eval(
+        `const i=G.interactables.find(i=>i.mark==='saint'); G.player.x=i.x+0.5; G.player.z=i.z+0.5; G.player.gy=G.arena.hAt(i.x,i.z); i.act()`,
+      );
+      check('the arm is pulled', await one.until(`!G.interactables.some(i=>i.mark==='saint')`, 2000));
+      check('the host may pull as well', await host.eval(`return ${both}`));
+      check('it can be pulled again', await one.until(`G.interactables.some(i=>i.mark==='saint')`, 9000));
+      // a guest in the engine: the host sees the same body, sees it jump and sees it taken off
+      await one.eval(`g.giveSpare(G.player,'pilgrim'); g.input.down('swap'); setTimeout(()=>g.input.up('swap'),60)`);
+      const him = `[...net.friends.values()].find(f=>f.held==='pilgrim')`;
+      check('a friend is seen in the engine', await host.until(`${him}?.rig.names.includes('footL')`, 5000));
+      await host.shot('t-saint');
+      await one.eval(`g.input.down('dash'); setTimeout(()=>g.input.up('dash'),60)`);
+      check('and seen to jump', await host.until(`${him}?.y > 1.2`, 3000));
+      await host.shot('t-saint-jump');
+      await wait(900);
+      await one.eval(`g.input.down('swap'); setTimeout(()=>g.input.up('swap'),60)`);
+      check('and out of it again', await host.until(`!${him}`, 5000));
     }
     if (PARTS.includes('quiet')) {
       let s = await host.eval('return net.serial');

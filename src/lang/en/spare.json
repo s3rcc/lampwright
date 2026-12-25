@@ -1,0 +1,36 @@
+{
+  "spare": {
+    "hand": "Second hand",
+    "broken": "{name} is spent",
+    "blows": { "one": "{n} blow", "other": "{n} blows" },
+    "fuel": "{n} s of fuel, hull {hull}",
+    "lance": {
+      "name": "Noon Lance",
+      "d": "A beam through everyone in its way. Special: noon stands still, and you turn it"
+    },
+    "maul": {
+      "name": "Passing Bell",
+      "d": "Slams the floor. Special: tolls, and everyone near stands stunned"
+    },
+    "spindle": {
+      "name": "Storm Distaff",
+      "d": "Lightning from foe to foe. Special: leaves a storm where you aim"
+    },
+    "anchor": {
+      "name": "Drowned Anchor",
+      "d": "Flies out on its chain and drags foes back. Special: round and round"
+    },
+    "scythe": {
+      "name": "Midwinter",
+      "d": "Mows wide, and what it touches freezes. Special: three rings of ice"
+    },
+    "mortar": {
+      "name": "The Undertaker",
+      "d": "A shell that buries whoever stands together. Special: seven of them"
+    },
+    "pilgrim": {
+      "name": "The Iron Pilgrim",
+      "d": "An engine of war, worn. Its hull bleeds for you, it jumps where you would dash, and at the end it bursts"
+    }
+  }
+}

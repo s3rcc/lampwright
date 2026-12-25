@@ -1,11 +1,11 @@
 // Another player's hero: what they send about themselves, and how they stand on this screen.
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
-import { Rig } from '../../render/rig.js';
-import { heroDef } from '../../models/player.js';
+import { heroRig } from '../../models/player.js';
 import { C } from '../../game/combat/colors.js';
 import { HEROES } from '../../game/heroes.js';
 import { S0 } from '../../game/player.js';
+import { SPARES } from '../../game/spare/spares.js';
 import { TALLY } from '../../game/tally.js';
 import { clamp, damp, hypot, angDiff, rgb } from '../../core/utils.js';
 import { draw, replay, posed, pose, tape } from '../stage.js';
@@ -50,16 +50,20 @@ export class Friend {
     return this.peer.name;
   }
 
-  wear(hid, asp) {
+  /** look: their Aspect, and after a + what is in their second hand while it is out (look() below) */
+  wear(hid, look) {
+    const [asp, held] = String(look).split('+');
     const h = own(HEROES, hid) ? HEROES[hid] : HEROES.maren;
     const a = h.aspects.find((q) => q.id === asp) || h.aspects[0];
-    if (this.hero === h && this.asp === a) return;
+    const spare = own(SPARES, held) ? held : null;
+    if (this.hero === h && this.asp === a && this.held === spare) return;
     this.free();
+    this.held = spare;
     this.hero = h;
     this.hid = h.id;
     this.asp = a;
     this.col = rgb(a.c);
-    this.rig = Rig.get(`hero_${h.id}_${a.id}`, heroDef(h.id, a));
+    this.rig = heroRig(h.id, a, spare);
   }
 
   free() {
@@ -129,6 +133,9 @@ const FLAGS = [
 ];
 const SIZE = 5 + NUMBERS.length + 3;
 
+/** how a hero looks. A game that does not know the part after the + shows them with their own weapon */
+const look = (p) => p.aspect.id + (p.spare?.out ? `+${p.spare.id}` : '');
+
 export function packHero(n) {
   const p = G.player;
   const at = here();
@@ -140,7 +147,7 @@ export function packHero(n) {
     n,
     at,
     p.hid,
-    p.aspect.id,
+    look(p),
     flags,
     ...NUMBERS.map(([, f]) => f(p)),
     posed(p.rig),

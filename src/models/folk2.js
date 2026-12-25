@@ -538,3 +538,158 @@ FOLK.cresset = mk(
   },
   0.038,
 );
+
+// ------------------------------------------------ the keeper of the One-Armed Saint: a belly, and a man somewhere behind it
+FOLK.brian = mk(
+  man({
+    sh: 0.5,
+    hip: 0.62,
+    arm: 0.38,
+    sy: 0.74,
+    neck: 0.98,
+    lx: 0.24,
+    more: {
+      belly: ['torso', 0, 0.32, 0.16],
+      hat: ['head', 0, 0.42, -0.03],
+      coin: ['foreL', 0, -0.44, 0.06],
+      bucket: [null, 0.95, 0, 0.35],
+    },
+  }),
+  (g, I) => {
+    const RED = 0xc23a3e;
+    const RED2 = 0x7a1e2c;
+    const CREAM = 0xf2dfb8;
+    const PINK = 0xe6a07c;
+    const PINK2 = 0xb0644e;
+    const PLUM = 0x5a2f5c;
+    const PLUM2 = 0x2c1734;
+    const TROUSERS = 0x3a4662;
+    const BOOT = 0x3a221c;
+    const GOLD = 0xffc65a;
+    g.b(I.hips);
+    g.sph(0.46, { c: TROUSERS, c2: 0x1c2236, p: [0, 0.02, 0], s: [1.15, 0.72, 1] }, 10);
+
+    g.b(I.torso);
+    g.lathe(
+      [
+        [0.5, 0.05],
+        [0.62, 0.34],
+        [0.58, 0.68],
+        [0.36, 0.92],
+        [0.16, 1.0],
+      ],
+      { c: PLUM, c2: PLUM2, s: [1, 1, 0.84] },
+      11,
+    );
+
+    // the shirt gave up halfway: rings of red and cream, and below them the belly itself
+    g.b(I.belly);
+    g.sph(0.62, { c: PINK, c2: PINK2, s: [1.04, 0.98, 1] }, 14);
+    g.dome(0.645, { c: CREAM, c2: 0xc8a880, p: [0, 0.02, 0], s: [1.04, 0.98, 1] }, 1.5, 14);
+    for (const y of [0.1, 0.28, 0.44]) {
+      const r = Math.sqrt(0.645 * 0.645 - y * y);
+      g.tor(r, 0.045, { c: RED, c2: RED2, p: [0, y, 0], r: [1.57, 0, 0], s: [1.04, 1, 1] }, TAU, 16);
+    }
+    g.sph(0.045, { c: 0x6a3430, p: [0, -0.16, 0.6], s: [1, 1.3, 0.5] }, 6);
+    for (const s of [-1, 1]) {
+      g.tube(
+        [
+          [s * 0.3, 0.52, -0.1],
+          [s * 0.36, 0.42, 0.36],
+          [s * 0.35, 0.08, 0.55],
+          [s * 0.3, -0.3, 0.48],
+        ],
+        0.045,
+        { c: PLUM, c2: PLUM2 },
+        6,
+        0.045,
+      );
+      g.cyl(0.06, 0.06, 0.03, { c: GOLD, p: [s * 0.3, -0.29, 0.52], r: [1.9, 0, 0] }, 8);
+    }
+    g.tor(0.55, 0.06, { c: BOOT, p: [0, -0.35, -0.02], r: [1.42, 0, 0] }, TAU, 14);
+    g.box(0.24, 0.18, 0.07, { c: GOLD, c2: 0x9a6424, p: [0, -0.42, 0.53], r: [0.35, 0, 0] });
+
+    g.b(I.head);
+    g.sph(0.27, { c: PINK, c2: PINK2, p: [0, 0.18, 0], s: [1.08, 1, 1] }, 11);
+    g.sph(0.25, { c: PINK, c2: PINK2, p: [0, 0.0, 0.06], s: [1.25, 0.62, 1.05] }, 10); // the second chin
+    g.sph(0.085, { c: 0xd8604e, p: [0, 0.18, 0.28] }, 7);
+    for (const s of [-1, 1]) {
+      g.sph(0.09, { c: 0xe07a62, p: [s * 0.18, 0.12, 0.2] }, 6);
+      g.sph(0.034, { c: 0x201018, p: [s * 0.1, 0.27, 0.245] }, 6);
+      g.box(0.13, 0.045, 0.06, { c: 0x5a2f22, p: [s * 0.11, 0.34, 0.23], r: [0, 0, s * 0.25] });
+      g.sph(0.07, { c: PINK, c2: PINK2, p: [s * 0.29, 0.18, 0] }, 6);
+      g.tube(
+        [
+          [0, 0.09, 0.29],
+          [s * 0.14, 0.05, 0.29],
+          [s * 0.28, 0.09, 0.22],
+          [s * 0.33, 0.21, 0.2],
+        ],
+        0.055,
+        { c: 0x5a2f22, c2: 0x8a4a2c },
+        6,
+        0.016,
+      );
+    }
+    g.tor(0.2, 0.05, { c: RED, c2: RED2, p: [0, -0.1, 0.06], r: [1.4, 0, 0], s: [1.2, 1, 1] }, TAU, 10);
+
+    // a hat two sizes too small, with a candle for working hours
+    g.b(I.hat);
+    g.cyl(0.29, 0.29, 0.035, { c: PLUM, c2: PLUM2, p: [0, 0, 0] }, 12);
+    g.cyl(0.17, 0.19, 0.2, { c: PLUM, c2: PLUM2, p: [0, 0.11, 0] }, 10);
+    g.tor(0.19, 0.028, { c: GOLD, p: [0, 0.05, 0], r: [1.57, 0, 0] }, TAU, 10);
+    g.cyl(0.045, 0.055, 0.16, { c: CREAM, c2: 0xb09060, p: [0, 0.29, 0] }, 6);
+    g.cone(0.045, 0.14, { c: 0xffd070, glow: 2.2, p: [0, 0.44, 0] }, 6);
+
+    for (const [n] of LR) {
+      g.b(I['arm' + n]);
+      g.cap(0.17, 0.2, { c: CREAM, c2: 0xc8a880, p: [0, -0.15, 0] }, 8);
+      g.tor(0.17, 0.035, { c: RED, p: [0, -0.1, 0], r: [1.57, 0, 0] }, TAU, 9);
+      g.tor(0.16, 0.035, { c: RED, p: [0, -0.25, 0], r: [1.57, 0, 0] }, TAU, 9);
+      g.b(I['fore' + n]);
+      g.cyl(0.15, 0.11, 0.3, { c: PINK, c2: PINK2, p: [0, -0.16, 0] }, 8);
+      g.sph(0.13, { c: PINK, c2: PINK2, p: [0, -0.36, 0] }, 8);
+      for (let i = -1; i < 2; i++) g.cap(0.042, 0.08, { c: PINK, p: [i * 0.07, -0.47, 0.02] }, 5);
+      g.b(I['leg' + n]);
+      g.cap(0.2, 0.12, { c: TROUSERS, c2: 0x1c2236, p: [0, -0.14, 0] }, 8);
+      g.b(I['shin' + n]);
+      g.cyl(0.18, 0.15, 0.24, { c: TROUSERS, c2: 0x1c2236, p: [0, -0.08, 0] }, 8);
+      g.box(0.26, 0.15, 0.42, { c: BOOT, p: [0, -0.21, 0.07], t: [0.85] });
+    }
+    g.b(I.coin);
+    g.cyl(0.11, 0.11, 0.03, { c: GOLD, glow: 0.8, r: [1.57, 0, 0] }, 10);
+
+    // what other people lost
+    g.b(I.bucket);
+    g.cyl(0.36, 0.27, 0.44, { c: 0x8a5c3a, c2: 0x3e2418, p: [0, 0.22, 0] }, 10);
+    for (const y of [0.1, 0.36]) g.tor(0.275 + y * 0.2, 0.025, { c: 0x8a8aa4, p: [0, y, 0], r: [1.57, 0, 0] }, TAU, 12);
+    g.dome(0.32, { c: GOLD, c2: 0xb87a2c, glow: 0.25, p: [0, 0.42, 0], s: [1, 0.55, 1] }, 1.57, 9);
+    ring(7, (a, i) =>
+      g.cyl(0.09, 0.09, 0.03, { c: GOLD, glow: 0.3, p: [S(a) * 0.2, 0.53, Math.cos(a) * 0.2], r: [a, i, 0.5] }, 8),
+    );
+  },
+  (r, n) => {
+    const { t, cheer } = n;
+    const b = S(t * 1.5);
+    const up = Math.min(1, cheer * 3); // both arms in the air
+    const laugh = Math.max(up, Math.min(1, n.talk * 2)) * S(t * 17);
+    r.pos('hips', 0, up * Math.abs(S(t * 11)) * 0.16, 0);
+    r.set('torso', -0.1 - up * 0.12 + b * 0.015, 0, S(t * 0.8) * 0.035);
+    r.sc('belly', 1 + b * 0.02 + laugh * 0.03);
+    r.pos('belly', 0, laugh * 0.035, 0);
+    heed(r, n, 0.12);
+    r.set('hat', -0.06, 0, -0.14 + laugh * 0.05);
+    for (const [q, s] of LR) r.set('leg' + q, 0, s * 0.35, s * 0.1);
+
+    // a coin goes up from the left hand and comes back; the right hand rests on what it is proud of
+    const k = (t * 0.8) % 1;
+    const toss = up > 0 ? 0 : Math.max(0, S(k * 5.2)) * (k < 0.6 ? 1 : 0);
+    r.set('armL', -0.75 - up * 2.1, 0, 0.32 + up * 0.2);
+    r.set('foreL', -1.15 + up * 0.85 - toss * 0.15);
+    r.pos('coin', 0, 0, 0.12 + toss * 0.95);
+    r.set('coin', toss * 9, 0, 0);
+    const show = n.talk > 0 && !up ? 1 : 0; // "look at her"
+    r.set('armR', -0.55 - up * 2.3 - show * 0.5, 0, -0.42 - show * 0.75 - up * 0.1);
+    r.set('foreR', -1.25 + up * 0.95 + show * 0.9, 0, 0.75 * (1 - show) * (1 - up));
+  },
+);

@@ -6,6 +6,7 @@ import { updateHub } from './hub.js';
 import { drawInteractables, findInteractable, useInteractable } from './interactables.js';
 import { drawDoors } from './run/doors.js';
 import { drawRestless } from './run/restless.js';
+import { tickSaint } from './saint/saint.js';
 import { tickSet } from './setpieces.js';
 
 export function updateWorld(dt) {
@@ -18,6 +19,7 @@ export function updateWorld(dt) {
   } else {
     drawDoors();
     drawRestless();
+    tickSaint(dt);
     if (dt > 0) tickSet(dt);
   }
   useInteractable(closest);

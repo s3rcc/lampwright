@@ -144,6 +144,10 @@ The rules open a window through `G.ui` and hand over what happens next as a func
 
 **…something on the display.** A function in `src/ui/hud/hud.js`, called from `tick()`. Write to the page only inside `set(name, value, …)`, which runs when the value has changed.
 
+**…something for the second hand.** A weapon is one entry at the *end* of `VOTIVES` in `src/game/spare/votives.js`: `id`, `name`, `d`, `icon`, `c`, `most` uses, `costs`, and `moves` with `attack` and `special`, written like a hero's; its model in `src/models/votives.js`, a picture in `tools/icon-forge.js` and its texts in `src/lang/en/spare.json`. Something to wear has a `hull` as well, and may have a `dash`, a `dashAttack` and a motion set of its own: `src/game/spare/pilgrim.js` and `src/models/pilgrim.js`. A body that is worn keeps the names and the order of a hero's bones, and new bones go at the end, because poses are sent to friends by number. `src/game/spare/hand.js` draws, uses up and breaks them. The One-Armed Saint (`src/game/saint/`) finds a new one by itself.
+
+**…a person.** A model in `src/models/folk2.js` and an entry in `CAST` in `src/game/folk.js` with a place on the isle, or in `ABROAD` for somebody who is only met where they work. `addFolk()` puts them there; `react(n, kind)` lets them speak a line of that kind.
+
 **…an emote or an emoji.** One entry in `EMOTES` or `EMOJI` in `src/game/emotes.js`, its name in `src/lang/en/game.json`, and a flat picture `act-…` (a figure in `tools/signs/signs.js`) or `emo-…` (an svg beside it), written by `npm run bake:signs`. An emote also needs its pose in `src/models/emotes.js`. Never rename an id: saved wheels and friends know it. `tests/emotes.mjs` takes a picture of every emote.
 
 **…something for sale.** Prices are in `PRICES` in `src/game/shop.js`. Services both traders offer are small functions such as `warmBroth()`.

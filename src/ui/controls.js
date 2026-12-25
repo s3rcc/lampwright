@@ -4,7 +4,7 @@ import { G } from '../core/state.js';
 import { clamp } from '../core/utils.js';
 
 /** every control that can be moved */
-export const CONTROLS = ['stick', 'attack', 'special', 'cast', 'dash', 'nova', 'interact'];
+export const CONTROLS = ['stick', 'attack', 'special', 'cast', 'dash', 'nova', 'interact', 'swap'];
 
 /** how much smaller and larger one may become. The smallest is still wide enough for a thumb */
 export const SIZE = { least: 0.7, most: 1.8 };

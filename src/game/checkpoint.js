@@ -7,6 +7,7 @@ import { Player } from './player.js';
 import { HEROES, STEP, mine } from './heroes.js';
 import { BOONS } from './boons.js';
 import { MILE } from './growth.js';
+import { kept, toKeep } from './spare/spares.js';
 import { irand, seedRandom } from '../core/utils.js';
 
 let again = 0; // the seed of a place being walked back into
@@ -96,6 +97,7 @@ export function record(place, d, seed) {
       bonusLumen: p.bonusLumen,
       wicks: p.wicks,
       baseWicks: p.baseWicks,
+      spare: toKeep(p.spare),
     },
   });
 }
@@ -171,6 +173,7 @@ export function restore(from) {
     wicks: m.wicks,
     baseWicks: m.baseWicks,
     nova: m.nova,
+    spare: kept(m.spare), // folded away; a run saved before there was a second hand has none
   });
   p.recalc();
   p.hp = Math.min(m.hp, p.maxHp);

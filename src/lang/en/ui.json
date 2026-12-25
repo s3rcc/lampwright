@@ -44,6 +44,9 @@
       "10": {
         "1": "Emote wheel: hold, point, let go",
         "3": "D-pad down"
+      },
+      "11": {
+        "1": "Second hand: out or away"
       }
     },
     "word": {
@@ -277,7 +280,8 @@
         "cast": "Lantern",
         "dash": "Dash",
         "nova": "Nova",
-        "interact": "Interact"
+        "interact": "Interact",
+        "swap": "Second hand"
       }
     },
     "summary": {

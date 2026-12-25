@@ -188,6 +188,7 @@ const BUST = {
   tamsin: [0.04, 0, 0.96, 0.6],
   fen: [0, 0, 1, 0.82],
   cresset: [0, 0.08, 1, 0.66],
+  brian: [0, 0, 1, 0.8],
 };
 
 const folk = (id, w, h) => {
@@ -587,7 +588,7 @@ const hero = (key, w, h) => {
     heroDef(
       id,
       HEROES[id].aspects.find((a) => a.id === form),
-      !full,
+      { bare: !full },
     ),
   );
   const p = { hid: id, animT: 0.9, moveAmt: 0, speedNow: 0, pose: full ? q.pose : down, dashT: 0 };

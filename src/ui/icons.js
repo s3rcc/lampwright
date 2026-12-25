@@ -931,8 +931,8 @@ export function icon(name, color = '#ffe9c4', size = 72) {
 }
 
 // ------------------------------------------------------------ in-world atlas: digits, letters and signs
-const N = 10;
-const S = 1024;
+const N = 11; // cells along one side
+const S = N * 102;
 const cell = S / N;
 const uv = new Map();
 
@@ -968,6 +968,14 @@ const FORGED = [
   'quest',
   'ready',
   'spire',
+  'saint',
+  'noon',
+  'passing',
+  'distaff',
+  'anchor',
+  'winter',
+  'mortar',
+  'pilgrim',
 ];
 
 /** the canvas and texture of the atlas, once it is built */

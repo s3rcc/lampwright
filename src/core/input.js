@@ -1,6 +1,6 @@
 import { hypot } from './utils.js';
 
-// Actions: attack special cast dash nova interact emote build pause
+// Actions: attack special cast dash nova interact swap emote build pause
 const KEYS = {
   KeyQ: 'cast',
   Space: 'dash',
@@ -8,6 +8,7 @@ const KEYS = {
   KeyF: 'nova',
   KeyE: 'interact',
   KeyB: 'emote',
+  KeyR: 'swap',
   Tab: 'build',
   Escape: 'pause',
 };
@@ -22,6 +23,7 @@ const PAD = {
   8: 'build',
   9: 'pause',
   13: 'emote', // down on the cross
+  4: 'swap',
 };
 
 export const input = {

@@ -2,6 +2,7 @@
 import { G } from '../../core/state.js';
 import { R } from '../../render/renderer.js';
 import { signOf } from '../../game/emotes.js';
+import { tallOf } from '../../game/spare/spares.js';
 import { $, el, img } from '../parts.js';
 import { H, change } from '../page.js';
 
@@ -25,7 +26,7 @@ export const EMOJI_MARK = {
     const p = G.player;
     if (!drawEmoji(shown, H.own, p)) return;
     const z = this.zoom || 1;
-    const q = R.toScreen(p.x, (p.vy || 0) + p.y + 2.3, p.z);
+    const q = R.toScreen(p.x, (p.vy || 0) + p.y + tallOf(p) + 0.1, p.z);
     H.own.style.transform = `translate(${(q.x / z).toFixed(1)}px, ${(q.y / z).toFixed(1)}px)`;
   },
 };

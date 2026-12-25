@@ -2,7 +2,8 @@
 // and how loud the feet are.
 // Attack poses live with the moves themselves (game/heroes/*.js) and are laid on top through p.pose.
 import { poseEmote } from './emotes.js';
-export { heroDef, BODY } from './heroes.js';
+import { PILGRIM } from './pilgrim.js';
+export { heroDef, heroRig, BODY } from './heroes.js';
 const S = Math.sin;
 const K = Math.cos;
 const A = Math.abs;
@@ -777,11 +778,32 @@ export const MOTION = {
   },
 };
 
+/** how they stand and walk now: whoever wears the Iron Pilgrim moves as it does */
+export const motionOf = (p) => (p.spare?.out && p.spare.id === 'pilgrim' ? PILGRIM : MOTION[p.hid]);
+
+/** the arms, with something in the right hand that is not their own (models/votives.js) */
+function carryVotive(r, p, t, m) {
+  const swing = S(t * 11) * 0.12 * m;
+  if (p.spare.id === 'mortar') {
+    r.set('armR', -0.5 + swing, 0, -0.1);
+    r.set('foreR', -0.95);
+    r.set('wR', 1.05, 0.1, 0);
+    r.set('armL', -0.75 - swing, 0, -0.35);
+    r.set('foreL', -0.75, 0, -0.5);
+    return;
+  }
+  r.set('armR', -0.45 + swing, 0, -0.12);
+  r.set('foreR', -0.85);
+  r.set('wR', -0.35, 0.3, 0);
+  r.set('armL', 0.12 - swing * 2, 0, 0.2);
+  r.set('foreL', -0.35);
+}
+
 /** full-body pose, every frame */
 export function posePlayer(r, p, dt) {
   const t = p.animT;
   const m = p.moveAmt;
-  const Z = MOTION[p.hid];
+  const Z = motionOf(p);
   r.zero();
   if (p.dead) {
     Z.dead(r, p.deadT || 0);
@@ -797,7 +819,8 @@ export function posePlayer(r, p, dt) {
     } else {
       Z.idle(r, p, t);
     }
-    Z.after?.(r, p, t, m);
+    if (p.spare?.out && Z !== PILGRIM) carryVotive(r, p, t, m);
+    else Z.after?.(r, p, t, m);
   }
   p.float = Z.float || 0;
   const v = Math.min(1, p.speedNow / 12);

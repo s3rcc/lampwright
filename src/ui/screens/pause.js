@@ -20,6 +20,7 @@ const CTRL = [
   ['dash', tr('ui.ctrl.5.1'), tr('ui.ctrl.5.2'), 'A'],
   ['nova', tr('ui.ctrl.6.1'), 'F', 'RT'],
   ['gate', tr('ui.ctrl.7.1'), 'E', 'RB'],
+  ['armoury', tr('ui.ctrl.11.1'), 'R', 'LB'],
   ['emo-grin', tr('ui.ctrl.10.1'), 'B', tr('ui.ctrl.10.3')],
   ['dust', tr('ui.ctrl.8.1'), tr('ui.ctrl.8.2'), tr('ui.ctrl.8.3')],
   ['settings', tr('ui.ctrl.9.1'), tr('ui.ctrl.9.2'), tr('ui.ctrl.9.3')],

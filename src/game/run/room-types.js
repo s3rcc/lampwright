@@ -8,6 +8,7 @@ import { buildEncounter } from '../encounters.js';
 import { spawnFoe } from '../foes/spawn.js';
 import { bossOf } from '../modes.js';
 import { addAsh, addShard } from '../purse.js';
+import { buildSaint } from '../saint/saint.js';
 import { buildShop } from '../shop.js';
 import { bossDown, bossIntro } from './bossfight.js';
 import { openDoors } from './doors.js';
@@ -128,4 +129,5 @@ export const ROOM_TYPES = {
   [ROOM_TYPE.SHOP]: { ...quiet, build: buildShop },
   [ROOM_TYPE.EVENT]: { ...quiet, build: buildEncounter },
   [ROOM_TYPE.REST]: quiet,
+  [ROOM_TYPE.FORTUNE]: { ...quiet, tag: () => tr('saint.tag'), build: buildSaint },
 };

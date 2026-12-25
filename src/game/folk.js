@@ -212,6 +212,33 @@ export const CAST = {
   },
 };
 
+/** people who live nowhere on the isle: they are met where they work, and there alone */
+const ABROAD = {
+  brian: {
+    name: tr('folk.brian.name'),
+    title: tr('folk.brian.title'),
+    s: 1.45,
+    h: 3.3,
+    r: 1.15,
+    p: 0.62,
+    story: [
+      tr('folk.brian.story.0'),
+      tr('folk.brian.story.1'),
+      tr('folk.brian.story.2'),
+      tr('folk.brian.story.3'),
+      tr('folk.brian.story.4'),
+    ],
+    idle: [tr('folk.brian.idle.0'), tr('folk.brian.idle.1'), tr('folk.brian.idle.2'), tr('folk.brian.idle.3')],
+    poor: [tr('folk.brian.poor.0'), tr('folk.brian.poor.1')],
+    none: [tr('folk.brian.none.0'), tr('folk.brian.none.1'), tr('folk.brian.none.2')],
+    gold: [tr('folk.brian.gold.0'), tr('folk.brian.gold.1')],
+    heart: [tr('folk.brian.heart.0'), tr('folk.brian.heart.1')],
+    arms: [tr('folk.brian.arms.0'), tr('folk.brian.arms.1')],
+    engine: [tr('folk.brian.engine.0'), tr('folk.brian.engine.1')],
+  },
+};
+const person = (id) => CAST[id] || ABROAD[id];
+
 for (const id in CAST) CAST[id].home = [...HOME[id], within(PLACE[CAST[id].at].name)];
 export const castName = (id) => CAST[id]?.name;
 
@@ -232,7 +259,7 @@ const other = (id, l) => {
 
 /** the next thing this person has to say: what they notice about you, then their story, then small talk */
 export function lineOf(id) {
-  const c = CAST[id];
+  const c = person(id);
   const m = said(id);
   if (m.n) for (const [f, l] of c.when || []) if (f() && !l.includes(last[id])) return other(id, l);
   if (m.n < c.story.length && !(G.mode === 'hub' && m.told === G.save.runs)) {
@@ -267,7 +294,7 @@ export function speak(n, t) {
 
 export const react = (n, k) => {
   if (!n) return;
-  if (k === 'poor') {
+  if (k === 'poor' || k === 'none') {
     n.shake = 0.5;
   } else {
     n.nod = 0.7;
@@ -278,7 +305,7 @@ export const react = (n, k) => {
 G.folk = [];
 
 export function addFolk(id, x, z, yaw, o = {}) {
-  const c = CAST[id];
+  const c = person(id);
   const a = G.arena;
   const rig = Rig.get('folk_' + id, FOLK[id]);
   const n = {
@@ -295,6 +322,7 @@ export function addFolk(id, x, z, yaw, o = {}) {
     nod: 0,
     shake: 0,
     talk: 0,
+    cheer: 0,
     ...o,
   };
   a.obs.push({ x, z, r: c.r, y: a.hAt(x, z), h: 3 });
@@ -347,6 +375,7 @@ export function tickFolk(dt) {
     n.nod = Math.max(0, n.nod - dt);
     n.shake = Math.max(0, n.shake - dt);
     n.talk = Math.max(0, n.talk - dt);
+    n.cheer = Math.max(0, n.cheer - dt);
     if (G.ui.sp?.n === n && d > 9) G.ui.hush();
     n.near = damp(n.near, d < (n.see || 5.5) ? 1 : 0, 5, dt);
     let a = Math.atan2(dx, dz) - n.yaw;

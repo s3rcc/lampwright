@@ -6,6 +6,8 @@ import { STARS, BOONS, SLOTS } from '../../game/boons.js';
 import { $, el, img, key, markup, usePack } from '../parts.js';
 import { css, clamp } from '../../core/utils.js';
 import { DIFF } from '../../game/rules.js';
+import { drawn } from '../../game/spare/hand.js';
+import { isWorn, shareOf } from '../../game/spare/spares.js';
 import { AFF } from '../../game/afflict.js';
 import { TIER, tier, blazeT, goldMul, need } from '../../game/growth.js';
 import { tr } from '../../lang/index.js';
@@ -39,6 +41,14 @@ export function buildHud() {
         <div class="overhead"></div>
         <div class="voice" hidden><b></b><span></span></div>
         <div class="abil">
+          <span data-k="spare" hidden>
+            <i class="ic0"></i>
+            <i class="hull"></i>
+            <b class="left"></b>
+            <i class="bdg"></i>
+            <u data-key-of="swap"></u>
+            <em>${tr('spare.hand')}</em>
+          </span>
           ${['attack', 'special', 'cast', 'dash', 'lumen']
             .map(
               (k) =>
@@ -123,6 +133,9 @@ export function buildHud() {
     dash: '.abil [data-k=dash]',
     dashI: '.abil [data-k=dash] .cd',
     abil: '.abil',
+    spare: '.abil [data-k=spare]',
+    spareI: '.abil [data-k=spare] .ic0',
+    spareN: '.abil .left',
     marks: '.marks',
     prompt: '.prompt',
     pB: '.prompt b',
@@ -176,8 +189,8 @@ function abilities(p) {
     const dots = Array.from({ length: n }, (_, i) => `<b class="${i < left ? 'on' : ''}"></b>`).join('');
     H.uses.innerHTML = dots;
     H.tb.special.querySelector('.uses').innerHTML = dots;
-    H.tb.special.classList.toggle('wait', !left);
   });
+  set('specialwait', !left && !drawn(p), (v) => H.tb.special.classList.toggle('wait', v));
   set('usescd', left ? 0 : Math.ceil(clamp(wait / cd, 0, 1) * 20), (v) => {
     H.usesI.style.transform = `scaleY(${v / 20})`;
   });
@@ -185,15 +198,37 @@ function abilities(p) {
     H.castI.style.transform = `scaleY(${v / 20})`;
     H.cast.classList.toggle('rdy', !v);
   });
-  set(
-    'dashcd',
-    p.dashN < p.hero.dash.n + p.st.dashes ? 0 : Math.ceil(clamp(p.dashCd / p.hero.dash.cd, 0, 1) * 8),
-    (v) => {
-      H.dashI.style.transform = `scaleY(${v / 8})`;
-      H.dash.classList.toggle('rdy', !v);
-      H.tb.dash.classList.toggle('wait', v > 0);
-    },
-  );
+  const dash = p.dashOf();
+  set('dashcd', p.dashN < dash.n + p.st.dashes ? 0 : Math.ceil(clamp(p.dashCd / dash.cd, 0, 1) * 8), (v) => {
+    H.dashI.style.transform = `scaleY(${v / 8})`;
+    H.dash.classList.toggle('rdy', !v);
+    H.tb.dash.classList.toggle('wait', v > 0);
+  });
+}
+
+/** the second hand: what is in it, how much is left of it, and whether it is out */
+function spare(p) {
+  const s = p.spare;
+  set('spare', s?.id || '', (v) => {
+    H.spare.hidden = H.tb.swap.hidden = !v;
+    if (!v) return;
+    H.spareI.innerHTML = img(s.def.icon);
+    H.spare.classList.toggle('worn', isWorn(s.def));
+    H.tb.swap.querySelector('.ic0').innerHTML = img(s.def.icon);
+  });
+  set('spareout', !!s?.out, (v) => {
+    H.spare.classList.toggle('out', v);
+    H.tb.swap.classList.toggle('out', v);
+  });
+  if (!s) return;
+  set('spareleft', Math.ceil(s.left), (v) => {
+    H.spareN.textContent = H.tb.swap.querySelector('.left').textContent = v;
+    H.spare.classList.toggle('low', shareOf(s) < 0.25);
+    H.spare.style.setProperty('--left', `${shareOf(s) * 100}%`);
+  });
+  set('sparehull', isWorn(s.def) ? Math.round((s.hull / s.def.hull) * 40) : 0, (v) => {
+    H.spare.style.setProperty('--hull', v / 40);
+  });
 }
 
 /** the hero's own trick: pips if there are few, else a bar */
@@ -474,6 +509,7 @@ export const HUD = {
     });
     life(p);
     abilities(p);
+    spare(p);
     trait(p);
     purses(p, r, s);
     place(r);

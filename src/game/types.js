@@ -27,7 +27,8 @@
  * @property {boolean} guard holds a shield up
  * @property {string} hid id in HEROES
  * @property {object} hero the entry in HEROES
- * @property {object} moves what their buttons do, from the weapon in hand
+ * @property {object} moves what their buttons do, from their own weapon
+ * @property {Spare|null} spare what is in their second hand (spare/hand.js)
  * @property {Stats} st everything gifts have changed, added up by recalc()
  * @property {Boon[]} boons
  * @property {object[]} sparks
@@ -46,6 +47,19 @@
  * @property {{id: string, at: number}|null} emoji the picture over their head, and since when (G.real)
  * @property {object} rig the model
  * @property {boolean} [remote] a friend: their own game decides what becomes of them
+ */
+
+/**
+ * What a hero has from the One-Armed Saint: a weapon that breaks, or something to wear.
+ * @typedef {object} Spare
+ * @property {string} id in SPARES (spare/spares.js)
+ * @property {object} def its entry there
+ * @property {number} left blows that are still in it; for something that burns, seconds of fuel
+ * @property {number} hull what it still takes in place of the hero's life; 0 for a weapon
+ * @property {boolean} out in their hands now, in place of their own weapon
+ * @property {number} [flight] how far a jump of the engine has come, 0 to 1
+ * @property {number} [land] seconds until it has got up from its last jump
+ * @property {{s: number, k: number}} [recoil] the shoulder that fired last, and how much of the kick is left
  */
 
 /**

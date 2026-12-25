@@ -33,6 +33,7 @@ import { placeGift } from '../rewards/gifts.js';
 import { canRaise } from '../rewards/registry.js';
 import { rollBoonStar } from '../rewards/roll.js';
 import { diff } from '../rules.js';
+import { addSaint } from '../saint/saint.js';
 import { placeHero, setArena, transition, warmFoes } from '../scene.js';
 import { buildStall } from '../shop.js';
 import { addWell } from '../well.js';
@@ -185,12 +186,19 @@ function cresset([x, z, yaw], hail) {
   });
 }
 
+/** the landing halfway up, once in every nine floors */
+const isMiddle = (floor, n) => ((floor - 1) % 9) + 1 === Math.floor(Math.min(n, 9) / 2);
+
+/** the landings that are wide enough for the One-Armed Saint and its keeper */
+const ROOMY = ['loft', 'stair'];
+
 function landing(want) {
   checkpoint('landing', typeof want === 'string' ? want : null);
   const r = G.run;
   const T = HALLS[r.rush.n === 3 ? Math.min(2, r.floor) : Math.floor((r.floor % 9) / 3)];
-  const kind =
-    typeof want === 'string' ? want : pick(['loft', 'stair', 'eye'].filter((k) => k !== r.kinds[r.kinds.length - 1]));
+  const middle = isMiddle(r.floor, r.rush.n);
+  const kinds = middle ? ROOMY : ['loft', 'stair', 'eye'];
+  const kind = typeof want === 'string' ? want : pick(kinds.filter((k) => k !== r.kinds[r.kinds.length - 1]));
   r.kinds.push(kind);
   const a = base(ROOM_TYPE.REST, T, kind);
   music.set('brass');
@@ -241,6 +249,7 @@ function landing(want) {
       ]),
     );
   }
+  if (middle && S.saint) addSaint(...S.saint, Math.PI / 4);
   toFloor(a);
 }
 

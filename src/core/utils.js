@@ -90,6 +90,7 @@ const cache = new Map();
 
 /** hex int -> linear [r,g,b] (cached; do not mutate) */
 export function rgb(hex) {
+  if (Array.isArray(hex)) return hex;
   let c = cache.get(hex);
   if (!c) {
     c = [s2l(((hex >> 16) & 255) / 255), s2l(((hex >> 8) & 255) / 255), s2l((hex & 255) / 255)];

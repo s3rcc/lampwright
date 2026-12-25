@@ -15,6 +15,7 @@ import { clearFoes } from './foes/spawn.js';
 import { clearThralls } from './thralls/thralls.js';
 import { clearFolk } from './folk.js';
 import { clearChests } from './chests.js';
+import { clearSaint } from './saint/saint.js';
 import { clearSet } from './setpieces.js';
 
 export function setArena(opt) {
@@ -24,6 +25,7 @@ export function setArena(opt) {
   clearThralls();
   clearFolk();
   clearChests();
+  clearSaint();
   clearSet();
   fx.clear();
   pfx.clear();

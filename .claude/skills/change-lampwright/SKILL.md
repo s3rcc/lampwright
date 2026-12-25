@@ -46,6 +46,7 @@ Always `npm run check`. Then start the dev server with `npm run dev -- --port 51
 | anything in `src` | `npm run test:golden` |
 | combat, foes | `PLAYERS=2 PART=fight node tests/together.mjs`, and `PART=boss`; `PART=seize` for foes that hold a hero; `tests/tricks.mjs` for the tricks of sharper foes; `tests/aim.mjs` (with `--mobile`) for aim assist |
 | rooms, rewards, doors | co-op parts `gate` and `quiet`, `roads` and `alone` for Two Roads; `tests/chest.mjs`, `tests/errands.mjs`, `tests/resume.mjs` |
+| the second hand, the One-Armed Saint | `tests/spare.mjs` (with `ONLY=pilgrim`), `tests/saint.mjs`, co-op part `saint` |
 | modes, end of a run | co-op parts `climb`, `win`, `home` and `fall`; `tests/climb.mjs`, `tests/death.mjs`, `tests/exit.mjs` |
 | bosses | co-op part `boss`; `tests/bossflow.mjs`, `tests/intro.mjs`. A second form is asked for as `harrowRelit`, with `TH` or with `BOSS` in co-op |
 | interface | `tests/home.mjs`, `tests/panels.mjs`, `tests/marks.mjs`, and look at a screenshot; `tests/emotes.mjs` for the emote wheel; for the touch buttons `tests/thumb.mjs` and `tests/arrange.mjs` with `--mobile`, in both directions |

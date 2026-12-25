@@ -2,6 +2,7 @@
 import { G } from '../../core/state.js';
 import { R } from '../../render/renderer.js';
 import { clamp, css } from '../../core/utils.js';
+import { tallOf } from '../../game/spare/spares.js';
 import { link } from '../../net/link.js';
 import { net } from '../../net/coop/index.js';
 import { tr } from '../../lang/index.js';
@@ -72,7 +73,7 @@ function nameTag(f, put) {
   if (!f.seen) return;
   // the interface is drawn larger on big screens, and a tag waits at the edge for a friend who is out of sight
   const z = ui.zoom || 1;
-  const q = R.toScreen(f.x, (f.vy || 0) + 2.7, f.z);
+  const q = R.toScreen(f.x, (f.vy || 0) + tallOf(f) + 0.5, f.z);
   const [w, h] = TAG;
   const [x, m] = free(q.x / z, q.y / z - h, w, h, 8, z, put);
   put.push(box(x, m, w, h));

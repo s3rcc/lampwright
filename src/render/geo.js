@@ -92,6 +92,26 @@ export class Geo {
     return this;
   }
 
+  /**
+   * takes over what another one has built on some of its bones, by their numbers
+   * s: how much larger, to: hang it on this bone instead, moved by at
+   */
+  take(other, bones, { s = 1, to, at: by = [0, 0, 0] } = {}) {
+    const at = new Map();
+    for (let v = 0; v < other.count; v++) {
+      if (!bones.has(other.a[v * 2 + 1])) continue;
+      at.set(v, this.count++);
+      for (const k of ['n', 'sn', 'c']) this[k].push(...other[k].slice(v * 3, v * 3 + 3));
+      for (let k = 0; k < 3; k++) this.p.push(other.p[v * 3 + k] * s + by[k]);
+      this.a.push(other.a[v * 2], to ?? other.a[v * 2 + 1]);
+    }
+    for (let i = 0; i < other.i.length; i += 3) {
+      const face = other.i.slice(i, i + 3);
+      if (face.every((v) => at.has(v))) this.i.push(...face.map((v) => at.get(v)));
+    }
+    return this;
+  }
+
   build() {
     const g = new THREE.BufferGeometry();
     const F = (a, k) => new THREE.BufferAttribute(new Float32Array(a), k);

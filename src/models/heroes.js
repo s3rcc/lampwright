@@ -3,7 +3,10 @@
 // Tell them apart from the outline alone: a scarf, a hood, a headstone, antlers, a bell, a boiler, a sou'wester,
 // a crown of candles.
 import { Geo } from '../render/geo.js';
+import { Rig } from '../render/rig.js';
 import { TAU } from '../core/utils.js';
+import { pilgrimDef } from './pilgrim.js';
+import { votive } from './votives.js';
 import { arm } from './weapons.js';
 
 const GOLD = 0xffc65a;
@@ -1377,7 +1380,12 @@ export const BODY = {
   },
 };
 
-export function heroDef(id, aspect, bare) {
+/**
+ * a hero to look at. spare: what they hold instead of their own weapon (models/votives.js), or what they wear
+ * (models/pilgrim.js); bare: nothing at all
+ */
+export function heroDef(id, aspect, { spare, bare } = {}) {
+  if (spare === 'pilgrim') return pilgrimDef(BODY[id]);
   const B = BODY[id];
   return {
     bones: B.bones,
@@ -1386,11 +1394,16 @@ export function heroDef(id, aspect, bare) {
     geo: (I) => {
       const g = new Geo();
       B.geo(g, I);
-      if (!bare) arm(g, I.wR, I.wL, ARM[id], aspect.id, aspect.c);
+      if (spare) votive(g, I.wR, spare);
+      else if (!bare) arm(g, I.wR, I.wL, ARM[id], aspect.id, aspect.c);
       return g.build();
     },
   };
 }
+
+/** one of them, ready to be moved */
+export const heroRig = (id, aspect, spare) =>
+  Rig.get(`hero_${id}_${aspect.id}${spare ? `+${spare}` : ''}`, heroDef(id, aspect, { spare }));
 
 const ARM = {
   maren: 'staff',
