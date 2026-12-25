@@ -31,6 +31,9 @@ const RELIT = {
   ewaldRelit: 'ewald',
   ossuarRelit: 'tombs',
   ysmereRelit: 'ysmere',
+  heskRelit: 'briar',
+  twinsRelit: 'archive',
+  ygrithRelit: 'wreck',
 };
 
 const realmOf = (key) => HALLS[SECOND[RELIT[key] || key] || RELIT[key] || key];

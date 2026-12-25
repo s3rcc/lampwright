@@ -73,6 +73,9 @@ export const LAST = {
   ewaldRelit: tr('run.last.ewaldRelit'),
   ossuarRelit: tr('run.last.ossuarRelit'),
   ysmereRelit: tr('run.last.ysmereRelit'),
+  heskRelit: tr('run.last.heskRelit'),
+  twinsRelit: tr('run.last.twinsRelit'),
+  ygrithRelit: tr('run.last.ygrithRelit'),
 };
 
 /** the music of this fight, and what follows if it is not over after the last blow */
@@ -88,7 +91,7 @@ export function bossIntro() {
   r.state = ROOM_STATE.FIGHT;
   r.t = 0;
   G.bosses = summonBoss(id);
-  if (r.restless && RELIT[id]) keepFromDying(G.bosses[0]);
+  if (r.restless && RELIT[id]) keepFromDying(G.bosses);
   bossMusic(id);
   music.target = 1;
   p.yaw = p.aim = Math.PI * 1.25;

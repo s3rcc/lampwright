@@ -1339,7 +1339,7 @@ const hours = {
   },
 };
 
-const CINDER = [
+export const CINDER = [
   {
     n: 'dash',
     w: 2,
@@ -1487,7 +1487,7 @@ const CINDER = [
   { ...hours, if: (e) => !both(e) },
 ];
 
-const RIME = [
+export const RIME = [
   {
     n: 'fan',
     w: 1.8,

@@ -3,7 +3,8 @@
 // to be answered, and the candles that burn are the arms that will strike. Morchel: something pale has climbed out of
 // the beetle. The shell still stands there, and its graves stay open. Groth: the hill has got to its feet, and it eats what is
 // in the hall. What he has eaten does him good. Ewald: the organ has come out of his back, and he has lost count. A ring on
-// the floor beats his time, now slow, now fast, and every blow of his falls on it.
+// the floor beats his time, now slow, now fast, and every blow of his falls on it. Hesk: the horse has fallen, and what ran under
+// its skin needs no spear. The mist covers him, and one sees his eyes and the grass he bends.
 import { go } from '../foes/poses.js';
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
@@ -27,6 +28,7 @@ import {
   count,
   crash,
   fight,
+  leap,
   local,
   mid,
   poser,
@@ -35,7 +37,7 @@ import {
   spot,
 } from './kit.js';
 import { FLOW, WOOD, burst, deep, gash, ground, vanish } from './ink.js';
-import { GROTH, VESPER } from './wood.js';
+import { GROTH, HESK, VESPER } from './wood.js';
 import { EWALD, HARROW, LIME, MORCHEL, ewaPose } from './wood2.js';
 import { tr } from '../../lang/index.js';
 
@@ -2401,5 +2403,439 @@ boss('ewaldRelit', {
       fx.lamp(p[0], p[1], p[2], c, 6, 1);
     }
     if (e.pn === 'chord' && e.vuln > 0) blow(e, Math.random() < 0.5 ? GO : AQ, 4);
+  },
+});
+
+// ================================================================ HESK, the Hunted
+const WILD = rgb(0x4dffcf);
+const LEAF = [0.3, 0.44, 0.24];
+const MIST = [0.26, 0.35, 0.33];
+const MIST2 = [0.05, 0.1, 0.1];
+const HORN = rgb(0xe6d8b4);
+const HORN2 = [0.16, 0.1, 0.05];
+const MOON = rgb(0xd6fff0);
+const CAUGHT = 3.4; // seconds his antlers hang in the thorns
+const UNSEEN = new Set([undefined, null, 'run', 'stalk']); // poses in which the mist closes over him
+
+const racks = (r, f, m, b) => r.set('rackF', f).set('rackM', m).set('rackB', b);
+const split = (r, k) => r.set('skL', 0, k * 0.6, k * 0.12).set('skR', 0, -k * 0.6, -k * 0.12);
+
+const hunPose = poser(
+  (r, e) => {
+    const { t, moveAmt: m, walk: w } = e;
+    r.pos('body', 0, S(t * 1.9) * 0.04 - 0.12 + S(w * 2) * 0.12 * m, 0);
+    r.set('body', 0.05 + S(w * 2 + 0.8) * 0.09 * m);
+    r.set('fore', S(w * 2) * 0.12 * m, S(t * 0.7) * 0.07);
+    r.set('rear', -S(w * 2) * 0.12 * m, -S(t * 0.7) * 0.07);
+    r.set('neck', 0.22 - m * 0.12, S(t * 0.7) * 0.16);
+    r.set('head', 0.12, S(t * 0.9) * 0.14, S(t * 0.6) * 0.09);
+    r.set('jaw', 0.12 + Math.max(0, S(t * 1.9)) * 0.08);
+    split(r, 0.04 + Math.max(0, S(t * 1.9)) * 0.05);
+    racks(r, S(t * 1.9) * 0.03, S(t * 1.9 - 0.4) * 0.03, S(t * 1.9 - 0.8) * 0.04);
+  },
+  {
+    run: (r, e) => {
+      const g = e.walk * 1.5;
+      r.pos('body', 0, -0.25 + S(g) * 0.16, 0);
+      r.set('body', 0.05 + S(g + 0.9) * 0.14);
+      r.set('fore', S(g) * 0.16);
+      r.set('rear', -S(g) * 0.16);
+      r.set('neck', 0.05);
+      r.set('head', -0.05);
+      racks(r, -0.25, -0.3, -0.3);
+    },
+    crouch: {
+      $body: [0, -0.62, -0.3],
+      body: [-0.08],
+      neck: [0.45],
+      head: [-0.35],
+      jaw: [0.35],
+      rackF: [-0.2],
+      rackM: [-0.2],
+      rackB: [-0.2],
+      skL: [0, 0.25, 0],
+      skR: [0, -0.25, 0],
+    },
+    air: {
+      $body: [0, 0.3, 0],
+      body: [-0.4],
+      fore: [-0.2],
+      rear: [0.35],
+      neck: [-0.2],
+      head: [-0.1],
+      jaw: [0.9],
+      skL: [0, 0.6, 0.1],
+      skR: [0, -0.6, -0.1],
+      rackF: [-0.45],
+      rackM: [-0.45],
+      rackB: [-0.4],
+    },
+    slam: {
+      $body: [0, -0.7, 0.2],
+      body: [0.12],
+      neck: [0.5],
+      head: [-0.2],
+      jaw: [0.7],
+      skL: [0, 0.5, 0.1],
+      skR: [0, -0.5, -0.1],
+    },
+    // antlers down, everything behind them
+    low: {
+      $body: [0, -0.5, -0.35],
+      body: [0.1],
+      fore: [0.12],
+      neck: [0.72],
+      head: [0.5],
+      rackF: [0.3],
+      rackM: [0.12],
+    },
+    gallop: (r, e) => {
+      const g = e.t * 17;
+      r.pos('body', 0, -0.35 + S(g) * 0.12, 0);
+      r.set('body', 0.08 + S(g + 1) * 0.1);
+      r.set('fore', S(g) * 0.13);
+      r.set('rear', -S(g) * 0.13);
+      r.set('neck', 0.62);
+      r.set('head', 0.42);
+      r.set('jaw', 0.5);
+      racks(r, 0.25, 0.05, -0.1);
+    },
+    caught: (r, e) => {
+      const g = e.t;
+      r.pos('body', S(g * 17) * 0.12, -0.35 + S(g * 13) * 0.08, -0.25 + S(g * 7) * 0.2);
+      r.set('body', 0.1, S(g * 11) * 0.16, S(g * 9) * 0.1);
+      r.set('rear', 0, -S(g * 11) * 0.3);
+      r.set('neck', 0.6, S(g * 15) * 0.25);
+      r.set('head', 0.35, S(g * 19) * 0.2, S(g * 14) * 0.25);
+      r.set('jaw', 0.6 + S(g * 21) * 0.3);
+      split(r, 0.5 + S(g * 12) * 0.3);
+    },
+    // the whole back stands up
+    bristle: (r, e) => {
+      const q = S(e.t * 33) * 0.05;
+      r.pos('body', 0, -0.4, 0);
+      r.set('body', 0.05, 0, q);
+      r.set('neck', 0.5);
+      r.set('head', 0.4, 0, q * 2);
+      racks(r, 0.55 + q, 0.6 - q, 0.65 + q);
+    },
+    shake: (r, e) => {
+      const q = S(e.t * 46);
+      r.pos('body', 0, 0.05, 0);
+      r.set('body', 0, 0, q * 0.2);
+      r.set('fore', 0, 0, -q * 0.12);
+      r.set('neck', 0.1, q * 0.3);
+      r.set('head', 0, q * 0.4, q * 0.3);
+      r.set('jaw', 0.7);
+      racks(r, 0.2 + q * 0.2, 0.1 - q * 0.2, 0.1 + q * 0.2);
+    },
+    howl: (r, e) => {
+      r.pos('body', 0, 0.1, -0.2);
+      r.set('body', -0.42);
+      r.set('rear', 0.25);
+      r.set('neck', -0.65);
+      r.set('head', -0.45, 0, S(e.t * 30) * 0.04);
+      r.set('jaw', 0.85);
+      split(r, 0.35);
+      racks(r, -0.3, -0.3, -0.25);
+    },
+    up: { $body: [0, 0.05, -0.3], body: [-0.42], rear: [0.25], neck: [-0.15], head: [-0.1], jaw: [0.6] },
+    kneel: { $body: [0, -1.05, 0], body: [0.08], neck: [0.75], head: [0.3], rackF: [-0.2], rackM: [-0.2] },
+    rise: { $body: [0, -0.6, 0], body: [0.02], neck: [0.7], head: [0.2], jaw: [0.2] },
+    roar: (r, e) => {
+      r.pos('body', 0, 0.05, -0.1);
+      r.set('body', -0.22);
+      r.set('neck', -0.2, 0, S(e.t * 34) * 0.05);
+      r.set('head', -0.2, 0, S(e.t * 38) * 0.06);
+      r.set('jaw', 1.05);
+      split(r, 1.15);
+      racks(r, 0.4, 0.45, 0.45);
+    },
+    hurt: { $body: [0, -0.4, 0], body: [0, 0.1, 0.12], neck: [0.3, 0.3, 0], jaw: [0.8] },
+  },
+);
+
+/** how far somebody gets from here in this direction before the thorns begin */
+function toThorns(x, z, a) {
+  let d = 2;
+  while (d < 32 && G.arena.sdf(x + S(a) * d, z + K(a) * d) < -1.7) d += 0.4;
+  return d;
+}
+
+/** round and round you, as fast as he can and always out of reach */
+const circleRound = (e, way, r, sp) => {
+  const p = e.target;
+  const [x, z] = mid();
+  const a = angOf(e.x - p.x, e.z - p.z) + way * 0.5;
+  let [X, Z] = [p.x + S(a) * r, p.z + K(a) * r];
+  const d = hypot(X - x, Z - z);
+  if (d > 11) [X, Z] = [x + ((X - x) / d) * 11, z + ((Z - z) / d) * 11];
+  const to = angOf(X - e.x, Z - e.z);
+  e.yaw = angTo(e.yaw, to, 7 * e.dt);
+  move(e, e.yaw, sp);
+};
+
+/** between two attacks he is in the mist */
+function* lurk(e, t) {
+  const way = rand() < 0.5 ? 1 : -1;
+  go(e, 'run', 10);
+  let k = 0;
+  while (k < t + 0.5) {
+    k += e.dt;
+    circleRound(e, way, 7.5, 7.5);
+    yield;
+  }
+  go(e, 'stalk', 9);
+  yield* wait(e, 0.25, () => turn(e, 9));
+}
+
+const HUNTED = [
+  {
+    // he runs round you in the mist, and then he is on top of you
+    n: 'circling',
+    w: 2,
+
+    *f(e) {
+      for (let v = 0; v < 2; v++) {
+        const way = rand() < 0.5 ? 1 : -1;
+        const T = v ? rand(0.6, 1.1) : rand(1.3, 2.2);
+        go(e, 'run', 12);
+        snd(e, 'wave', 0.4, 0.7);
+        yield* wait(e, T, () => circleRound(e, way, 8, 11));
+        snd(e, 'roar', 0.4, 1.7);
+        yield* leap(e, { r: 2.6, h: 3.4, t0: 0.42, t: 1.05, f: 4.5, c: WILD, rec: 0.35, m: 1.15 });
+      }
+      yield* wait(e, 0.75);
+    },
+  },
+  {
+    // antlers down. He turns once, and the second time he does not stop before the thorns do it for him
+    n: 'gore',
+    w: 2.2,
+
+    *f(e) {
+      const run = { v: 25, w: 1.45, wind: 'low', run: 'gallop', m: 1.2, track: 0.6, draw: tracks };
+      yield* rush(e, { ...run, t: 0.85, len: 17, stop: 4.5, rec: 0.05 });
+      if (inThorns(e)) return void (yield* hangFast(e));
+      snd(e, 'roar', 0.4, 1.5);
+      yield* rush(e, { ...run, t: 0.62, len: 32, v: 28, rec: 0, tr: 10 });
+      if (inThorns(e)) yield* hangFast(e);
+      else yield* wait(e, 0.8);
+    },
+  },
+  {
+    // what has grown on his back comes off as splinters, three times, and never twice the same way
+    n: 'shake',
+    w: 1.6,
+
+    *f(e) {
+      const N = 10;
+      const a0 = rand(TAU);
+      const NEAR = 2.9;
+      for (let v = 0; v < 3; v++) {
+        const a = a0 + ((v % 2) * TAU) / N / 2;
+        go(e, 'bristle', 12);
+        snd(e, 'charge', 0.4, 1.2 + v * 0.1);
+        yield* wait(e, v ? 0.62 : 0.85, (k) => {
+          fx.circ(e.x, e.z, NEAR, RED, 0.95, k);
+          for (let i = 0; i < N; i++) {
+            const w = a + (i / N) * TAU;
+            fx.line(e.x + S(w) * NEAR, e.z + K(w) * NEAR, w, 7, 0.22, RED, 0.8, k);
+          }
+        });
+        go(e, 'shake', 40);
+        snd(e, 'shatter', 0.7, 0.8);
+        fx.shake(0.3);
+        fx.art('rubble', e.x, 0.4, e.z, HORN, 1.7, 0, HORN2, v % 2);
+        eachHero((p) => dist(e, p) < NEAR + 0.2 && hurtHero(p, dmgOf(e, 1), e));
+        for (let i = 0; i < N; i++) {
+          shot(e, {
+            ang: a + (i / N) * TAU,
+            sp: 13,
+            life: 1.5,
+            c: HORN,
+            size: 0.62,
+            art: 'shard',
+            snd: i ? 'blip' : 'arrow',
+          });
+        }
+        yield* wait(e, 0.22);
+      }
+      yield* wait(e, 0.7);
+    },
+  },
+  {
+    // the mist opens. In the light he runs four lines, in the order in which they were drawn. At the end of each the
+    // thorns swallow him, and he comes out of them somewhere else
+    n: 'moonlit',
+    w: 1.5,
+
+    *f(e) {
+      e.clear = true;
+      go(e, 'howl', 9);
+      snd(e, 'roar', 0.9, 1.35);
+      G.ui?.bark(e.def.name, tr('bosses.heskRelit.bark.moon'));
+      yield* wait(e, 0.75);
+      const V = 38;
+      const GAP = 0.42;
+      const runs = [];
+      const way = rand() < 0.5 ? 1 : -1;
+      let t = 0;
+      const plan = () => {
+        const p = e.target;
+        let a = angOf(p.x - e.x, p.z - e.z);
+        let [x, z] = [e.x, e.z];
+        if (runs.length) {
+          a = runs[runs.length - 1].a + way * rand(1.75, 2.3);
+          const back = toThorns(p.x, p.z, a + Math.PI);
+          [x, z] = [p.x - S(a) * back, p.z - K(a) * back];
+        }
+        const len = toThorns(x, z, a);
+        const last = runs[runs.length - 1];
+        const from = last ? last.from + last.len / V + 0.24 : 1.15;
+        runs.push({ x, z, a, len, seen: t, from: Math.max(from, t + 0.8) });
+        snd(e, 'blip', 0.6, 0.8 + runs.length * 0.2);
+      };
+      const light = (q, k) => {
+        fx.line(q.x, q.z, q.a, q.len, 1.35, RED, 0.95, k);
+        const g = q.len * 0.5;
+        fx.ray(FLOW.light, q.x, 0.06, q.z, q.x + S(q.a) * q.len, 0.06, q.z + K(q.a) * q.len, 0.05, MOON, MIST2, 0.5);
+        fx.pool(q.x + S(q.a) * g, q.z + K(q.a) * g, 4, MOON, 0.1);
+      };
+      e.free = true;
+      let i = 0;
+      let bitten = false;
+      while (i < 4) {
+        t += e.dt;
+        if (runs.length < 4 && t >= runs.length * GAP) plan();
+        for (let j = i; j < runs.length; j++)
+          light(runs[j], clamp((t - runs[j].seen) / (runs[j].from - runs[j].seen), 0, 1));
+        const q = runs[i];
+        const d = (t - q.from) * V;
+        if (d < 0) {
+          e.yaw = angTo(e.yaw, q.a, 16 * e.dt);
+          if (e.pn !== 'low') go(e, 'low', 18);
+        } else {
+          if (e.pn !== 'gallop') {
+            go(e, 'gallop', 40);
+            snd(e, 'dash', 0.9, 0.7);
+          }
+          e.yaw = q.a;
+          const s = Math.min(d, q.len);
+          [e.x, e.z] = [q.x + S(q.a) * s, q.z + K(q.a) * s];
+          tracks(e);
+          if (!bitten) bitten = eachHero((p) => dist(e, p) < 1.95 && hurtHero(p, dmgOf(e, 1.15), e));
+          if (d >= q.len) {
+            i++;
+            bitten = false;
+            go(e, 'low', 18);
+            snd(e, 'slam', 0.5, 1.2);
+            fx.art('brier', e.x, 0, e.z, WILD, 1.8, rand(TAU), deep(WILD));
+            if (i < 4) {
+              vanish(e);
+              [e.x, e.z, e.yaw] = [runs[i].x, runs[i].z, runs[i].a];
+              vanish(e);
+            }
+          }
+        }
+        yield;
+      }
+      e.free = false;
+      go(e, 'crouch', 9);
+      yield* wait(e, 1.15);
+      e.clear = false;
+    },
+  },
+  again(HESK, 'roots', { w: 1.1 }),
+  again(HESK, 'garden', { w: 0.9 }),
+];
+
+const inThorns = (e) => G.arena.sdf(e.x + S(e.yaw) * 1.6, e.z + K(e.yaw) * 1.6) > -0.8;
+
+/** grass and earth that he tears up as he runs */
+function tracks(e) {
+  if (Math.random() < 0.4) fx.art('puff', e.x, 0.1, e.z, MIST, 0.9, 0, MIST2, Math.random() < 0.5, 0.8);
+  if (Math.random() < 0.3) fx.art('rubble', e.x, 0, e.z, SOIL, 0.8, 0, SHADE, Math.random() < 0.5);
+}
+
+/** his opening: the antlers are in the thorns, and the thorns were his */
+function* hangFast(e) {
+  snd(e, 'slam', 0.9, 0.7);
+  snd(e, 'block', 0.8, 0.6);
+  fx.shake(0.6);
+  const [x, z] = [e.x + S(e.yaw) * 2.4, e.z + K(e.yaw) * 2.4];
+  root(x, z, 2);
+  root(x + K(e.yaw) * 1.3, z - S(e.yaw) * 1.3, 1.4);
+  root(x - K(e.yaw) * 1.3, z + S(e.yaw) * 1.3, 1.4);
+  G.ui?.bark(e.def.name, tr('bosses.heskRelit.bark.caught'));
+  go(e, 'caught', 12);
+  e.vuln = CAUGHT;
+  let next = 0;
+  yield* wait(e, CAUGHT, () => {
+    if ((next -= e.dt) > 0) return;
+    next = 0.45;
+    fx.art('thorns', x + rand(-0.8, 0.8), 0, z + rand(-0.8, 0.8), LEAF, 1.3, 0, MIST2, rand() < 0.5);
+    snd(e, 'hit1', 0.35, 0.7);
+  });
+  go(e, 'up', 18);
+  snd(e, 'shatter', 0.7, 0.8);
+  fx.art('rubble', x, 0.3, z, HORN, 1.6, 0, HORN2);
+  yield* wait(e, 0.45);
+}
+
+boss('heskRelit', {
+  name: tr('bosses.heskRelit.name'),
+  title: tr('bosses.heskRelit.title'),
+  line: tr('bosses.heskRelit.line'),
+  place: 'briar',
+  hall: 'mist',
+  hp: 2500,
+  dmg: 20,
+  sp: 5.2,
+  r: 1.3,
+  h: 3.8,
+  scale: 1.32,
+  soul: 0x4dffcf,
+  view: { zoom: 1.2, pitch: 0.82 },
+  thud: 0.35,
+  stride: 1.5,
+  stepT: 0.2,
+  lift: 0.45,
+  pose: hunPose,
+  ai: (e) => fight(e, HUNTED, lurk),
+  moves: HUNTED,
+
+  init: (e) => {
+    e.phase = 2; // his old attacks in the strength they had at the end
+  },
+
+  wake: (e, k) => {
+    // the horse's hide comes off, and the mist comes in
+    if (Math.random() > 0.55) return;
+    const a = Math.random() * TAU;
+    const d = 1.2 + k * 4;
+    fx.art('puff', e.x + S(a) * d, 0.1, e.z + K(a) * d, MIST, 1.7, 0, MIST2, a > 3, 1);
+  },
+
+  tick: (e, dt) => {
+    const awake = e.inv <= 1;
+    const gone = awake && !e.clear && !(e.vuln > 0) && !(e.stun > 0) && UNSEEN.has(e.pn);
+    e.veil = damp(e.veil || 0, gone ? 0.84 : 0, gone ? 5 : 12, dt);
+    e.fadeV = e.veil;
+    // what one still sees of him
+    for (const n of ['skL', 'skR']) {
+      const q = at(e, n, n === 'skL' ? 0.27 : -0.27, 0.05, 0.36);
+      fx.glow(q[0], q[1], q[2], 0.3 + e.veil * 0.28, WILD, 0.6 + e.veil);
+    }
+    const c = at(e, 'core');
+    fx.lamp(c[0], c[1], c[2], WILD, 6, 1.3 - e.veil);
+    if (e.veil < 0.3 || !(hypot(e.mvx, e.mvz) > 2)) return;
+    e.grass = (e.grass || 0) - dt;
+    if (e.grass > 0) return;
+    e.grass = 0.11;
+    const s = rand() < 0.5 ? 1 : -1;
+    const [x, z] = [e.x + K(e.yaw) * s * 0.7, e.z - S(e.yaw) * s * 0.7];
+    fx.art('thorns', x, 0, z, LEAF, 0.75, 0, MIST2, s > 0, 0.7);
+    fx.art('puff', x, 0.1, z, MIST, 0.8, 0, MIST2, s < 0, 0.8);
   },
 });

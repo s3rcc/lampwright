@@ -287,6 +287,9 @@ The second boss of every hall:
 | Ewald | **Who Lost Count** | his mitre has split like a tuning fork, organ pipes stand out of his back like ribs, two more arms conduct behind him | a ring on the floor closes on the beat. It drags (blue) and it runs (gold), and his blows go with it | the closing chord: he holds it with all arms up, far too long |
 | Ossuar | **Out of His Grave** | nothing below the ribs: he walks on four hands, his spine curled over him like a scorpion's tail with the chisel at the end | he puts up gravestones. They stop his chisel and what he writes; three blows break one | lure the chisel into a gravestone, and it sticks |
 | Ysmere | **and Partner** | the mask has fallen and there is only light behind it; out of a wide gown of coral and jellyfish has stepped a partner in black | the partner stands opposite her and does the same in a mirror. Both hurt you, only she can be hurt | when they take a bow |
+| Hesk | **the Hunted** | the horse stays down; what tears loose from it runs on all fours, ribs bare, the stag's skull split, antlers over the whole back | mist covers him. You see two eyes and the grass he bends | when Gore ends at the rim, his antlers hang in the thorns |
+| Cinder and Rime | **Noon** | the one who fell first comes to fetch the other: one dancer, half fire and half ice, four arms with clock hands for blades | the floor is a clock face, half hot and half cold. Too long on one half hurts, the other half undoes it, and at every stroke they go on by a quarter | after Twelve the clock has run down |
+| Ygrith | **Without the Mercy** | the ship has broken off her; she sits on the deck, small, soft and pale, with one enormous eye | voices drift to her as lights and become a shield, unless you stand in their way | after Eight Ways the eye stays open |
 
 - How often is up to the night (`restless` in `DIFF`, 7c). It is thrown when the door is built, with dice of its own, so the rest of a run stays as it was.
 - The second form has 60% of the first one's life, hits a quarter to 40% harder, has at least four attacks of its own and keeps one or two in their strongest version.
@@ -310,9 +313,12 @@ The second boss of every hall:
 | `pipes` | Ewald | everything is pipe metal with gilt rings, and notes of light go up along the wall in his time |
 | `uprooted` | Ossuar | red clay up to where it stood in the ground, dry as bone above; earth runs down the walls and there is a light under it |
 | `spawning` | Ysmere | coral has grown over everything, and the whole reef lets go of its eggs |
+| `mist` | Hesk | silver moonlight, banks of mist going round the wood, and now and then a pair of eyes that is not his |
+| `noon` | Noon | the sun stands right above it: white as plaster, fire along one half of the wall and ice along the other, slowly changing places |
+| `voices` | Ygrith | pale driftwood under shallow water, and small lights on their way up out of the ship |
 
 - When both have fallen there is one more Starshard, and the Ledger shows the second form under the first.
-- The other three (Hesk, Cinder and Rime, Ygrith) are designed in [docs/second-forms.md](docs/second-forms.md) and not built yet. A boss without a second form is never Restless.
+- All eighteen have one; how they were thought out is in [docs/second-forms.md](docs/second-forms.md). Of a pair the first one falls for good, and only the last blow against the other is not the last. A boss without a second form is never Restless.
 
 Rules:
 - 6 to 10 attacks each, stronger versions and new attacks after a phase change. Every attack is drawn on the floor before it lands.

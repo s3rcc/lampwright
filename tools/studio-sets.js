@@ -131,6 +131,9 @@ const HOW = {
   ewaldRelit: { a: 0.3 },
   ossuarRelit: { a: 0.45 },
   ysmereRelit: { a: 0.35 },
+  heskRelit: { a: 0.7 },
+  twinsRelit: { a: 0.3 },
+  ygrithRelit: { a: 0.35 },
 };
 
 const being = (id, w, h) => {
@@ -644,6 +647,9 @@ const BIG = [
   'ewaldRelit',
   'ossuarRelit',
   'ysmereRelit',
+  'heskRelit',
+  'twinsRelit',
+  'ygrithRelit',
 ];
 
 export const list = (set) =>

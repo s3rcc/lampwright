@@ -41,6 +41,14 @@ const EMBER = [1.3, 0.5, 0.12];
 const CORAL = [1.05, 0.42, 0.44];
 const SPAWN = [1.25, 0.6, 0.95];
 const SPAWN2 = [0.3, 0.03, 0.2];
+const FROST = [0.7, 0.92, 0.88];
+const BANK = [0.36, 0.48, 0.47];
+const MOON = [0.62, 1.05, 0.95];
+const HOT = [1.35, 0.5, 0.12];
+const COOL = [0.45, 0.85, 1.35];
+const PLASTER = [1.02, 0.92, 0.74];
+const SONG = [0.6, 1.2, 1.1];
+const SONG2 = [0.01, 0.16, 0.18];
 
 // ---------------------------------------------------------------- paint: what happens to the points of a model
 const chance = (i) => (Math.sin(i * 127.1) * 43758.5453) % 1;
@@ -211,6 +219,46 @@ const overgrown = (c, glow, y, i) => {
   const k = 0.5 + 0.5 * Math.sin(y * 1.7 + chance(i) * 2.4);
   into(c, l * lerp(0.62, CORAL[0], k), l * lerp(0.5, CORAL[1], k), l * lerp(0.86, CORAL[2], k));
   return k > 0.97 ? 0.35 : 0;
+};
+
+/** mist lies on it: silver from the ground up, and only what is high keeps its colour */
+const misted = (c, glow, y, i) => {
+  const l = light(c);
+  if (glow > 0) {
+    into(c, MOON[0] * l, MOON[1] * l, MOON[2] * l);
+    return glow * 0.7;
+  }
+  const k = clamp(1.25 - y / 3.2 + chance(i) * 0.2, 0, 1);
+  const pale = 0.07 + l * 0.6;
+  into(c, lerp(c[0] * 0.5, FROST[0] * pale, k), lerp(c[1] * 0.55, FROST[1] * pale, k), lerp(c[2] * 0.6, FROST[2] * pale, k)); // prettier-ignore
+  return 0;
+};
+
+/** the sun stands right above it: everything white as plaster, and one half of it glows while the other half freezes */
+const bleached = (c, glow, y, i) => {
+  if (glow > 0) {
+    const to = chance(i) > 0 ? HOT : COOL;
+    const m = Math.max(...c);
+    into(c, to[0] * m, to[1] * m, to[2] * m);
+    return glow * 0.9;
+  }
+  const l = 0.03 + light(c) * 0.95;
+  into(c, l * PLASTER[0], l * PLASTER[1], l * PLASTER[2]);
+  return 0;
+};
+
+/** wet through and grown pale: driftwood, and in the grain of it something still sings */
+const drifted = (c, glow, y, i) => {
+  const l = light(c);
+  if (glow > 0) {
+    into(c, SONG[0] * l, SONG[1] * l, SONG[2] * l);
+    return glow * 0.8;
+  }
+  const dry = 0.04 + l * 0.7;
+  into(c, dry * 0.72, dry * 0.92, dry * 1.02);
+  if (chance(i) < 0.965) return 0;
+  into(c, SONG[0] * 0.35, SONG[1] * 0.35, SONG[2] * 0.35);
+  return 0.5;
 };
 
 // ---------------------------------------------------------------- more pieces: names and cracks
@@ -493,6 +541,89 @@ function spawning(arena, dt, k, own) {
   if (Math.random() < dt * 26 * k) fx.mote(...near(0.1 + Math.random()), SPAWN, 0.055, 3.6, 1.3, 0.85);
 }
 
+/** banks of mist that go round the wood, and now and then a pair of eyes that is not his */
+function mist(arena, dt, k, own) {
+  own.banks ||= rim(arena, 3 / fx.density);
+  const t = G.time;
+  own.banks.forEach((q, i) => {
+    const x = q.x + Math.sin(t * 0.23 + q.ph * 30) * 1.6;
+    const z = q.z + Math.cos(t * 0.19 + q.ph * 50) * 1.6;
+    const y = q.y + 0.2;
+    fx.show(
+      'puff',
+      x,
+      y,
+      z,
+      BANK,
+      (1.5 + q.ph) * q.s,
+      0,
+      0.3 + 0.12 * Math.sin(t * 0.5 + q.ph * 9),
+      0.5 * k,
+      STORM2,
+      i % 2,
+    );
+    if (i % 5 || q.s < 1 || (t * 0.11 + q.ph * 6) % 1 > 0.4) return;
+    for (const s of [-0.17, 0.17]) fx.glow(q.x + s, q.y + 1.3, q.z - s, 0.2, MOON, 0.9 * k);
+  });
+  if (Math.random() < dt * 16 * k) fx.mote(...near(0.2 + Math.random() * 1.4), FROST, 0.09, 4, 0.25, 0.3);
+}
+
+/** noon: fire along one half of the wall, ice along the other, and once a minute they have changed places */
+function noon(arena, dt, k, own) {
+  own.rim ||= rim(arena, 2.7 / fx.density);
+  const [x, z] = arena.shapes[0];
+  const t = G.time;
+  own.rim.forEach((q, i) => {
+    const hot = Math.sin(Math.atan2(q.x - x, q.z - z) - t * 0.105) > 0;
+    const c = hot ? HOT : COOL;
+    const high = 0.6 + 0.4 * Math.sin(t * 2 + q.ph * 30);
+    if (hot)
+      fx.show(
+        'blaze',
+        q.x,
+        q.y,
+        q.z,
+        c,
+        (0.5 + q.ph * 0.3) * q.s * (0.7 + high * 0.3),
+        0,
+        (t * 1.1 + q.ph) % 0.5,
+        k,
+        COAL,
+      );
+    else fx.show('icespike', q.x, q.y, q.z, c, (0.55 + q.ph * 0.4) * q.s, 0, 0.16, k, DEEP, i % 2);
+    if (i % 2) fx.ambient(q.x, q.z, 3, c, 0.16 * k * high);
+  });
+  if (Math.random() < dt * 22 * k) {
+    const up = Math.random() < 0.5;
+    fx.mote(...near(up ? 0.2 : 5 + Math.random() * 2), up ? HOT : COOL, 0.05, 3, up ? 1.5 : -1.4, 0.8);
+  }
+}
+
+/** two hundred voices, on their way up out of the ship */
+function voices(arena, dt, k, own) {
+  own.lights ||= rim(arena, 2.9 / fx.density);
+  const t = G.time;
+  own.lights.forEach((q, i) => {
+    const u = (t * 0.075 + q.ph * 7) % 1;
+    const a = Math.min(1, u * 6, (1 - u) * 4) * k;
+    const x = q.x + Math.sin(t * 0.6 + q.ph * 25) * 0.6;
+    fx.show(
+      'wisp',
+      x,
+      q.y + 0.3 + u * 6.5 * q.s,
+      q.z,
+      SONG,
+      0.34 + q.ph * 0.2,
+      0,
+      (t * 0.8 + q.ph) % 0.6,
+      a * 0.9,
+      SONG2,
+    );
+    if (i % 2) fx.ambient(q.x, q.z, 3, SONG, 0.13 * a);
+  });
+  if (Math.random() < dt * 20 * k) fx.mote(...near(0.1 + Math.random()), SONG, 0.05, 3.6, 1.2, 0.8);
+}
+
 /**
  * look: colours that take the place of the hall's own, as in REALMS. floor: cracks round the rim (red, green, blue, how
  * much) or flood (0 to 1). cast: how a model is painted, by its name, with `else` for all others; more: pieces for it
@@ -771,6 +902,58 @@ export const TURNS = {
     flood: 0.25,
     cast: { else: overgrown },
     live: spawning,
+  },
+  mist: {
+    look: {
+      sun: [0.72, 0.94, 0.98],
+      shade: [0.07, 0.11, 0.13],
+      sky: [0.16, 0.24, 0.25],
+      rim: [0.8, 1.25, 1.15],
+      fog: 0x1a2a2c,
+      a: 0x0e1a1c,
+      b: 0x3d5c5c,
+      lift: 0x101c1e,
+      orn: 0x9fe8d4,
+      lamp: 0xb8fff0,
+      tone: [0.78, 0.9, 0.9],
+    },
+    cast: { else: misted },
+    live: mist,
+  },
+  noon: {
+    look: {
+      sun: [1.32, 1.16, 0.88],
+      shade: [0.13, 0.1, 0.12],
+      sky: [0.24, 0.2, 0.18],
+      rim: [1.5, 1.2, 0.75],
+      fog: 0x1a120c,
+      a: 0x140e0a,
+      b: 0x6a4a20,
+      lift: 0x1a120c,
+      orn: 0xffd890,
+      lamp: 0xffe0a0,
+      tone: [0.8, 0.74, 0.7],
+    },
+    cast: { else: bleached },
+    live: noon,
+  },
+  voices: {
+    look: {
+      sun: [0.62, 0.94, 1.12],
+      shade: [0.03, 0.07, 0.13],
+      sky: [0.09, 0.2, 0.28],
+      rim: [0.6, 1.3, 1.3],
+      fog: 0x030d14,
+      a: 0x030d14,
+      b: 0x114452,
+      lift: 0x06161e,
+      orn: 0x9fffe9,
+      lamp: 0xa8fff0,
+      tone: [0.72, 0.9, 0.98],
+    },
+    flood: 0.7,
+    cast: { else: drifted },
+    live: voices,
   },
 };
 

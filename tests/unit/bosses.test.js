@@ -44,19 +44,19 @@ test.each(Object.values(BOSSES).flat())('%s is complete', (id) => {
 
 test.each(Object.entries(RELIT))('%s gets up again as %s, complete and harder', (first, id) => {
   const def = DEF[id];
-  const old = DEF[first];
+  const old = parts(first).map((part) => DEF[part]); // of twins both are what it was
   expect(ALL).toContain(first);
   expect(ALL).not.toContain(id); // nobody meets it by itself
   expect(def.name).toBeTruthy();
   expect(def.title).toBeTruthy();
-  expect(def.title).not.toBe(old.title);
+  for (const o of old) expect(def.title).not.toBe(o.title);
   expect(def.line).toBeTruthy();
-  expect(def.dmg).toBeGreaterThan(old.dmg);
+  for (const o of old) expect(def.dmg).toBeGreaterThan(o.dmg);
   expect(VIEW[id]).toHaveLength(2);
   expect(LAST[id]).toBeTruthy();
   expect(FOES[id]).toBeDefined();
   expect(FOES[id]).not.toBe(FOES[first]);
-  const known = old.moves.map((m) => m.n);
+  const known = old.flatMap((o) => o.moves.map((m) => m.n));
   expect(def.moves.filter((m) => !known.includes(m.n)).length).toBeGreaterThan(3);
   expect(new Set(def.moves.map((m) => m.n)).size).toBe(def.moves.length);
   for (const pack of ['', 'print/']) {
@@ -65,10 +65,10 @@ test.each(Object.entries(RELIT))('%s gets up again as %s, complete and harder', 
 });
 
 test('only who has been beaten before is Restless, and as often as the night says', () => {
-  const o = { beaten: { harrow: 1, ygrith: 3 }, odds: 1, seed: 7 };
+  const o = { beaten: { harrow: 1, rootmother: 3 }, odds: 1, seed: 7 };
   expect(isRestless('harrow', o)).toBe(true);
   expect(isRestless('halvard', o)).toBe(false); // never beaten
-  expect(isRestless('ygrith', o)).toBe(false); // stays down for good
+  expect(isRestless('rootmother', o)).toBe(false); // no second form: stays down for good
   expect(isRestless('harrow', { ...o, odds: 0 })).toBe(false);
   const nights = Array.from({ length: 4000 }, (_, seed) => isRestless('harrow', { ...o, odds: 0.25, seed }));
   const share = nights.filter(Boolean).length / nights.length;

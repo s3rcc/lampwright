@@ -47,6 +47,9 @@ export const VIEW = {
   ewaldRelit: [5.2, 25],
   ossuarRelit: [4.8, 26],
   ysmereRelit: [4.4, 24],
+  heskRelit: [2.8, 20],
+  twinsRelit: [4.2, 22],
+  ygrithRelit: [3.2, 21],
 };
 
 export const INTRO = {

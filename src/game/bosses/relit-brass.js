@@ -3,22 +3,24 @@
 // drips. What he loses burns while it is hot and carries you once it is cold. Quillon: a great bird of wet ink, and the
 // ink runs after you along the way you have walked. Brannock: the boiler has burst, he was in it, and nothing cools him any
 // more but whoever strikes his valves. Ossuar: he has climbed out of his grave, and there is nothing below his ribs. He puts up
-// gravestones, and they stop his blows as well as yours.
+// gravestones, and they stop his blows as well as yours. Noon: Cinder and Rime have taken each other by the hand, and there is
+// one dancer with four arms. The floor is the face of a clock, half hot and half cold, and at every stroke it goes on.
 import { go } from '../foes/poses.js';
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { hazard, zone } from '../combat/hazards.js';
 import { eachHero, inLine } from '../combat/space.js';
 import { hurtHero, killEnemy } from '../combat/blows.js';
+import { afflict } from '../afflict.js';
 import { PROC } from '../combat/damage.js';
 import { angDiff, angOf, angTo, clamp, damp, hypot, rand, rgb, TAU } from '../../core/utils.js';
-import { RED, dmgOf, done, snd, strike, rush, shockring, shot } from '../foes/attacks.js';
+import { RED, dmgOf, done, snd, strike, rush, shockring, shot, blink } from '../foes/attacks.js';
 import { approach, aimAt, dist, move, turn, wait } from '../foes/steering.js';
 import { DEF } from '../foes/registry.js';
 import { spawnFoe } from '../foes/spawn.js';
-import { FI, GO, VI, again, at, boss, breath, crash, fight, lane, local, mid, poser, spot } from './kit.js';
+import { FI, GO, IC, VI, again, at, boss, breath, crash, fight, lane, local, mid, poser, spot } from './kit.js';
 import { burst, deep, fall, FLOW, DUST } from './ink.js';
-import { OSSUAR, VHAROK } from './brass.js';
+import { CINDER, OSSUAR, RIME, VHAROK } from './brass.js';
 import { BRANNOCK, GREY, HALVARD, INK, PALE, QUILLON, STEAM, WET } from './brass2.js';
 import { PALMS, PETALS, TAIL } from '../../models/bosses/relit-brass.js';
 import { tr } from '../../lang/index.js';
@@ -2721,5 +2723,616 @@ boss('ossuarRelit', {
     const c = at(e, 'l1');
     fx.lamp(c[0], c[1], c[2], GLOW, 8, 1.4);
     if (Math.random() < 0.08) fx.mote(e.x + rand(-1.6, 1.6), 3.4, e.z + rand(-1.6, 1.6), BONE, 0.09, 1, -2.8);
+  },
+});
+
+// ================================================================ NOON: Cinder and Rime, who have become one
+const RIM = 14.5; // how far the face of the clock reaches on the floor
+const STROKE = 5.4; // seconds from stroke to stroke
+const QUARTER = TAU / 4;
+const TURNING = 0.8; // seconds the halves take for a quarter
+const TOO_LONG = 3.4; // seconds on one half until it does something to you
+const RUN_DOWN = 4; // seconds nothing in her moves after twelve
+const AMBER = [0.62, 0.2, 0.05];
+const AZURE = [0.06, 0.26, 0.6];
+const WHITE = rgb(0xfff0c8);
+const BLADES = [FI, IC];
+
+const HANDED = [
+  ['L', 1],
+  ['R', -1],
+];
+
+/** the upper pair to the front, the lower one to the sides: one blade for every quarter */
+function crossed(r, up, wide, bent, q) {
+  r.set('torso', 0, q);
+  r.set('chest', 0.05 + (bent < -1 ? -0.2 : 0.15), q);
+  for (const [a, s] of HANDED) {
+    r.set('arm' + a, up, s * 0.2, s * 0.35).set('fore' + a, bent);
+    r.set('low' + a, -0.25, 0, s * wide).set('elb' + a, bent * 0.8);
+    r.set('w' + a, 0.05).set('v' + a, 0.05);
+  }
+}
+
+/** all the blades to the front, so far from each other */
+function together(r, w) {
+  r.set('torso', 0.2);
+  r.set('chest', 0.2);
+  r.set('head', -0.2);
+  for (const [a, s] of HANDED) {
+    r.set('arm' + a, -1.5, s * w - s * 0.2, 0).set('fore' + a, -0.05);
+    r.set('low' + a, -1.35, s * w - s * 0.15, 0).set('elb' + a, -0.05);
+    r.set('w' + a, 0.05).set('v' + a, 0.05);
+  }
+}
+
+/** four arms up, so steep and so wide */
+function raised(up, wide) {
+  const t = {};
+  for (const [a, s] of HANDED) {
+    t['arm' + a] = [up, 0, s * wide];
+    t['fore' + a] = [0];
+    t['low' + a] = [up * 0.9, 0, s * (wide + 0.25)];
+    t['elb' + a] = [0];
+    t['w' + a] = [1.5];
+    t['v' + a] = [1.5];
+  }
+  return t;
+}
+
+const dancePose = poser(
+  (r, e) => {
+    const { t, moveAmt: m } = e;
+    r.pos('hips', 0, S(t * 2.2) * 0.1 + 0.05, 0);
+    r.set('hips', m * 0.2, 0, S(t * 1.1) * 0.05);
+    r.set('torso', 0.05 + m * 0.08, S(t) * 0.08);
+    r.set('chest', -0.04, S(t) * 0.08);
+    r.set('head', 0, S(t * 0.8) * 0.12, S(t * 1.1) * 0.05);
+    r.set('halo', 0, 0, S(t * 0.4) * 0.12);
+    for (const [q, s] of HANDED) {
+      r.set('arm' + q, -0.35 + S(t * 1.1 + s) * 0.06, 0, s * 1.15);
+      r.set('fore' + q, -0.7, 0, 0);
+      r.set('low' + q, -0.55, 0, s * 0.55);
+      r.set('elb' + q, -0.85 + S(t * 1.1) * 0.06);
+      r.set('w' + q, 0.35);
+      r.set('v' + q, 0.6);
+      r.set('leg' + q, 0.2 + m * 0.4 + (s > 0 ? 0.12 : 0), 0, -s * 0.03);
+      r.set('toe' + q, 0.25);
+    }
+    // her skirt always shows how the floor stands
+    r.set('dial', 0, (e.face ?? 0) - QUARTER - e.yaw);
+    r.set('hour', 0, (e.face ?? 0) - QUARTER - e.yaw);
+    r.set('minute', 0, (e.face ?? 0) * 4 - e.yaw);
+    for (const n of ['dial', 'hour', 'minute']) r.snap(n);
+  },
+  {
+    // four blades to the four quarters
+    wind: (r, e) => crossed(r, -2.1, 0.5, -1.4, S(e.t * 40) * 0.02),
+    hit: (r) => crossed(r, -1.35, 1.35, -0.1, 0),
+    wind2: (r, e) => crossed(r, -2.3, 0.35, -1.5, S(e.t * 40) * 0.02),
+    hit2: (r) => crossed(r, -1.35, 1.35, -0.1, 0.35),
+    // both sides wide open, then together in front of her
+    apart: (r) => {
+      r.set('chest', -0.25);
+      r.set('head', 0.1);
+      for (const [q, s] of HANDED) {
+        r.set('arm' + q, -1.45, s * 0.25, s * 1.5).set('fore' + q, -0.1);
+        r.set('low' + q, -1.2, s * 0.2, s * 1.35).set('elb' + q, -0.1);
+        r.set('w' + q, 0.1).set('v' + q, 0.1);
+      }
+    },
+    nearly: (r) => together(r, 0.24),
+    meet: (r) => together(r, 0.02),
+    spin: (r) => {
+      for (const [q, s] of HANDED) {
+        r.set('arm' + q, -0.2, 0, s * 1.55).set('fore' + q, 0);
+        r.set('low' + q, -0.2, 0, s * 1.3).set('elb' + q, 0);
+        r.set('w' + q, 0.05).set('v' + q, 0.05);
+      }
+    },
+    up: { chest: [-0.25], head: [-0.2], ...raised(-2.75, 0.3) },
+    // twelve o'clock: all the hands point one way
+    noon: {
+      $hips: [0, 0.35, 0],
+      chest: [-0.12],
+      head: [-0.35],
+      ...raised(-3.05, 0.08),
+      legL: [0.05],
+      legR: [0.05],
+      toeL: [0],
+      toeR: [0],
+    },
+    slam: {
+      torso: [0.35],
+      chest: [0.2],
+      head: [-0.25],
+      armL: [-1.4, 0, 0.35],
+      armR: [-1.4, 0, -0.35],
+      foreL: [0],
+      foreR: [0],
+      lowL: [-1.1, 0, 0.7],
+      lowR: [-1.1, 0, -0.7],
+      elbL: [0],
+      elbR: [0],
+    },
+    // nobody has wound her up
+    rundown: (r, e) => {
+      const q = S(e.t * 1.3) * 0.03;
+      r.pos('hips', 0, -0.5, 0);
+      r.set('hips', 0.15, 0, q);
+      r.set('torso', 0.45);
+      r.set('chest', 0.35 + q);
+      r.set('head', 0.55, 0.25, 0.1);
+      for (const [a, s] of HANDED) {
+        r.set('arm' + a, 0.15 + q, 0, s * 0.18).set('fore' + a, -0.12);
+        r.set('low' + a, -0.35, 0, s * 0.3).set('elb' + a, -0.2);
+        r.set('w' + a, 1.3).set('v' + a, 1.3);
+        r.set('leg' + a, 0.75).set('toe' + a, -0.9);
+      }
+    },
+    kneel: {
+      $hips: [0, -0.6, 0],
+      torso: [0.5],
+      chest: [0.25],
+      head: [0.45],
+      legL: [0.8],
+      legR: [0.7],
+      toeL: [-0.9],
+      toeR: [-0.9],
+    },
+    // hand in hand: the hot side leads the cold one
+    rise: {
+      $hips: [0, 0.1, 0],
+      chest: [-0.1],
+      head: [0.15, 0.25, 0.1],
+      armL: [-1.5, 0.6, -0.55],
+      foreL: [-0.5],
+      armR: [-1.5, -0.6, 0.55],
+      foreR: [-0.5],
+      lowL: [-0.2, 0, 1.2],
+      elbL: [-0.2],
+      lowR: [-0.2, 0, -1.2],
+      elbR: [-0.2],
+    },
+    roar: (r, e) => {
+      r.pos('hips', 0, 0.3, 0);
+      r.set('chest', -0.4);
+      r.set('head', -0.3, 0, S(e.t * 38) * 0.06);
+      for (const [q, s] of HANDED) {
+        r.set('arm' + q, -0.5, 0, s * 2.3).set('fore' + q, -0.1);
+        r.set('low' + q, -0.5, 0, s * 1.25).set('elb' + q, -0.1);
+        r.set('w' + q, 0.05).set('v' + q, 0.05);
+      }
+    },
+    hurt: { chest: [-0.35], head: [-0.4, 0.2, 0], armL: [0.3, 0, 1.2], armR: [0.3, 0, -1.2] },
+  },
+);
+
+/** which side of the hall burns right now, seen from its middle */
+const isHot = (e, x, z) => {
+  const [X, Z] = mid();
+  return Math.abs(angDiff(e.face, angOf(x - X, z - Z))) < QUARTER;
+};
+
+/** the face of the clock on the floor. Its line goes round, and what is on one side of it burns */
+function drawFace(e, dt) {
+  const [x, z] = mid();
+  const a = e.held ? 0.45 : 1;
+  fx.cone(x, z, RIM, e.face, QUARTER, AMBER, 0.42 * a, 0);
+  fx.cone(x, z, RIM, e.face + Math.PI, QUARTER, AZURE, 0.42 * a, 0);
+  const soon = e.held ? 0 : clamp(1 - e.toStroke / 1.1, 0, 1);
+  for (const s of [-1, 1]) {
+    const w = e.face + s * QUARTER;
+    fx.ray(
+      FLOW.light,
+      x,
+      0.06,
+      z,
+      x + S(w) * RIM,
+      0.06,
+      z + K(w) * RIM,
+      0.1 + soon * 0.12,
+      WHITE,
+      deep(GO),
+      0.6 * a + soon,
+    );
+  }
+  for (let i = 0; i < 12; i++) {
+    const w = (i / 12) * TAU;
+    const [X, Z] = [x + S(w) * (RIM - 0.9), z + K(w) * (RIM - 0.9)];
+    if (G.arena.sdf(X, Z) < -0.2)
+      fx.line(X, Z, w, i % 3 ? 0.5 : 0.95, i % 3 ? 0.07 : 0.13, isHot(e, X, Z) ? FI : IC, 0.7 * a, 1);
+  }
+  if (e.held || Math.random() > dt * 16) return;
+  const w = Math.random() * TAU;
+  const d = 2 + Math.sqrt(Math.random()) * (RIM - 3);
+  const [X, Z] = [x + S(w) * d, z + K(w) * d];
+  if (G.arena.sdf(X, Z) > -0.6) return;
+  const hot = isHot(e, X, Z);
+  fx.art(hot ? 'burn' : 'frost', X, 0, Z, hot ? FI : IC, 0.7, w, deep(hot ? FI : IC), w > 3, 0.7);
+}
+
+/** whoever stays on one half too long burns, or cannot feel their feet any more. The other half undoes it */
+function warmAndCold(e, dt) {
+  e.warmth ||= new Map();
+  eachHero((p) => {
+    let v = e.warmth.get(p) || 0;
+    v = clamp(v + ((isHot(e, p.x, p.z) ? 1 : -1) * dt) / TOO_LONG, -1, 1);
+    const c = v > 0 ? FI : IC;
+    const k = Math.abs(v);
+    if (k > 0.3) fx.gapRing(p.x, p.z, 0.95, c, 0.5 + k * 0.9, 0.16, Math.PI * (1 - k), 0);
+    if (k >= 1) {
+      v *= 0.5;
+      hurtHero(p, dmgOf(e, 0.5), e, { dot: true });
+      afflict(p, c === FI ? 'scald' : 'chill', 2.4, e);
+      fx.art(c === FI ? 'blaze' : 'icespike', p.x, 0, p.z, c, 0.9, 0, deep(c));
+      snd(p, c === FI ? 'fire' : 'ice', 0.5);
+    }
+    e.warmth.set(p, v);
+  });
+}
+
+/** the clock on the floor: at every stroke it goes on by a quarter */
+function runClock(e, dt) {
+  if (e.held) return;
+  if (e.sweep) {
+    e.face += e.sweep * dt;
+    return;
+  }
+  e.toStroke -= dt;
+  if (e.toStroke <= 0) {
+    e.toStroke = STROKE;
+    e.goal = e.face + QUARTER;
+    snd(e, 'bell', 0.7, 0.75);
+    fx.shake(0.12);
+  }
+  if (e.goal > e.face) e.face = Math.min(e.goal, e.face + (QUARTER / TURNING) * dt);
+}
+
+/** a blade of hers that lies on the floor, fire or ice */
+const edge = (e, a, len, i, w = 0.4, k = 1) =>
+  fx.ray(
+    i ? FLOW.shock : FLOW.fire,
+    e.x + S(a) * 1.1,
+    0.7,
+    e.z + K(a) * 1.1,
+    e.x + S(a) * len,
+    0.3,
+    e.z + K(a) * len,
+    w,
+    BLADES[i],
+    deep(BLADES[i]),
+    k,
+  );
+
+/** one cut across the floor, over in a moment */
+const slice = (e, a, len, c, w) => {
+  const from = [e.x + S(a) * 1.4, 0.7, e.z + K(a) * 1.4];
+  const to = [e.x + S(a) * len, 0.3, e.z + K(a) * len];
+  fx.flare(c === IC ? FLOW.shock : FLOW.fire, ...from, ...to, w, c, deep(c), 0.3);
+};
+
+const standsUp = (x, z, c, r) =>
+  fx.art(c === FI ? 'blaze' : 'icespike', x, 0, z, c, r, 0, deep(c), Math.random() < 0.5);
+
+const NOON = [
+  {
+    // she cuts at the four quarters, and then between them
+    n: 'quarterPast',
+    w: 2.2,
+    near: 8,
+
+    *f(e) {
+      const R = 8.6;
+      const H = 0.44;
+      yield* approach(e, 5, 2, 1.5);
+      const a0 = aimAt(e);
+      for (let v = 0; v < 4; v++) {
+        const a = a0 + (v % 2) * (QUARTER / 2);
+        go(e, v % 2 ? 'wind2' : 'wind', 13);
+        yield* wait(e, v ? 0.62 : 0.85, (k) => {
+          e.yaw = angTo(e.yaw, a, 9 * e.dt);
+          for (let i = 0; i < 4; i++) fx.cone(e.x, e.z, R, a + i * QUARTER, H, RED, 0.9, k);
+        });
+        go(e, v % 2 ? 'hit2' : 'hit', 42);
+        snd(e, 'swing2', 0.8, 0.8);
+        snd(e, v % 2 ? 'ice' : 'fire', 0.5);
+        for (let i = 0; i < 4; i++) {
+          const c = BLADES[(i + v) % 2];
+          for (const o of [-0.26, 0, 0.26]) slice(e, a + i * QUARTER + o, R, c, o ? 0.45 : 0.75);
+        }
+        eachHero((p) => {
+          if (dist(e, p) > R + 0.2) return false;
+          const w = angOf(p.x - e.x, p.z - e.z);
+          return [0, 1, 2, 3].some((i) => Math.abs(angDiff(a + i * QUARTER, w)) < H + 0.03) && hurtHero(p, dmgOf(e), e);
+        });
+        yield* wait(e, 0.16);
+      }
+      yield* wait(e, 0.8);
+    },
+  },
+  {
+    // two blades close like scissors, and wait a moment before they meet. Be between the hours, and then do not
+    n: 'handsMeet',
+    w: 2,
+
+    *f(e) {
+      const R = 12;
+      const IN = 0.27;
+      const OUT = 1.9;
+      yield* approach(e, 7, 1.6, 1.4);
+      for (let v = 0; v < 2; v++) {
+        let a = aimAt(e);
+        go(e, 'apart', 10);
+        snd(e, 'charge', 0.5, 1.1);
+        yield* wait(e, v ? 0.85 : 1, (k) => {
+          if (k < 0.35) a = aimAt(e);
+          e.yaw = angTo(e.yaw, a, 12 * e.dt);
+          for (const [i, s] of [1, -1].entries()) {
+            fx.cone(e.x, e.z, R, a + (s * (IN + OUT)) / 2, (OUT - IN) / 2, RED, 0.85, k);
+            edge(e, a + s * OUT, R * 0.7, i, 0.25, k);
+          }
+        });
+        go(e, 'nearly', 26);
+        snd(e, 'swing1', 0.9, 0.7);
+        const hit = new Set();
+        yield* wait(e, 0.24, (k) => {
+          const w = OUT + (IN - OUT) * k;
+          for (const [i, s] of [1, -1].entries()) edge(e, a + s * w, R, i, 0.5);
+          eachHero((p) => {
+            const off = Math.abs(angDiff(a, angOf(p.x - e.x, p.z - e.z)));
+            if (hit.has(p) || dist(e, p) > R || off < Math.max(IN + 0.02, w - 0.15) || off > OUT + 0.05) return false;
+            hit.add(p);
+            return hurtHero(p, dmgOf(e, 1.1), e);
+          });
+        });
+        snd(e, 'block', 0.6, 1.3);
+        yield* wait(e, 0.68, (k) => {
+          for (const [i, s] of [1, -1].entries()) edge(e, a + s * IN, R, i, 0.4);
+          fx.cone(e.x, e.z, R, a, IN, RED, 0.95, k);
+        });
+        go(e, 'meet', 44);
+        snd(e, 'shatter', 0.8, 1.1);
+        snd(e, 'bell', 0.6, 1.4);
+        fx.shake(0.45);
+        for (const [i, s] of [1, -1].entries()) edge(e, a + s * 0.04, R, i, 0.7);
+        fx.flare(FLOW.light, e.x, 0.6, e.z, e.x + S(a) * R, 0.5, e.z + K(a) * R, 0.7, WHITE, deep(GO), 0.3);
+        eachHero(
+          (p) =>
+            dist(e, p) < R &&
+            Math.abs(angDiff(a, angOf(p.x - e.x, p.z - e.z))) < IN + 0.03 &&
+            hurtHero(p, dmgOf(e, 1.25), e),
+        );
+        yield* wait(e, 0.35);
+      }
+      yield* wait(e, 0.8);
+    },
+  },
+  {
+    // ice stands up all over the hall. Then the hot half goes once round, and what it finds bursts into steam
+    n: 'thaw',
+    w: 1.6,
+
+    *f(e) {
+      const [x, z] = mid();
+      go(e, 'up', 9);
+      snd(e, 'ice', 0.9, 0.7);
+      G.ui?.bark(e.def.name, tr('bosses.twinsRelit.bark.thaw'));
+      yield* wait(e, 0.35);
+      const N = 11;
+      const o = rand(TAU);
+      const ice = [];
+      for (let i = 0; i < N; i++) {
+        const a = o + (i / N) * TAU;
+        const d = i % 2 ? rand(4, 5.5) : rand(8, 10.5);
+        const q = { x: x + S(a) * d, z: z + K(a) * d, gone: false };
+        if (G.arena.sdf(q.x, q.z) > -1) continue;
+        ice.push(q);
+        spot(e, q.x, q.z, 1.25, {
+          wait: i * 0.05,
+          delay: 0.8,
+          m: 0.8,
+          f: () => {
+            fx.art('icespike', q.x, 0, q.z, IC, 1.9, 0, deep(IC), i % 2);
+            snd(q, 'ice', 0.35, 1 + (i % 3) * 0.1);
+            q.up = zone({ x: q.x, z: q.z, r: 1, dur: 12, every: 99, draw: () => pillar(q) });
+          },
+        });
+      }
+      yield* wait(e, 1.55);
+      go(e, 'noon', 10);
+      snd(e, 'gear', 0.9, 0.8);
+      const T = 4.2;
+      e.sweep = TAU / T;
+      yield* wait(e, T, () => {
+        for (const q of ice) {
+          if (q.gone || !q.up || !isHot(e, q.x, q.z)) continue;
+          q.gone = true;
+          steam(e, q);
+        }
+      });
+      e.sweep = 0;
+      e.goal = e.face;
+      e.toStroke = STROKE;
+      go(e, 'slam', 14);
+      yield* wait(e, 0.9);
+    },
+  },
+  {
+    // twelve beats, twelve wedges. One of the beats does not come
+    n: 'twelve',
+    w: 9,
+    if: (e) => e.played >= 3,
+
+    *f(e) {
+      e.played = 0;
+      const [x, z] = mid();
+      const N = 12;
+      const HALF = TAU / N / 2;
+      yield* blink(e, x, z, 0.25);
+      e.held = true;
+      go(e, 'noon', 9);
+      G.ui?.bark(e.def.name, tr('bosses.twinsRelit.bark.twelve'));
+      yield* wait(e, 0.7);
+      const first = Math.floor(rand(N));
+      const left = 1 + Math.floor(rand(N - 1));
+      const BEAT = 0.34;
+      const FUSE = 1.25;
+      const T = N * BEAT + FUSE;
+      const at = (i) => ((first + i) / N) * TAU;
+      let t = 0;
+      let struck = 0;
+      yield* wait(e, T, () => {
+        t += e.dt;
+        for (; struck < N && t >= struck * BEAT; struck++) {
+          if (struck === left) continue;
+          snd(e, 'bell', 0.75, 0.8 + struck * 0.045);
+          const a = at(struck);
+          const c = BLADES[struck % 2];
+          fx.flare(
+            FLOW.light,
+            x + S(a) * 2,
+            0.4,
+            z + K(a) * 2,
+            x + S(a) * RIM,
+            0.4,
+            z + K(a) * RIM,
+            0.3,
+            c,
+            deep(c),
+            0.3,
+          );
+        }
+        for (let i = 0; i < struck; i++) {
+          if (i !== left)
+            fx.cone(x, z, RIM + 2, at(i), HALF - 0.012, RED, 0.8, clamp((t - i * BEAT) / (T - i * BEAT), 0, 1));
+        }
+      });
+      go(e, 'slam', 34);
+      snd(e, 'nova', 0.9, 0.7);
+      snd(e, 'bell', 1, 0.5);
+      fx.climax(x, z, 0.8);
+      fx.shake(0.9);
+      for (let i = 0; i < N; i++) {
+        if (i === left) continue;
+        const c = BLADES[i % 2];
+        for (let d = 4; d < RIM; d += 4.2) {
+          const [X, Z] = [x + S(at(i)) * d, z + K(at(i)) * d];
+          if (G.arena.sdf(X, Z) < -0.5) standsUp(X, Z, c, 0.8 + d * 0.03);
+        }
+      }
+      eachHero((p) => {
+        const w = angOf(p.x - x, p.z - z);
+        if (Math.abs(angDiff(at(left), w)) > HALF + 0.03) hurtHero(p, dmgOf(e, 1.7), e);
+      });
+      yield* wait(e, 0.3);
+      // the clock has run down
+      go(e, 'rundown', 4);
+      snd(e, 'gear', 0.7, 0.45);
+      G.ui?.bark(e.def.name, tr('bosses.twinsRelit.bark.down'));
+      e.vuln = RUN_DOWN;
+      yield* wait(e, RUN_DOWN);
+      e.held = false;
+      e.toStroke = STROKE;
+      go(e, 'up', 9);
+      snd(e, 'gear', 0.8, 1.2);
+      yield* wait(e, 0.5);
+    },
+  },
+  again(CINDER, 'clock', { w: 1.1 }),
+  again(RIME, 'hourglass', { w: 1 }),
+].map((m) => ({
+  ...m,
+  *f(e) {
+    e.played = (e.played || 0) + 1;
+    yield* m.f(e);
+  },
+}));
+
+/** ice that stands and waits for the sun */
+const pillar = (q) => {
+  if (q.gone) return void (q.up.kill = true);
+  fx.show('icespike', q.x, 0, q.z, IC, 1.5, 0, 0.16, 1, deep(IC), q.x > 0);
+  fx.ambient(q.x, q.z, 2.4, IC, 0.35);
+};
+
+/** and it goes up in steam, all at once */
+function steam(e, q) {
+  const R = 2.7;
+  spot(e, q.x, q.z, R, {
+    delay: 0.62,
+    m: 1.05,
+    f: () => {
+      snd(q, 'boom', 0.4, 1.5);
+      snd(q, 'water', 0.4, 1.5);
+      fx.shake(0.2);
+      fx.art('quake', q.x, 0, q.z, FI, R, rand(TAU), deep(FI));
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * TAU + rand(1);
+        fx.art('puff', q.x + S(a) * 1.4, 0.2 + (i % 2) * 0.7, q.z + K(a) * 1.4, STEAM, 1.3, 0, GREY, i % 2, 0.9);
+      }
+    },
+  });
+}
+
+boss('twinsRelit', {
+  name: tr('bosses.twinsRelit.name'),
+  title: tr('bosses.twinsRelit.title'),
+  line: tr('bosses.twinsRelit.line'),
+  place: 'archive',
+  hall: 'noon',
+  hp: 3150,
+  dmg: 20,
+  sp: 4.8,
+  r: 1.15,
+  h: 5.2,
+  scale: 1.78,
+  soul: 0xffd27a,
+  hue: 0xffc850,
+  view: { zoom: 1.22, pitch: 0.86 },
+  pose: dancePose,
+  ai: (e) => fight(e, NOON),
+  moves: NOON,
+
+  init: (e) => {
+    e.phase = 2; // the old attacks in the strength they had at the end
+    e.face = angOf(e.x, e.z);
+    e.goal = e.face;
+    e.toStroke = STROKE * 1.4;
+  },
+
+  calls: (old, k) => {
+    // the one who fell first comes to fetch the other
+    const c = old.id === 'cinder' ? IC : FI;
+    const a = 2.2 + k * 5;
+    const d = 5.5 * (1 - k * k);
+    const [x, z] = [old.x + S(a) * d, old.z + K(a) * d];
+    fx.show(c === IC ? 'shard' : 'fire', x, 1.3, z, c, 1, a + QUARTER, 0.2, 1, deep(c));
+    fx.lamp(x, 1.3, z, c, 6, 1.6);
+    if (Math.random() < 0.4) fx.art(c === IC ? 'frost' : 'burn', x, 0, z, c, 1, a, deep(c), false, 0.8);
+  },
+
+  wake: (e, k) => {
+    // what was two goes round itself until nobody can tell them apart
+    for (const [i, c] of BLADES.entries()) {
+      const a = k * 14 + i * Math.PI;
+      const d = 3.2 * (1 - k);
+      fx.show(i ? 'shard' : 'fire', e.x + S(a) * d, 1.2 + k * 2, e.z + K(a) * d, c, 0.9, a, 0.2, 1, deep(c));
+      if (Math.random() < 0.3) fx.art(i ? 'frost' : 'burn', e.x + S(a) * d, 0, e.z + K(a) * d, c, 1.3, a, deep(c));
+    }
+  },
+
+  tick: (e, dt) => {
+    for (const [n, c] of [
+      ['wL', FI],
+      ['wR', IC],
+    ]) {
+      const q = at(e, n, 0, 0, 1);
+      fx.lamp(q[0], q[1], q[2], c, 6, 0.6);
+    }
+    if (e.inv > 1) return;
+    runClock(e, dt);
+    drawFace(e, dt);
+    if (!e.held) warmAndCold(e, dt);
   },
 });

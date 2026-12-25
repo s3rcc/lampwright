@@ -1,4 +1,4 @@
-// The bosses of the Sunken Wood as they get up again: Harrow, Vesper, Morchel, Groth, Ewald.
+// The bosses of the Sunken Wood as they get up again: Harrow, Vesper, Morchel, Groth, Ewald, Hesk.
 import { model } from '../../render/sculpt.js';
 import { FOES } from '../foes.js';
 import { TAU } from '../../core/utils.js';
@@ -1631,5 +1631,289 @@ FOES.ewaldRelit = model(
         g: 2,
       }))
       .concat([{ n: ['c1', 'c2', 'c3'], tip: [0, -0.2, -1.0], k: 32, d: 5, g: 6 }]),
+  },
+);
+
+// ================================================================ HESK: what ran under the horse's skin
+const HES_LEGS = [
+  // name, side, end, group: it runs like a dog, crosswise
+  ['fl', 1, 1, 0],
+  ['fr', -1, 1, 1],
+  ['bl', 1, -1, 1],
+  ['br', -1, -1, 0],
+];
+
+FOES.heskRelit = model(
+  {
+    body: [null, 0, 1.7, 0],
+    fore: ['body', 0, 0.12, 1.0],
+    rear: ['body', 0, 0.02, -1.05],
+    neck: ['fore', 0, 0.22, 0.6],
+    head: ['neck', 0, 0.02, 0.8],
+    skL: ['head', 0.06, 0.12, 0],
+    skR: ['head', -0.06, 0.12, 0],
+    jaw: ['head', 0, -0.12, 0.05],
+    core: ['body', 0, -0.05, 0.25],
+    rackF: ['fore', 0, 0.42, -0.15],
+    rackM: ['body', 0, 0.45, -0.25],
+    rackB: ['rear', 0, 0.36, -0.1],
+    ...Object.fromEntries(
+      HES_LEGS.flatMap(([n, s, f]) => [
+        [n, [f > 0 ? 'fore' : 'rear', s * 0.5, -0.02, f > 0 ? 0.1 : -0.1]],
+        [n + 's', [n, s * 0.24, -0.86, f > 0 ? -0.34 : 0.36]],
+      ]),
+    ),
+    t1: ['rear', 0, 0.15, -0.55],
+    t2: ['t1', 0, -0.12, -0.6],
+    t3: ['t2', 0, -0.2, -0.6],
+    c1: ['rear', 0, 0.35, -0.3],
+    c2: ['c1', 0, -0.35, -0.75],
+    m1: ['neck', 0.2, -0.25, 0.3],
+    m2: ['neck', -0.2, -0.25, 0.3],
+  },
+  (S) => {
+    const B = 0xb4a684;
+    const B2 = 0x43382a;
+    const F = 0x27463e;
+    const F2 = 0x06100f;
+    const M = 0x6f9a3e;
+    const A = 0xa88c62;
+    const A2 = 0x3a2c1c;
+    const L = 0x4dffcf;
+    const HIDE = 0x3a2c24;
+
+    // starved: a deep chest, no belly, and the spine standing out of it
+    S.paint(F, F2)
+      .b('fore')
+      .ball([0, -0.02, 0.05], 0.62, { s: [0.9, 1.15, 1.1] })
+      .ball([0.4, 0.1, 0.05], 0.36)
+      .ball([-0.4, 0.1, 0.05], 0.36)
+      .b('body')
+      .cap3([0, 0.18, 0.8], [0, 0.26, -0.85], 0.4, 0.27, { k: 0.3 })
+      .b('rear')
+      .ball([0, 0.06, 0], 0.44, { s: [1, 1, 1.1] })
+      .ball([0.36, 0, -0.05], 0.36)
+      .ball([-0.36, 0, -0.05], 0.36)
+      .b('neck')
+      .cap3([0, -0.05, -0.35], [0, 0, 0.7], 0.38, 0.25, { s: [0.85, 1.1, 1], k: 0.3 });
+    S.skin({ cell: 0.115, rough: 0.14, freq: 3.4 });
+    for (let i = 0; i < 11; i++) {
+      const [n, z] =
+        i < 3 ? ['fore', 0.45 - i * 0.28] : i < 8 ? ['body', 0.72 - (i - 3) * 0.32] : ['rear', 0.3 - (i - 8) * 0.28];
+      S.b(n).cone(0.085, 0.36 + (i % 2) * 0.1, { c: B, c2: B2, p: [0, 0.56, z], r: [-0.4, 0, 0] }, 4);
+    }
+    // the ribs do not close underneath any more
+    S.b('core').sph(0.27, { c: L, glow: 2.2, s: [0.9, 0.9, 1.7] }, 9);
+    for (const s of S2) {
+      for (let i = 0; i < 7; i++) {
+        const z = 0.78 - i * 0.24;
+        const w = [0.56, 0.64, 0.66, 0.62, 0.55, 0.46, 0.38][i];
+        S.b('body').tube(
+          [
+            [s * 0.1, 0.46, z],
+            [s * w, 0.28, z],
+            [s * (w + 0.06), -0.22, z + 0.06],
+            [s * (w * 0.7), -0.66 + i * 0.04, z + 0.16],
+          ],
+          0.062,
+          { c: B, c2: B2 },
+          8,
+          0.014,
+        );
+      }
+    }
+
+    // the antlers have gone on growing, over the shoulders and all along the back
+    const tine = (bone, s, pts, r) =>
+      S.b(bone).tube(
+        pts.map(([x, y, z]) => [s * x, y, z]),
+        r,
+        { c: A, c2: A2 },
+        7,
+        0.012,
+      );
+    const rack = (bone, h, lean, wide) => {
+      for (const s of S2) {
+        const at = (k) => [0.14 + wide * k, h * k * (1.25 - k * 0.35), -lean * k * k];
+        tine(bone, s, [at(0), at(0.35), at(0.7), at(1)], 0.105);
+        for (const [k, u, v] of [
+          [0.3, 0.42, 0.5],
+          [0.5, 0.75, -0.1],
+          [0.68, 0.3, 0.55],
+          [0.82, 0.7, 0.1],
+        ]) {
+          const [x, y, z] = at(k);
+          tine(
+            bone,
+            s,
+            [
+              [x, y, z],
+              [x + u * 0.45, y + 0.12, z + v * 0.6],
+              [x + u * 0.6, y + 0.5 + h * 0.12, z + v],
+            ],
+            0.07,
+          );
+        }
+      }
+    };
+    rack('rackF', 1.5, 0.75, 0.75);
+    rack('rackM', 1.2, 0.85, 0.8);
+    rack('rackB', 0.85, 0.8, 0.6);
+    for (const [n, x, y, z] of [
+      ['rackF', 0.5, 0.75, -0.1],
+      ['rackM', -0.45, 0.6, -0.2],
+      ['rackB', 0.3, 0.45, -0.2],
+    ]) {
+      S.b(n).tube(
+        [
+          [x, y, z],
+          [x + 0.05, y - 0.35, z],
+          [x - 0.03, y - 0.75, z + 0.03],
+        ],
+        0.05,
+        { c: M, c2: 0x24401c },
+        5,
+        0.012,
+      );
+    }
+
+    // a stag's skull that has split from the nose to the nape. It opens sideways, and it has teeth there
+    for (const [n, s] of [
+      ['skL', 1],
+      ['skR', -1],
+    ]) {
+      S.paint(B, B2)
+        .b(n)
+        .ball([s * 0.12, 0.08, 0.02], 0.3, { s: [0.85, 0.95, 1.1] })
+        .cap3([s * 0.09, 0.03, 0.2], [s * 0.06, -0.1, 1.1], 0.2, 0.11, { s: [0.9, 0.95, 1] })
+        .ball([s * 0.23, 0.14, 0.2], 0.11)
+        .cut([s * 0.27, 0.05, 0.31], [s * 0.34, 0.05, 0.36], 0.115, 0.1, { k: 0.05 })
+        .cut([-s * 0.52, 0, 0], [-s * 0.52, 0, 1.3], 0.5, 0.5, { k: 0.02 })
+        .skin({ cell: 0.062, rough: 0.03, freq: 5 });
+      S.sph(0.085, { c: L, glow: 3.6, p: [s * 0.25, 0.05, 0.32] }, 7);
+      for (let i = 0; i < 6; i++) {
+        S.cone(0.03, 0.17 - i * 0.01, { c: 0xe8d8b0, p: [-s * 0.03, -0.07, 0.3 + i * 0.14], r: [0, 0, s * 1.5] }, 4);
+        S.cone(0.026, 0.15, { c: 0xe8d8b0, p: [s * 0.09, -0.19 - i * 0.006, 0.32 + i * 0.13], r: [3.14, 0, 0] }, 4);
+      }
+      // brow antlers: swept forward, for goring
+      tine(
+        n,
+        s,
+        [
+          [0.16, 0.3, 0],
+          [0.5, 0.62, -0.1],
+          [0.92, 0.8, 0.35],
+          [0.9, 0.72, 1.05],
+        ],
+        0.1,
+      );
+      for (const pts of [
+        [
+          [0.52, 0.62, -0.08],
+          [0.7, 1.0, -0.25],
+          [1.0, 1.35, -0.2],
+        ],
+        [
+          [0.85, 0.78, 0.2],
+          [1.15, 1.0, 0.35],
+          [1.25, 1.1, 0.8],
+        ],
+        [
+          [0.36, 0.5, -0.05],
+          [0.42, 0.6, 0.35],
+          [0.36, 0.55, 0.75],
+        ],
+      ]) {
+        tine(n, s, pts, 0.065);
+      }
+    }
+    S.b('head').sph(0.15, { c: L, glow: 2.4, p: [0, 0.02, 0.16], s: [0.7, 0.9, 1.5] }, 8);
+    S.paint(B, B2)
+      .b('jaw')
+      .cap3([0, -0.08, 0], [0, -0.14, 0.92], 0.12, 0.055, { s: [1.4, 0.8, 1] })
+      .skin({ cell: 0.065 });
+    for (let i = 0; i < 6; i++) {
+      for (const s of S2) S.cone(0.024, 0.15, { c: 0xe8d8b0, p: [s * 0.12, 0.0, 0.25 + i * 0.12] }, 4);
+    }
+
+    // legs with the elbows out, and hands where the hooves were
+    for (const [n, s, f] of HES_LEGS) {
+      const knee = [s * 0.24, -0.86, f > 0 ? -0.34 : 0.36];
+      S.paint(F, F2)
+        .b(n)
+        .ball([0, 0, 0], 0.27)
+        .cap3([0, 0, 0], knee, 0.23, 0.12)
+        .b(n + 's')
+        .ball([0, 0, 0], 0.14)
+        .cap3([0, 0, 0], [-s * 0.06, -0.98, f > 0 ? 0.3 : -0.1], 0.115, 0.08, { c: B, c2: B2 })
+        .skin({ cell: 0.088, rough: 0.05 });
+      S.b(n + 's').cone(0.05, 0.42, { c: B, c2: B2, p: [s * 0.03, 0.08, -f * 0.16], r: [-f * 1.0, 0, 0] }, 4);
+      for (const k of [-1, 0, 1]) {
+        const z = f > 0 ? 0.3 : -0.1;
+        S.tube(
+          [
+            [-s * 0.06, -0.94, z],
+            [-s * 0.06 + k * 0.17, -0.88, z + 0.24],
+            [-s * 0.06 + k * 0.24, -1.05, z + 0.46],
+          ],
+          0.055,
+          { c: B, c2: A2 },
+          5,
+          0.01,
+        );
+      }
+    }
+
+    // the hide of the horse still hangs on it behind, saddle cloth and all
+    for (const [n, w0, w1, len, torn] of [
+      ['c1', 0.55, 0.72, 0.85, 0],
+      ['c2', 0.72, 0.5, 1.0, 1],
+    ]) {
+      S.b(n).ext(
+        torn
+          ? [
+              [-w0, 0.05],
+              [w0, 0.05],
+              [w1, -len],
+              [0.3, -0.55],
+              [0.08, -len * 1.2],
+              [-0.22, -0.6],
+              [-w1, -len * 0.9],
+            ]
+          : [
+              [-w0, 0.05],
+              [w0, 0.05],
+              [w1, -len],
+              [-w1, -len],
+            ],
+        0.06,
+        { c: torn ? HIDE : 0x2f7060, c2: 0x0c1614, r: [torn ? 0.95 : 1.1, 0, 0] },
+      );
+    }
+    S.rope(['t1', 't2', 't3'], [0, -0.25, -0.65], [0.15, 0.12, 0.08, 0.02], { c: B, c2: B2, ring: 0.5 }, 5, 6);
+    for (const n of ['m1', 'm2']) {
+      S.b(n).tube(
+        [
+          [0, 0, 0],
+          [0.03, -0.4, 0],
+          [-0.02, -0.85, -0.05],
+        ],
+        0.06,
+        { c: M, c2: 0x24401c },
+        5,
+        0.012,
+      );
+    }
+  },
+  {
+    legs: HES_LEGS.map(([n, s, f, g]) =>
+      leg(n, n + 's', [-s * 0.06, -0.98, f > 0 ? 0.3 : -0.1], [s * 0.72, f * 1.35], [s * 0.8, 0, -f], g, { y: 0.06 }),
+    ),
+    springs: [
+      { n: ['t1', 't2', 't3'], tip: [0, -0.25, -0.65], k: 44, d: 5, g: 5 },
+      { n: ['c1', 'c2'], tip: [0, -0.4, -0.9], k: 34, d: 6, g: 7 },
+      { n: ['m1'], tip: [0, -0.85, 0], k: 26, d: 2.5, g: 8 },
+      { n: ['m2'], tip: [0, -0.85, 0], k: 26, d: 2.5, g: 8 },
+    ],
   },
 );

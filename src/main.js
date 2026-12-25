@@ -359,11 +359,11 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
     },
 
     /** the last blow against a Restless boss */
-    fell: () => killEnemy(G.bosses[0], 'test'),
+    fell: () => G.bosses.forEach((e) => killEnemy(e, 'test')),
 
     /** and straight on to the second form */
     risen() {
-      killEnemy(G.bosses[0], 'test');
+      this.fell();
       sim(1 / 60);
       while (G.cine) {
         input.pressed.attack = 1;

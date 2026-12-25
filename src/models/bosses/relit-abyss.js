@@ -1,4 +1,4 @@
-// The bosses of the Tidal Abyss as they get up again: Orrhal, Vael, Holm, Ormgrath, Ysmere.
+// The bosses of the Tidal Abyss as they get up again: Orrhal, Vael, Holm, Ormgrath, Ysmere, Ygrith.
 import { model } from '../../render/sculpt.js';
 import { FOES } from '../foes.js';
 import { TAU } from '../../core/utils.js';
@@ -1490,4 +1490,186 @@ FOES.partner = model(
     needle(S, 'haL', 0xb87ad8);
   },
   { outline: 0.036, springs: TRESSES },
+);
+
+// ================================================================ YGRITH: without the ship there is not much of her
+/** her eight arms. Bound straight along +z, laid on curves by the fight */
+export const SOFT_ARMS = Array.from({ length: 8 }, (_, a) => Array.from({ length: 4 }, (_, i) => `s${a}_${i}`));
+
+FOES.ygrithRelit = model(
+  {
+    head: [null, 0, 1.35, 0],
+    m1: ['head', 0, 0.55, -0.7],
+    m2: ['m1', 0, 0.35, -1.0],
+    m3: ['m2', 0, -0.05, -0.95],
+    eye: ['head', 0, 0.66, 0.6],
+    pupil: ['eye', 0, 0, 0],
+    lidU: ['eye', 0, 0, 0],
+    lidL: ['eye', 0, 0, 0],
+    bkU: ['head', 0, -0.62, 0.62],
+    mast: [null, 0, 0, 0],
+    ...Object.fromEntries(SOFT_ARMS.flatMap((l, a) => l.map((n, i) => [n, [null, 12 + a * 3, 0, i]]))),
+  },
+  (S) => {
+    const C = 0xb09ab4;
+    const C2 = 0x3e2450;
+    const P = 0xc87e96;
+    const V = 0x6a3f80;
+    const E = 0xffe04a;
+    const L = 0x7affe8;
+    const W = 0x8a6448;
+    const W2 = 0x2a1a18;
+
+    // soft and white, and it has never been out of the dark
+    S.paint(C, C2)
+      .b('head')
+      .ball([0, 0, 0], 0.95, { s: [1.1, 0.95, 1] })
+      .ball([0, 0.4, 0.3], 0.92, { s: [1.05, 1, 0.95], k: 0.35 })
+      .b('m1')
+      .cap3([0, -0.1, 0.4], [0, 0.25, -0.7], 0.92, 0.95, { s: [1.1, 0.95, 1], k: 0.45 })
+      .b('m2')
+      .cap3([0, 0, 0], [0, -0.05, -0.7], 0.9, 0.62, { s: [1.1, 0.9, 1], k: 0.45 })
+      .b('m3')
+      .cap3([0, 0, 0], [0, -0.12, -0.75], 0.55, 0.16, { s: [1.15, 0.85, 1], k: 0.35 });
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU + 0.39;
+      S.b('head').cap3([sin(a) * 0.55, -0.35, cos(a) * 0.5], [sin(a) * 1.12, -1.1, cos(a) * 1.05], 0.4, 0.36, {
+        k: 0.25,
+      });
+    }
+    S.b('head')
+      .cut([0, 1.15, 1.6], [0, 0.72, 0.85], 0.68, 0.6, { k: 0.1 })
+      .skin({ cell: 0.125, rough: 0.09, freq: 1.8, soft: 0.4 });
+    // what is inside of her shines through, and what the ship has left on her
+    for (let i = 0; i < 18; i++) {
+      const a = i * 2.4;
+      const n = ['m1', 'm2', 'm3'][i % 3];
+      const r = [1.0, 0.85, 0.5][i % 3];
+      const up = 0.35 + (i % 4) * 0.18;
+      S.b(n).sph(
+        0.045 + (i % 3) * 0.028,
+        { c: L, glow: 1.5, p: [sin(a) * r * 0.95, up * r, cos(a) * 0.35 - 0.3], s: [1, 0.7, 1] },
+        6,
+      );
+    }
+    for (const s of S2) {
+      for (let i = 0; i < 3; i++) {
+        S.b('m1').tube(
+          [
+            [s * (0.35 + i * 0.2), 0.88 - i * 0.12, 0.35],
+            [s * (0.5 + i * 0.22), 0.96 - i * 0.2, -0.2],
+            [s * (0.4 + i * 0.24), 0.95 - i * 0.24, -0.8],
+          ],
+          0.03,
+          { c: V, c2: C2 },
+          7,
+          0.012,
+        );
+      }
+      // two frills to swim with
+      S.b('m2').ext(
+        [
+          [0, 0.35],
+          [0.5, 0.2],
+          [0.72, -0.25],
+          [0.55, -0.45],
+          [0.45, -0.8],
+          [0, -0.7],
+        ],
+        0.05,
+        { c: P, c2: V, p: [s * 0.86, 0.02, -0.25], r: [1.57, s > 0 ? 0 : 3.14, s * 0.25] },
+      );
+    }
+
+    // one eye. It is as big as her head
+    S.b('eye').sph(0.68, { c: E, c2: 0xc85a10, glow: 0.8, s: [1.06, 1, 0.9] }, 20);
+    ringN(14, (a, i) =>
+      S.box(0.035, i % 2 ? 0.2 : 0.3, 0.03, {
+        c: 0xff9a2a,
+        c2: 0x9a3a08,
+        p: [sin(a) * 0.36, cos(a) * 0.36, 0.5],
+        r: [0.72 * -cos(a), 0.72 * sin(a), -a],
+      }),
+    );
+    S.b('pupil')
+      .cap(0.17, 0.46, { c: 0x080408, p: [0, 0, 0.62], r: [0, 0, 1.57], s: [1, 1, 0.5] }, 9)
+      .sph(0.07, { c: 0xffffff, glow: 1.6, p: [0.26, 0.24, 0.56] }, 6);
+    S.b('lidU').dome(0.77, { c: C, c2: P, s: [1.06, 1, 0.95] }, 1.5, 16);
+    S.b('lidL').dome(0.75, { c: C, c2: P, r: [3.14, 0, 0], s: [1.06, 1, 0.95] }, 1.5, 16);
+    for (let i = 0; i < 7; i++) {
+      const a = -1.05 + i * 0.35;
+      S.b('lidU').cone(0.04, 0.26, { c: V, c2: C2, p: [sin(a) * 0.8, 0.02, cos(a) * 0.72], r: [1.9, a, 0] }, 4);
+    }
+
+    S.b('bkU')
+      .cyl(0.17, 0.26, 0.5, { c: P, c2: V, p: [0, 0, 0.18], r: [1.75, 0, 0] }, 9)
+      .cyl(0.12, 0.12, 0.06, { c: 0x1a0c1a, p: [0, -0.04, 0.44], r: [1.75, 0, 0] }, 8);
+
+    // where the Mercy sat on her: a ring that never healed, five planks and a bit of the gold
+    for (let i = 0; i < 5; i++) {
+      const a = [-2.5, -1.7, -0.9, 1.3, 2.2][i];
+      S.b('m1').box(0.26, [0.7, 1.05, 0.55, 0.85, 0.6][i], 0.07, {
+        c: i % 2 ? W : 0x6e4e3a,
+        c2: W2,
+        p: [sin(a) * 0.92, 0.72, cos(a) * 0.72 - 0.15],
+        r: [-0.35 * cos(a), a, 0.35 * sin(a)],
+      });
+    }
+    S.b('m1').tor(
+      0.98,
+      0.05,
+      { c: 0xc8963c, c2: 0x4a3014, p: [0, 0.55, -0.15], r: [1.57, 0, 0.5], s: [1, 0.8, 1] },
+      3.6,
+      20,
+    );
+
+    // what she picks up to defend herself. Along +z
+    S.b('mast')
+      .cyl(0.17, 0.12, 7.2, { c: W, c2: W2, p: [0, 0, 1.2], r: [1.57, 0, 0] }, 8)
+      .cone(0.17, 1.5, { c: 0xe8d8b0, c2: W, p: [0, 0, 5.5], r: [1.57, 0, 0] }, 5)
+      .cone(0.07, 0.8, { c: 0xe8d8b0, c2: W, p: [0.13, 0.05, 4.9], r: [1.35, 0.25, 0] }, 4)
+      .cyl(0.08, 0.08, 2.6, { c: W, c2: W2, p: [0, 0, 2.6], r: [0, 0, 1.75] }, 6)
+      .ext(
+        [
+          [-1.1, 0],
+          [1.05, 0],
+          [0.8, -0.7],
+          [0.35, -0.5],
+          [0.1, -1.25],
+          [-0.4, -0.6],
+          [-0.9, -1.0],
+        ],
+        0.05,
+        { c: 0xb8c4b0, c2: 0x3a4a4a, p: [0, 0, 2.55], r: [1.3, 0, 0.15] },
+      );
+    for (let i = 0; i < 4; i++) S.tor(0.17, 0.04, { c: 0xc8963c, p: [0, 0, 3.4 + i * 0.2] }, TAU, 9);
+
+    SOFT_ARMS.forEach((l) => {
+      const r0 = 0.36;
+      S.rope(
+        l,
+        [0, 0, 1],
+        [1.05, 0.95, 0.8, 0.62, 0.44, 0.2].map((v) => v * r0),
+        { c: C, c2: P, ring: 0.05 },
+        7,
+        9,
+      );
+      l.forEach((n, i) => {
+        for (let k = 0; k < 4; k++) {
+          const f = (i + (k + 0.5) / 4) / l.length;
+          const r = r0 * (1.02 - f * 0.72);
+          for (const s of S2) {
+            S.b(n).cyl(
+              r * 0.24,
+              r * 0.32,
+              0.1,
+              { c: P, c2: V, p: [s * r * 0.42, -r * 0.86, (k + 0.5) / 4], r: [0, 0, s * 0.45] },
+              6,
+            );
+          }
+        }
+      });
+    });
+  },
+  { outline: 0.05, seg: 1 },
 );

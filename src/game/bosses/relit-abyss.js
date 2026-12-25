@@ -3,7 +3,8 @@
 // on itself. It pulls, and on the beat it pushes. Holm: the ship has taken him back. Her floor leans to
 // one side, and everything on it slides. Ormgrath: she has let the skin go, and now the court. Its rim sinks piece by piece.
 // Ysmere: there was only light behind the mask. Somebody has stepped out of her gown and does everything she does, on the other
-// side of the hall.
+// side of the hall. Ygrith: the ship has broken off her, and she has pulled herself onto the deck. The voices of those who
+// drowned with it look for her, and they are her shield unless somebody stands in their way.
 import { go } from '../foes/poses.js';
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
@@ -16,10 +17,11 @@ import { RED, dmgOf, snd, shockring, shot, blink, strike } from '../foes/attacks
 import { aimAt, approach, dist, move, turn, wait } from '../foes/steering.js';
 import { DEF } from '../foes/registry.js';
 import { spawnFoe } from '../foes/spawn.js';
-import { AQ, GO, PK, VI, again, at, boss, crash, fight, mid, poser, spot, spray } from './kit.js';
+import { AQ, GO, PK, VI, again, at, boss, crash, fight, local, mid, poser, spot, spray } from './kit.js';
 import { FLOW, WOOD, burst, deep, fall, gash, ground, plunge, smash, vanish } from './ink.js';
-import { ORM, ORR, coil, drag, face as watch, prowl, swim } from './abyss.js';
+import { ORM, ORR, YGR, coil, drag, face as watch, prowl, swim } from './abyss.js';
 import { HOLM, IRON, VAEL } from './abyss2.js';
+import { SOFT_ARMS } from '../../models/bosses/relit-abyss.js';
 import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
@@ -2759,5 +2761,596 @@ boss('ysmereRelit', {
       const a = Math.random() * TAU;
       fx.mote(e.x + S(a) * 2, 3 + Math.random() * 2, e.z + K(a) * 2, PK, 0.1, 1.6, -1.2);
     }
+  },
+});
+
+// ================================================================ YGRITH, Without the Mercy
+const SOFT = rgb(0xffd9e4);
+const SONG = rgb(0x9fffe9); // the voices of those who went down with the ship
+const SONG2 = [0.01, 0.2, 0.2];
+const VOICES = 8; // so many of them make her shield whole
+const EVERY = 4.2; // seconds until more of them come
+const DAZED = 3.6; // seconds she cannot close the eye
+const ARM = 4.3; // how far from her an arm lies when it has nothing to do
+const AROUND = SOFT_ARMS.map((_, i) => ((i + 0.5) / 8) * TAU);
+
+const softPose = poser(
+  (r, e) => {
+    const { t, moveAmt: m } = e;
+    const b = S(t * 1.5);
+    r.pos('head', 0, b * 0.09 + S(t * 6) * 0.08 * m, 0);
+    r.set('head', 0.06 + b * 0.03, S(t * 0.6) * 0.1, S(t * 0.8) * 0.05);
+    r.set('m1', -0.05 + S(t * 1.5 - 0.6) * 0.05, 0, S(t * 0.9) * 0.05);
+    r.set('m2', -0.08 + S(t * 1.5 - 1.2) * 0.08, S(t * 0.7) * 0.1);
+    r.set('m3', -0.1 + S(t * 1.5 - 1.8) * 0.12, S(t * 0.7 - 0.6) * 0.16);
+    r.sc('m1', 1 + b * 0.03);
+    r.sc('m2', 1 - b * 0.03);
+    gazeAt(r, e, t % 4.3 < 0.13 ? 1 : 0.18);
+  },
+  {
+    wind: (r, e) => {
+      r.pos('head', 0, 0.1, -0.35);
+      r.set('head', -0.15);
+      gazeAt(r, e, 0.4);
+    },
+    hit: (r, e) => {
+      r.pos('head', 0, -0.2, 0.45);
+      r.set('head', 0.18);
+      gazeAt(r, e, 0.1);
+    },
+    // she makes herself tall, and then all of it comes down
+    tall: (r, e) => {
+      r.pos('head', 0, 1.0 + S(e.t * 34) * 0.02, 0);
+      r.set('head', -0.2);
+      r.set('m1', -0.35);
+      r.set('m2', -0.4);
+      gazeAt(r, e, 0.45);
+    },
+    flat: (r, e) => {
+      r.pos('head', 0, -0.45, 0);
+      r.set('m1', 0.12);
+      r.sc('m1', 1.08);
+      gazeAt(r, e, 0.75);
+    },
+    // the eye stays open. She sees all of it
+    gaze: (r, e) => {
+      r.pos('head', 0, -0.4 + S(e.t * 1.6) * 0.04, 0.1);
+      r.set('head', 0.12, S(e.t * 2.3) * 0.06, S(e.t * 1.7) * 0.05);
+      r.sc('eye', 1.16);
+      gazeAt(r, e, -0.25, S(e.t * 9) * 0.1);
+    },
+    sing: (r, e) => {
+      r.pos('head', 0, 0.35 + S(e.t * 5) * 0.08, 0);
+      r.set('head', -0.3, 0, S(e.t * 2.6) * 0.12);
+      r.sc('m1', 1.08 + S(e.t * 5) * 0.05);
+      gazeAt(r, e, 1);
+    },
+    under: (r, e) => {
+      r.pos('head', 0, -0.95 + S(e.t * 2) * 0.05, 0);
+      r.set('head', 0.1);
+      gazeAt(r, e, 0.5);
+    },
+    inhale: (r, e) => {
+      r.set('head', -0.25);
+      r.sc('m1', 1.18 + S(e.t * 28) * 0.01);
+      r.sc('m2', 1.15);
+      r.set('bkU', -0.2);
+      gazeAt(r, e, 0.5);
+    },
+    breath: (r, e) => {
+      r.set('head', 0.1);
+      r.sc('m1', 0.92);
+      r.sc('m2', 0.9);
+      r.set('bkU', -0.4 + S(e.t * 30) * 0.05);
+      gazeAt(r, e, 0.7);
+    },
+    kneel: (r, e) => {
+      r.pos('head', 0, -0.7, 0);
+      r.set('head', 0.25);
+      gazeAt(r, e, 1);
+    },
+    rise: (r, e) => {
+      r.pos('head', 0, -0.35, 0);
+      r.set('head', 0.15);
+      gazeAt(r, e, Math.max(0.1, 1.2 - (e.up = (e.up || 0) + 0.02)));
+    },
+    roar: (r, e) => {
+      r.pos('head', 0, 0.45, 0);
+      r.set('head', -0.25, 0, S(e.t * 36) * 0.04);
+      r.sc('m1', 1.12);
+      r.set('m2', -0.3);
+      r.sc('eye', 1.12);
+      gazeAt(r, e, -0.3, S(e.t * 40) * 0.05);
+    },
+    hurt: (r, e) => {
+      r.pos('head', 0, -0.3, -0.3);
+      r.set('head', -0.2, 0.2, 0.1);
+      gazeAt(r, e, 0.9);
+    },
+  },
+);
+
+/** the lids: 1 shut, 0 open. She looks at whom she is after */
+function gazeAt(r, e, shut, off = 0) {
+  r.set('eye', -0.5);
+  r.set('lidU', -1.15 + shut * 1.1);
+  r.set('lidL', 0.95 - shut * 0.9);
+  const a = clamp(angDiff(e.yaw, aimAt(e)), -0.6, 0.6);
+  r.set('pupil', off, a);
+  r.sc('pupil', shut > 0.6 ? 0.01 : 1);
+}
+
+/** eight arms: laid on the four points an attack gives them, or on the deck where they find something to hold on to */
+function tend(r, e, dt) {
+  e.arms ||= AROUND.map(() => ({ c: null, g: null, k: 6, at: null, t: 1 }));
+  const down = Math.min(0, e.hop || 0);
+  e.arms.forEach((A, i) => {
+    const a = e.yaw + AROUND[i];
+    const [s, c] = [S(a), K(a)];
+    const h = at(e, 'head', 0, -0.55, 0);
+    const from = [h[0] + s * 1.05 * e.scale, h[1], h[2] + c * 1.05 * e.scale];
+    let g = A.g;
+    if (!g) {
+      const want = [e.x + s * ARM + S(e.t * 0.7 + i * 2) * 0.5, e.z + c * ARM + K(e.t * 0.6 + i) * 0.5];
+      A.at ||= [...want];
+      if (A.t >= 1 && hypot(want[0] - A.at[0], want[1] - A.at[1]) > 1.8)
+        Object.assign(A, { t: 0, was: [...A.at], to: want });
+      if (A.t < 1) {
+        A.t = Math.min(1, A.t + dt * 4.5);
+        for (const j of [0, 1]) A.at[j] = A.was[j] + (A.to[j] - A.was[j]) * A.t;
+      }
+      const up = S(A.t * Math.PI) * 1.1 + down;
+      const [X, Z] = A.at;
+      const curl = S(e.t * 1.1 + i * 2.1) * 0.7;
+      g = [
+        from,
+        [e.x + s * 2.6, 2.3 + S(e.t * 1.2 + i) * 0.35 + up, e.z + c * 2.6],
+        [X - s * 0.6, 0.15 + up, Z - c * 0.6],
+        [X + s * 0.8 + c * curl, 0.35 + Math.max(0, S(e.t * 0.9 + i * 1.7)) * 0.7 + up, Z + c * 0.8 - s * curl],
+      ];
+    } else {
+      A.at = null;
+      A.t = 1;
+      g = [from, ...g];
+    }
+    A.c ||= g.map((q) => [...q]);
+    const f = 1 - Math.exp(-(A.g ? A.k : 11) * dt);
+    for (let j = 0; j < 4; j++) for (let m = 0; m < 3; m++) A.c[j][m] += (g[j][m] - A.c[j][m]) * (j ? f : 1);
+    const q = A.c;
+    const [dx, dz] = [q[3][0] - q[0][0], q[3][2] - q[0][2]];
+    const l = hypot(dx, dz) || 1;
+    r.curve(SOFT_ARMS[i], q[0], q[1], q[2], q[3], [(-dx / l) * 0.75, 0.65, (-dz / l) * 0.75]);
+  });
+  holdMast(r, e);
+}
+
+/** where the mast is. Without one it is not there */
+function holdMast(r, e) {
+  const M = e.mast;
+  r.sc('mast', M ? 1 : 0.001);
+  if (M) {
+    r.pos('mast', ...local(e, M.x, M.y, M.z));
+    r.set('mast', M.pitch, M.yaw - e.yaw);
+  }
+  r.snap('mast');
+}
+
+/** arm i goes up over a, and comes down along it. k: how fast */
+const lift = (e, i, a, k = 7) => {
+  const [s, c] = [S(a), K(a)];
+  Object.assign(e.arms[i], {
+    k,
+    g: [
+      [e.x + s * 1.6, 5, e.z + c * 1.6],
+      [e.x + s * 1.2, 7.6, e.z + c * 1.2],
+      [e.x + s * 3.4, 8.6, e.z + c * 3.4],
+    ],
+  });
+};
+const drop = (e, i, a, len, k = 26) => {
+  const [s, c] = [S(a), K(a)];
+  Object.assign(e.arms[i], {
+    k,
+    g: [
+      [e.x + s * len * 0.3, 1.8, e.z + c * len * 0.3],
+      [e.x + s * len * 0.65, 0.4, e.z + c * len * 0.65],
+      [e.x + s * len, 0.35, e.z + c * len],
+    ],
+  });
+};
+const letGoAll = (e) => {
+  for (const A of e.arms || []) A.g = null;
+};
+
+/** what an arm does to the deck where it lies down */
+const lashed = (e, a, len, w) => {
+  for (let d = 3; d < len; d += 2.6) {
+    const [x, z] = [e.x + S(a) * d, e.z + K(a) * d];
+    if (G.arena.sdf(x, z) < 0) fx.art('gush', x, 0, z, AQ, w * 0.9, 0, deep(AQ), Math.random() < 0.5);
+  }
+  fx.flare(
+    FLOW.surf,
+    e.x + S(a) * 1.8,
+    0.3,
+    e.z + K(a) * 1.8,
+    e.x + S(a) * len,
+    0.3,
+    e.z + K(a) * len,
+    w * 0.8,
+    SOFT,
+    deep(PK),
+    0.3,
+  );
+};
+
+/** one of two hundred. It looks for her, and if somebody stands in its way it finds them instead */
+function voice(e, x, z) {
+  const ph = rand(TAU);
+  zone({
+    x,
+    z,
+    r: 0.7,
+    dur: 16,
+    every: 99,
+    move: (q, dt) => {
+      if (e.dead) q.kill = true;
+      if (q.kill) return;
+      const a = angOf(e.x - q.x, e.z - q.z) + S(q.t * 1.7 + ph) * 0.45;
+      const v = Math.min(2.5, 0.8 + q.t);
+      q.x += S(a) * v * dt;
+      q.z += K(a) * v * dt;
+      if (eachHero((p) => hypot(p.x - q.x, p.z - q.z) < 1.35)) {
+        q.kill = true;
+        snd(q, 'pickup', 0.5, 0.8);
+        fx.art('star', q.x, 1.1, q.z, SONG, 1, 0, SONG2);
+      } else if (hypot(e.x - q.x, e.z - q.z) < e.r + 0.5) {
+        q.kill = true;
+        e.armor = Math.min(e.maxArmor, e.armor + e.maxArmor / VOICES);
+        snd(q, 'take', 0.45, 1.2);
+        fx.ripple(FLOW.light, e.x, e.z, 1.2, 3.4, 0.4, SONG, SONG2, 0.35);
+      }
+    },
+    draw: (q, k, a) => {
+      const y = 1.2 + S(q.t * 2.4 + ph) * 0.25;
+      fx.show('wisp', q.x, y, q.z, SONG, 0.8, 0, (q.t * 0.8 + ph) % 0.6, a, SONG2);
+      fx.ring(q.x, q.z, 0.75, SONG, 0.55 * a, 0.14);
+      fx.lamp(q.x, y, q.z, SONG, 4, 0.8 * a);
+    },
+  });
+}
+
+/** they come up out of the water at the rim, a few at a time */
+function choir(e, dt) {
+  if ((e.nextVoices -= dt) > 0) return;
+  e.nextVoices = EVERY;
+  const [x, z] = mid();
+  const o = rand(TAU);
+  for (let i = 0; i < 3; i++) {
+    const a = o + (i / 3) * TAU + rand(-0.4, 0.4);
+    const d = rand(9.5, 11.5);
+    const [X, Z] = [x + S(a) * d, z + K(a) * d];
+    if (G.arena.sdf(X, Z) > -0.6 || hypot(X - e.x, Z - e.z) < 5) continue;
+    fx.art('gush', X, 0, Z, SONG, 0.9, 0, SONG2);
+    voice(e, X, Z);
+  }
+}
+
+/** the ones who have reached her go round her. As many as you see, so much of her shield is left */
+function drawShield(e) {
+  const n = Math.ceil((e.armor / e.maxArmor) * VOICES - 0.01);
+  for (let i = 0; i < n; i++) {
+    const a = e.t * 1.3 + (i / n) * TAU;
+    const [x, z] = [e.x + S(a) * 2.9, e.z + K(a) * 2.9];
+    fx.show('wisp', x, 1.7 + S(e.t * 2 + i * 1.9) * 0.4, z, SONG, 0.6, 0, (e.t + i * 0.13) % 0.6, 1, SONG2);
+  }
+  if (n) fx.ring(e.x, e.z, 3.1, SONG, 0.35 + n * 0.06, 0.05 + n * 0.012);
+}
+
+const drawNear = (e, t) => approach(e, 6, t + 0.6);
+
+const ALONE = [
+  {
+    // a broken mast is a spear, if you have eight arms and nothing else
+    n: 'mast',
+    w: 2.2,
+
+    *f(e) {
+      const LEN = 13.5;
+      yield* approach(e, 8, 1.6, 1.4);
+      snd(e, 'water', 0.6, 0.7);
+      e.mast = { x: e.x, y: 1.6, z: e.z, yaw: e.yaw, pitch: 0 };
+      const place = (a, back, y, pitch) => {
+        const side = 1.5;
+        Object.assign(e.mast, {
+          x: e.x + S(a) * back + K(a) * side,
+          y,
+          z: e.z + K(a) * back - S(a) * side,
+          yaw: a - 0.1,
+          pitch,
+        });
+        // two arms on it
+        for (const [i, d] of [
+          [0, 1.8],
+          [1, 0.2],
+          [7, -1.4],
+        ]) {
+          const [x, z] = [e.mast.x + S(a) * d, e.mast.z + K(a) * d];
+          Object.assign(e.arms[i], {
+            k: 20,
+            g: [
+              [(e.x + x) / 2 + S(a), y + 1.6, (e.z + z) / 2 + K(a)],
+              [x + 0.3, y + 0.8, z],
+              [x, y - 0.35, z],
+            ],
+          });
+        }
+      };
+      for (let v = 0; v < 3; v++) {
+        let a = aimAt(e);
+        go(e, 'wind', 9);
+        yield* wait(e, v ? 0.66 : 1, (k) => {
+          if (k < 0.45) a = aimAt(e, 0.1);
+          e.yaw = angTo(e.yaw, a, 8 * e.dt);
+          place(a, -1.5 - k * 2.2, 2, 0.06);
+          fx.line(e.x, e.z, a, LEN, 1.05, RED, 0.95, k);
+        });
+        go(e, 'hit', 34);
+        snd(e, 'heavy', 0.8, 0.8);
+        yield* wait(e, 0.08, (k) => place(a, -3 + k * 6.5, 1.6, 0.05));
+        fx.art('lance', e.x, 1, e.z, SOFT, LEN, a, deep(PK));
+        lashed(e, a, LEN, 0.7);
+        fx.shake(0.3);
+        eachHero((p) => inLine({ x: p.x, z: p.z, r: 0.25 }, e.x, e.z, a, LEN, 1.05) && hurtHero(p, dmgOf(e, 1.1), e));
+        yield* wait(e, 0.2, () => place(a, 3.5, 1.5, 0.05));
+      }
+      // and once around with it
+      const R = 8.5;
+      let a = aimAt(e);
+      const way = rand() < 0.5 ? 1 : -1;
+      go(e, 'wind', 9);
+      yield* wait(e, 1, (k) => {
+        if (k < 0.3) a = aimAt(e);
+        e.yaw = angTo(e.yaw, a, 6 * e.dt);
+        place(a - way * 1.5, 1, 1.7, 0.02);
+        fx.cone(e.x, e.z, R, a, 1.35, RED, 0.9, k);
+      });
+      go(e, 'hit', 30);
+      snd(e, 'heavy', 1, 0.6);
+      gash(e, e.x, e.z, a, R, way, SOFT);
+      eachHero(
+        (p) =>
+          dist(e, p) < R + 0.2 &&
+          Math.abs(angDiff(a, angOf(p.x - e.x, p.z - e.z))) < 1.38 &&
+          hurtHero(p, dmgOf(e, 1.15), e),
+      );
+      yield* wait(e, 0.18, (k) => place(a - way * (1.5 - k * 3), 1.4, 1.5, 0.02));
+      yield* wait(e, 0.25);
+      fx.art('rubble', e.mast.x, 0.4, e.mast.z, WOOD, 1.8, 0, [0.09, 0.04, 0.02]);
+      snd(e, 'shatter', 0.6, 0.7);
+      e.mast = null;
+      letGoAll(e);
+      yield* wait(e, 0.75);
+    },
+  },
+  {
+    // all arms outward, three times. After the last one the eye does not close
+    n: 'eightWays',
+    w: 2,
+
+    *f(e) {
+      const LEN = 13;
+      const W = 0.95;
+      const a0 = aimAt(e);
+      for (let v = 0; v < 3; v++) {
+        const a = a0 + (v % 2 ? TAU / 16 : 0);
+        go(e, 'tall', 10);
+        snd(e, 'charge', 0.6, 0.7 + v * 0.1);
+        e.arms.forEach((_, i) => lift(e, i, a + (i / 8) * TAU, 9));
+        const T = v ? 0.95 : 1.15;
+        let falling = false;
+        yield* wait(e, T, (k) => {
+          e.yaw = angTo(e.yaw, a - AROUND[0], 5 * e.dt);
+          for (let i = 0; i < 8; i++) fx.line(e.x, e.z, a + (i / 8) * TAU, LEN, W, RED, 0.9, k);
+          if (k > 0.86 && !falling) {
+            falling = true;
+            e.arms.forEach((_, i) => drop(e, i, a + (i / 8) * TAU, LEN));
+          }
+        });
+        go(e, 'flat', 40);
+        snd(e, 'slam', 1, 0.8);
+        fx.shake(0.6);
+        for (let i = 0; i < 8; i++) lashed(e, a + (i / 8) * TAU, LEN, W);
+        eachHero((p) => {
+          for (let i = 0; i < 8; i++) {
+            if (inLine({ x: p.x, z: p.z, r: 0.25 }, e.x, e.z, a + (i / 8) * TAU, LEN, W))
+              return hurtHero(p, dmgOf(e, 1.2), e);
+          }
+          return false;
+        });
+        yield* wait(e, 0.28);
+      }
+      G.ui?.bark(e.def.name, tr('bosses.ygrithRelit.bark.eye'));
+      go(e, 'gaze', 9);
+      snd(e, 'water', 0.6, 0.5);
+      e.vuln = DAZED;
+      yield* wait(e, DAZED);
+      letGoAll(e);
+      go(e, null);
+      yield* wait(e, 0.3);
+    },
+  },
+  {
+    // the choir of the Mercy: rings of sound, and in each of them somebody does not sing
+    n: 'choir',
+    w: 1.6,
+
+    *f(e) {
+      go(e, 'sing', 8);
+      snd(e, 'bell', 0.8, 0.6);
+      G.ui?.bark(e.def.name, tr('bosses.ygrithRelit.bark.choir'));
+      let g = aimAt(e) + rand(-0.7, 0.7);
+      yield* wait(e, 1, (k) => {
+        fx.circ(e.x, e.z, 2.6, RED, 0.95, k);
+        fx.gapRing(e.x, e.z, 4, SONG, k, 0.1, 0.5, g);
+      });
+      eachHero((p) => dist(e, p) < 2.7 && hurtHero(p, dmgOf(e), e));
+      const n = 6;
+      for (let i = 0; i < n; i++) {
+        snd(e, 'bell', 0.7, [0.75, 0.84, 1, 0.94, 0.84, 0.67][i]);
+        shockring(e.x, e.z, {
+          r0: 2.2,
+          r1: 17,
+          v: 6.2,
+          th: 0.5,
+          dmg: dmgOf(e),
+          from: e,
+          c: SONG,
+          flow: FLOW.light,
+          gap: { ang: g, half: 0.46 },
+        });
+        g += (i % 2 ? -1 : 1) * rand(0.7, 1.05);
+        if (i % 2) voice(e, e.x + S(g) * 7, e.z + K(g) * 7);
+        yield* wait(e, 0.95);
+      }
+      yield* wait(e, 1);
+    },
+  },
+  {
+    // there is no deck round her any more, only water, and it goes where she is
+    n: 'pullUnder',
+    w: 1.6,
+
+    *f(e) {
+      const R = 6.2;
+      const LAST = 5.2;
+      go(e, 'wind', 7);
+      snd(e, 'water', 1, 0.5);
+      yield* wait(e, 1.25, (k) => {
+        fx.circ(e.x, e.z, R, RED, 0.95, k);
+        fx.band(FLOW.surf, e.x, e.z, R + 3 - k * 3, 0.4, AQ, deep(AQ), k * 0.7);
+        eachHero((p) => {
+          const d = dist(e, p);
+          if (d > R + 5 || d < 1) return;
+          const a = angOf(e.x - p.x, e.z - p.z);
+          p.kx += S(a) * 9 * e.dt;
+          p.kz += K(a) * 9 * e.dt;
+        });
+      });
+      plunge(e.x, e.z, 3.4, AQ);
+      snd(e, 'slam', 0.7, 0.7);
+      fx.shake(0.5);
+      go(e, 'under', 12);
+      const [x, z] = [e.x, e.z];
+      eachHero((p) => dist(e, p) < R && hurtHero(p, dmgOf(e, 1), e));
+      const o = rand(TAU);
+      zone({
+        x,
+        z,
+        r: R - 0.2,
+        dur: LAST,
+        every: 0.5,
+        dmg: dmgOf(e, 0.5),
+        from: e,
+        c: AQ,
+        move: (q) => {
+          if (e.dead) q.kill = true;
+        },
+        draw: (q, k, a) => {
+          fx.show('whirl', x, 0, z, AQ, R * (0.9 + a * 0.1), o + q.t * 1.1, q.t, a, deep(AQ));
+          fx.band(FLOW.surf, x, z, R, 0.35, AQ, deep(AQ), a);
+          fx.ring(x, z, R, RED, 0.5 * a, 0.05, 1);
+        },
+      });
+      // out of it she reaches for you
+      const LEN = 14;
+      for (let v = 0; v < 4; v++) {
+        let a = aimAt(e);
+        const i = v * 2;
+        yield* wait(e, v ? 0.85 : 1, (k) => {
+          if (k < 0.45) {
+            a = aimAt(e);
+            lift(e, i, a, 9);
+          }
+          e.yaw = angTo(e.yaw, a, 4 * e.dt);
+          for (const s of v % 2 ? [-0.32, 0.32] : [0]) fx.line(e.x, e.z, a + s, LEN, 1, RED, 0.95, k);
+          if (k > 0.85) drop(e, i, a + (v % 2 ? 0.32 : 0), LEN);
+          if (k > 0.85 && v % 2) drop(e, i + 1, a - 0.32, LEN);
+        });
+        snd(e, 'slam', 0.8, 0.9);
+        fx.shake(0.35);
+        const ways = v % 2 ? [-0.32, 0.32] : [0];
+        for (const s of ways) lashed(e, a + s, LEN, 1);
+        eachHero(
+          (p) =>
+            ways.some((s) => inLine({ x: p.x, z: p.z, r: 0.25 }, e.x, e.z, a + s, LEN, 1)) &&
+            hurtHero(p, dmgOf(e, 1.1), e),
+        );
+        yield* wait(e, 0.25);
+      }
+      letGoAll(e);
+      go(e, null);
+      yield* wait(e, 1);
+    },
+  },
+  again(YGR, 'ink', { w: 1.1 }),
+  again(YGR, 'broadside', { w: 0.9 }),
+];
+
+boss('ygrithRelit', {
+  name: tr('bosses.ygrithRelit.name'),
+  title: tr('bosses.ygrithRelit.title'),
+  line: tr('bosses.ygrithRelit.line'),
+  place: 'wreck',
+  hall: 'voices',
+  hp: 2500,
+  armor: 620,
+  dmg: 21,
+  sp: 3.1,
+  r: 1.6,
+  h: 4.4,
+  scale: 1.32,
+  soul: 0x9fffe9,
+  hue: 0x5fc8ff,
+  view: { zoom: 1.28, pitch: 0.8 },
+  pose: softPose,
+  solve: tend,
+  ai: (e) => fight(e, ALONE, drawNear),
+  moves: ALONE,
+
+  init: (e) => {
+    e.phase = 2; // her old attacks in the strength they had at the end
+    e.armor = 0; // nobody has come to her yet
+    e.nextVoices = 2;
+    // she pulls herself over the rail, onto the deck
+    const [x, z] = mid();
+    const d = hypot(e.x - x, e.z - z);
+    if (d < 9) return;
+    e.x = x + ((e.x - x) / d) * 8;
+    e.z = z + ((e.z - z) / d) * 8;
+  },
+
+  wake: (e, k) => {
+    // planks, water, and the first of the lights
+    const a = Math.random() * TAU;
+    const d = 2 + Math.random() * 4;
+    const [x, z] = [e.x + S(a) * d, e.z + K(a) * d];
+    if (Math.random() < 0.25) fx.art('rubble', x, 0.5, z, WOOD, 1.2, 0, [0.09, 0.04, 0.02], a > 3);
+    if (Math.random() < 0.3) fx.art('gush', x, 0, z, AQ, 1 + k, 0, deep(AQ), a > 3);
+    fx.mote(x, 0.4, z, SONG, 0.08, 1.8, 2.4);
+  },
+
+  tick: (e, dt) => {
+    const L = (e.limbs ||= []);
+    L.length = 0;
+    for (const A of e.arms || []) {
+      const c = A.c;
+      if (!A.g || !c || c[3][1] > 1.3) continue;
+      for (const j of [2, 3]) L.push({ x: c[j][0], z: c[j][2], r: 0.6 });
+    }
+    const q = at(e, 'eye', 0, 0, 0.7);
+    fx.lamp(q[0], q[1], q[2], GO, 7, e.vuln > 0 ? 2.4 : 1.3);
+    if (e.inv > 1) return;
+    choir(e, dt);
+    drawShield(e);
   },
 });

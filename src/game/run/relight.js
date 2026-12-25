@@ -16,10 +16,11 @@ const FOREVER = 1e9;
 /** does this boss stand in the hall in its second form? */
 export const isRisen = (e) => Object.values(RELIT).includes(e?.id);
 
-/** the last blow against this one is not the last */
-export function keepFromDying(e) {
+/** the last blow against them is not the last. Of a pair the first one falls as always, and the other does not */
+export function keepFromDying(bosses) {
   let fallen = false;
-  e.onLethal = () => {
+  const notYet = (e) => {
+    if (bosses.some((o) => o !== e && !o.dead)) return false;
     e.hp = 1;
     if (fallen) return true;
     fallen = true;
@@ -29,6 +30,7 @@ export function keepFromDying(e) {
     later(0, () => (G.net.on || !G.player.dead) && relight(e));
     return true;
   };
+  for (const e of bosses) e.onLethal = () => notYet(e);
 }
 
 /** it stands where it is, does nothing and cannot be hurt */
@@ -51,7 +53,7 @@ function relight(e) {
   let risen = null;
   fallDown(e, {
     swap() {
-      risen = spawnFoe(RELIT[e.id], e.x, e.z);
+      risen = spawnFoe(RELIT[bossOf(G.run)], e.x, e.z);
       risen.yaw = e.yaw;
       holdStill(risen);
       G.net.rises(e, risen);

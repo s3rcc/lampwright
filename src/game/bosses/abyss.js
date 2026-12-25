@@ -896,7 +896,7 @@ const brood = function* (e, t) {
   yield* wait(e, t + 0.35, () => turn(e, 1.6));
 };
 
-const YGR = [
+export const YGR = [
   {
     n: 'slams',
     w: 2,

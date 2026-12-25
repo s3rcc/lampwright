@@ -1,4 +1,4 @@
-// The bosses of the Brass Necropolis as they get up again: Halvard, Vharok, Quillon, Brannock, Ossuar.
+// The bosses of the Brass Necropolis as they get up again: Halvard, Vharok, Quillon, Brannock, Ossuar, Noon.
 import { Euler, Matrix4, Vector3 } from 'three';
 import { model } from '../../render/sculpt.js';
 import { FOES } from '../foes.js';
@@ -1545,4 +1545,315 @@ FOES.headstone = model(
     }
   },
   { outline: 0.045 },
+);
+
+// ================================================================ NOON: Cinder and Rime, hand in hand, one dancer
+const FIRE_SIDE = { c: 0xd8322a, c2: 0x3a0610, h: 0xff7a30, dk: 0x5a121a };
+const ICE_SIDE = { c: 0x3f86e8, c2: 0x0c1238, h: 0x8af0ff, dk: 0x1b2656 };
+const HALVES = [
+  // name, side, colours: left of her is fire, right of her is ice
+  ['L', 1, FIRE_SIDE],
+  ['R', -1, ICE_SIDE],
+];
+
+/** a hand of the great clock, along +z from the wrist. broad: the hour hand; the other one tells the minutes */
+const clockHand = (S, bone, { h, broad }) => {
+  const l = broad ? 1.75 : 2.5;
+  const w = broad ? 0.3 : 0.17;
+  S.b(bone)
+    .ext(
+      [
+        [-0.05, 0],
+        [0.05, 0],
+        [0.05, l * 0.3],
+        [w, l * 0.52],
+        [w * 0.45, l * 0.72],
+        [0, l],
+        [-w * 0.45, l * 0.72],
+        [-w, l * 0.52],
+        [-0.05, l * 0.3],
+      ],
+      0.05,
+      { c: h, c2: 0xd8b880, glow: 0.08, p: [0, 0, 0.05], r: [1.57, 0, 0] },
+      0.008,
+    )
+    .tor(0.13, 0.03, { c: 0xf0bc58, c2: 0x6a3c14, p: [0, 0, l * 0.2], r: [1.57, 0, 0] }, TAU, 12)
+    .oct(0.1, { c: h, glow: 2 })
+    .cone(0.05, 0.3, { c: 0xf0bc58, p: [0, 0, -0.18], r: [-1.57, 0, 0] }, 4);
+};
+
+FOES.twinsRelit = model(
+  {
+    hips: [null, 0, 1.62, 0],
+    torso: ['hips', 0, 0.12, 0],
+    chest: ['torso', 0, 0.42, 0],
+    head: ['chest', 0, 0.66, 0.03],
+    ...Object.fromEntries(
+      HALVES.flatMap(([q, s]) => [
+        ['arm' + q, ['chest', s * 0.36, 0.38, 0]],
+        ['fore' + q, ['arm' + q, 0, -0.5, 0]],
+        ['w' + q, ['fore' + q, 0, -0.5, 0]],
+        ['low' + q, ['chest', s * 0.3, 0.08, -0.06]],
+        ['elb' + q, ['low' + q, 0, -0.46, 0]],
+        ['v' + q, ['elb' + q, 0, -0.46, 0]],
+        ['leg' + q, ['hips', s * 0.12, -0.1, 0]],
+        ['toe' + q, ['leg' + q, 0, -0.68, 0]],
+      ]),
+    ),
+    dial: ['hips', 0, 0.0, 0],
+    hour: ['hips', 0, 0.12, 0],
+    minute: ['hips', 0, 0.16, 0],
+    halo: ['chest', 0, 0.42, -0.34],
+    rb1: ['chest', 0.15, 0.4, -0.2],
+    rb2: ['rb1', 0.12, -0.6, -0.3],
+    rb3: ['chest', -0.15, 0.4, -0.2],
+    rb4: ['rb3', -0.12, -0.6, -0.3],
+  },
+  (S) => {
+    const W = 0xc8b49c;
+    const W2 = 0x54403c;
+    const A = 0xf0bc58;
+    const A2 = 0x6a3c14;
+    const LIGHT = 0xffe6a8;
+
+    // down the middle they have grown together, and one can see where
+    for (const [, s, { c, c2 }] of HALVES) {
+      S.paint(c, c2)
+        .b('hips')
+        .ball([s * 0.09, 0.05, 0], 0.19)
+        .b('torso')
+        .cap3([s * 0.06, -0.02, 0], [s * 0.06, 0.3, 0], 0.14, 0.13)
+        .b('chest')
+        .ball([s * 0.13, 0.14, 0.02], 0.24, { s: [1, 1.05, 0.85] })
+        .ball([s * 0.31, 0.38, 0], 0.13)
+        .ball([s * 0.24, 0.08, -0.05], 0.13)
+        .cap3([s * 0.03, 0.4, 0], [s * 0.03, 0.62, 0.02], 0.08, 0.07, { c: W, c2: W2 });
+    }
+    S.skin({ cell: 0.05, rough: 0.02, freq: 6 });
+    S.b('chest').tube(
+      [
+        [0, 0.5, 0.12],
+        [0.03, 0.3, 0.21],
+        [-0.03, 0.1, 0.24],
+        [0.01, -0.12, 0.2],
+      ],
+      0.022,
+      { c: LIGHT, glow: 2.4 },
+      7,
+      0.018,
+    );
+    S.b('torso').tube(
+      [
+        [0.01, 0.3, 0.19],
+        [-0.03, 0.15, 0.16],
+        [0.02, 0, 0.18],
+      ],
+      0.018,
+      { c: LIGHT, glow: 2.2 },
+      5,
+      0.014,
+    );
+    // two hearts, one cage
+    for (const [, s, { h }] of HALVES) {
+      S.b('chest').sph(0.1, { c: h, glow: 1.7, p: [s * 0.12, 0.14, 0.2] }, 9);
+      for (let i = 0; i < 3; i++) {
+        S.b('torso').tube(
+          [
+            [s * 0.05, 0.36 - i * 0.1, 0.17],
+            [s * 0.18, 0.4 - i * 0.1, 0.1],
+            [s * 0.2, 0.44 - i * 0.1, -0.06],
+          ],
+          0.018,
+          { c: A },
+          5,
+          0.01,
+        );
+      }
+    }
+    S.b('chest').tor(0.27, 0.03, { c: A, c2: A2, p: [0, 0.14, 0.22] }, TAU, 18);
+
+    // two halves of a mask that do not quite meet
+    for (const [, s, { h, dk }] of HALVES) {
+      S.paint(W, W2)
+        .b('head')
+        .ball([s * 0.09, 0.14 + s * 0.012, 0.02], 0.16, { s: [0.85, 1.35, 1.05] })
+        .cap3([s * 0.05, 0.02, 0.07], [s * 0.035, -0.06, 0.1], 0.08, 0.045)
+        .cut([s * 0.09, 0.16, 0.24], [s * 0.095, 0.16, 0.19], 0.055, 0.045, { k: 0.02 })
+        .skin({ cell: 0.038 });
+      S.sph(0.04, { c: h, glow: 3.6, p: [s * 0.09, 0.16, 0.165] }, 6).dome(
+        0.215,
+        { c: dk, c2: 0x080408, p: [s * 0.05, 0.16, -0.05], r: [0, 0, -s * 0.12], s: [0.9, 1.2, 0.95] },
+        1.6,
+        12,
+      );
+    }
+    S.b('head').box(0.016, 0.4, 0.02, { c: LIGHT, glow: 2.6, p: [0, 0.13, 0.19] });
+    // every ray of the crown points straight up: it is noon
+    ringN(9, (a, i) => {
+      const q = -1.0 + i * 0.25;
+      const h = 0.34 + (4 - Math.abs(i - 4)) * 0.2;
+      const side = i === 4 ? null : HALVES[i < 4 ? 1 : 0][2];
+      S.b('head').ext(
+        [
+          [-0.03, 0],
+          [0.03, 0],
+          [0.05, h * 0.75],
+          [0, h],
+          [-0.05, h * 0.75],
+        ],
+        0.03,
+        {
+          c: side ? A : 0xffe0a0,
+          c2: side ? side.c : A,
+          glow: side ? 0 : 0.6,
+          p: [Math.sin(q) * 0.22, 0.3, Math.cos(q) * 0.12 - 0.05],
+          r: [-0.12, q * 0.6, -q * 0.3],
+        },
+      );
+    });
+
+    // the skirt is the face of the clock itself: half of it burns, half of it is ice
+    S.b('dial');
+    for (const [, s, { c, c2, h, dk }] of HALVES) {
+      for (let i = 0; i < 6; i++) {
+        const a = s * (((i + 0.5) / 12) * TAU);
+        S.ext(
+          [
+            [-0.08, 0.28],
+            [0.08, 0.28],
+            [0.33, 1.28],
+            [0, 1.4],
+            [-0.33, 1.28],
+          ],
+          0.05,
+          { c: i % 2 ? c : dk, c2, r: [1.42, a, 0], p: [0, 0.02, 0] },
+        );
+      }
+      for (let i = 0; i < 7; i++) {
+        const a = s * ((i / 12) * TAU);
+        const big = i % 3 === 0;
+        if (s < 0 && i % 6 === 0) continue;
+        S.box(big ? 0.09 : 0.05, 0.05, big ? 0.34 : 0.2, {
+          c: h,
+          glow: 1.6,
+          p: [sin(a) * 1.14, -0.13, cos(a) * 1.14],
+          r: [0.15, a, 0],
+        });
+      }
+    }
+    S.tor(1.36, 0.045, { c: A, c2: A2, p: [0, -0.17, 0], r: [1.57, 0, 0] }, TAU, 36).tor(
+      0.5,
+      0.035,
+      { c: A, c2: A2, p: [0, 0.0, 0], r: [1.57, 0, 0] },
+      TAU,
+      20,
+    );
+    ringN(24, (a) => S.box(0.07, 0.07, 0.1, { c: A, c2: A2, p: [sin(a) * 1.43, -0.18, cos(a) * 1.43], r: [0, a, 0] }));
+    // and under it two layers of petals, one for each of them
+    for (const [, s, { c, c2, dk }] of HALVES) {
+      for (let i = 0; i < 6; i++) {
+        const a = s * (((i + 0.5) / 12) * TAU);
+        S.b('hips').ext(
+          [
+            [-0.08, 0],
+            [0.08, 0],
+            [0.2, -0.55],
+            [0, -0.82],
+            [-0.2, -0.55],
+          ],
+          0.03,
+          { c: i % 2 ? dk : c, c2, p: [sin(a) * 0.24, -0.05, cos(a) * 0.24], r: [-0.7, a, 0] },
+        );
+      }
+    }
+    for (const [n, l, w] of [
+      ['hour', 0.85, 0.13],
+      ['minute', 1.25, 0.08],
+    ]) {
+      S.b(n)
+        .ext(
+          [
+            [-0.03, 0],
+            [0.03, 0],
+            [w, l * 0.6],
+            [0, l],
+            [-w, l * 0.6],
+          ],
+          0.05,
+          { c: 0xffe2a0, c2: A, glow: 0.35, r: [1.5, 0, 0] },
+        )
+        .sph(0.09, { c: A, c2: A2 }, 8);
+    }
+
+    // halo: only half a wheel is left of each, and they do not turn the same way round
+    S.b('halo');
+    for (const [, s, { h }] of HALVES) {
+      S.tor(0.86, 0.045, { c: A, c2: A2, glow: 0.3, r: [0, 0, s > 0 ? -1.57 : 1.57] }, 3.14, 20);
+      for (let i = 0; i < 6; i++) {
+        const a = s * ((i + 0.5) / 12) * TAU;
+        S.ext(
+          [
+            [-0.05, 0],
+            [0.05, 0],
+            [0, i % 2 ? 0.3 : 0.55],
+          ],
+          0.04,
+          { c: h, c2: A, glow: 0.6, p: [sin(a) * 0.86, cos(a) * 0.86, 0], r: [0, 0, -a] },
+        );
+      }
+    }
+
+    for (const [q, s, { c, c2, h }] of HALVES) {
+      for (const [up, mid, hand, l1, l2, broad] of [
+        ['arm' + q, 'fore' + q, 'w' + q, 0.44, 0.44, true],
+        ['low' + q, 'elb' + q, 'v' + q, 0.4, 0.4, false],
+      ]) {
+        S.paint(W, W2)
+          .b(up)
+          .ball([0, 0, 0], 0.09)
+          .cap3([0, 0, 0], [0, -l1, 0], 0.078, 0.056)
+          .b(mid)
+          .cap3([0, -0.02, 0], [0, -l2, 0], 0.062, 0.046)
+          .skin({ cell: 0.042 });
+        S.b(up)
+          .ico(0.15, { c: broad ? A : c, c2: broad ? A2 : c2, p: [s * 0.03, 0.04, 0], s: [1, 0.7, 1] }, 1)
+          .b(mid)
+          .sph(0.075, { c: A }, 7)
+          .tor(0.075, 0.025, { c: h, glow: 0.8, p: [0, -0.34, 0], r: [1.57, 0, 0] }, TAU, 10);
+        clockHand(S, hand, { h, broad });
+      }
+      S.paint(W, W2)
+        .b('leg' + q)
+        .cap3([0, 0, 0], [0, -0.62, 0], 0.11, 0.07)
+        .skin({ cell: 0.05 });
+      S.b('toe' + q)
+        .sph(0.09, { c: A }, 7)
+        .ext(
+          [
+            [-0.03, 0],
+            [0.03, 0],
+            [0.1, -0.22],
+            [0, -0.86],
+            [-0.1, -0.22],
+          ],
+          0.05,
+          { c: A, c2: h, p: [0, -0.02, 0] },
+        );
+    }
+    S.rope(['rb1', 'rb2'], [0.12, -0.8, -0.25], [0.06, 0.09, 0.015], { c: FIRE_SIDE.c, c2: FIRE_SIDE.c2 }, 5, 5).rope(
+      ['rb3', 'rb4'],
+      [-0.12, -0.8, -0.25],
+      [0.06, 0.09, 0.015],
+      { c: ICE_SIDE.c, c2: ICE_SIDE.c2 },
+      5,
+      5,
+    );
+  },
+  {
+    outline: 0.032,
+    springs: [
+      { n: ['rb1', 'rb2'], tip: [0.12, -0.8, -0.25], k: 32, d: 4, g: 4 },
+      { n: ['rb3', 'rb4'], tip: [-0.12, -0.8, -0.25], k: 32, d: 4, g: 4 },
+    ],
+  },
 );

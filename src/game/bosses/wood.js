@@ -1033,7 +1033,7 @@ function hoof(e, on) {
   }
 }
 
-const HESK = [
+export const HESK = [
   {
     n: 'combo',
     w: 2,

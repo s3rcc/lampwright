@@ -537,6 +537,34 @@
         "hold": "And hold it. Hold it."
       }
     },
+    "heskRelit": {
+      "name": "Hesk",
+      "title": "the Hunted",
+      "line": "You ran so well. Now I do.",
+      "bark": {
+        "moon": "Look at me. Everybody did, once.",
+        "caught": "My own thorns. My own."
+      }
+    },
+    "twinsRelit": {
+      "name": "Noon",
+      "title": "Both Hands Together",
+      "line": "We are never late now. We are never two.",
+      "bark": {
+        "thaw": "I freeze it. I melt it.",
+        "twelve": "Count with us. We leave one out.",
+        "down": "Somebody has to wind us up."
+      }
+    },
+    "ygrithRelit": {
+      "name": "Ygrith",
+      "title": "Without the Mercy",
+      "line": "She was heavy. She was all the company I had.",
+      "bark": {
+        "eye": "I cannot look away.",
+        "choir": "Sing. They always sing for me."
+      }
+    },
     "ossuarRelit": {
       "name": "Ossuar",
       "title": "Out of His Grave",

@@ -363,6 +363,9 @@ const BOSS = {
   ewaldRelit: 'relit_wood',
   ossuarRelit: 'relit_brass',
   ysmereRelit: 'relit_abyss',
+  heskRelit: 'relit_wood',
+  twinsRelit: 'relit_brass',
+  ygrithRelit: 'relit_abyss',
 };
 
 const SECOND = 'relit_'; // these files are only for whoever meets a Restless boss

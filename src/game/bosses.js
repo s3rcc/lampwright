@@ -287,6 +287,9 @@ export const RELIT = {
   ewald: 'ewaldRelit',
   ossuar: 'ossuarRelit',
   ysmere: 'ysmereRelit',
+  hesk: 'heskRelit',
+  twins: 'twinsRelit',
+  ygrith: 'ygrithRelit',
 };
 
 export const hallOf = (id) => Object.keys(BOSSES).find((hall) => BOSSES[hall].includes(id));

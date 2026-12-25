@@ -61,6 +61,7 @@ function* rising(old, c) {
     fx.glow(old.x, h, old.z, 0.6 + k * 2.2, c, 0.5 + k);
     fx.lamp(old.x, h, old.z, c, 4 + k * 12, 0.5 + k * 3);
     fx.show('closing', old.x, 0.6, old.z, c, 7 - k * 2, 0, (k * 3 * 0.34) % 0.34, 1, dark);
+    DEF[D.id].calls?.(old, k);
     fx.shake(k * 0.25);
   });
   D.swap();
