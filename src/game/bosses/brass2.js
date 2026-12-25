@@ -943,8 +943,8 @@ boss('brannock', {
 });
 
 // ================================================================ QUILLON: he writes first and closes the book afterwards
-const INK = [0.34, 0.17, 0.6];
-const WET = [0.05, 0.02, 0.12];
+export const INK = [0.34, 0.17, 0.6];
+export const WET = [0.05, 0.02, 0.12];
 
 const quiPose = poser(
   (r, e) => {
@@ -1145,7 +1145,7 @@ function* close(e, t) {
   fx.shake(0.5);
 }
 
-const QUILLON = [
+export const QUILLON = [
   {
     // sentence by sentence, all of them due at the same moment
     n: 'sentence',

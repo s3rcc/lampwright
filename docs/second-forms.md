@@ -1,6 +1,6 @@
 # Relit: a second form for every boss
 
-The design of all eighteen. **Built:** Harrow, Halvard, Orrhal, Vesper, Vharok and Vael, with trigger A, Restless. The other twelve are not in the game yet. How it works in the game is in section 7a of `DESIGN.md`.
+The design of all eighteen. **Built:** Harrow, Halvard, Orrhal, Vesper, Vharok, Vael, Morchel, Quillon and Holm, with trigger A, Restless. The other nine are not in the game yet. How it works in the game is in section 7a of `DESIGN.md`.
 
 ## The idea
 
@@ -26,7 +26,7 @@ The Vow of Kings used to say "Bosses start in their second phase". It now says "
 | **Harder** | 15% more damage, shorter pauses between attacks, 4 or 5 new attacks and 2 old ones in a stronger version |
 | **Fair** | Every attack is still drawn on the floor first. Every form has one clear opening. The floor is cleared and the hero is safe while it gets up |
 | **Mercy** | The hero's lantern catches the same spark: a quarter of the missing life comes back |
-| **The hall** | It turns with the boss: another light, the same walls (`TURNS` in `src/world/turns.js`). Built: `fire`, `names`, `flood`, `vigil`, `molten`, `void`; a new form may use one of them or bring its own |
+| **The hall** | It turns with the boss: another light, the same walls (`TURNS` in `src/world/turns.js`). Built: `fire`, `names`, `flood`, `vigil`, `molten`, `void`, `opened`, `paper`, `gale`; a new form may use one of them or bring its own |
 | **Music** | One piece for each realm, already written for all six forms of it |
 | **One new rule** | Each form changes *one* thing about how the fight works, not just the numbers |
 | **Pay** | Only when the second form falls: the usual reward, one Starshard more, and a second trophy in the Ledger |

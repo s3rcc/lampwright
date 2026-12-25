@@ -558,7 +558,7 @@ boss('ysmere', {
 });
 
 // ================================================================ HOLM: grief with an anchor on the end of it
-const IRON = rgb(0x9aa0b0);
+export const IRON = rgb(0x9aa0b0);
 const BRINE = AQ;
 
 const holPose = poser(
@@ -747,7 +747,7 @@ const broadside = (e, a, wait0 = 0) => {
   }
 };
 
-const HOLM = [
+export const HOLM = [
   {
     n: 'haul',
     w: 2.1,

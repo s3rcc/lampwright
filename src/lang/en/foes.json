@@ -353,6 +353,33 @@
         "roomForOneMore": "There is always room for one more."
       }
     },
+    "morchelRelit": {
+      "name": "Morchel",
+      "title": "the Exhumed",
+      "line": "I dug all those graves from the inside.",
+      "bark": {
+        "up": "Up. Your place is needed."
+      }
+    },
+    "quillonRelit": {
+      "name": "Quillon",
+      "title": "the Last Page",
+      "line": "One page left. I have saved it for you.",
+      "bark": {
+        "blot": "A blot. Never mind.",
+        "quote": "And I quote:",
+        "end": "The end."
+      }
+    },
+    "holmRelit": {
+      "name": "Holm and the Mercy",
+      "title": "One Ship, All Hands",
+      "line": "She came back for me.",
+      "bark": {
+        "heel": "She's heeling! Hold on to something!",
+        "hands": "You heard the bell. On deck!"
+      }
+    },
     "harrowRelit": {
       "name": "Harrow",
       "title": "the King Who Burned",

@@ -278,6 +278,9 @@ The second boss of every hall:
 | Vesper | **the Unanswered** | the stone skin has fallen off; thin and black, hair rising as if under water, a candle as long as a sword in each of six hands | the candles light up one after another, and the arms strike in that order | after the sixth cut all six blades are stuck in the floor |
 | Vharok | **the Open Furnace** | an iron skeleton that crawls, a furnace door in its chest, a hammer for a tail | he drips iron: hot it burns, cold it is the only place to stand when he floods the hall. His hammer breaks it | after he has emptied the furnace the door will not shut |
 | Vael | **the Star That Went Out** | a black disc with a white edge, a skull before it, six long arms round it | the pull changes sides on a beat, in and out, and every shot bends with it, yours too | after its nova, which you survive behind a fallen rock, it is a small golden star |
+| Morchel | **the Exhumed** | something pale and long has climbed out of the shell: thin legs, four blades, wet wings; the empty shell stays in the hall | its graves stay open; it goes into one and comes out of another, and the soil trembles at the right one | break the shell while it is inside, and it lies on its back |
+| Quillon | **the Last Page** | a great bird of wet ink with pages for wings and a white mask far too small | ink runs along the way you walked, a few seconds behind you | after Blot his mask lies on the floor |
+| Holm | **and the Mercy** | the ship has grown into him: her ribs from his shoulders, a sail for a cloak, an anchor in each hand | the floor leans. A bell rings, and everybody slides to another side | when both anchors are thrown he has nothing in his hands |
 
 - How often is up to the night (`restless` in `DIFF`, 7c). It is thrown when the door is built, with dice of its own, so the rest of a run stays as it was.
 - The second form has 60% of the first one's life, hits a quarter to 40% harder, has at least four attacks of its own and keeps one or two in their strongest version.
@@ -292,9 +295,12 @@ The second boss of every hall:
 | `vigil` | Vesper | the teal light goes out; hundreds of candle flames hang in the air round the floor |
 | `molten` | Vharok | the brass is grey iron, red at the foot; liquid metal runs down round the hall and glows in the cracks at the rim |
 | `void` | Vael | colour goes out of everything: black, grey, thin white edges |
+| `opened` | Morchel | earth as high as a knee on everything, no colour above it; a sick green shines through the cracks and the ceiling lets go of its soil |
+| `paper` | Quillon | everything is printed: paper and ink in three tones, violet light, loose pages coming down for ever |
+| `gale` | Holm | ghost-ship green, cold fire on everything that stands up, slanting rain, water over the deck |
 
 - When both have fallen there is one more Starshard, and the Ledger shows the second form under the first.
-- The other twelve are designed in [docs/second-forms.md](docs/second-forms.md) and not built yet. A boss without a second form is never Restless.
+- The other nine are designed in [docs/second-forms.md](docs/second-forms.md) and not built yet. A boss without a second form is never Restless.
 
 Rules:
 - 6 to 10 attacks each, stronger versions and new attacks after a phase change. Every attack is drawn on the floor before it lands.

@@ -38,6 +38,9 @@ export const VIEW = {
   vesperRelit: [4.8, 22],
   vharokRelit: [3.4, 25],
   vaelRelit: [4.6, 24],
+  morchelRelit: [3.8, 21],
+  quillonRelit: [4.4, 23],
+  holmRelit: [4.8, 24],
 };
 
 export const INTRO = {

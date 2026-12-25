@@ -22,6 +22,9 @@ const RELIT = {
   vesperRelit: 'chapel',
   vharokRelit: 'foundry',
   vaelRelit: 'vael',
+  morchelRelit: 'morchel',
+  quillonRelit: 'quillon',
+  holmRelit: 'holm',
 };
 
 const realmOf = (key) => HALLS[SECOND[RELIT[key] || key] || RELIT[key] || key];

@@ -78,6 +78,9 @@ export default async (p) => {
     ['vesperRelit', 0, 8, 'boss', 'chapel', 'vesper', true],
     ['vharokRelit', 1, 8, 'boss', 'foundry', 'vharok', true],
     ['vaelRelit', 2, 8, 'boss', 'trench', 'vael', true],
+    ['morchelRelit', 0, 8, 'boss', 'hollow', 'morchel', true],
+    ['quillonRelit', 1, 8, 'boss', 'archive', 'quillon', true],
+    ['holmRelit', 2, 8, 'boss', 'wreck', 'holm', true],
   ].filter((q) => !process.env.ONLY || process.env.ONLY.split(',').includes(q[0]))) {
     await p.eval(FIGHT(r, n, t, th, boss, restless));
     await p.wait(3500);

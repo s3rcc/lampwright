@@ -1,8 +1,10 @@
-// The bosses of the Brass Necropolis as they get up again: Halvard, Vharok.
+// The bosses of the Brass Necropolis as they get up again: Halvard, Vharok, Quillon.
+import { Euler, Matrix4, Vector3 } from 'three';
 import { model } from '../../render/sculpt.js';
 import { FOES } from '../foes.js';
 import { TAU } from '../../core/utils.js';
 
+const S2 = [-1, 1];
 const sin = Math.sin;
 const cos = Math.cos;
 
@@ -623,6 +625,236 @@ FOES.vharokRelit = model(
       leg('flR', 'fsR', [0, -1.1, 0.38], [-1.25, 1.75], [-0.45, 0, -1], 1, { y: 0.2 }),
       leg('rlL', 'rsL', [0, -1.16, -0.1], [1.2, -1.3], [0.35, 0, 1], 1, { y: 0.16 }),
       leg('rlR', 'rsR', [0, -1.16, -0.1], [-1.2, -1.3], [-0.35, 0, 1], 0, { y: 0.16 }),
+    ],
+  },
+);
+
+// ================================================================ QUILLON: all the ink there was, and the last page
+FOES.quillonRelit = model(
+  {
+    hips: [null, 0, 2.4, 0],
+    chest: ['hips', 0, 0.3, 0.55],
+    n1: ['chest', 0, 0.4, 0.5],
+    n2: ['n1', 0, 0.6, 0.3],
+    n3: ['n2', 0, 0.62, 0.05],
+    head: ['n3', 0, 0.5, 0.12],
+    mask: ['head', 0, 0.0, 0.26],
+    ...Object.fromEntries(
+      [
+        ['L', 1],
+        ['R', -1],
+      ].flatMap(([q, s]) => [
+        ['wa' + q, ['chest', s * 0.42, 0.35, -0.05]],
+        ['wb' + q, ['wa' + q, s * 1.15, 0.12, 0.05]],
+        ['wc' + q, ['wb' + q, s * 1.3, -0.02, -0.05]],
+        ['pa' + q, ['wa' + q, s * 0.55, -0.02, -0.12]],
+        ['pb' + q, ['wb' + q, s * 0.6, -0.02, -0.12]],
+        ['pc' + q, ['wc' + q, s * 0.3, -0.02, -0.1]],
+        ['pd' + q, ['wc' + q, s * 0.95, -0.02, -0.06]],
+        ['l' + q, ['hips', s * 0.34, -0.2, 0.08]],
+        ['s' + q, ['l' + q, s * 0.05, -1.0, -0.3]],
+        ['u' + q, ['hips', s * 0.28, 0.02, -0.75]],
+      ]),
+    ),
+    t1: ['hips', 0, 0.05, -0.8],
+    t2: ['t1', 0, -0.05, -0.95],
+    d1: ['chest', 0.12, -0.5, 0.1],
+    d2: ['hips', -0.1, -0.5, -0.2],
+    lost: [null, 0, 0.3, 0],
+  },
+  (S) => {
+    const I = 0x241a3c;
+    const I2 = 0x06040e;
+    const P = 0xcbb988;
+    const P2 = 0x5a4428;
+    const X = 0x0e0a18; // writing
+    const G = 0xb070ff;
+    const B = 0xb4aa9c;
+    const B2 = 0x5a5058;
+    const A = 0xd0a048;
+    const A2 = 0x4a2a10;
+
+    // ink that has decided to be a bird
+    S.paint(I, I2)
+      .b('hips')
+      .ball([0, 0, 0], 0.52, { s: [0.95, 0.85, 1.15], k: 0.3 })
+      .cap3([0, 0.02, -0.4], [0, 0.05, -1.0], 0.34, 0.14, { k: 0.3 })
+      .b('chest')
+      .ball([0, 0.05, 0.02], 0.56, { s: [0.95, 1, 1.05], k: 0.3 })
+      .ball([0.32, 0.3, -0.05], 0.27)
+      .ball([-0.32, 0.3, -0.05], 0.27)
+      .cap3([0, 0.2, 0.25], [0, 0.42, 0.5], 0.32, 0.22, { k: 0.25 })
+      .cap3([0, -0.25, 0.2], [0, -0.62, 0.1], 0.24, 0.05, { k: 0.25 })
+      .skin({ cell: 0.1, rough: 0.09, freq: 4 });
+    S.rope(['n1', 'n2', 'n3', 'head'], [0, 0.12, 0.1], [0.24, 0.19, 0.15, 0.15, 0.2], { c: I, c2: I2 }, 5, 8);
+    S.paint(I, I2)
+      .b('head')
+      .ball([0, 0.06, 0.02], 0.25, { s: [0.9, 0.95, 1.15] })
+      .cap3([0, 0.12, -0.1], [0, 0.42, -0.55], 0.15, 0.02, { k: 0.1 })
+      .cap3([0.08, 0.1, -0.1], [0.2, 0.22, -0.6], 0.1, 0.02, { k: 0.1 })
+      .cap3([-0.08, 0.1, -0.1], [-0.2, 0.22, -0.6], 0.1, 0.02, { k: 0.1 })
+      .skin({ cell: 0.055, rough: 0.03 });
+    // his ruff was a book's edge; a few leaves still stick to the neck
+    ringN(9, (a, i) =>
+      S.b('n1').ext(
+        [
+          [-0.13, 0],
+          [0.13, 0],
+          [0.17, 0.4],
+          [0.03, 0.52],
+          [-0.14, 0.42],
+        ],
+        0.025,
+        { c: i % 2 ? P : 0xb8a472, c2: P2, p: [sin(a) * 0.2, -0.02, cos(a) * 0.2], r: [1.15, a, 0] },
+      ),
+    );
+
+    // the white mask, far too small for all this. Once more, lying down: he can lose it
+    const face = (bone, k, r = [0, 0, 0]) => {
+      const m = new Matrix4().makeRotationFromEuler(new Euler(...r));
+      const at = (x, y, z) => new Vector3(x * k, y * k, z * k).applyMatrix4(m).toArray();
+      S.paint(B, B2)
+        .b(bone)
+        .ball(at(0, 0.06, -0.06), 0.18 * k)
+        .cap3(at(0, 0.0, 0.02), at(0, -0.22, 0.6), 0.11 * k, 0.022 * k, { k: 0.1 })
+        .cut(at(0.1, 0.09, 0.2), at(0.11, 0.09, 0.05), 0.06 * k, 0.055 * k, { k: 0.03 })
+        .cut(at(-0.1, 0.09, 0.2), at(-0.11, 0.09, 0.05), 0.06 * k, 0.055 * k, { k: 0.03 })
+        .skin({ cell: 0.045 * Math.sqrt(k), rough: 0.015 });
+      S.b(bone)
+        .tor(0.105 * k, 0.024 * k, { c: A, c2: A2, p: at(0.105, 0.09, 0.12), r }, TAU, 14)
+        .sph(0.075 * k, { c: G, glow: 2.6, p: at(0.105, 0.09, 0.09) }, 9)
+        .sph(0.045 * k, { c: G, glow: 2.8, p: at(-0.105, 0.09, 0.1) }, 6);
+    };
+    face('mask', 1);
+    face('lost', 2.3, [-1.15, 0, 0]);
+
+    // a page: torn at the end, written on both sides. n lines of writing, and one of them shines
+    const page = (bone, s, x, l, w, turn, up, i) => {
+      const o = { p: [s * x, up, 0], r: [-1.5, s * turn, 0] };
+      const c = [P, 0xd8c898, 0xb8a472][i % 3];
+      S.b(bone).ext(
+        [
+          [-w * 0.5, 0],
+          [w * 0.5, 0],
+          [w * 0.56, l * 0.5],
+          [w * 0.52, l * 0.94],
+          [w * 0.24, l * 0.88],
+          [w * 0.06, l],
+          [-w * 0.2, l * 0.9],
+          [-w * 0.36, l * 1.02],
+          [-w * 0.55, l * 0.92],
+          [-w * 0.52, l * 0.4],
+        ],
+        0.028,
+        { c, c2: P2, ...o },
+      );
+      const n = Math.round(l / 0.24);
+      for (let j = 1; j < n; j++) {
+        const y = (j / n) * l * 0.94;
+        const long = w * (0.78 - Math.abs(Math.sin(j * 5.3 + i * 2)) * 0.34);
+        const lit = (j + i * 3) % 9 === 4;
+        const sh = -(w * 0.78 - long) / 2;
+        for (const z of S2) {
+          S.ext(
+            [
+              [sh - long / 2, y],
+              [sh + long / 2, y],
+              [sh + long / 2, y + 0.065],
+              [sh - long / 2, y + 0.065],
+            ],
+            0.012,
+            { c: lit ? G : X, glow: lit ? 1.2 : 0, ...o, p: [s * x, up + z * 0.024, 0] },
+          );
+        }
+      }
+    };
+
+    S.mir((q, s) => {
+      // the arm of the wing: wet, and pointed at the wrist
+      S.paint(I, I2)
+        .b('wa' + q)
+        .cap3([0, 0, 0], [s * 1.15, 0.12, 0.05], 0.22, 0.14)
+        .b('wb' + q)
+        .ball([0, 0, 0], 0.17)
+        .cap3([0, 0, 0], [s * 1.3, -0.02, -0.05], 0.14, 0.1)
+        .b('wc' + q)
+        .ball([0, 0, 0], 0.13)
+        .cap3([0, 0, 0], [s * 1.5, 0, -0.35], 0.1, 0.025)
+        .cap3([0, 0, 0], [s * 0.12, 0.08, 0.5], 0.09, 0.015)
+        .skin({ cell: 0.07, rough: 0.04, freq: 6 });
+      page('pa' + q, s, -0.3, 1.5, 0.62, 0.05, -0.05, 0);
+      page('pa' + q, s, 0.18, 1.75, 0.66, -0.02, 0.0, 1);
+      page('pb' + q, s, -0.28, 1.95, 0.68, -0.08, -0.05, 2);
+      page('pb' + q, s, 0.22, 2.1, 0.68, -0.16, 0.0, 3);
+      page('pc' + q, s, 0.02, 2.25, 0.66, -0.3, -0.05, 4);
+      page('pc' + q, s, 0.36, 2.35, 0.62, -0.46, 0.0, 5);
+      page('pd' + q, s, 0.02, 2.4, 0.58, -0.68, -0.05, 6);
+      page('pd' + q, s, 0.24, 2.3, 0.5, -0.95, 0.0, 7);
+      // thighs and legs, drawn with one stroke of the pen
+      S.paint(I, I2)
+        .b('l' + q)
+        .cap3([0, 0.05, 0], [s * 0.05, -0.95, -0.28], 0.27, 0.08, { k: 0.14 })
+        .b('s' + q)
+        .ball([0, 0, 0], 0.09)
+        .cap3([0, 0, 0], [0, -1.15, 0.28], 0.07, 0.05)
+        .cap3([0, -1.15, 0.28], [s * 0.04, -1.2, 0.85], 0.06, 0.02)
+        .cap3([0, -1.15, 0.28], [s * 0.36, -1.2, 0.66], 0.055, 0.02)
+        .cap3([0, -1.15, 0.28], [-s * 0.3, -1.2, 0.66], 0.055, 0.02)
+        .cap3([0, -1.15, 0.28], [0, -1.2, -0.08], 0.055, 0.02)
+        .skin({ cell: 0.055, rough: 0.02 });
+      page('u' + q, s, 0.05, 1.55, 0.42, -0.2, 0, 8 + (s > 0 ? 1 : 0));
+    });
+    // the tail: two quills he used to write with, and ink running off them
+    page('t1', 1, 0, 1.3, 0.55, 0, 0.04, 3);
+    for (const s of S2) {
+      S.b('t1').tube(
+        [
+          [s * 0.08, 0.02, 0],
+          [s * 0.26, 0.06, -0.8],
+          [s * 0.5, 0.28, -1.9],
+        ],
+        0.045,
+        { c: 0xf0e8d4, c2: P2 },
+        7,
+        0.015,
+      );
+      S.ext(
+        [
+          [0, 0.5],
+          [s * 0.17, 0.7],
+          [s * 0.24, 1.2],
+          [s * 0.12, 1.3],
+          [s * 0.24, 1.5],
+          [s * 0.14, 2.0],
+          [0, 2.2],
+        ],
+        0.025,
+        { c: 0x8a5ad0, c2: I2, p: [s * 0.08, 0.06, 0], r: [-1.45, -s * 0.24, 0] },
+      );
+    }
+    S.rope(['t1', 't2'], [0, -0.1, -0.9], [0.17, 0.12, 0.015], { c: I, c2: I2 }, 5, 6);
+    // it drips
+    for (const [n, l] of [
+      ['d1', 0.8],
+      ['d2', 0.6],
+    ]) {
+      S.b(n)
+        .cone(0.11, l, { c: I, c2: I2, p: [0, -l * 0.42, 0], r: [Math.PI, 0, 0] }, 6)
+        .sph(0.075, { c: G, c2: I, glow: 0.7, p: [0, -l * 1.05, 0], s: [1, 1.5, 1] }, 6);
+    }
+  },
+  {
+    outline: 0.045,
+    legs: [
+      leg('lL', 'sL', [0, -1.18, 0.28], [0.42, 0.15], [0.1, 0, -1], 0),
+      leg('lR', 'sR', [0, -1.18, 0.28], [-0.42, -0.05], [-0.1, 0, -1], 1),
+    ],
+    springs: [
+      { n: ['t1', 't2'], tip: [0, -0.1, -0.9], k: 44, d: 6, g: 2 },
+      { n: ['uL'], tip: [0.3, -0.1, -1.4], k: 40, d: 5, g: 3 },
+      { n: ['uR'], tip: [-0.3, -0.1, -1.4], k: 40, d: 5, g: 3 },
+      { n: ['d1'], tip: [0, -0.9, 0], k: 26, d: 2.5, g: 14 },
+      { n: ['d2'], tip: [0, -0.7, 0], k: 26, d: 2.5, g: 14 },
     ],
   },
 );

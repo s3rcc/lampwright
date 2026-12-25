@@ -1,19 +1,21 @@
 // The Sunken Wood when it gets up again. Harrow: nothing but the ember is left of him, and he is quick now. Wherever he
 // has been, his shape stays behind in ash, and bursts. Vesper: under the stone there was somebody. She no longer waits
-// to be answered, and the candles that burn are the arms that will strike.
+// to be answered, and the candles that burn are the arms that will strike. Morchel: something pale has climbed out of
+// the beetle. The shell still stands there, and its graves stay open.
 import { go } from '../foes/poses.js';
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { hazard, zone } from '../combat/hazards.js';
 import { eachHero } from '../combat/space.js';
 import { hurtHero } from '../combat/blows.js';
-import { TAU, angOf, clamp, hypot, rand, shuffle } from '../../core/utils.js';
+import { TAU, angOf, angTo, clamp, damp, hypot, rand, shuffle } from '../../core/utils.js';
 import { RED, dmgOf, snd, strike, rush, shockring, blink } from '../foes/attacks.js';
 import { aimAt, approach, dist, move, strafe, turn, wait } from '../foes/steering.js';
-import { FI, GO, again, at, boss, crash, fight, mid, poser } from './kit.js';
+import { spawnFoe } from '../foes/spawn.js';
+import { FI, GO, again, at, boss, count, crash, fight, local, mid, poser, rock, spot } from './kit.js';
 import { FLOW, burst, deep, gash, ground, vanish } from './ink.js';
 import { VESPER } from './wood.js';
-import { HARROW } from './wood2.js';
+import { HARROW, LIME, MORCHEL } from './wood2.js';
 import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
@@ -934,5 +936,547 @@ boss('vesperRelit', {
       const p = at(e, Math.random() < 0.5 ? 'h3' : 'l3', 0, 0.6, -0.3);
       fx.mote(p[0], p[1], p[2], [0.45, 0.85, 0.8], 0.06, 1.6, 0.8);
     }
+  },
+});
+
+// ================================================================ MORCHEL, the Exhumed
+const SOIL = [0.34, 0.25, 0.17];
+const SHADE = [0.08, 0.05, 0.03];
+const HOLES = 5; // so many graves stand open at a time
+const SHELL = 1.38; // how high the empty shell stands, in the world
+const CRACK = 0.045; // part of its life you have to take while it is inside, and the shell breaks
+const ON_ITS_BACK = 4;
+
+const PAIRS = ['a', 'b'];
+/** f(row, side) says how the upper arm, the forearm and the spade of one arm lie */
+const spades = (r, f) => {
+  PAIRS.forEach((n, row) =>
+    SIDES.forEach(([q, s]) => {
+      const [u, l, c] = f(row, s);
+      r.set(n + q, ...u);
+      r.set(n + 'f' + q, ...l);
+      r.set(n + 's' + q, ...c);
+    }),
+  );
+};
+/** wet wings: k is how far they are open, buzz how fast they beat */
+const wings = (r, e, k, buzz = 0) => {
+  for (const [q, s] of SIDES) {
+    const b = buzz ? S(e.t * 46) * buzz : S(e.t * 1.3) * 0.04;
+    r.set('w1' + q, 0.55 - k * 0.45, -s * (0.55 - k * 0.75), s * (0.1 + k * 0.35 + b));
+    r.set('w2' + q, 0.85 - k * 0.5, -s * (0.4 - k * 0.5), s * (0.05 + k * 0.2 - b));
+  }
+};
+const crossed = (back) => (row, s) =>
+  back
+    ? [[-2.3 + row * 0.7, 0, s * (0.9 + row * 0.3)], [-0.8], [0.2]]
+    : [[-1.35 + row * 0.35, -s * 0.75, -s * (0.35 - row * 0.1)], [-0.12], [1.3]];
+
+const morPose = poser(
+  (r, e) => {
+    const { t, moveAmt: m, walk: w } = e;
+    r.pos('body', 0, S(t * 2) * 0.06, 0);
+    r.set('body', 0.05 + S(w * 2) * 0.03 * m, 0, S(w) * 0.04 * m);
+    r.set('th', -0.1 + S(t * 2 - 0.5) * 0.04, S(t * 0.8) * 0.08);
+    r.set('nk', 0.25 + S(t * 2 - 1) * 0.04);
+    r.set('head', 0.1, S(t * 0.9) * 0.35, S(t * 1.3) * 0.18);
+    r.set('jawL', 0, S(t * 5) * 0.12);
+    r.set('jawR', 0, -S(t * 5) * 0.12);
+    r.set('ab1', 0.12 + S(t * 2) * 0.04, S(t * 0.7) * 0.12);
+    r.set('ab2', 0.16 + S(t * 2 - 0.7) * 0.05, S(t * 0.7 - 0.6) * 0.16);
+    r.set('ab3', 0.2 + S(t * 2 - 1.4) * 0.06, S(t * 0.7 - 1.2) * 0.2);
+    wings(r, e, 0);
+    spades(r, (row, s) => [
+      [-0.55 + row * 0.3 + S(t * 1.7 + row) * 0.06, 0, s * (0.95 + row * 0.1)],
+      [-1.5 + row * 0.2, 0, -s * 0.5],
+      [2.35 - row * 0.1 + S(t * 1.9 + row * 2) * 0.06],
+    ]);
+  },
+  {
+    wind: (r) => {
+      r.set('th', -0.3, -0.35);
+      r.set('head', 0.2, 0.35);
+      spades(r, crossed(true));
+    },
+    hit: (r) => {
+      r.pos('body', 0, -0.2, 0.4);
+      r.set('th', 0.45, 0.25);
+      r.set('head', -0.25, -0.2);
+      spades(r, crossed(false));
+    },
+    crouch: (r) => {
+      r.pos('body', 0, -0.75, -0.2);
+      r.set('th', 0.35);
+      r.set('head', 0.1);
+      r.set('ab1', -0.15);
+      spades(r, (row, s) => [[-0.7, 0, s * 0.35], [-1.9], [1.2]]);
+    },
+    // all four at once, straight down
+    up: (r, e) => {
+      r.pos('body', 0, 0.35, -0.2);
+      r.set('th', -0.5);
+      r.set('head', 0.45);
+      spades(r, (row, s) => [[-2.85 + row * 0.35, 0, s * (0.25 + row * 0.25)], [-0.35], [0.7 + S(e.t * 30) * 0.03]]);
+    },
+    slam: (r) => {
+      r.pos('body', 0, -0.75, 0.35);
+      r.set('body', 0.2);
+      r.set('th', 0.75);
+      r.set('nk', -0.2);
+      r.set('head', -0.5);
+      spades(r, (row, s) => [[-1.15 + row * 0.1, 0, s * (0.15 + row * 0.35)], [-0.1], [1.15]]);
+    },
+    // head first into the ground, spades going like a mill
+    dig: (r, e) => {
+      r.set('body', 0.7);
+      r.set('th', 0.8);
+      r.set('nk', 0.3);
+      r.set('head', 0.3);
+      for (const n of ['ab1', 'ab2', 'ab3']) r.set(n, -0.1);
+      spades(r, (row, s) => {
+        const a = e.t * 26 + row * 1.6 + (s > 0 ? 0 : 3.1);
+        return [[-1.6 + S(a) * 0.7, 0, s * 0.35], [-0.6 + K(a) * 0.4], [0.9]];
+      });
+    },
+    // through the air like a thrown fork
+    dart: (r) => {
+      r.pos('body', 0, 0.5, 0.3);
+      r.set('body', 0.35);
+      r.set('th', 0.75);
+      r.set('nk', -0.35);
+      r.set('head', -0.35);
+      r.set('ab1', -0.25);
+      r.set('ab2', -0.1);
+      spades(r, (row, s) => [[-1.75 + row * 0.15, -s * 0.15, s * (0.12 + row * 0.12)], [-0.05], [1.45]]);
+    },
+    fly: (r, e) => {
+      r.set('body', -0.1);
+      r.set('th', -0.1);
+      r.set('head', 0.4);
+      wings(r, e, 1, 0.5);
+      spades(r, (row, s) => [[-0.5 - row * 0.2, 0, s * (0.7 + row * 0.2)], [-1.2], [1.1]]);
+    },
+    // as before it had a shell to shake: the light in its belly goes over its head
+    shake: (r, e) => {
+      r.pos('body', 0, -0.2, 0.2);
+      r.set('th', 0.3);
+      r.set('head', -0.2);
+      r.set('ab1', -0.75);
+      r.set('ab2', -0.95 + S(e.t * 22) * 0.12);
+      r.set('ab3', -0.95 + S(e.t * 19) * 0.15, S(e.t * 15) * 0.4);
+      wings(r, e, 0.8, 0.3);
+    },
+    // the spades go into the graves and turn over what lies there
+    till: (r, e) => {
+      r.pos('body', 0, -0.35, 0);
+      r.set('th', 0.45, S(e.t * 3) * 0.3);
+      r.set('head', -0.3, S(e.t * 9) * 0.1);
+      wings(r, e, 0.5, 0.25);
+      spades(r, (row, s) => [[-1.0 + S(e.t * 11 + row * 2 + s) * 0.35, 0, s * (0.75 + row * 0.35)], [-0.25], [1.5]]);
+    },
+    // inside: nothing of it is to be seen
+    in: (r) => r.sc('body', 0.01),
+    // on its back, legs in the air
+    hurt: (r, e) => {
+      r.pos('body', 0, -0.45, 0);
+      r.set('body', 0, 0, Math.PI + S(e.t * 6) * 0.14);
+      r.set('th', 0.5 + S(e.t * 9) * 0.06);
+      r.set('head', 0.4, S(e.t * 7) * 0.4);
+      wings(r, e, 0.9, 0.12);
+      spades(r, (row, s) => [[-0.35 - row * 0.4 + S(e.t * 8 + row + s) * 0.3, 0, s * 0.6], [-0.5], [1.3]]);
+    },
+    kneel: (r) => {
+      r.pos('body', 0, -1, 0);
+      r.set('th', 0.6);
+      r.set('head', 0.5);
+    },
+    // it comes out of its shell the way it came out of the ground
+    rise: (r, e) => {
+      r.pos('body', 0, -0.9, -0.3);
+      r.set('th', 0.95);
+      r.set('nk', 0.5);
+      r.set('head', 0.5, 0, S(e.t * 15) * 0.05);
+      for (const n of ['ab1', 'ab2', 'ab3']) r.set(n, -0.3);
+      spades(r, (row, s) => [[-0.5, 0, s * 0.15], [-2.3], [0.4]]);
+    },
+    roar: (r, e) => {
+      r.pos('body', 0, 0.35, 0);
+      r.set('th', -0.55);
+      r.set('head', -0.35, 0, S(e.t * 40) * 0.07);
+      r.set('jawL', 0, 0.7);
+      r.set('jawR', 0, -0.7);
+      wings(r, e, 1, 0.4);
+      spades(r, (row, s) => [[-1.5 + row * 0.6, 0, s * (1.25 - row * 0.1)], [-0.5, 0, S(e.t * 33) * 0.05], [0.4]]);
+    },
+  },
+);
+
+/** the shell is a thing of its own: it stays where it lies while the rest runs about, and turns only when it rolls */
+const placeShell = (r, e) => {
+  const o = e.shell;
+  if (!o) return;
+  const [x, , z] = local(e, o.x, 0, o.z);
+  r.pos('sh', x, (SHELL + o.up + (e.sink || 0) - (e.hop || 0)) / e.scale - 1.15, z);
+  r.set('sh', o.roll, o.yaw - e.yaw, 0);
+  r.sc('sh', o.gone ? 0.01 : 1);
+  for (const [q, s] of SIDES) {
+    r.set('sh' + q, -o.open * 0.25, s * o.open * 0.35, -s * o.open * 0.95);
+    r.pos('sh' + q, s * o.open * 0.3, -o.open * 0.15, 0);
+  }
+  for (const n of ['sh', 'shL', 'shR']) r.snap(n);
+};
+
+const openGrave = (e, x, z) => {
+  e.holes.push({ x, z, t: 0, turn: Math.random() * TAU });
+  if (e.holes.length > HOLES) e.holes.shift();
+};
+const digOut = (x, z, r) => {
+  for (let i = 0; i < 6; i++) rock(x + S(i * 1.05) * r * 0.6, z + K(i * 1.05) * r * 0.6, 1.1);
+};
+const crumble = (x, z, s) => fx.art('rubble', x, 0, z, SOIL, s, 0, SHADE, Math.random() < 0.5);
+
+/** down: spades first. It cannot be reached there */
+function* goDown(e) {
+  go(e, 'dig', 18);
+  snd(e, 'charge', 0.5, 0.6);
+  yield* wait(e, 0.35, () => fx.shake(0.12));
+  crumble(e.x, e.z, 2);
+  openGrave(e, e.x, e.z);
+  e.ghost = true;
+  e.free = true;
+  yield* wait(e, 0.3, (k) => {
+    e.hop = -5.5 * k;
+  });
+}
+
+/** which of the open graves it comes out of: not the nearest, not the one it went in by */
+const pickHole = (e) => {
+  const p = e.target;
+  const l = e.holes.slice(0, -1).filter((h) => hypot(h.x - p.x, h.z - p.z) > 4.5);
+  return l.length ? l[Math.floor(rand(l.length))] : e.holes[0];
+};
+
+/** the empty shell bursts and throws out what was in it */
+function* shellBreaks(e) {
+  const o = e.shell;
+  o.broken = 14;
+  o.up = o.roll = 0;
+  snd(e, 'slam', 1, 0.7);
+  fx.shake(0.8);
+  fx.climax(e.x, e.z, 0.8);
+  burst(e.x, e.z, 3.4, LIME);
+  for (let i = 0; i < 6; i++) crumble(e.x + S(i) * 2, e.z + K(i) * 2, 1.4);
+  const q = mid();
+  const a = angOf(q[0] - e.x, q[1] - e.z);
+  const [x0, z0] = [e.x, e.z];
+  e.inside = e.free = false;
+  go(e, 'hurt', 26);
+  e.vuln = ON_ITS_BACK + 0.35;
+  let k = 0;
+  while (k < 1) {
+    k = Math.min(1, k + e.dt / 0.35);
+    e.x = x0 + S(a) * 4.6 * k;
+    e.z = z0 + K(a) * 4.6 * k;
+    e.hop = S(k * Math.PI) * 1.6;
+    yield;
+  }
+  e.hop = 0;
+  snd(e, 'slam', 0.6, 1.2);
+  yield* wait(e, ON_ITS_BACK);
+}
+
+const EXHUMED = [
+  {
+    // crosswise with the upper two, crosswise with the lower two, and then all four into the ground
+    n: 'fourSpades',
+    w: 2.2,
+    near: 7,
+
+    *f(e) {
+      yield* approach(e, 5, 1.4, 1.9);
+      const cross = { r: 5.6, half: 0.95, rec: 0.06, snd: 'heavy', hue: LIME, wind: 'wind', hit: 'hit' };
+      yield* strike(e, { ...cross, t: 0.52, lunge: 9 });
+      yield* strike(e, { ...cross, t: 0.32, lunge: 9, dir: -1 });
+      yield* strike(e, { ...cross, t: 0.5, lunge: 11 });
+      yield* strike(e, { ...cross, t: 0.26, lunge: 11, dir: -1, rec: 0.1 });
+      yield* strike(e, {
+        shape: 'line',
+        len: 10,
+        w: 1.9,
+        t: 0.68,
+        wind: 'up',
+        hit: 'slam',
+        m: 1.3,
+        rec: 0.75,
+        snd: 'slam',
+        noSlash: 1,
+        fn: (s) => {
+          for (let i = 1; i < 6; i++) rock(s.x + S(s.ang) * i * 1.8, s.z + K(s.ang) * i * 1.8, 1.2);
+          fx.shake(0.45);
+        },
+      });
+    },
+  },
+  {
+    // in by one grave and out by another. Only at the right one the soil trembles
+    n: 'holeToHole',
+    w: 2.1,
+
+    *f(e) {
+      const LEN = 17;
+      yield* goDown(e);
+      for (let i = 0; i < 3; i++) {
+        const h = pickHole(e);
+        [e.x, e.z] = [h.x, h.z];
+        e.gy = e.vy = fx.H(e.x, e.z);
+        let a = aimAt(e);
+        let next = 0;
+        yield* wait(e, i ? 0.8 : 1.15, (k) => {
+          if (k < 0.72) a = aimAt(e);
+          e.yaw = a;
+          fx.circ(h.x, h.z, 2.4, RED, 0.95, k);
+          fx.line(h.x, h.z, a, LEN, 1.5, RED, 0.95, k);
+          if ((next -= e.dt) > 0) return;
+          next = 0.1;
+          crumble(h.x + Math.random() - 0.5, h.z + Math.random() - 0.5, 0.9 + k);
+          snd(e, 'step', 0.4, 0.7);
+        });
+        crash(e, h.x, h.z, 2.4, { c: LIME });
+        digOut(h.x, h.z, 2.4);
+        go(e, 'dart', 50);
+        e.ghost = false;
+        const hurt = new Set();
+        let d = 0;
+        while (d < LEN) {
+          const v = 27 * e.dt;
+          d += v;
+          e.hop = S(Math.min(1, d / LEN) * Math.PI) * 1.1;
+          const [x, z] = [e.x + S(a) * v, e.z + K(a) * v];
+          if (G.arena.sdf(x, z) > -1.6) break;
+          [e.x, e.z] = [x, z];
+          eachHero((p) => {
+            if (!hurt.has(p) && dist(e, p) < 1.9 && hurtHero(p, dmgOf(e, 1.15), e)) hurt.add(p);
+          });
+          yield;
+        }
+        if (i < 2) {
+          crash(e, e.x, e.z, 2, { c: LIME });
+          openGrave(e, e.x, e.z);
+          e.ghost = true;
+          yield* wait(e, 0.2, (k) => {
+            e.hop = -5.5 * k;
+          });
+        }
+      }
+      e.hop = 0;
+      e.free = false;
+      go(e, 'slam', 30);
+      crumble(e.x, e.z, 2);
+      snd(e, 'slam', 0.8, 0.9);
+      yield* wait(e, 1.1);
+    },
+  },
+  {
+    // what the sexton buried it can fetch back
+    n: 'exhume',
+    w: 1.5,
+    if: () => count('husk') < 3,
+
+    *f(e) {
+      G.ui?.bark(e.def.name, tr('bosses.morchelRelit.bark.up'));
+      go(e, 'till', 10);
+      snd(e, 'charge', 0.8, 0.6);
+      for (const h of e.holes.slice(0, 3)) {
+        fx.art('hand', h.x, 0, h.z, LIME, 1.9, 0, deep(LIME));
+        crumble(h.x, h.z, 1.6);
+      }
+      yield* wait(e, 0.6);
+      for (const h of e.holes.slice(0, 2 + (count('husk') ? 0 : 1))) spawnFoe('husk', h.x, h.z, { minion: e.uid });
+      // hands under your feet, one for every step
+      for (let i = 0; i < 9; i++) {
+        const p = e.target;
+        const lead = i % 2 ? 0.45 : 0;
+        spot(e, p.x + p.vx * lead, p.z + p.vz * lead, 1.6, {
+          delay: 0.78,
+          m: 0.8,
+          f: (x, z) => {
+            fx.art('hand', x, 0, z, LIME, 1.7, 0, deep(LIME), i % 2);
+            crumble(x, z, 1.1);
+            snd({ x, z }, 'slam', 0.4, 1.2);
+          },
+        });
+        yield* wait(e, 0.26, () => turn(e, 3));
+      }
+      yield* wait(e, 0.6);
+    },
+  },
+  {
+    // it hides in its old shell and rolls. Hit the shell hard enough and it breaks around it
+    n: 'backInside',
+    w: 1.9,
+    if: (e) => !e.shell.broken,
+
+    *f(e) {
+      const o = e.shell;
+      const from = [e.x, e.z];
+      go(e, 'fly', 12);
+      snd(e, 'dash', 0.8, 0.8);
+      e.free = true;
+      yield* wait(e, 0.75, (k) => {
+        e.x = from[0] + (o.x - from[0]) * k;
+        e.z = from[1] + (o.z - from[1]) * k;
+        e.hop = S(k * Math.PI) * 4;
+        fx.circ(o.x, o.z, 2.6, RED, 0.9, k);
+      });
+      e.hop = 0;
+      go(e, 'in', 40);
+      e.inside = true;
+      snd(e, 'door', 0.9, 1.3);
+      crash(e, o.x, o.z, 2.6, { c: LIME });
+      eachHero((p) => dist(e, p) < 2.9 && hurtHero(p, dmgOf(e, 1), e));
+      const whole = e.hp;
+      const need = e.maxHp * CRACK;
+      let cracks = 0;
+      const cracked = () => {
+        const k = (whole - e.hp) / need;
+        if (k > (cracks + 1) / 3 && cracks < 2) {
+          cracks++;
+          snd(e, 'slam', 0.6, 1.4);
+          fx.art('rubble', e.x, 0.8, e.z, [0.5, 0.42, 0.5], 1.6, 0, SHADE);
+        }
+        return k >= 1;
+      };
+      for (let i = 0; i < 4; i++) {
+        // it turns on the spot before it goes. That is when you can hit it
+        const T = i ? 1.05 : 1.25;
+        let k = 0;
+        let a = aimAt(e);
+        while (k < T) {
+          k += e.dt;
+          if (cracked()) return yield* shellBreaks(e);
+          if (k < T * 0.72) a = angTo(a, aimAt(e), 5 * e.dt);
+          o.yaw = e.yaw = a;
+          o.roll += e.dt * (2 + (k / T) * 17);
+          o.up = Math.abs(S(o.roll)) * 0.16;
+          fx.line(e.x, e.z, a, 20, 1.9, RED, 0.95, Math.min(1, k / T));
+          if (Math.random() < 0.3) crumble(e.x - S(a) * 1.4, e.z - K(a) * 1.4, 0.8);
+          yield;
+        }
+        snd(e, 'dash', 0.9, 0.6);
+        const hurt = new Set();
+        let d = 0;
+        while (d < 20) {
+          const v = 19 * e.dt;
+          d += v;
+          const [x, z] = [e.x + S(a) * v, e.z + K(a) * v];
+          if (G.arena.sdf(x, z) > -1.9) {
+            snd(e, 'slam', 0.8, 0.8);
+            fx.shake(0.4);
+            break;
+          }
+          [e.x, e.z] = [o.x, o.z] = [x, z];
+          o.roll += v / 1.5;
+          o.up = Math.abs(S(o.roll)) * 0.2;
+          if (Math.random() < 0.5) crumble(x - S(a) * 1.5, z - K(a) * 1.5, 1);
+          eachHero((p) => {
+            if (!hurt.has(p) && dist(e, p) < 2.3 && hurtHero(p, dmgOf(e, 1.2), e)) hurt.add(p);
+          });
+          if (cracked()) return yield* shellBreaks(e);
+          yield;
+        }
+      }
+      // out again, and it lands beside it
+      o.roll = o.up = 0;
+      e.inside = false;
+      e.free = false;
+      const q = mid();
+      const b = angOf(q[0] - e.x, q[1] - e.z);
+      go(e, 'fly', 30);
+      snd(e, 'door', 0.8, 1.6);
+      const at0 = [e.x, e.z];
+      yield* wait(e, 0.5, (k) => {
+        e.x = at0[0] + S(b) * 3.4 * k;
+        e.z = at0[1] + K(b) * 3.4 * k;
+        e.hop = S(k * Math.PI) * 2;
+      });
+      e.hop = 0;
+      yield* wait(e, 0.5);
+    },
+  },
+  again(MORCHEL, 'swoop', { w: 1.3 }),
+  again(MORCHEL, 'spores', { w: 1.2 }),
+];
+
+boss('morchelRelit', {
+  name: tr('bosses.morchelRelit.name'),
+  title: tr('bosses.morchelRelit.title'),
+  line: tr('bosses.morchelRelit.line'),
+  place: 'hollow',
+  hall: 'opened',
+  hp: 2340,
+  dmg: 20,
+  sp: 5.2,
+  r: 1.35,
+  h: 5.2,
+  scale: 1.2,
+  soul: 0x9ae04a,
+  view: { zoom: 1.2, pitch: 0.82 },
+  thud: 0.35,
+  stride: 0.9,
+  stepT: 0.16,
+  lift: 0.45,
+  pose: (r, e, dt) => {
+    morPose(r, e, dt);
+    if (e.inside) r.sc('body', 0.01);
+    placeShell(r, e);
+  },
+  ai: (e) => fight(e, EXHUMED, (o, t) => strafe(o, t, 3, 6)),
+  moves: EXHUMED,
+
+  init: (e) => {
+    e.phase = 2; // its old attacks in the strength they had at the end
+    e.holes = [];
+    e.shell = { x: e.x, z: e.z, yaw: e.yaw, roll: 0, up: 0, open: 1, broken: 0 };
+    for (let i = 0; i < 3; i++) {
+      const p = G.arena.randomPoint(2.4, e, 6);
+      openGrave(e, p.x, p.z);
+    }
+  },
+
+  wake: (e, k) => {
+    if (Math.random() < 0.35) {
+      const a = Math.random() * TAU;
+      crumble(e.x + S(a) * 2.2, e.z + K(a) * 2.2, 1.3);
+    }
+    if (!e.shell) return; // a friend's screen gets the shell from the host
+    // it stands up in front of what it was
+    e.shell.x = e.x - S(e.yaw) * 2.6 * k;
+    e.shell.z = e.z - K(e.yaw) * 2.6 * k;
+    e.shell.yaw = e.yaw;
+  },
+
+  tick: (e, dt) => {
+    const o = e.shell;
+    if (o.broken > 0 && !e.inside) {
+      o.broken = Math.max(0, o.broken - dt);
+      if (!o.broken) snd(o, 'door', 0.6, 1.5); // it closes again
+    }
+    o.open = damp(o.open, e.inside ? 0 : o.broken ? 1.25 : 0.4, 9, dt);
+    for (const h of e.holes) {
+      h.t += dt;
+      const k = Math.min(1, h.t * 3);
+      fx.show('hole', h.x, 0, h.z, SOIL, 1.4 * k, h.turn, 0, 0.88, SHADE);
+      fx.lamp(h.x, 0.4, h.z, LIME, 3, 0.45);
+    }
+    if (e.ghost) return;
+    if (e.inside) {
+      const a = Math.random() * TAU;
+      fx.lamp(e.x, 1.2, e.z, LIME, 6, 1.4);
+      if (Math.random() < 0.3) fx.mote(e.x + S(a), 1 + Math.random(), e.z + K(a), LIME, 0.08, 0.9, 0.8);
+      return;
+    }
+    const p = at(e, 'ab2', 0, 0, -0.2);
+    fx.lamp(p[0], p[1], p[2], LIME, 7, 1.2);
+    if (Math.random() < 0.12) fx.mote(p[0], p[1] - 0.4, p[2], LIME, 0.07, 1.4, -0.5);
   },
 });

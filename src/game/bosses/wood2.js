@@ -447,7 +447,7 @@ boss('ewald', {
 });
 
 // ================================================================ MORCHEL: whatever stops moving is his to bury
-const LIME = rgb(0x9ae04a);
+export const LIME = rgb(0x9ae04a);
 const SOIL = [0.34, 0.25, 0.17];
 const SHADE = [0.08, 0.05, 0.03];
 
@@ -619,7 +619,7 @@ function* burrow(e, t) {
   yield* wait(e, 0.45);
 }
 
-const MORCHEL = [
+export const MORCHEL = [
   {
     // straight, fast, and a wall ends it badly for him
     n: 'plough',

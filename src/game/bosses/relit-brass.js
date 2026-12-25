@@ -1,6 +1,7 @@
 // The Brass Necropolis when it gets up again. Halvard: the stone has broken, and his name was on the inside all along.
 // He is polite to the end: he answers, he signs, he bows. Vharok: the wings are gone and the scales have run off him. He
-// drips. What he loses burns while it is hot and carries you once it is cold.
+// drips. What he loses burns while it is hot and carries you once it is cold. Quillon: a great bird of wet ink, and the
+// ink runs after you along the way you have walked.
 import { go } from '../foes/poses.js';
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
@@ -10,10 +11,10 @@ import { hurtHero } from '../combat/blows.js';
 import { angOf, angTo, clamp, hypot, rand, TAU } from '../../core/utils.js';
 import { RED, dmgOf, snd, strike, rush, shockring, shot } from '../foes/attacks.js';
 import { approach, aimAt, dist, turn, wait } from '../foes/steering.js';
-import { FI, again, at, boss, breath, crash, fight, lane, mid, poser } from './kit.js';
+import { FI, GO, VI, again, at, boss, breath, crash, fight, lane, mid, poser } from './kit.js';
 import { burst, deep, fall, FLOW, DUST } from './ink.js';
 import { VHAROK } from './brass.js';
-import { HALVARD, PALE } from './brass2.js';
+import { HALVARD, INK, PALE, QUILLON, WET } from './brass2.js';
 import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
@@ -1012,5 +1013,593 @@ boss('vharokRelit', {
     e.next = 2.6;
     const c = at(e, 'chest', 0, 0, 1.6);
     drip(e, c[0], c[2]);
+  },
+});
+
+// ================================================================ QUILLON, the Last Page
+const LATE = 2.6; // seconds between you and the ink that follows you
+const STAYS = 2.1; // seconds until it has dried
+const LOST = 3.4; // seconds he needs to find his face again
+
+const BOTH = [
+  ['L', 1],
+  ['R', -1],
+];
+/** f(side) says how the upper arm, the forearm and the hand of a wing lie, and how far its pages are spread */
+const wing = (r, f) => {
+  for (const [q, s] of BOTH) {
+    const [a, b, c, fan = 0] = f(s);
+    r.set('wa' + q, ...a);
+    r.set('wb' + q, ...b);
+    r.set('wc' + q, ...c);
+    r.set('pa' + q, 0, s * fan * 0.2);
+    r.set('pb' + q, 0, 0);
+    r.set('pc' + q, 0, -s * fan * 0.15);
+    r.set('pd' + q, 0, -s * fan * 0.3);
+  }
+};
+const folded = (t) => (s) => [
+  [0.15, s * 0.75, s * (0.35 + S(t * 1.5) * 0.04)],
+  [0, -s * 1.75, s * 0.1],
+  [0, s * 1.45, 0],
+  -1,
+];
+/** spread: how far forward (-1 to 1), how high */
+const spread =
+  (fwd, up, fan = 1) =>
+  (s) => [
+    [0, -s * fwd * 0.6, s * up * 0.7],
+    [0, -s * fwd * 0.5, s * up * 0.25],
+    [0, -s * fwd * 0.4, -s * up * 0.15],
+    fan,
+  ];
+
+/** the neck: how far it stoops, and how far it is turned */
+const nape = (r, stoop, turned = 0, look = 0) => {
+  r.set('n1', stoop * 0.6, turned * 0.4);
+  r.set('n2', stoop * 0.5 - 0.15, turned * 0.35);
+  r.set('n3', stoop * 0.2 + 0.1, turned * 0.25);
+  r.set('head', look - stoop * 0.7);
+};
+
+const beat = (r, e, fast, high, fwd = 0) => {
+  const a = S(e.t * fast);
+  wing(r, (s) => [
+    [0, -s * fwd * 0.6, s * (0.25 + a * high)],
+    [0, -s * fwd * 0.3, s * (0.1 + S(e.t * fast - 0.7) * high * 0.6)],
+    [0, 0, s * S(e.t * fast - 1.3) * high * 0.7],
+    0.6,
+  ]);
+};
+
+const quiPose = poser(
+  (r, e) => {
+    const { t, moveAmt: m, walk: w } = e;
+    r.sc('lost', 0.01);
+    r.pos('hips', 0, S(t * 1.6) * 0.06 - Math.abs(K(w)) * 0.1 * m, 0);
+    r.set('hips', 0.12 + m * 0.12, S(w) * 0.06 * m, S(t * 0.9) * 0.02);
+    r.set('chest', -0.12 + S(t * 1.6 - 0.4) * 0.04, S(t * 0.7) * 0.06);
+    nape(r, 0.15 + S(t * 1.1) * 0.08 + S(w * 2) * 0.12 * m, S(t * 0.6) * 0.5, 0.1);
+    r.set('head', 0.1, S(t * 0.8) * 0.3, S(t * 0.5) * 0.3);
+    r.set('t1', 0.1 + S(t * 1.3) * 0.06);
+    wing(r, folded(t));
+  },
+  {
+    // one wing is drawn back over the shoulder, and then it cuts
+    wind: (r) => {
+      r.set('chest', -0.1, -0.5);
+      nape(r, 0.2, 0.7);
+      wing(r, (s) => (s < 0 ? spread(-1.1, 1.3)(s) : folded(0)(s)));
+    },
+    hit: (r) => {
+      r.set('hips', 0.3);
+      r.set('chest', 0.3, 0.7);
+      nape(r, 0.5, -0.6);
+      wing(r, (s) => (s < 0 ? spread(1.5, -0.45)(s) : spread(-0.8, 0.5)(s)));
+    },
+    wind2: (r) => {
+      r.set('chest', -0.1, 0.5);
+      nape(r, 0.2, -0.7);
+      wing(r, (s) => (s > 0 ? spread(-1.1, 1.3)(s) : folded(0)(s)));
+    },
+    hit2: (r) => {
+      r.set('hips', 0.3);
+      r.set('chest', 0.3, -0.7);
+      nape(r, 0.5, 0.6);
+      wing(r, (s) => (s > 0 ? spread(1.5, -0.45)(s) : spread(-0.8, 0.5)(s)));
+    },
+    // the neck is a pen
+    aim: (r) => {
+      r.set('hips', -0.1);
+      r.set('chest', -0.45);
+      r.set('n1', -0.9);
+      r.set('n2', 0.5);
+      r.set('n3', 1.2);
+      r.set('head', 0.35);
+      wing(r, spread(-0.6, 0.9, 0.4));
+    },
+    stab: (r) => {
+      r.pos('hips', 0, -0.35, 0.4);
+      r.set('hips', 0.45);
+      r.set('chest', 0.35);
+      r.set('n1', 0.75);
+      r.set('n2', 0.35);
+      r.set('n3', 0.15);
+      r.set('head', -0.35);
+      wing(r, spread(-1, 0.4, 0.2));
+    },
+    up: (r, e) => {
+      r.pos('hips', 0, 0.3, 0);
+      r.set('chest', -0.5);
+      nape(r, -0.35, 0, -0.2);
+      wing(r, spread(-0.1, 1.5 + S(e.t * 7) * 0.06));
+    },
+    // he writes with the whole head
+    write: (r, e) => {
+      r.set('hips', 0.25);
+      r.set('chest', 0.15, S(e.t * 6) * 0.12);
+      r.set('n1', 0.7, S(e.t * 6) * 0.45);
+      r.set('n2', 0.5, S(e.t * 6 - 0.4) * 0.35);
+      r.set('n3', 0.2 + S(e.t * 12) * 0.1);
+      r.set('head', -0.3);
+      wing(r, spread(0.1, 0.55 + S(e.t * 3) * 0.05));
+    },
+    // both wings over the whole of the page
+    lift: (r) => {
+      r.pos('hips', 0, 0.2, 0);
+      r.set('chest', -0.35, 0.25);
+      nape(r, 0, -0.4);
+      wing(r, spread(-0.7, 1.25));
+    },
+    turned: (r) => {
+      r.pos('hips', 0, -0.3, 0);
+      r.set('chest', 0.35, -0.3);
+      nape(r, 0.4, 0.3);
+      wing(r, spread(1.1, -0.35));
+    },
+    air: (r, e) => {
+      r.set('hips', 0.15);
+      r.set('chest', -0.1);
+      nape(r, 0.5);
+      beat(r, e, 17, 0.75);
+    },
+    // he lets go of his shape: a drop, a pool, or no more than a mask on the floor
+    drop: (r) => {
+      r.sc('hips', 0.01);
+    },
+    lost: (r, e) => {
+      r.sc('hips', 0.01);
+      r.sc('lost', 1);
+      r.set('lost', 0, S(e.t * 2.4) * 0.5, S(e.t * 17) * 0.05);
+    },
+    kneel: (r) => {
+      r.pos('hips', 0, -1.2, 0);
+      r.set('chest', 0.5);
+      nape(r, 0.9);
+      wing(r, spread(0.2, -0.5));
+    },
+    // the book has closed on him. Then it opens
+    rise: (r, e) => {
+      r.pos('hips', 0, -1.35, 0);
+      r.set('hips', 0.35);
+      r.set('chest', 0.45);
+      r.set('n1', 1.1);
+      r.set('n2', 0.9);
+      r.set('n3', 0.7);
+      wing(r, (s) => [[0, -s * 0.9, -s * 0.35], [0, -s * 1.5, 0], [0, -s * 0.6, S(e.t * 11) * 0.05], -0.6]);
+    },
+    roar: (r, e) => {
+      r.pos('hips', 0, 0.25, 0);
+      r.set('chest', -0.5);
+      nape(r, -0.3, 0, -0.1);
+      r.add('head', 0, 0, S(e.t * 38) * 0.08);
+      beat(r, e, 24, 0.16);
+      for (const [q, s] of BOTH) r.add('wa' + q, 0, 0, s * 0.45);
+    },
+    hurt: (r) => {
+      r.pos('hips', 0, -0.4, 0);
+      r.set('chest', -0.4);
+      nape(r, -0.5, 0.5, -0.4);
+      wing(r, spread(-0.8, -0.1));
+    },
+  },
+);
+
+/** ink runs where you have walked, a little later. Whoever crosses his own path steps into it */
+function runInk(e, dt) {
+  e.paths ||= new Map();
+  eachHero((p) => {
+    let l = e.paths.get(p);
+    if (!l) e.paths.set(p, (l = []));
+    const last = l[l.length - 1];
+    if (!last || e.t - last.t > 0.42 || hypot(p.x - last.x, p.z - last.z) > 0.7) {
+      l.push({ x: p.x, z: p.z, t: e.t, a: Math.random() * TAU });
+    }
+    while (l.length && e.t - l[0].t > LATE + STAYS) l.shift();
+  });
+  e.burnt = Math.max(0, (e.burnt || 0) - dt);
+  for (const l of e.paths.values()) {
+    for (const o of l) {
+      const age = e.t - o.t;
+      if (age < LATE - 0.8) continue;
+      if (age < LATE) {
+        fx.circ(o.x, o.z, 0.75, RED, 0.5, 1 - (LATE - age) / 0.8);
+        continue;
+      }
+      const a = Math.min(1, (age - LATE) * 6, (LATE + STAYS - age) * 2);
+      fx.show('ink', o.x, 0, o.z, INK, 1.15 * (0.5 + a * 0.5), o.a, e.t % 1, a, WET);
+      fx.circ(o.x, o.z, 0.75, RED, 0.55 * a, 1);
+      if (a < 0.6 || e.burnt) continue;
+      eachHero((p) => {
+        if (hypot(p.x - o.x, p.z - o.z) > 0.95 || !hurtHero(p, dmgOf(e, 0.5), e)) return;
+        e.burnt = 0.7;
+        fx.art('splat', p.x, 0, p.z, INK, 1.6, o.a, WET);
+      });
+    }
+  }
+}
+
+const PAGE = [0.8, 0.72, 0.55];
+const pagesFly = (e, x, z, from, to, r, t = 0.7) =>
+  zone({
+    x,
+    z,
+    r,
+    dur: t,
+    every: 99,
+    own: 1,
+    draw: (o) => {
+      const k = o.t / t;
+      const lead = from + (to - from) * (1 - (1 - k) ** 2);
+      for (let i = 0; i < 16; i++) {
+        const u = (i * 0.618) % 1;
+        const a = lead - (to - from) * u * 0.32 * (1 - k * 0.5);
+        const d = r * (0.2 + ((i * 0.37) % 1) * 0.8);
+        fx.show('page', x + S(a) * d, 0.5 + ((i * 0.71) % 1) * 1.9 + k * 0.6, z + K(a) * d, PAGE, 0.75, 0, (o.t + u) % 0.9, 1 - k ** 4, WET); // prettier-ignore
+      }
+    },
+  });
+
+/** a hop to another place, nobody underneath is harmed */
+function* flyTo(e, x, z, t = 0.7) {
+  const [x0, z0] = [e.x, e.z];
+  if (hypot(x - x0, z - z0) < 1) return;
+  go(e, 'air', 12);
+  snd(e, 'dash', 0.7, 0.8);
+  e.free = true;
+  yield* wait(e, t, (k) => {
+    e.x = x0 + (x - x0) * k;
+    e.z = z0 + (z - z0) * k;
+    e.hop = S(k * Math.PI) * 2.6;
+    turn(e, 6);
+  });
+  e.hop = 0;
+  e.free = false;
+}
+
+/** a drop on its way down, its tail above it */
+const inkDrop = (x, y, z, s) => fx.show('drop', x, y, z, INK, s * 0.3, 0, G.time % 0.3, 1, WET, 0, -Math.PI / 2);
+
+const inkFalls = (e, x, z, r, delay, m = 0.8) =>
+  hazard({
+    x,
+    z,
+    r,
+    delay,
+    dmg: dmgOf(e, m),
+    from: e,
+    draw: (h, k) => inkDrop(h.x, 0.4 + 11 * (1 - k ** 2), h.z, 0.5 + r * 0.5),
+    fn: (h) => {
+      fx.art('splat', h.x, 0, h.z, INK, r * 1.1, Math.random() * TAU, WET);
+      snd(h, 'water', 0.35, 0.8);
+    },
+  });
+
+/** a line of his, already written: it stays wet until the page is full */
+function wetLine(e, x, z, a, len, w, dur) {
+  for (let d = 0, i = 0; d < len; d += 1.7, i++) {
+    const o = w * 0.45 * S(i * 2.4);
+    const [X, Z] = [x + S(a) * d + K(a) * o, z + K(a) * d - S(a) * o];
+    const s = 0.75 + ((i * 0.618) % 1) * 0.45;
+    if (G.arena.sdf(X, Z) < -0.4) fx.art('ink', X, 0, Z, INK, s, i * 1.9, WET, i % 2, dur, null, 0, d * 0.006);
+  }
+  return zone({
+    x,
+    z,
+    r: w,
+    dur,
+    every: 0.3,
+    own: 1,
+    tick: () => eachHero((p) => inLine({ x: p.x, z: p.z, r: 0.1 }, x, z, a, len, w) && hurtHero(p, dmgOf(e, 0.55), e)),
+    draw: (o, k, q) => {
+      fx.line(x, z, a, len, w, RED, 0.4 * q, 1);
+    },
+  });
+}
+
+const LAST = [
+  {
+    // a wing goes over one half of the page. Then over the other
+    n: 'turnThePage',
+    w: 2,
+
+    *f(e) {
+      const q = mid();
+      yield* flyTo(e, q[0], q[1]);
+      const far = 34; // the hall from one side to the other
+      let a = aimAt(e) + (Math.random() < 0.5 ? 1 : -1) * 0.9;
+      for (let i = 0; i < 3; i++) {
+        go(e, 'lift', 12);
+        snd(e, 'charge', 0.7, 1 + i * 0.1);
+        yield* wait(e, i ? 1.12 : 1.35, (k) => {
+          e.yaw = angTo(e.yaw, a, 8 * e.dt);
+          fx.cone(q[0], q[1], far, a, Math.PI / 2, RED, 0.8, k);
+        });
+        go(e, 'turned', 40);
+        snd(e, 'heavy', 1, 0.8);
+        snd(e, 'arrow', 0.7, 0.6);
+        fx.shake(0.45);
+        const dir = i % 2 ? -1 : 1;
+        fx.art('swell', q[0], 1, q[1], INK, 13, a, WET, dir > 0);
+        pagesFly(e, q[0], q[1], a - dir * 1.7, a + dir * 1.7, 13);
+        eachHero((p) => {
+          if (S(a) * (p.x - q[0]) + K(a) * (p.z - q[1]) > -0.15) hurtHero(p, dmgOf(e, 1.2), e);
+        });
+        yield* wait(e, 0.3);
+        // over the other half, and the last time over the side you are on
+        a = i ? angOf(e.target.x - q[0], e.target.z - q[1]) + rand(-0.4, 0.4) : a + Math.PI;
+      }
+      yield* wait(e, 0.7);
+    },
+  },
+  {
+    // he goes up, comes down as a drop, and is somewhere else. The third time his face stays behind
+    n: 'blot',
+    w: 2,
+
+    *f(e) {
+      G.ui?.bark(e.def.name, tr('bosses.quillonRelit.bark.blot'));
+      for (let i = 0; i < 3; i++) {
+        const p = e.target;
+        go(e, 'air', 14);
+        snd(e, 'dash', 0.7, 0.7);
+        e.free = true;
+        yield* wait(e, 0.35, (k) => {
+          e.hop = k * 5;
+        });
+        e.ghost = true;
+        go(e, 'drop', 60);
+        fx.art('splat', e.x, 0, e.z, INK, 1.5, 0, WET);
+        let [x, z] = [e.x, e.z];
+        yield* wait(e, i ? 0.95 : 1.2, (k) => {
+          if (k < 0.68) {
+            const f = Math.min(1, e.dt * 7);
+            x += (p.x + p.vx * 0.2 - x) * f;
+            z += (p.z + p.vz * 0.2 - z) * f;
+          }
+          [e.x, e.z] = [x, z];
+          fx.circ(x, z, 3.9, RED, 0.95, k);
+          const y = 12 * (1 - Math.max(0, k - 0.45) / 0.55) ** 0.7;
+          inkDrop(x, y + 0.8, z, 2.2 + k * 1.6);
+          fx.lamp(x, y, z, VI, 7, 0.6);
+        });
+        e.hop = 0;
+        crash(e, x, z, 3.1, { c: INK, p: 1.1 });
+        fx.art('splat', x, 0, z, INK, 4.4, Math.random() * TAU, WET);
+        eachHero((h) => dist(e, h) < 4.1 && hurtHero(h, dmgOf(e, 1.3), e));
+        for (let j = 0; j < 6; j++) {
+          const a = (j / 6) * TAU + i * 0.5;
+          inkFalls(e, x + S(a) * 7, z + K(a) * 7, 1.7, 0.7);
+        }
+        G.arena.collide(e, 1.2);
+        if (i < 2) {
+          // the pool runs to another place and stands up there
+          const a = aimAt(e) + Math.PI + rand(-1, 1);
+          yield* wait(e, 0.55, () => {
+            e.x += S(a) * 8 * e.dt;
+            e.z += K(a) * 8 * e.dt;
+            fx.show('ink', e.x, 0, e.z, INK, 2, 0, e.t % 1, 1, WET);
+          });
+          G.arena.collide(e, 1.4);
+        }
+        e.gy = e.vy = fx.H(e.x, e.z);
+        e.free = e.ghost = false;
+      }
+      // hit it while he looks for it
+      go(e, 'lost', 40);
+      snd(e, 'blip', 0.8, 0.5);
+      e.vuln = LOST;
+      e.dry = true;
+      let next = 0.5;
+      yield* wait(e, LOST, (k) => {
+        const near = Math.max(0, k - 0.7) / 0.3;
+        fx.show('ink', e.x, 0, e.z, INK, 1.4 + near * 1.6, 0, e.t % 1, 1, WET);
+        fx.lamp(e.x, 0.8, e.z, VI, 6, 1.6);
+        if ((next -= e.dt) > 0) return;
+        next = 0.62;
+        const a = Math.random() * TAU;
+        inkFalls(e, e.target.x + S(a) * 2.4, e.target.z + K(a) * 2.4, 1.3, 0.8, 0.6);
+      });
+      e.dry = false;
+      fx.art('splat', e.x, 0, e.z, INK, 3, 0, WET);
+      snd(e, 'water', 0.9, 0.7);
+      go(e, 'up', 16);
+      yield* wait(e, 0.55);
+    },
+  },
+  {
+    // everything you did in the last few seconds, done again by somebody who means it
+    n: 'quote',
+    w: 1.9,
+
+    *f(e) {
+      G.ui?.bark(e.def.name, tr('bosses.quillonRelit.bark.quote'));
+      const STEP = 0.36;
+      for (let v = 0; v < 2; v++) {
+        go(e, 'write', 12);
+        snd(e, 'arrow', 0.5, 1.4);
+        const p = e.target;
+        const way = (e.paths?.get(p) || []).filter((o) => e.t - o.t < 3.2);
+        // places on his way, at least a stride apart
+        const l = [];
+        for (const o of way) {
+          const b = l[l.length - 1];
+          if (!b || hypot(o.x - b.x, o.z - b.z) > 2.1) l.push({ x: o.x, z: o.z });
+        }
+        while (l.length > 7) l.shift();
+        if (!l.length || hypot(p.x - l[l.length - 1].x, p.z - l[l.length - 1].z) > 1) l.push({ x: p.x, z: p.z });
+        const wait0 = 0.95;
+        l.forEach((o, i) =>
+          hazard({
+            x: o.x,
+            z: o.z,
+            r: 2.1,
+            delay: wait0 + i * STEP,
+            dmg: dmgOf(e, 1),
+            from: e,
+            fn: (h) => {
+              const to = l[i + 1] || p;
+              fx.art('cut', h.x, 0.9, h.z, VI, 2.3, angOf(to.x - h.x, to.z - h.z), WET, i % 2);
+              snd(h, 'swing2', 0.6, 0.9 + i * 0.05);
+            },
+          }),
+        );
+        const T = wait0 + (l.length - 1) * STEP;
+        yield* wait(e, T, (k) => {
+          turn(e, 3);
+          const u = clamp((k * T - wait0) / STEP + 1, 0, l.length - 1);
+          const i = Math.min(l.length - 2, Math.floor(u));
+          const [a, b] = i < 0 ? [l[0], l[0]] : [l[i], l[i + 1]];
+          const [x, z] = [a.x + (b.x - a.x) * (u - i), a.z + (b.z - a.z) * (u - i)];
+          const come = Math.min(1, (k * T) / 0.5);
+          fx.show('ink', x, 0, z, INK, 0.8 * come, 0, e.t % 1, 1, WET);
+          if (come === 1) fx.show('shade', x, 0, z, VI, 1.9, 0, e.t % 0.48, 1, WET, b.x - b.z < a.x - a.z);
+        });
+        go(e, 'aim', 14);
+        yield* wait(e, 0.2, () => turn(e, 6));
+      }
+      yield* strike(e, {
+        shape: 'line',
+        len: 9,
+        w: 1,
+        t: 0.55,
+        wind: 'aim',
+        hit: 'stab',
+        lunge: 11,
+        rec: 0.8,
+        hue: VI,
+      });
+    },
+  },
+  {
+    // he fills the page from the top. The last line has a gap in it, for you
+    n: 'theEnd',
+    w: 1.7,
+
+    *f(e) {
+      const q = mid();
+      const inside = (a, d, g = 0) => G.arena.sdf(q[0] + S(a) * d + K(a) * g, q[1] + K(a) * d - S(a) * g) < -1.2;
+      const N = 7;
+      const HALF = 2.1; // of the gap
+      // down the page is the way with the most room, of a few
+      const reach = (a) => {
+        let d = 6;
+        while (d < 16 && inside(a, d + 0.5)) d += 0.5;
+        return d;
+      };
+      const a = [0, 1, 2, 3, 4].map(() => rand(TAU)).sort((x, y) => reach(y) - reach(x))[0];
+      const D = reach(a);
+      const W = (D * 2 - 3) / N / 2; // half of what a line and the space after it take up
+      let g = rand(-5, 5);
+      for (let i = 0; i < 9 && !inside(a, D - 1.5, g); i++) g *= 0.75;
+      const side = a + Math.PI / 2;
+      const L = 40;
+      const line = (d, from, len, w, delay, fn) =>
+        hazard({
+          shape: 'line',
+          x: q[0] + S(a) * d + S(side) * from,
+          z: q[1] + K(a) * d + K(side) * from,
+          ang: side,
+          len,
+          w,
+          delay,
+          dmg: dmgOf(e, 1.1),
+          from: e,
+          fn: (h) => {
+            snd({ x: h.x + S(side) * len * 0.5, z: h.z + K(side) * len * 0.5 }, 'swing2', 0.6, 0.7);
+            fn?.(h);
+          },
+        });
+      yield* flyTo(e, q[0] - S(a) * (D - 1.5), q[1] - K(a) * (D - 1.5), 0.8);
+      G.ui?.bark(e.def.name, tr('bosses.quillonRelit.bark.end'));
+      go(e, 'write', 14);
+      e.yaw = a;
+      const T0 = 1.25;
+      const STEP = 0.46;
+      const last = T0 + N * STEP + 0.35;
+      for (let i = 0; i < N; i++) {
+        const t = T0 + i * STEP;
+        line(-D + W + i * 2 * W, -L / 2, L, W * 0.94, t, (h) => wetLine(e, h.x, h.z, side, L, W * 0.9, last - t));
+      }
+      line(D + 1.5, -L / 2, L / 2 + g - HALF, 3.1, last);
+      line(D + 1.5, g + HALF, L / 2 - g - HALF, 3.1, last);
+      yield* wait(e, last, (k) => {
+        e.yaw = a + S(k * 40) * 0.12;
+        const [x, z] = [q[0] + S(a) * (D - 1.5) + S(side) * g, q[1] + K(a) * (D - 1.5) + K(side) * g];
+        fx.lamp(x, 1.4, z, GO, 5, 1.2 + S(e.t * 6) * 0.4);
+      });
+      go(e, 'turned', 30);
+      snd(e, 'slam', 1, 0.9);
+      fx.shake(0.6);
+      yield* wait(e, 1.2);
+    },
+  },
+  again(QUILLON, 'strokes', { w: 1.6 }),
+  again(QUILLON, 'footnote', { w: 1.1 }),
+];
+
+boss('quillonRelit', {
+  name: tr('bosses.quillonRelit.name'),
+  title: tr('bosses.quillonRelit.title'),
+  line: tr('bosses.quillonRelit.line'),
+  place: 'archive',
+  hall: 'paper',
+  hp: 2000,
+  dmg: 19,
+  sp: 4.4,
+  r: 1.25,
+  h: 6,
+  scale: 1.25,
+  soul: 0xb070ff,
+  swing: 'cut',
+  view: { zoom: 1.24, pitch: 0.82 },
+  thud: 0.35,
+  stride: 0.9,
+  stepT: 0.24,
+  lift: 0.5,
+  pose: quiPose,
+  ai: (e) => fight(e, LAST),
+  moves: LAST,
+
+  init: (e) => {
+    e.phase = 2; // his old attacks in the strength they had at the end
+  },
+
+  wake: (e, k) => {
+    // the pages of the book fly up, and what is under them is wet
+    fx.show('ink', e.x, 0, e.z, INK, 1.5 + k * 2.5, 0, k % 1, 1, WET);
+    if (Math.random() < 0.3) fx.art('page', e.x + rand(-3, 3), 0.5 + rand(3), e.z + rand(-3, 3), PAGE, 0.8, 0, WET);
+  },
+
+  tick: (e, dt) => {
+    if (e.dry || e.inv > 1) e.paths?.clear();
+    else runInk(e, dt);
+    if (e.ghost || e.pn === 'lost' || e.pn === 'drop') return;
+    const p = at(e, 'mask', 0, 0.1, 0.3);
+    fx.lamp(p[0], p[1], p[2], VI, 6, 0.55);
+    if (Math.random() < 0.14) {
+      const d = at(e, Math.random() < 0.5 ? 'd1' : 'd2', 0, -0.8, 0);
+      fx.art('drop', d[0], 0.1, d[2], INK, 0.35, 0, WET);
+    }
   },
 });

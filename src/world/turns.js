@@ -19,6 +19,13 @@ const WAX = [1.15, 0.66, 0.24];
 const WAX2 = [0.36, 0.1, 0.01];
 const SLAG = [0.7, 0.16, 0.02];
 const BONE = [0.86, 0.86, 1.1];
+const ROT = [0.62, 0.95, 0.26];
+const SOIL = [0.3, 0.22, 0.15];
+const INK = [0.5, 0.26, 0.95];
+const WET = [0.05, 0.02, 0.12];
+const PAPER = [0.74, 0.66, 0.5];
+const STORM = [0.42, 1.05, 0.78];
+const STORM2 = [0.02, 0.16, 0.14];
 
 // ---------------------------------------------------------------- paint: what happens to the points of a model
 const chance = (i) => (Math.sin(i * 127.1) * 43758.5453) % 1;
@@ -85,6 +92,32 @@ const emptied = (c, glow) => {
     return glow * 0.3;
   }
   into(c, l * 0.2, l * 0.18, l * 0.3);
+  return 0;
+};
+
+/** earth as high as a knee on everything, and above it no colour left */
+const buried = (c, glow, y, i) => {
+  const l = light(c);
+  if (glow > 0) {
+    into(c, ROT[0] * l * 1.1, ROT[1] * l * 1.1, ROT[2] * l * 1.1);
+    return glow * 0.7;
+  }
+  const k = clamp(1.35 - y / 1.5 + chance(i) * 0.35, 0, 1);
+  const pale = 0.05 + l * 0.75;
+  into(c, lerp(pale * 0.95, SOIL[0] * 0.55, k), lerp(pale * 0.94, SOIL[1] * 0.55, k), lerp(pale * 0.78, SOIL[2] * 0.55, k)); // prettier-ignore
+  return 0;
+};
+
+/** cut in wood and printed: there is paper, and there is ink */
+const printed = (c, glow, y, i) => {
+  const l = light(c) + chance(i) * 0.02;
+  if (glow > 0) {
+    const m = Math.max(...c);
+    into(c, INK[0] * m, INK[1] * m, INK[2] * m);
+    return glow * 0.8;
+  }
+  const k = l > 0.17 ? 1 : l > 0.07 ? 0.62 : 0.06;
+  into(c, PAPER[0] * k, PAPER[1] * k, PAPER[2] * k * 0.94 + 0.02);
   return 0;
 };
 
@@ -240,6 +273,52 @@ function empty(arena, dt, k) {
   if (Math.random() < dt * 24 * k) fx.mote(...near(0.1 + Math.random()), BONE, 0.045, 4, 1.1, 0.75);
 }
 
+/** the ceiling lets go of its earth, and something under the floor shines through */
+function sift(arena, dt, k, own) {
+  own.falls ||= rim(arena, 4.4 / fx.density).filter((q) => q.s === 1);
+  own.falls.forEach((q, i) => {
+    if ((G.time * 0.21 + q.ph * 7) % 1 > 0.6) return;
+    if (Math.random() < dt * 9 * k) fx.mote(q.x + Math.random() - 0.5, q.y + 6, q.z, SOIL, 0.12, 1.5, -4.2, 0.95);
+    if (i % 3 === 0) fx.ambient(q.x, q.z, 3, ROT, 0.1 * k);
+  });
+  if (Math.random() < dt * 15 * k) fx.mote(...near(0.1 + Math.random()), ROT, 0.05, 3.2, 0.7, 0.7);
+}
+
+/** loose pages: they come down for ever and never lie */
+function pages(arena, dt, k, own) {
+  own.all ||= Array.from({ length: Math.round(24 * fx.density) }, (_, i) => ({
+    x: (chance(i + 1) * 0.5 + 0.5) * 34 - 17,
+    z: (chance(i + 60) * 0.5 + 0.5) * 34 - 17,
+    ph: Math.abs(chance(i + 9)),
+  }));
+  const [cx, cz] = arena.shapes[0];
+  for (const o of own.all) {
+    const u = (G.time * 0.09 + o.ph) % 1;
+    const y = 8.5 * (1 - u);
+    const x = cx + o.x + Math.sin(G.time * 0.8 + o.ph * 20) * 1.1;
+    const z = cz + o.z + Math.cos(G.time * 0.6 + o.ph * 31) * 1.1;
+    const a = Math.min(1, u * 8, (1 - u) * 6) * k * 0.85;
+    if (arena.sdf(x, z) < -0.4) fx.show('page', x, y, z, PAPER, 0.5, 0, (G.time * 0.7 + o.ph) % 0.9, a, WET);
+  }
+  if (Math.random() < dt * 8 * k) fx.mote(...near(0.2 + Math.random() * 2), INK, 0.045, 3, 0.6, 0.7);
+}
+
+/** rain from one side, and cold fire on everything that stands up */
+function storm(arena, dt, k, own) {
+  own.rim ||= rim(arena, 3.6 / fx.density);
+  const t = G.time;
+  own.rim.forEach((q, i) => {
+    const up = clamp(Math.sin(t * 0.9 + q.ph * 40) * 1.6 + 0.4, 0, 1) * k;
+    if (up < 0.05) return;
+    const y = q.y + 1 + q.ph * 2.6 * q.s;
+    fx.show('blaze', q.x, y, q.z, STORM, (0.2 + q.ph * 0.14) * up, 0, (t * 1.2 + q.ph) % 0.5, up, STORM2);
+    if (i % 2) fx.ambient(q.x, q.z, 2.8, STORM, 0.13 * up);
+  });
+  for (let n = dt * 90 * k * fx.density; Math.random() < n; n--) {
+    fx.mote(...near(5 + Math.random() * 3), [0.5, 0.72, 0.8], 0.035, 0.55, -13, 0.6);
+  }
+}
+
 /**
  * look: colours that take the place of the hall's own, as in REALMS. floor: cracks round the rim (red, green, blue, how
  * much) or flood (0 to 1). cast: how a model is painted, by its name, with `else` for all others; more: pieces for it
@@ -357,6 +436,60 @@ export const TURNS = {
     split: [0.75, 0.74, 1.1, 0.4],
     cast: { else: emptied },
     live: empty,
+  },
+  opened: {
+    look: {
+      sun: [0.94, 1.0, 0.74],
+      shade: [0.07, 0.05, 0.08],
+      sky: [0.12, 0.13, 0.1],
+      rim: [0.8, 1.15, 0.4],
+      fog: 0x080705,
+      a: 0x080705,
+      b: 0x2c2a12,
+      lift: 0x100d08,
+      orn: 0x9ac04a,
+      lamp: 0xb4e050,
+      tone: [0.74, 0.64, 0.56],
+    },
+    split: [0.62, 0.95, 0.24, 0.6],
+    cast: { else: buried },
+    live: sift,
+  },
+  paper: {
+    look: {
+      sun: [1.12, 1.0, 0.86],
+      shade: [0.09, 0.06, 0.13],
+      sky: [0.16, 0.13, 0.2],
+      rim: [1.05, 0.8, 1.35],
+      fog: 0x08050f,
+      a: 0x06030c,
+      b: 0x281a44,
+      lift: 0x0d0916,
+      orn: 0x8a62d8,
+      lamp: 0xa880ff,
+      tone: [0.82, 0.76, 0.7],
+    },
+    split: [0.42, 0.2, 0.8, 0.45],
+    cast: { else: printed },
+    live: pages,
+  },
+  gale: {
+    look: {
+      sun: [0.66, 0.86, 0.92],
+      shade: [0.03, 0.06, 0.09],
+      sky: [0.1, 0.18, 0.2],
+      rim: [0.65, 1.35, 1.05],
+      fog: 0x040a0c,
+      a: 0x040a0c,
+      b: 0x123840,
+      lift: 0x081316,
+      orn: 0x5fc0a0,
+      lamp: 0x7affc8,
+      tone: [0.76, 0.84, 0.88],
+    },
+    flood: 0.4,
+    cast: { else: shines(STORM, 0.55, 0.72) },
+    live: storm,
   },
 };
 

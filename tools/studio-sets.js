@@ -122,6 +122,9 @@ const HOW = {
   vesperRelit: { a: 0.3, crop: [0, 0, 1, 0.8] },
   vharokRelit: { a: 0.7, pitch: 0.25 },
   vaelRelit: { a: 0.2 },
+  morchelRelit: { a: 0.5 },
+  quillonRelit: { a: 0.5 },
+  holmRelit: { a: 0.35 },
 };
 
 const being = (id, w, h) => {
@@ -626,6 +629,9 @@ const BIG = [
   'vesperRelit',
   'vharokRelit',
   'vaelRelit',
+  'morchelRelit',
+  'quillonRelit',
+  'holmRelit',
 ];
 
 export const list = (set) =>

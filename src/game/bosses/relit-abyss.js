@@ -1,19 +1,20 @@
 // The Tidal Abyss when it gets up again. Orrhal: the Sun has torn itself out of his ribs and floats over the hall. Only
 // its light keeps the water off, it does not stay where it is, and he goes where it goes. Vael: a star that has fallen in
-// on itself. It pulls, and on the beat it pushes.
+// on itself. It pulls, and on the beat it pushes. Holm: the ship has taken him back. Her floor leans to
+// one side, and everything on it slides.
 import { go } from '../foes/poses.js';
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { hazard, zone } from '../combat/hazards.js';
-import { eachHero } from '../combat/space.js';
+import { eachHero, inLine } from '../combat/space.js';
 import { hurtHero } from '../combat/blows.js';
 import { TAU, angDiff, angOf, angTo, clamp, damp, hypot, rand, rgb } from '../../core/utils.js';
-import { RED, dmgOf, snd, shockring, blink } from '../foes/attacks.js';
-import { dist, turn, wait } from '../foes/steering.js';
+import { RED, dmgOf, snd, shockring, blink, strike } from '../foes/attacks.js';
+import { aimAt, approach, dist, turn, wait } from '../foes/steering.js';
 import { AQ, GO, VI, again, at, boss, crash, fight, mid, poser, spot, spray } from './kit.js';
-import { FLOW, deep, fall, smash } from './ink.js';
+import { FLOW, WOOD, deep, fall, plunge, smash } from './ink.js';
 import { ORR } from './abyss.js';
-import { VAEL } from './abyss2.js';
+import { HOLM, IRON, VAEL } from './abyss2.js';
 import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
@@ -917,5 +918,630 @@ boss('vaelRelit', {
     beat(e, dt);
     pullAll(e, dt);
     drawPull(e);
+  },
+});
+
+// ================================================================ HOLM and the Mercy
+const TURNS_AT = 8.5; // seconds between two bells
+const FOAM = [0.17, 0.42, 0.46]; // water that runs over the deck, dull beside a warning
+const LEAN = 13; // how the floor pulls while it leans a little
+const HEEL = 24; // and how it pulls when she lies on her side
+const EMPTY = 2.5; // seconds with both anchors out
+
+const BOTH = [
+  ['L', 1],
+  ['R', -1],
+];
+/** ribs: how far they are spread. They close over him when he braces */
+const ribs = (r, k, t = 0) => {
+  for (const [q, s] of BOTH) {
+    for (let i = 1; i < 4; i++) {
+      r.set('r' + i + q, -k * 0.25, -s * (0.25 - k * 0.45), s * (k * 0.3 + S(t * 1.5 - i * 0.6) * 0.03));
+    }
+  }
+};
+
+const holPose = poser(
+  (r, e) => {
+    const { t, moveAmt: m, walk: w } = e;
+    r.pos('hips', S(w) * 0.1 * m, S(t * 1.4) * 0.03 - 0.1 - Math.abs(K(w)) * 0.1 * m, 0);
+    r.set('hips', 0.08, S(w) * 0.12 * m, S(w) * 0.1 * m);
+    r.set('torso', 0.12 + m * 0.08, 0, S(t * 0.9) * 0.03);
+    r.set('chest', 0.12 + S(t * 1.4 - 0.4) * 0.03);
+    r.set('head', -0.3, S(t * 0.6) * 0.25, S(t * 1.1) * 0.08);
+    ribs(r, 0.2, t);
+    r.set('armL', 0.1 + S(w) * 0.2 * m, 0, 0.5);
+    r.set('foreL', -0.45);
+    r.set('ancL', 1.05);
+    r.set('armR', 0.1 - S(w) * 0.2 * m, 0, -0.5);
+    r.set('foreR', -0.45);
+    r.set('ancR', 1.05);
+    r.sc('bow', 0.01);
+    if (e.bare) for (const n of ['ancL', 'ancR']) r.sc(n, 0.01).snap(n);
+  },
+  {
+    wind: {
+      hips: [0, -0.35, 0],
+      torso: [-0.05, -0.45, 0],
+      chest: [-0.05, -0.35, 0],
+      head: [-0.1, 0.8, 0],
+      armR: [-1.4, 0, -1.4],
+      foreR: [-0.4],
+      ancR: [-0.3],
+      armL: [-0.5, 0, 0.7],
+    },
+    hit: {
+      $hips: [0, -0.2, 0.15],
+      hips: [0.15, 0.35, 0],
+      torso: [0.3, 0.45, 0],
+      chest: [0.15, 0.4, 0],
+      head: [-0.2, -0.7, 0],
+      armR: [-1.35, 0.75, 0.35],
+      foreR: [-0.05],
+      ancR: [0.05],
+      armL: [0.6, 0, 0.9],
+    },
+    wind2: {
+      hips: [0, 0.35, 0],
+      torso: [-0.05, 0.45, 0],
+      chest: [-0.05, 0.35, 0],
+      head: [-0.1, -0.8, 0],
+      armL: [-1.4, 0, 1.4],
+      foreL: [-0.4],
+      ancL: [-0.3],
+      armR: [-0.5, 0, -0.7],
+    },
+    hit2: {
+      $hips: [0, -0.2, 0.15],
+      hips: [0.15, -0.35, 0],
+      torso: [0.3, -0.45, 0],
+      chest: [0.15, -0.4, 0],
+      head: [-0.2, 0.7, 0],
+      armL: [-1.35, -0.75, -0.35],
+      foreL: [-0.05],
+      ancL: [0.05],
+      armR: [0.6, 0, -0.9],
+    },
+    up: {
+      $hips: [0, 0.05, -0.1],
+      torso: [-0.3],
+      chest: [-0.25],
+      head: [0],
+      armL: [-2.75, 0, 0.35],
+      foreL: [-0.35],
+      ancL: [-0.8],
+      armR: [-2.75, 0, -0.35],
+      foreR: [-0.35],
+      ancR: [-0.8],
+    },
+    slam: {
+      $hips: [0, -0.5, 0.1],
+      hips: [0.3],
+      torso: [0.5],
+      chest: [0.25],
+      head: [-0.75],
+      armL: [-1.15, 0, 0.2],
+      foreL: [-0.05],
+      ancL: [0.55],
+      armR: [-1.15, 0, -0.2],
+      foreR: [-0.05],
+      ancR: [0.55],
+    },
+    crouch: {
+      $hips: [0, -0.6, 0],
+      hips: [0.35],
+      torso: [0.35],
+      head: [-0.6],
+      armL: [0.7, 0, 0.7],
+      ancL: [0.7],
+      armR: [0.7, 0, -0.7],
+      ancR: [0.7],
+    },
+    air: {
+      hips: [-0.15],
+      torso: [-0.25],
+      chest: [-0.2],
+      head: [0.1],
+      armL: [-2.6, 0, 0.7],
+      foreL: [-0.3],
+      ancL: [-0.8],
+      armR: [-2.6, 0, -0.7],
+      foreR: [-0.3],
+      ancR: [-0.8],
+    },
+    // both hands are empty, and both chains are tight
+    cast: (r, e) => {
+      r.pos('hips', 0, -0.4, 0.2);
+      r.set('hips', 0.25);
+      r.set('torso', 0.3);
+      r.set('head', -0.5, S(e.t * 3) * 0.2);
+      r.set('armL', -1.5, 0, 0.45);
+      r.set('foreL', -0.05 + S(e.t * 21) * 0.03);
+      r.set('armR', -1.5, 0, -0.45);
+      r.set('foreR', -0.05 - S(e.t * 19) * 0.03);
+      ribs(r, 0.9, e.t);
+    },
+    haul: (r, e) => {
+      r.pos('hips', 0, -0.35, -0.3);
+      r.set('hips', -0.15);
+      r.set('torso', -0.3);
+      r.set('chest', -0.15);
+      r.set('head', 0);
+      r.set('armL', -0.7 + S(e.t * 19) * 0.12, 0.3, 0.5);
+      r.set('foreL', -1.5);
+      r.set('armR', -0.7 - S(e.t * 19) * 0.12, -0.3, -0.5);
+      r.set('foreR', -1.5);
+    },
+    // the floor goes, and he does not
+    brace: (r, e) => {
+      r.pos('hips', 0, -0.45, 0);
+      r.set('hips', 0.1);
+      r.set('torso', 0.1, 0, S(e.t * 2) * 0.04);
+      r.set('head', -0.45);
+      ribs(r, 0.8, e.t);
+      r.set('armL', -0.5, 0, 0.95);
+      r.set('foreL', -0.2);
+      r.set('ancL', 1.9);
+      r.set('armR', -0.5, 0, -0.95);
+      r.set('foreR', -0.2);
+      r.set('ancR', 1.9);
+    },
+    order: (r, e) => {
+      r.set('torso', -0.15);
+      r.set('chest', -0.15);
+      r.set('head', -0.35, 0, S(e.t * 34) * 0.05);
+      ribs(r, 0.7, e.t);
+      r.set('armR', -2.7, 0, -0.25);
+      r.set('foreR', -0.1);
+      r.set('ancR', -0.4);
+      r.set('mast', 0, 0, S(e.t * 13) * 0.09); // the bell
+    },
+    // nothing is left of him but her bow
+    ram: (r, e) => {
+      r.sc('hips', 0.01);
+      r.sc('bow', 1);
+      r.pos('bow', 0, -0.25 + S(e.t * 23) * 0.06, 0);
+      r.set('bow', -0.12 + S(e.t * 17) * 0.03, 0, S(e.t * 13) * 0.05);
+    },
+    kneel: {
+      $hips: [0, -0.85, 0],
+      torso: [0.4],
+      chest: [0.3],
+      head: [0.3],
+      armL: [-0.8, 0, 0.3],
+      armR: [-0.8, 0, -0.3],
+      ancL: [1],
+      ancR: [1],
+    },
+    // on one knee with a ship on his back, and he gets up with it
+    rise: (r, e) => {
+      r.pos('hips', 0, -0.95, 0);
+      r.set('hips', 0.4);
+      r.set('torso', 0.55);
+      r.set('chest', 0.35, 0, S(e.t * 14) * 0.02);
+      r.set('head', 0.3);
+      ribs(r, -0.5);
+      r.set('armL', -0.9, 0, 0.35);
+      r.set('foreL', -0.3);
+      r.set('ancL', 1.2);
+      r.set('armR', -0.9, 0, -0.35);
+      r.set('foreR', -0.3);
+      r.set('ancR', 1.2);
+    },
+    roar: (r, e) => {
+      r.set('torso', -0.3);
+      r.set('chest', -0.3);
+      r.set('head', -0.45, 0, S(e.t * 37) * 0.09);
+      ribs(r, 1.1, e.t * 4);
+      r.set('armL', -1.0, 0, 1.4);
+      r.set('foreL', -0.5);
+      r.set('ancL', -0.3);
+      r.set('armR', -1.0, 0, -1.4);
+      r.set('foreR', -0.5);
+      r.set('ancR', -0.3);
+    },
+    hurt: (r, e) => {
+      r.set('torso', -0.2);
+      r.set('chest', -0.25);
+      r.set('head', -0.4);
+      ribs(r, 0.9, e.t);
+      r.set('armL', 0.3, 0, 0.9);
+      r.set('armR', 0.3, 0, -0.9);
+    },
+  },
+);
+
+// ---------------------------------------------------------------- the floor leans
+/** the bell: from now on everything slides this way. hard: how much, 1 is a little */
+const bell = (e, a, hard = 1) => {
+  e.lean.to = a;
+  e.lean.hard = hard;
+  e.lean.t = 0;
+  snd(e, 'bell', hard > 1 ? 1 : 0.7, hard > 1 ? 0.55 : 0.75);
+};
+
+/** heroes slide, and so does the water. That is how you see which way */
+function heave(e, dt) {
+  const o = e.lean;
+  if (o.to === null) return;
+  o.t += dt;
+  // it rights itself first, then it goes over to the other side
+  const k = o.a === o.to ? Math.min(1, o.k + dt * 1.2) : Math.max(0, o.k - dt * 2.5);
+  if (!k) o.a = o.to;
+  o.k = k;
+  o.f = damp(o.f, o.hard > 1 ? HEEL : LEAN, 3, dt);
+  const [s, c] = [S(o.a), K(o.a)];
+  eachHero((p) => {
+    p.kx += s * o.f * k * dt;
+    p.kz += c * o.f * k * dt;
+  });
+  const q = mid();
+  const v = o.hard > 1 ? 9 : 4;
+  const R = 13;
+  for (let i = 0; i < 20; i++) {
+    const w = (((i * 0.618) % 1) - 0.5) * 2 * R;
+    const d = ((i * 7.7 + e.t * v * (0.8 + ((i * 0.37) % 1) * 0.5)) % (R * 2)) - R;
+    const [x, z] = [q[0] + c * w + s * d, q[1] - s * w + c * d];
+    if (G.arena.sdf(x, z) > -0.6) continue;
+    const l = (o.hard > 1 ? 1.9 : 1.1) * k;
+    fx.ray(FLOW.surf, x, 0.12, z, x + s * l, 0.12, z + c * l, 0.075, FOAM, deep(FOAM), k * 0.75);
+  }
+}
+
+/** a barrel on its way down the deck: it shows its lane first */
+function barrel(e, x, z, a, len) {
+  const T = 0.85;
+  const V = 11;
+  const sp = Math.random() * 0.6;
+  return zone({
+    x,
+    z,
+    r: 1.05,
+    dur: T + len / V,
+    every: 99,
+    own: 1,
+    move: (o, d) => {
+      if (o.t < T) return;
+      o.x += S(a) * V * d;
+      o.z += K(a) * V * d;
+      eachHero((p) => {
+        if (o.hit?.has(p) || hypot(p.x - o.x, p.z - o.z) > 1.2 || !hurtHero(p, dmgOf(e, 0.85), e)) return;
+        (o.hit ||= new Set()).add(p);
+      });
+    },
+    draw: (o) => {
+      const k = Math.min(1, o.t / T);
+      const left = o.t < T ? len : len - (o.t - T) * V;
+      fx.line(o.x, o.z, a, Math.max(0.1, left), 1.05, RED, o.t < T ? 0.9 : 0.5, k);
+      const hop = o.t < T ? (1 - k) * 5 : Math.abs(S(o.t * 7)) * 0.5;
+      fx.show('cask', o.x, 0.95 + hop, o.z, WOOD, 1.15, 0, (o.t * 1.4 + sp) % 0.6, 1, deep(AQ));
+    },
+    end: (o) => {
+      fx.art('rubble', o.x, 0, o.z, WOOD, 1.3, 0, [0.1, 0.05, 0.02]);
+      snd(o, 'shatter', 0.4, 0.7);
+    },
+  });
+}
+
+/** from his hand to the anchor, wherever both are by now */
+const chain = (e, q, x, z, a) => {
+  const h = at(e, 'fore' + q, 0, -0.85, 0);
+  const long = hypot(x - h[0], z - h[2]);
+  if (long > 0.5) fx.show('chain', h[0], 1.1, h[2], IRON, 3.6, angOf(x - h[0], z - h[2]), 0, 1, deep(IRON), 0, long);
+  fx.show('iron', x, 0.8, z, IRON, 2.9, a, e.t % 0.2, 1, deep(IRON));
+};
+
+const splash = (e, x, z, r) => {
+  crash(e, x, z, r, { c: AQ });
+  plunge(x, z, r * 0.45, AQ);
+};
+
+const CREW = 7; // sailors in a row, with him in the middle of it
+
+const MERCY = [
+  {
+    // one, the other, and then both at once, as far as the chains go. While they are out he has nothing in his hands
+    n: 'bothAnchors',
+    w: 2.3,
+
+    *f(e) {
+      yield* approach(e, 6, 1.5, 1.6);
+      const swing = { r: 7, half: 1.2, lunge: 8, rec: 0.1, snd: 'heavy', hue: AQ };
+      yield* strike(e, { ...swing, t: 0.62 });
+      yield* strike(e, { ...swing, t: 0.5, wind: 'wind2', hit: 'hit2', dir: -1 });
+      const L = 16;
+      const WIDE = 0.3;
+      go(e, 'up', 11);
+      snd(e, 'charge', 0.7, 0.8);
+      yield* wait(e, 0.85, (k) => {
+        if (k < 0.5) turn(e, 6);
+        for (const [, s] of BOTH) fx.line(e.x, e.z, e.yaw + s * WIDE, L, 1.3, RED, 0.95, k);
+      });
+      e.bare = true;
+      go(e, 'cast', 34);
+      snd(e, 'throw', 1, 0.7);
+      // they go no further than there is deck to lie on
+      const ways = BOTH.map(([q, s]) => {
+        const a = e.yaw + s * WIDE;
+        let len = L;
+        while (len > 5 && G.arena.sdf(e.x + S(a) * len, e.z + K(a) * len) > -1) len -= 0.5;
+        return { q, a, len };
+      });
+      const lies = (o, k) => [e.x + S(o.a) * o.len * k, e.z + K(o.a) * o.len * k];
+      eachHero((p) => {
+        const h = { x: p.x, z: p.z, r: 0.3 };
+        if (ways.some((o) => inLine(h, e.x, e.z, o.a, L, 1.3))) hurtHero(p, dmgOf(e, 1.25), e);
+      });
+      yield* wait(e, 0.16, (k) => ways.forEach((o) => chain(e, o.q, ...lies(o, k), o.a)));
+      for (const o of ways) splash(e, ...lies(o, 1), 2.6);
+      e.vuln = EMPTY;
+      yield* wait(e, EMPTY, (k) => {
+        const back = Math.max(0, k - 0.72) / 0.28;
+        for (const o of ways) {
+          chain(e, o.q, ...lies(o, 1), o.a);
+          if (back) fx.line(e.x, e.z, o.a, L, 1.5, RED, 0.95, back);
+        }
+      });
+      go(e, 'haul', 26);
+      snd(e, 'gear', 0.9, 1.2);
+      const caught = new Set();
+      yield* wait(e, 0.4, (k) => {
+        for (const o of ways) {
+          const [x, z] = lies(o, 1 - k * 0.92);
+          chain(e, o.q, x, z, o.a);
+          eachHero((p) => {
+            if (caught.has(p) || hypot(p.x - x, p.z - z) > 1.65 || !hurtHero(p, dmgOf(e, 0.8), e)) return;
+            caught.add(p);
+            const f = Math.min(30, dist(e, p) * 4);
+            p.kx -= S(o.a) * f;
+            p.kz -= K(o.a) * f;
+          });
+        }
+      });
+      e.bare = false;
+      yield* wait(e, 0.35);
+    },
+  },
+  {
+    // she goes over on her side, and whatever is not lashed down comes
+    n: 'heel',
+    w: 2,
+
+    *f(e) {
+      const q = mid();
+      const a = rand(TAU);
+      G.ui?.bark(e.def.name, tr('bosses.holmRelit.bark.heel'));
+      go(e, 'order', 12);
+      bell(e, a, 2);
+      yield* wait(e, 0.9, () => fx.shake(0.15));
+      go(e, 'brace', 12);
+      const side = a + Math.PI / 2;
+      let old = 9;
+      for (let i = 0; i < 5; i++) {
+        // five to a wave, never where the last wave came down
+        const o = (old + 2 + Math.floor(rand(2))) % 5;
+        old = o;
+        for (const n of [-10, -5, 0, 5, 10]) {
+          const w = n + o - 2;
+          const [x, z] = [q[0] + S(side) * w, q[1] + K(side) * w];
+          let up = 0;
+          while (up < 16 && G.arena.sdf(x - S(a) * (up + 0.5), z - K(a) * (up + 0.5)) < -1.3) up += 0.5;
+          let down = 0;
+          while (down < 16 && G.arena.sdf(x + S(a) * (down + 0.5), z + K(a) * (down + 0.5)) < -1) down += 0.5;
+          if (up + down > 6) barrel(e, x - S(a) * up, z - K(a) * up, a, up + down);
+        }
+        yield* wait(e, 1.3, () => turn(e, 3));
+      }
+      bell(e, e.lean.a, 1);
+      yield* wait(e, 0.9);
+    },
+  },
+  {
+    // a row of men stands up out of the deck, and strikes when he does
+    n: 'allHands',
+    w: 1.9,
+
+    *f(e) {
+      go(e, 'order', 10);
+      G.ui?.bark(e.def.name, tr('bosses.holmRelit.bark.hands'));
+      snd(e, 'bell', 0.9, 0.9);
+      const GAP = 3.1;
+      const LEN = 24;
+      const BEAT = 0.85;
+      const BEATS = 4;
+      const RISE = 1;
+      const a = aimAt(e);
+      const side = a + Math.PI / 2;
+      const half = (CREW - 1) / 2;
+      const men = [];
+      for (let i = -half - 1; i <= half + 1; i++) {
+        const [x, z] = [e.x + S(side) * i * GAP, e.z + K(side) * i * GAP];
+        if (i && G.arena.sdf(x, z) < -0.4) men.push({ i, x, z });
+      }
+      const T = RISE + BEATS * BEAT;
+      const [x0, z0] = [e.x, e.z];
+      const row = (t) => {
+        for (const o of men) {
+          // up to the shoulder, then every second beat a cut
+          const b = (t - RISE) / BEAT;
+          const n = Math.floor(b);
+          const mine = b >= 0 && (o.i + n) % 2 === 0;
+          const u = b - n;
+          const m = t < RISE ? (t / RISE) * 0.3 : t > T - 0.25 ? 0.86 + (t - T + 0.25) * 0.5 : mine ? 0.3 + u * 0.42 : (u < 0.3 && n ? 0.8 : 0.4); // prettier-ignore
+          fx.show('sailor', o.x, 0, o.z, AQ, 2.1, 0, clamp(m, 0, 0.98), 1, deep(AQ), S(a) - K(a) < 0);
+        }
+      };
+      let t = 0;
+      yield* wait(e, RISE, () => {
+        t += e.dt;
+        e.yaw = angTo(e.yaw, a, 6 * e.dt);
+        row(t);
+      });
+      for (let n = 0; n < BEATS; n++) {
+        const now = [...men, { i: 0, x: x0, z: z0 }].filter((o) => (o.i + n) % 2 === 0);
+        const his = n % 2 === 0;
+        go(e, his ? 'up' : 'brace', 12);
+        yield* wait(e, BEAT, (k) => {
+          t += e.dt;
+          row(t);
+          for (const o of now) fx.line(o.x, o.z, a, LEN, o.i ? 1.2 : 1.5, RED, 0.95, k);
+        });
+        if (his) go(e, 'slam', 42);
+        snd(e, his ? 'slam' : 'heavy', 0.9, his ? 0.8 : 1.1);
+        fx.shake(his ? 0.5 : 0.25);
+        for (const o of now) {
+          // a cut of water down his lane, and it leaves the next lane to be seen
+          const [X, Z] = [o.x + S(a) * LEN, o.z + K(a) * LEN];
+          fx.flare(FLOW.surf, o.x, 0.4, o.z, X, 0.4, Z, o.i ? 0.7 : 1.1, AQ, deep(AQ), 0.3);
+        }
+        eachHero((p) => {
+          const h = { x: p.x, z: p.z, r: 0.25 };
+          if (now.some((o) => inLine(h, o.x, o.z, a, LEN, o.i ? 1.2 : 1.5))) hurtHero(p, dmgOf(e, 1.05), e);
+        });
+      }
+      yield* wait(e, 0.8);
+    },
+  },
+  {
+    // he goes down into the deck, and her bow comes up through it
+    n: 'ram',
+    w: 2,
+
+    *f(e) {
+      go(e, 'crouch', 12);
+      snd(e, 'charge', 0.8, 0.5);
+      yield* wait(e, 0.4);
+      e.ghost = e.free = true;
+      plunge(e.x, e.z, 2.4, AQ);
+      snd(e, 'water', 0.9, 0.7);
+      yield* wait(e, 0.35, (k) => {
+        e.hop = -8 * k;
+      });
+      for (let i = 0; i < 3; i++) {
+        // from the rim, across the hall, through where you are
+        const p = e.target;
+        const LEN = 30;
+        const from = angOf(p.x - mid()[0], p.z - mid()[1]) + Math.PI + rand(-0.8, 0.8);
+        let [a, x, z] = [0, 0, 0];
+        yield* wait(e, i ? 1.05 : 1.3, (k) => {
+          if (k < 0.55) {
+            a = from + Math.PI;
+            let d = 4;
+            while (d < 26 && G.arena.sdf(p.x - S(a) * (d + 0.5), p.z - K(a) * (d + 0.5)) < -1) d += 0.5;
+            [x, z] = [p.x - S(a) * d, p.z - K(a) * d];
+          }
+          fx.line(x, z, a, LEN, 2.2, RED, 0.95, k);
+          fx.shake(0.08 + k * 0.12);
+          if (Math.random() < 0.35) fx.art('gush', x + rand(-1, 1), 0, z + rand(-1, 1), AQ, 0.8, 0, deep(AQ));
+        });
+        [e.x, e.z, e.yaw] = [x, z, a];
+        e.gy = e.vy = fx.H(x, z);
+        e.hop = 0;
+        go(e, 'ram', 60);
+        splash(e, x, z, 3);
+        snd(e, 'boom', 0.9, 0.6);
+        const hurt = new Set();
+        let d = 0;
+        let next = 0;
+        while (d < LEN) {
+          const v = 24 * e.dt;
+          d += v;
+          const [X, Z] = [e.x + S(a) * v, e.z + K(a) * v];
+          if (d > 4 && G.arena.sdf(X, Z) > -0.8) break;
+          [e.x, e.z] = [X, Z];
+          fx.line(X, Z, a, Math.max(0.1, LEN - d), 2.2, RED, 0.7, 1);
+          if (d > next) {
+            next = d + 1.7;
+            for (const s of [-1, 1]) {
+              fx.art('gush', X + K(a) * s * 1.9, 0, Z - S(a) * s * 1.9, AQ, 1.15, 0, deep(AQ), s > 0);
+            }
+            fx.art('rubble', X, 0, Z, WOOD, 1.5, 0, [0.1, 0.05, 0.02], d % 2 < 1);
+          }
+          eachHero((h) => {
+            if (hurt.has(h) || hypot(h.x - e.x, h.z - e.z) > 2.35 || !hurtHero(h, dmgOf(e, 1.35), e)) return;
+            hurt.add(h);
+          });
+          yield;
+        }
+        splash(e, e.x, e.z, 2.8);
+        yield* wait(e, 0.22, (k) => {
+          e.hop = -8 * k;
+        });
+      }
+      // and he climbs out where nobody stands
+      const [mx, mz] = mid();
+      [e.x, e.z] = [e.x + (mx - e.x) * 0.45, e.z + (mz - e.z) * 0.45];
+      yield* wait(e, 0.5, (k) => fx.circ(e.x, e.z, 3, RED, 0.9, k));
+      e.gy = e.vy = fx.H(e.x, e.z);
+      e.hop = 0;
+      e.ghost = e.free = false;
+      splash(e, e.x, e.z, 3);
+      eachHero((h) => dist(e, h) < 3.2 && hurtHero(h, dmgOf(e, 1), e));
+      go(e, 'slam', 26);
+      yield* wait(e, 0.9);
+    },
+  },
+  again(HOLM, 'broadside', { w: 1.2 }),
+  again(HOLM, 'leaps', { w: 1.3 }),
+];
+
+boss('holmRelit', {
+  name: tr('bosses.holmRelit.name'),
+  title: tr('bosses.holmRelit.title'),
+  line: tr('bosses.holmRelit.line'),
+  place: 'wreck',
+  hall: 'gale',
+  hp: 2420,
+  dmg: 20.5,
+  sp: 4,
+  r: 1.55,
+  h: 6.6,
+  scale: 1.4,
+  soul: 0x4ab4ff,
+  swing: 'tide',
+  view: { zoom: 1.24, pitch: 0.82 },
+  thud: 1.2,
+  stride: 0.8,
+  stepT: 0.3,
+  lift: 0.32,
+  pose: (r, e, dt) => {
+    holPose(r, e, dt);
+    // he stands against it, she does not
+    const { a, k, f } = e.lean;
+    const tilt = (k * f) / 160;
+    r.add('hips', K(a - e.yaw) * -tilt, 0, S(a - e.yaw) * tilt);
+    r.add('mast', K(a - e.yaw) * tilt * 2.4, 0, S(a - e.yaw) * -tilt * 2.4);
+  },
+  ai: (e) => fight(e, MERCY),
+  moves: MERCY,
+
+  init: (e) => {
+    e.phase = 2; // his old attacks in the strength they had at the end
+    e.lean = { a: 0, to: null, k: 0, f: LEAN, hard: 1, t: 0 };
+  },
+
+  wake: (e, k) => {
+    // her timbers find him
+    if (Math.random() < 0.4) {
+      const a = Math.random() * TAU;
+      const d = 5 * (1 - k) + 1.4;
+      fx.art('rubble', e.x + S(a) * d, 0, e.z + K(a) * d, WOOD, 1.2, 0, [0.1, 0.05, 0.02]);
+      fx.art('gush', e.x + S(a) * d, 0, e.z + K(a) * d, AQ, 0.9, 0, deep(AQ));
+    }
+  },
+
+  tick: (e, dt) => {
+    if (e.inv <= 1) {
+      const o = e.lean;
+      if (o.to === null || (o.hard === 1 && o.t > TURNS_AT)) bell(e, (o.to ?? rand(TAU)) + rand(1.4, 2.6));
+      heave(e, dt);
+    }
+    if (e.ghost) return;
+    const p = at(e, 'lamp', 0, -0.4, 0);
+    fx.lamp(p[0], p[1], p[2], GO, 8, 1.3);
+    if (Math.random() < 0.2) {
+      const c = at(e, 'c3', rand(-0.9, 0.9), -0.8, -0.2);
+      fx.mote(c[0], c[1], c[2], AQ, 0.06, 0.9, -2);
+    }
   },
 });

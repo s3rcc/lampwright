@@ -354,6 +354,9 @@ const BOSS = {
   vesperRelit: 'relit_wood',
   vharokRelit: 'relit_brass',
   vaelRelit: 'relit_abyss',
+  morchelRelit: 'relit_wood',
+  quillonRelit: 'relit_brass',
+  holmRelit: 'relit_abyss',
 };
 
 const SECOND = 'relit_'; // these files are only for whoever meets a Restless boss
