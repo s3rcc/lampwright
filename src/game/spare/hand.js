@@ -9,11 +9,13 @@ import { heroRig } from '../../models/player.js';
 import { LOOK } from '../combat/aiming.js';
 import { hitCircle } from '../combat/blows.js';
 import { showDrawn, showHull, showSmoke, showSpent, showWreck } from '../combat/feedback.js';
+import { climbInto, leaveHull, leaveWreck, tickDon } from './engines.js';
 import { SPARES, after, fresh, isUsedUp, isWorn } from './spares.js';
 import { might } from './votives.js';
 
 const AGAIN = 0.35; // seconds until it can be changed once more
 const CLEAR = 1.1; // seconds of safety for whoever is thrown out of a wreck
+const JOLT = 0.25; // seconds that a blow on the hull is felt
 
 /** what is in their hands instead of their own weapon, or null */
 export const drawn = (p) => (p.spare?.out ? p.spare.def : null);
@@ -21,7 +23,8 @@ export const drawn = (p) => (p.spare?.out ? p.spare.def : null);
 /** nothing is used up where nobody fights: a swing at a jar is free */
 const fighting = () => G.run?.state === ROOM_STATE.FIGHT;
 
-/** the model that goes with what they hold. It takes the pose over, so the change is one movement */
+/** the model that goes with what they hold. It takes the pose over, so the change is one movement. Returns the one
+ *  they had until now, for whoever still wants to show it */
 function dress(p) {
   const was = p.rig;
   const rig = heroRig(p.hid, p.aspect, drawn(p)?.id);
@@ -32,9 +35,9 @@ function dress(p) {
     b.pc = [...old.pc];
   });
   rig.base = was.base;
-  was.free();
   p.rig = rig;
   p.r = drawn(p)?.r || p.ownR;
+  return was;
 }
 
 /** gives them one, in place of what they had. Its model is built now, not in the middle of a fight */
@@ -46,10 +49,27 @@ export function giveSpare(p, id) {
   emit('spareTaken', p.spare);
 }
 
-export function stow(p) {
+/** away with it. leave(rig, id): what becomes of an engine nobody is in any more */
+export function stow(p, leave = leaveHull) {
   if (!p.spare?.out) return;
+  const { id, def } = p.spare;
   p.spare.out = false;
-  dress(p);
+  const was = dress(p);
+  if (isWorn(def)) leave(was, id);
+  else was.free();
+}
+
+function takeOut(p) {
+  p.spare.out = true;
+  const was = dress(p);
+  if (isWorn(p.spare.def)) climbInto(p, was);
+  else was.free();
+}
+
+/** out of the hatch and forwards, so that the hull behind them has room to fold up */
+function jumpOff(p) {
+  p.hop = 0.28;
+  p.lunge(17);
 }
 
 /** the button: out, or away */
@@ -58,8 +78,12 @@ export function swap(p) {
   p.swapT = AGAIN;
   p.stop();
   p.combo = 0;
-  p.spare.out = !p.spare.out;
-  dress(p);
+  if (p.spare.out) {
+    stow(p);
+    if (isWorn(p.spare.def)) jumpOff(p);
+  } else {
+    takeOut(p);
+  }
   showDrawn(p, p.spare);
 }
 
@@ -89,7 +113,9 @@ export function tickSpare(p, dt) {
   const spare = p.spare;
   if (!spare?.out) return;
   if (spare.land > 0) spare.land -= dt;
-  if (spare.def.burns) {
+  if (spare.jolt > 0) spare.jolt -= dt;
+  if (isWorn(spare.def)) tickDon(p, dt);
+  if (spare.def.burns && spare.don >= 1) {
     if (fighting()) spare.left = after(spare.left, dt);
     showSmoke(p, spare, dt);
   }
@@ -99,7 +125,7 @@ export function tickSpare(p, dt) {
 function breakSpare(p) {
   const { def } = p.spare;
   p.stop();
-  stow(p);
+  stow(p, leaveWreck);
   p.spare = null;
   p.swapT = AGAIN;
   if (def.blast) {
@@ -118,6 +144,7 @@ export function soak(p, dmg, dot) {
   const spare = p.spare;
   if (!isWorn(drawn(p)) || spare.hull <= 0) return false;
   spare.hull = after(spare.hull, dmg);
+  spare.jolt = JOLT;
   p.inv = Math.max(p.inv, dot ? 0.3 : 0.2);
   showHull(p, dmg);
   return true;

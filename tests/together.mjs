@@ -624,12 +624,17 @@ try {
       const him = `[...net.friends.values()].find(f=>f.held==='pilgrim')`;
       check('a friend is seen in the engine', await host.until(`${him}?.rig.names.includes('footL')`, 5000));
       await host.shot('t-saint');
+      check('it closes round them', await one.until('G.player.spare.don === 1', 3000));
       await one.eval(`g.input.down('dash'); setTimeout(()=>g.input.up('dash'),60)`);
       check('and seen to jump', await host.until(`${him}?.y > 1.2`, 3000));
       await host.shot('t-saint-jump');
       await wait(900);
       await one.eval(`g.input.down('swap'); setTimeout(()=>g.input.up('swap'),60)`);
       check('and out of it again', await host.until(`!${him}`, 5000));
+      // what the Saint lays on one of them is theirs alone
+      await one.eval(`const { strike } = await import('/src/game/saint/curse.js'); strike(G.player, 'lead')`);
+      check('a doom lies on one', (await one.eval('return G.run.dooms.length')) === 1);
+      check('and on nobody else', (await host.eval('return G.run.dooms.length')) === 0);
     }
     if (PARTS.includes('quiet')) {
       let s = await host.eval('return net.serial');

@@ -159,6 +159,7 @@ export function woundOf(dmg, hero, { run, dot } = {}) {
       dmg *
         (1 + (run?.dmgScale || 0)) *
         (1 - clamp(st.armor, 0, 0.6)) *
+        (1 + st.frail) *
         (hero.aff?.marked ? 1.25 : 1) *
         (hero.ward > 0 ? 0.75 : 1) *
         (st.lowGuard && hero.hp < hero.maxHp * 0.4 ? 1 - st.lowGuard : 1) *

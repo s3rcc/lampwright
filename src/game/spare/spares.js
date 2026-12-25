@@ -1,12 +1,14 @@
 // What fits into the second hand, and the sums about it. An entry has
 //   id, icon, name, d, c (its colour), most (how much is in it), costs (what an Attack and a Special take),
-//   moves (range, attack(p, n), special(p)); and what is worn also hull, burns, r, speed, dash and blast.
+//   moves (range, attack(p, n), special(p)); and what is worn also hull, burns, r, tall, speed, stacks (where it
+//   smokes, seen from its feet), dash and blast.
 // `most` and `costs` are blows, or for something that burns seconds of fuel.
 import { PILGRIM } from './pilgrim.js';
+import { STYLITE } from './stylite.js';
 import { VOTIVES } from './votives.js';
 
-/** ids go into saves and to friends: they never change. A new one goes at the end, the Saint draws by number */
-export const SPARES = Object.fromEntries([...VOTIVES, PILGRIM].map((s) => [s.id, s]));
+/** ids go into saves and to friends: they never change. Their order is the one the Saint draws by */
+export const SPARES = Object.fromEntries([...VOTIVES, PILGRIM, STYLITE].map((s) => [s.id, s]));
 
 export const isWorn = (def) => !!def?.hull;
 

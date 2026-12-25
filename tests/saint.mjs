@@ -59,11 +59,12 @@ export default async (p) => {
   // on and on: every kind of luck, a price that rises, and arms at the latest after four pulls without
   out.pulls = await run(`const l = []; G.run.gold = 1e6;
     for (let k = 0; k < 24; k++) {
-      const s = saint(), cost = s.cost, gold = G.run.gold, hp = (G.player.hp = 20);
+      const s = saint(), cost = s.cost, gold = G.run.gold; G.player.hp = 20; G.run.dooms = [];
       const had = G.interactables.find((i) => i.id)?.id || '';
-      stand(s); press('interact'); step(170);
-      const arms = G.interactables.find((i) => i.id)?.id || '';
-      l.push([cost, arms !== had ? arms : G.player.hp > hp ? 'heart' : G.run.gold > gold - cost ? 'gold' : 'none']);
+      stand(s); press('interact'); step(265);
+      const arms = G.interactables.find((i) => i.id)?.id || '', { hp } = G.player, left = gold - cost;
+      const doom = G.run.dooms[0]?.id || (hp < 20 ? 'blood' : G.run.gold < left ? 'purse' : '');
+      l.push([cost, arms !== had ? arms : doom ? 'doom ' + doom : hp > 20 ? 'heart' : G.run.gold > left ? 'gold' : 'none']);
     }
     return l;`);
   const costs = out.pulls.map((q) => q[0]);
@@ -74,9 +75,28 @@ export default async (p) => {
   );
   let dry = 0;
   for (const [, what] of out.pulls) {
-    dry = ['none', 'gold', 'heart'].includes(what) ? dry + 1 : 0;
+    dry = ['none', 'gold', 'heart'].includes(what) || what.startsWith('doom') ? dry + 1 : 0;
     check('arms come in the end', dry <= 4, out.pulls);
   }
+
+  // what it lays on a hero lasts for so many won fights, and a heart lifts it
+  const doomed = await run(`const { strike, lift } = await import('/src/game/saint/curse.js'), pl = G.player;
+    lift(pl); pl.recalc(); pl.hp = pl.maxHp; const was = [pl.maxHp, pl.st.speed, pl.st.all, pl.st.frail];
+    for (const id of ['lead', 'rust', 'glass', 'candle']) strike(pl, id);
+    const now = [pl.maxHp, pl.st.speed, pl.st.all, pl.st.frail], hp = pl.hp, seen = () => document.querySelectorAll('.affs span u').length;
+    g.ui.tick(); const rings = [seen()];
+    for (let i = 0; i < 4; i++) { g.emit('fightWon'); g.ui.tick(); rings.push(seen()); }
+    const then = [pl.maxHp, pl.st.speed, pl.st.all, pl.st.frail];
+    strike(pl, 'lead'); const one = G.run.dooms.length; lift(pl);
+    for (const id of ['glass', 'lead', 'candle']) strike(pl, id);
+    pl.hp = 1; strike(pl, 'blood');
+    return { was, now, hp, rings, then, one, lifted: pl.hp };`);
+  check('dooms weigh on them', doomed.now.join() !== doomed.was.join() && doomed.hp === doomed.now[0], doomed);
+  check('they wear off', doomed.rings.join() === '4,4,4,1,0' && doomed.then.join() === doomed.was.join(), doomed);
+  check('and none of them kills', doomed.lifted === 1 && doomed.one === 1, doomed);
+  await run(`step(40);`);
+  await see('5-doomed');
+  await run(`(await import('/src/game/saint/curse.js')).lift(G.player); G.player.hp = G.player.maxHp; step(5);`);
 
   // what stands there is taken, drawn with one button and put away with it
   await see('6-prize');
@@ -86,10 +106,10 @@ export default async (p) => {
   check('it is theirs', taken.id === taken.has && taken.gone, taken);
   out.taken = taken.say;
   await see('7-taken');
-  const drawn = await run(`press('swap'); step(30); const a = G.player.spare.out; g.ui.tick(); return a;`);
+  const drawn = await run(`press('swap'); step(70); const a = G.player.spare.out; g.ui.tick(); return a;`);
   check('it is out', drawn);
   await see('8-drawn');
-  check('and away', await run(`press('swap'); step(30); return !G.player.spare.out;`));
+  check('and away', await run(`press('swap'); step(70); return !G.player.spare.out;`));
 
   // the Spire: on the landing halfway up, and only there
   await run(`G.mode = 'hub'; g.climb({ len: 'short', level: 'med' }); step(60);`);

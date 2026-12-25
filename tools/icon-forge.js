@@ -1532,6 +1532,68 @@ export const I = {
       .a('amber', O(0, 0, 11), { ...GEM, gain: 0.1 })
       .shine(-4, -4, 4),
 
+  wheel: (i) =>
+    i
+      .a('wood', T(box(-4, 20, 8, 40, 3), { r: 0.7, x: -4, y: -4 }), { bevel: 3 })
+      .a('steel', T(spin(8, 'M-5.5 -30L5.5 -30L0 -46Z', TAU / 16), { x: 2, y: -2 }), { bevel: 3 })
+      .a('wood', T(all(O(0, 0, 32, 21), box(-3.5, -24, 7, 48), box(-24, -3.5, 48, 7)), { x: 2, y: -2, r: 0.4 }), {
+        bevel: 4,
+      })
+      .a('gold', O(2, -2, 9), { bevel: 5 })
+      .a('ruby', T(FL, { x: -22, y: -20, s: 0.46 }), { bevel: 4 })
+      .f('#ffd070', T(FL, { x: -22, y: -16, s: 0.24 }))
+      .a('ruby', T(FL, { x: 28, y: 14, s: 0.42 }), { bevel: 4 })
+      .f('#ffd070', T(FL, { x: 28, y: 18, s: 0.22 })),
+
+  organ: (i) => {
+    for (const [k, l] of [28, 40, 50, 40, 28].entries())
+      i.a('steel', box(-37 + k * 15, 12 - l, 13, l + 6, 3), { bevel: 4, gain: 0.06 }).f(
+        '#5a2a9a',
+        box(-33 + k * 15, 0, 5, 9, 2),
+      );
+    return i
+      .a('gold', box(-41, -14, 80, 7, 3), { bevel: 3 })
+      .a('wood', 'M-44 14L42 14L36 42L-38 42Z', { bevel: 6 })
+      .a('bone', box(-30, 21, 60, 10, 2), {
+        bevel: 2,
+        carve: L('M-18 21L-18 31M-6 21L-6 31M6 21L6 31M18 21L18 31', 2.4),
+      });
+  },
+
+  censer: (i) =>
+    i
+      .a('wood', T(box(-4, -34, 8, 84, 4), { r: 0.35, x: -18, y: 6 }), { bevel: 3 })
+      .a('gold', L('M-6 -30C2 -52 34 -50 30 -30', 7), { bevel: 3 })
+      .f('#ffd9a0', L('M29 -30L14 -4M30 -30L30 -8M31 -30L44 -4', 2.4))
+      .a('emerald', O(29, 14, 17), { ...GEM, gain: 0.12 })
+      .a('gold', 'M10 6C12 -10 46 -10 48 6Z', { bevel: 5 })
+      .a('gold', 'M11 20L47 20C44 36 36 40 29 48C22 40 14 36 11 20Z', { bevel: 5 })
+      .shine(23, 11, 4),
+
+  gospel: (i) =>
+    i
+      .a('leather', 'M-46 -22L-2 -14L2 -14L46 -22L46 30L2 40L-2 40L-46 30Z', { bevel: 5, gain: -0.06 })
+      .a('bone', two('M2 -14C14 -26 30 -28 41 -26L41 24C30 22 14 24 2 34Z'), { bevel: 6 })
+      .f('#7a2a1a', two(L('M10 -10C18 -15 26 -17 34 -17M10 0C18 -5 26 -7 34 -7M10 10C18 5 24 4 30 3', 3)))
+      .a('gold', two(all('M34 -30L48 -27L48 -14Z', 'M34 33L48 31L48 18Z')), { bevel: 3 })
+      .a('ruby', 'M-4 20L4 20L4 48L0 43L-4 48Z', { bevel: 2 })
+      .a('bone', T('M-10 -8L8 -12L12 8L-7 11Z', { x: 8, y: -36, r: 0.3 }), { bevel: 3 }),
+
+  stylite: (i) =>
+    i
+      .a('iron', all(L('M-12 12L-24 26L-14 46', 7), L('M4 12L14 28L4 46', 7)), { bevel: 3, gain: 0.1 })
+      .a('iron', all(box(-24, 43, 18, 6, 2), box(-3, 43, 18, 6, 2)), { bevel: 2, gain: 0.08 })
+      .a('bone', 'M-20 -14L10 -14L16 16L-26 16Z', { bevel: 6 })
+      .a('ruby', 'M-22 -3L13 -3L15 7L-24 7Z', { bevel: 3 })
+      .a('iron', T(all(box(-6, -7, 26, 14, 3), box(18, -4, 30, 8, 2)), { x: 0, y: 2, r: -0.18 }), {
+        bevel: 4,
+        gain: 0.12,
+      })
+      .a('gold', T(box(45, -6, 6, 12, 2), { x: 0, y: 2, r: -0.18 }), { bevel: 2 })
+      .a('azure', box(-15, -32, 20, 18, 3), { ...GEM, gain: 0.2 })
+      .a('iron', 'M-22 -31L12 -31L-5 -49Z', { bevel: 4, gain: 0.08 })
+      .shine(-9, -26, 3.4),
+
   mouse: (i) => mouse(i),
   lmb: (i) => mouse(i, -1),
   rmb: (i) => mouse(i, 1),

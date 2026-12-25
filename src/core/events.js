@@ -3,6 +3,7 @@
 //   foeKilled(foe, src, angle)   a foe has fallen
 //   playerHurt(hero, foe)        the hero of this screen lost life; foe may be missing
 //   playerDied()                 and has no wick left
+//   fightWon()                   the last foe of a chamber has fallen, or its boss; in co-op everybody hears it
 //   runEnded(stats)              a run is over and written down
 //   errandDone(errand)           somebody on the isle can be told
 const listeners = {};

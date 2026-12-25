@@ -444,6 +444,10 @@ export const PILGRIM = {
   burns: true,
   r: 0.8,
   tall: TALL,
+  stacks: [
+    [0.58, 3.6, -0.84],
+    [-0.58, 3.6, -0.84],
+  ],
   speed: 0.93,
   blast: { r: 6, dmg: 220 },
   moves,

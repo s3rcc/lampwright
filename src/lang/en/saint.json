@@ -9,6 +9,16 @@
     "nothing": "Nothing",
     "warmer": "Nothing. It nods",
     "instead": "Takes the place of {name}",
-    "taken": "In your second hand. Its button brings it out"
+    "taken": "In your second hand. Its button brings it out",
+    "fights": { "one": "Until {n} fight is won", "other": "Until {n} fights are won" },
+    "lifted": "A doom is lifted",
+    "doom": {
+      "blood": { "name": "Pierced Heart", "d": "A third of your life is gone" },
+      "lead": { "name": "Lead Feet", "d": "You walk a fifth slower" },
+      "rust": { "name": "Rust", "d": "All of your damage is a fifth lower" },
+      "glass": { "name": "Glass Skin", "d": "You take a quarter more damage" },
+      "purse": { "name": "Cut Purse", "d": "A third of your Glints has run out through the hole" },
+      "candle": { "name": "Short Wick", "d": "25 less life at most" }
+    }
   }
 }

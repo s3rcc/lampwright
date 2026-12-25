@@ -59,6 +59,8 @@
  * @property {boolean} out in their hands now, in place of their own weapon
  * @property {number} [flight] how far a jump of the engine has come, 0 to 1
  * @property {number} [land] seconds until it has got up from its last jump
+ * @property {number} [don] how far an engine has closed round them, 0 to 1
+ * @property {number} [jolt] seconds that they still feel the last blow on the hull
  * @property {{s: number, k: number}} [recoil] the shoulder that fired last, and how much of the kick is left
  */
 
@@ -239,6 +241,7 @@
  * @property {object|null} due the gift this place owes, until its chest has landed
  * @property {object|null} taking the gift being chosen from right now
  * @property {object[]} carry gifts left behind when the others went on
+ * @property {{ id: string, left: number }[]} dooms what lies on the hero, and for how many more won fights (saint/dooms.js)
  * @property {number} streak foes felled in a row
  * @property {number} downs how often the hero fell and could still be raised by a friend
  * @property {number} assists foes the hero wounded and a friend felled

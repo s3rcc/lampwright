@@ -105,11 +105,17 @@ A hero has a second hand. What is in it is very strong and does not last. One bu
 | Drowned Anchor | flies out on its chain and drags foes back | round and round | 14 |
 | Midwinter | mows wide and freezes | three rings of ice | 16 |
 | The Undertaker | a shell that buries whoever stands together | seven of them | 12 |
+| The Broken Wheel | a burning wheel that rolls from foe to foe | three of them round you | 16 |
+| The Little Organ | five pipes, five bolts | a chord that sweeps the room in three waves | 14 |
+| The Green Censer | swings wide and leaves smoke that blinds and curses | takes the lid off where you aim | 16 |
+| The Black Gospel | three pages that find their reader | reads out six names, and the ground buries them | 18 |
 
 - A blow costs one use, a Special three, and only in a fight. After the last one it breaks, and the hero's own weapon is back. Taking another one gives up the one before.
 - They count as Attack and Special for every blessing, and take the colour of the star on that slot.
 
-**The Iron Pilgrim** is worn. It is nearly twice as tall as a hero, has their skeleton with ankles added, their scarf and their face in the cage of its chest.
+**War machines** are worn. They fall out of the dark, kneel and open; the hero is inside when the last lock shuts, which takes 0.85 seconds in which nothing can hurt them. Putting one away opens it again: the hero jumps out ahead and the empty shell folds up behind them.
+
+**The Iron Pilgrim** fights with its fists. It is nearly twice as tall as a hero, has their skeleton with ankles added, their scarf and their face in the cage of its chest.
 
 | Button | What it does |
 |---|---|
@@ -120,11 +126,34 @@ A hero has a second hand. What is in it is very strong and does not last. One bu
 
 - It has 42 seconds of fuel, which burn only in a fight; a Special costs 3 more. Its hull takes 260 damage in place of the hero's life. The emptier it is, the blacker the smoke. When fuel or hull is gone it bursts, hurts everybody near, and throws the hero out safely.
 
+**The Iron Stylite** fights from far away: one gun for an arm, a keg on its back, and a stance as wide as a tower.
+
+| Button | What it does |
+|---|---|
+| Attack | three long shots, each through everybody in the way, and then five shells at once |
+| Special | digs its feet in and burns a line 16 m long through the room |
+| Dash | a leap away from a powder keg, which stays where it stood |
+| Attack out of the leap | a shot from very near that throws foes back |
+
+- 48 seconds of fuel, but only 170 hull: it does not like company.
+
 **The One-Armed Saint** is a drowned reliquary, taller than the Pilgrim. Three drums turn in its chest, and the arm it has left is the lever.
 
 - It stands in a quiet chamber of its own, in the middle of each realm (chamber 4, a third door), and once in every nine floors of the Spire on the middle landing (the Loft or the Broken Stair; the Eye has no room for it).
 - The first pull is free, the second costs 40 Glints before the markup, and each one after it 1.4 times as much.
-- It pays arms, the Pilgrim, Glints, life or nothing. Each pull without arms makes them likelier, and after four such pulls the next one is sure (`PAYS`, `SURE` in `src/game/saint/rolls.js`). It never gives what you already carry.
+- It pays arms, a war machine, Glints, life, a doom or nothing. Each pull without arms makes them likelier, and after four such pulls the next one is sure (`PAYS`, `SURE` in `src/game/saint/rolls.js`). It never gives what you already carry.
+- The drums show pictures, but what falls out is a thing: arms tumble from its hem, bounce and stand up to be looked at; an engine comes down from above and kneels; coins roll and then fly to the purse one by one; a heart beats twice and comes to you. When something better comes, what stood there sinks into the floor.
+- **Dooms** (`src/game/saint/dooms.js`) come with three skulls. The thing lands like a stone, turns its face to you and goes through you; no hull and no guard helps. The same one again only starts over, different ones add up, and a heart lifts them all. Those that last show as a ring beside the afflictions, with the number of fights left in it. None of them can kill.
+
+| Doom | What it does | How long |
+|---|---|---|
+| Pierced Heart | 35% of the life you have | at once |
+| Cut Purse | a third of your Glints | at once |
+| Lead Feet | a fifth slower | 3 won fights |
+| Rust | all damage a fifth lower | 3 won fights |
+| Glass Skin | a quarter more damage taken | 3 won fights |
+| Short Wick | 25 less life at most | 4 won fights |
+
 - **Fat-Belly Brian** stands beside it. He tosses a coin, points at the Saint when he talks, throws up both arms when you win, and has something to say to every kind of luck and to an empty purse.
 
 ---
@@ -463,7 +492,7 @@ Black iron, old bone and fire from below. Every floor is a boss, and the order i
 
 ## 8c. Saving
 - **What is kept**: everything permanent, and one run under way. It lives in this browser; the player can save it to a file and load it on another machine (Settings).
-- **Checkpoints** (`src/game/checkpoint.js`): written as each chamber, landing or floor is entered. A checkpoint holds the run, the hero's build, what is in the second hand and how much of it is left, the set-up (aspect, Nova, relic, cards, Vows, difficulty) and the random seed, so coming back builds the same place with the same foes, doors and gifts, from its beginning.
+- **Checkpoints** (`src/game/checkpoint.js`): written as each chamber, landing or floor is entered. A checkpoint holds the run, the hero's build, what is in the second hand and how much of it is left, the dooms on the hero, the set-up (aspect, Nova, relic, cards, Vows, difficulty) and the random seed, so coming back builds the same place with the same foes, doors and gifts, from its beginning.
 - **Ways back**: Continue on the title, or either gate on the isle. Starting another run gives the old one up. Death, victory and Abandon clear it at once.
 - **No farming**: Ash and Starshards found since the checkpoint are taken back before the chamber is played again.
 - **Safety** (`src/core/save.js`): a spare copy is made each time a good save is opened and is used if the main one is damaged. Loaded files are checked field by field. The game says so once if the browser will not store anything.
@@ -503,7 +532,7 @@ Bosses gain more than others because four heroes can all strike one body, and th
 | Everybody has voted | The party moves. Most votes win; the host's breaks a tie. |
 | Somebody is not ready | Once half have voted, the rest have 30 seconds. The count runs at a third of the speed while one of them has a choice open. |
 | Moved on with a gift untaken | Nothing is lost: the gift comes along and is opened after the next fight. Of three landing gifts where one may be taken, one comes along. |
-| The One-Armed Saint | Everybody pulls for themselves, at their own price, and only sees their own prize. What a friend has out of the second hand is sent with their aspect, as `aspect+id`; a game that does not know the id shows their own weapon. |
+| The One-Armed Saint | Everybody pulls for themselves, at their own price, and only sees their own prize. A doom lies only on whoever pulled it. What a friend has out of the second hand is sent with their aspect, as `aspect+id`; a game that does not know the id shows their own weapon. |
 | The next place loads slowly for one | The fight waits for them, 6 seconds at most. |
 | A hero falls | They are down, not out. Foes leave them alone. |
 | A foe seizes a hero | They can do nothing; the foe squeezes them once a second for 35% of its blow. Any friend's own blow frees them, also from afar. Fires that still burn and thralls do not count. Everybody else sees a light over that foe and a line that says what to strike. |

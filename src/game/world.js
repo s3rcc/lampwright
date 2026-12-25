@@ -7,6 +7,7 @@ import { drawInteractables, findInteractable, useInteractable } from './interact
 import { drawDoors } from './run/doors.js';
 import { drawRestless } from './run/restless.js';
 import { tickSaint } from './saint/saint.js';
+import { tickShells } from './spare/shells.js';
 import { tickSet } from './setpieces.js';
 
 export function updateWorld(dt) {
@@ -14,6 +15,7 @@ export function updateWorld(dt) {
   drawInteractables(dt);
   tickFolk(dt);
   tickChests(dt);
+  tickShells(dt);
   if (G.mode !== 'run') {
     updateHub(dt);
   } else {

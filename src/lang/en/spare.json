@@ -28,9 +28,29 @@
       "name": "The Undertaker",
       "d": "A shell that buries whoever stands together. Special: seven of them"
     },
+    "wheel": {
+      "name": "The Broken Wheel",
+      "d": "Lets a burning wheel loose that rolls from foe to foe. Special: three of them round you"
+    },
+    "organ": {
+      "name": "The Little Organ",
+      "d": "Five pipes, five bolts. Special: a chord that sweeps the room in three waves"
+    },
+    "censer": {
+      "name": "The Green Censer",
+      "d": "Swings wide and leaves smoke that blinds and curses. Special: takes the lid off where you aim"
+    },
+    "gospel": {
+      "name": "The Black Gospel",
+      "d": "Three pages that find their reader. Special: reads out six names, and the ground buries them"
+    },
     "pilgrim": {
       "name": "The Iron Pilgrim",
       "d": "An engine of war, worn. Its hull bleeds for you, it jumps where you would dash, and at the end it bursts"
+    },
+    "stylite": {
+      "name": "The Iron Stylite",
+      "d": "A lighthouse that walks, worn. It shoots far, Special burns a line through the room, and it leaps away from a powder keg"
     }
   }
 }

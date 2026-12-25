@@ -3,6 +3,7 @@
 // friend's game fits it. Its hero looks out through the cage in its chest, and its plume and scarf have their colour.
 import { Geo } from '../render/geo.js';
 import { TAU } from '../core/utils.js';
+import { SIDES, assemble, fallApart, fold, skeleton, soles, suffer, wait, wearer } from './engine.js';
 
 const S = Math.sin;
 const K = Math.cos;
@@ -23,10 +24,6 @@ const FIRE = 0xff8a2a;
 const LIGHT = 0xffcf70;
 
 const BIG = 1.6; // how much larger the scarf is than a hero's
-const SIDES = [
-  ['L', 1],
-  ['R', -1],
-];
 
 /** where its joints are, measured from the joint before */
 const JOINTS = {
@@ -53,15 +50,6 @@ const JOINTS = {
   stL: [0.34, 0.9, 0.5],
   stR: [-0.34, 0.9, 0.5],
 };
-
-const boneOf = ([name, [parent, ...at]]) => [name, [parent, ...(JOINTS[name] || at)]];
-
-/** a hero's skeleton, stretched, with ankles at the end of the list */
-const skeleton = (body) => ({
-  ...Object.fromEntries(Object.entries(body.bones).map(boneOf)),
-  footL: ['shinL', 0, -0.72, 0],
-  footR: ['shinR', 0, -0.72, 0],
-});
 
 const rivets = (g, l, r = 0.035) => {
   for (const p of l) g.oct(r, { c: BRASS, p });
@@ -242,21 +230,13 @@ function leg(g, I, n, s) {
   g.box(0.52, 0.05, 0.9, { c: BRASS2, p: [0, -0.1, 0.1] });
 }
 
-/** the colour of what streams behind a hero */
-function clothOf(hero, bone) {
-  for (let v = 0; v < hero.count; v++) if (hero.a[v * 2 + 1] === bone) return hero.c.slice(v * 3, v * 3 + 3);
-  return [0.6, 0.1, 0.1];
-}
-
 /** body: the hero's own entry in BODY */
 export const pilgrimDef = (body) => ({
-  bones: skeleton(body),
+  bones: skeleton(body, JOINTS, 0.72),
   outline: 0.04,
 
   geo: (I) => {
-    const hero = new Geo();
-    body.geo(hero, I);
-    const cloth = clothOf(hero, I.sc1);
+    const { hero, cloth } = wearer(body, I);
     const g = new Geo();
     trunk(g, I);
     head(g, I, cloth);
@@ -275,12 +255,6 @@ export const pilgrimDef = (body) => ({
 });
 
 // ------------------------------------------------------------ how it moves
-/** sums up how far a leg has turned and turns the foot back, so that the sole lies on the floor. k: how much of it */
-function soles(r, k = 1) {
-  const at = (n) => r.bones[r.ix[n]].t[0];
-  for (const [n] of SIDES) r.set('foot' + n, -(at('hips') + at('leg' + n) + at('shin' + n)) * k);
-}
-
 /** both legs bent, feet apart, the weight low. k: how deep */
 export function squat(r, k) {
   r.pos('hips', 0, -0.5 * k, -0.12 * k);
@@ -415,7 +389,13 @@ export const PILGRIM = {
     if ((p.vy || 0) - (p.gy || 0) > 0.5) flight(r, 0.9);
     const { land = 0 } = p.spare || {};
     if (land > 0) landing(r, Math.min(1, land * 5));
+    suffer(r, p);
   },
+
+  don: (r, k) => assemble(r, k, squat),
+  fold: (r, k) => fold(r, k, squat),
+  wreck: (r, k) => fallApart(r, k, 2.8),
+  wait: (r, t) => wait(r, t, squat),
 
   /** it does not dodge, it jumps */
   dash(r, p) {

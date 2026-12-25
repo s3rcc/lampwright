@@ -3,6 +3,8 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { VOTIVE_FORMS } from '../../src/models/votives.js';
 import { SPARES, after, fresh, isUsedUp, isWorn, kept, shareOf, toKeep } from '../../src/game/spare/spares.js';
+import { ENGINES } from '../../src/models/player.js';
+import { DOOMS } from '../../src/game/saint/dooms.js';
 import { FACES, FIRST, SURE, draw, dryAfter, odds, priceOf, pull } from '../../src/game/saint/rolls.js';
 
 const { lance, pilgrim } = SPARES;
@@ -10,7 +12,8 @@ const { lance, pilgrim } = SPARES;
 describe('what fits into the second hand', () => {
   it('has a model, a picture and both of its moves', () => {
     for (const s of Object.values(SPARES)) {
-      if (!isWorn(s)) expect(VOTIVE_FORMS).toContain(s.id);
+      if (isWorn(s)) expect(ENGINES[s.id]).toBeTruthy();
+      else expect(VOTIVE_FORMS).toContain(s.id);
       expect(existsSync(`src/assets/icons/${s.icon}.webp`), s.icon).toBe(true);
       expect(typeof s.moves.attack).toBe('function');
       expect(typeof s.moves.special).toBe('function');
@@ -76,7 +79,9 @@ describe('the One-Armed Saint', () => {
   it('shows on the drums what it pays, and never what the hero already carries', () => {
     const steps = [0, 0.2, 0.4, 0.6, 0.8, 0.999];
     const seen = new Set();
-    for (const held of [undefined, 'lance', 'pilgrim'])
+    const dooms = new Set();
+    const engines = new Set();
+    for (const held of [undefined, 'lance', 'pilgrim', 'stylite'])
       for (const dry of [0, SURE])
         for (const a of Array.from({ length: 50 }, (_, i) => i / 50))
           for (const b of steps)
@@ -86,11 +91,17 @@ describe('the One-Armed Saint', () => {
               expect(won.faces.every((f) => FACES.includes(f))).toBe(true);
               expect(new Set(won.faces).size).toBe(won.pay === 'none' ? 2 : 1);
               expect(['arms', 'engine'].includes(won.pay)).toBe(!!won.id);
+              expect(won.pay === 'doom').toBe(!!won.doom);
+              if (won.doom) dooms.add(won.doom);
               if (won.id) {
                 expect(won.id).not.toBe(held);
+                expect(isWorn(SPARES[won.id])).toBe(won.pay === 'engine');
+                if (won.pay === 'engine') engines.add(won.id);
                 expect(won.faces[0]).toBe(SPARES[won.id].icon);
               }
             }
-    expect([...seen].sort()).toEqual(['arms', 'engine', 'gold', 'heart', 'none']);
+    expect([...seen].sort()).toEqual(['arms', 'doom', 'engine', 'gold', 'heart', 'none']);
+    expect(dooms.size).toBe(Object.keys(DOOMS).length);
+    expect([...engines].sort()).toEqual(['pilgrim', 'stylite']);
   });
 });

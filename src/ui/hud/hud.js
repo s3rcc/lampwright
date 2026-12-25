@@ -9,6 +9,7 @@ import { DIFF } from '../../game/rules.js';
 import { drawn } from '../../game/spare/hand.js';
 import { isWorn, shareOf } from '../../game/spare/spares.js';
 import { AFF } from '../../game/afflict.js';
+import { DOOMS } from '../../game/saint/dooms.js';
 import { TIER, tier, blazeT, goldMul, need } from '../../game/growth.js';
 import { tr } from '../../lang/index.js';
 import { ROOM_TYPE } from '../../constants/rooms.js';
@@ -407,26 +408,28 @@ function progress(r) {
   });
 }
 
-/** what the hero suffers from */
+/** a ring that runs down round a picture. n: a number in its corner */
+const ringOf = (id, { c, icon, name }, share = 1, n = '') => markup`
+  <span data-k="${id}" style="--c:${css(c)}">
+    <svg viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="17"/>
+      <circle class="p" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="${share * 100} 100"/>
+    </svg>
+    ${img(icon, css(c))}
+    ${n && `<u>${n}</u>`}
+    <b>${name}</b>
+  </span>
+`;
+
+/** what foes have done to them, for seconds, and what the One-Armed Saint has laid on them, for so many fights */
 function afflictions(p, r) {
   const A = p.aff || {};
   const ak = r ? Object.keys(A) : [];
-  set('affs', ak.join(), () => {
-    H.affs.innerHTML = ak
-      .map(
-        (k) =>
-          markup`
-              <span data-k="${k}" style="--c:${css(AFF[k].c)}">
-                <svg viewBox="0 0 40 40">
-                  <circle cx="20" cy="20" r="17"/>
-                  <circle class="p" cx="20" cy="20" r="17" pathLength="100"/>
-                </svg>
-                ${img(AFF[k].icon, css(AFF[k].c))}
-                <b>${AFF[k].name}</b>
-              </span>
-            `,
-      )
-      .join('');
+  const dooms = r?.dooms || [];
+  set('affs', ak.join() + '|' + dooms.map((d) => d.id + d.left).join(), () => {
+    H.affs.innerHTML =
+      ak.map((k) => ringOf(k, AFF[k])).join('') +
+      dooms.map(({ id, left }) => ringOf(id, DOOMS[id], left / DOOMS[id].fights, left)).join('');
   });
   ak.forEach((k, i) =>
     set('af' + i, k + Math.round((A[k].t / A[k].d) * 40), () => {

@@ -53,6 +53,7 @@ export function newRun(level) {
     due: null, // the gift this place owes, until its chest has landed
     taking: null, // the gift being chosen from right now
     carry: [], // gifts left behind when the others went on; they are opened after the next fight
+    dooms: [], // what the One-Armed Saint has laid on this hero
     streak: 0,
     streakT: 0,
     downs: 0,

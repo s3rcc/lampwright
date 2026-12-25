@@ -5,7 +5,8 @@ import { heroRig } from '../../models/player.js';
 import { C } from '../../game/combat/colors.js';
 import { HEROES } from '../../game/heroes.js';
 import { S0 } from '../../game/player.js';
-import { SPARES } from '../../game/spare/spares.js';
+import { leaveHull } from '../../game/spare/engines.js';
+import { SPARES, isWorn } from '../../game/spare/spares.js';
 import { TALLY } from '../../game/tally.js';
 import { clamp, damp, hypot, angDiff, rgb } from '../../core/utils.js';
 import { draw, replay, posed, pose, tape } from '../stage.js';
@@ -57,6 +58,7 @@ export class Friend {
     const a = h.aspects.find((q) => q.id === asp) || h.aspects[0];
     const spare = own(SPARES, held) ? held : null;
     if (this.hero === h && this.asp === a && this.held === spare) return;
+    if (this.seen && isWorn(SPARES[this.held])) this.leave();
     this.free();
     this.held = spare;
     this.hero = h;
@@ -64,6 +66,12 @@ export class Friend {
     this.asp = a;
     this.col = rgb(a.c);
     this.rig = heroRig(h.id, a, spare);
+  }
+
+  /** out of an engine: it folds up where it stands */
+  leave() {
+    leaveHull(this.rig, this.held);
+    this.rig = null;
   }
 
   free() {

@@ -1,6 +1,6 @@
 // The One-Armed Saint: put something in the bowl, pull down the arm, and see what the drums say. Everybody pulls for
 // themselves; what they win stands on the floor before it until they take it.
-import { G, later } from '../../core/state.js';
+import { G } from '../../core/state.js';
 import { audio } from '../../core/audio.js';
 import { hypot, rgb, rnd } from '../../core/utils.js';
 import { DRUMS, PULL, SAINT } from '../../models/saint.js';
@@ -16,6 +16,8 @@ import { priced } from '../shop.js';
 import { giveSpare } from '../spare/hand.js';
 import { SPARES, isWorn } from '../spare/spares.js';
 import { tr } from '../../lang/index.js';
+import { lift, strike } from './curse.js';
+import { beacon, clearPrizes, sendCoins, sendDoom, sendHeart, sink, standing, tickPrizes } from './prizes.js';
 import { FACES, dryAfter, priceOf, pull } from './rolls.js';
 
 const STOPS = [0.95, 1.45, 2.1]; // when each drum stands still; the last one takes its time
@@ -24,6 +26,7 @@ const SPIN = 14; // pictures a second that run past
 const WIN = { gold: 100, heart: 0.35 };
 const LAMP = rgb(0xffb84a);
 const SEA = rgb(0x5ad8c0);
+const BAD = rgb(0xb070ff);
 
 /** how much larger it stands than it was built: taller than anybody who comes to it, the Iron Pilgrim as well */
 const BIG = 1.5;
@@ -31,6 +34,8 @@ const BIG = 1.5;
 let saint = null;
 
 export function clearSaint() {
+  clearPrizes();
+  saint?.prize?.model.rig.free();
   saint?.rig.free();
   saint = null;
 }
@@ -44,6 +49,9 @@ const from = (s, x, z) => {
 
 /** a place on the Saint itself */
 const part = (s, x, z) => from(s, x * BIG, z * BIG);
+
+/** where everything falls out: between the bowl and the drums. y from the floor */
+const hem = (s) => ({ ...part(s, 0, 1), y: 0.8 * BIG, yaw: s.yaw });
 
 export function addSaint(x, z, yaw) {
   clearSaint();
@@ -72,6 +80,7 @@ export function addSaint(x, z, yaw) {
   saint.it = addInteractable(it);
   saint.keeper = addKeeper(saint);
   saint.tray = roomFor(saint, BEFORE, 0.7) || from(saint, ...BEFORE[0]);
+  saint.floor = roomFor(saint, IN_FRONT, 0.6) || saint.tray;
   ask(saint);
   return saint;
 }
@@ -90,6 +99,13 @@ const BEFORE = [
   [-3.4, 0.6],
   [-1.2, 3.9],
   [0, 4],
+];
+
+/** where what does not stay comes down */
+const IN_FRONT = [
+  [0, 3],
+  [-0.8, 2.6],
+  [0, 2.4],
 ];
 
 /** the first of these places with floor under it, as high as the Saint itself, and nothing in the way */
@@ -196,26 +212,36 @@ const PRIZES = {
     fx.number(s.x, 5, s.z, 0, [0.6, 0.62, 0.72], 0.9, s.dry > 1 ? tr('saint.warmer') : tr('saint.nothing'));
   },
 
-  gold(s) {
-    const { x, z } = from(s, 0, 2.2);
-    fx.burst({ n: 26, x, z, y: 1, c: [1, 0.78, 0.3], sp: 3, up: 8, grav: 14, life: 0.9, size: 0.13 });
-    addGold(priced(WIN.gold));
+  doom(s, won) {
+    s.shake = 1.1;
+    audio.play('bell', { x: s.x, z: s.z, v: 0.8, p: 0.45 });
+    fx.wave(s.x, s.z, 5, BAD, 0.6);
+    sendDoom(won.doom, hem(s), s.floor, s.rig.base, () => strike(G.player, won.doom));
   },
 
-  heart: () => heal(G.player.maxHp * WIN.heart),
+  gold: (s) => sendCoins(hem(s), s.rig.base, () => addGold(priced(WIN.gold))),
+
+  /** life, and whatever it has laid on them before is forgiven */
+  heart: (s) =>
+    sendHeart(hem(s), s.floor, s.rig.base, () => {
+      heal(G.player.maxHp * WIN.heart);
+      lift(G.player);
+    }),
 
   arms: (s, won) => setOut(s, SPARES[won.id]),
   engine: (s, won) => setOut(s, SPARES[won.id]),
 };
 
+const isGood = (won) => won.pay !== 'none' && won.pay !== 'doom';
+
 function settle(s, won) {
-  if (won.pay !== 'none') {
+  if (isGood(won)) {
     s.win = 1.6;
     audio.play(won.id ? 'rare' : 'ready', { v: 0.7 });
     fx.wave(s.x, s.z, won.id ? 7 : 4, LAMP, 0.6);
     fx.light(s.x, 3.4, s.z, LAMP, won.id ? 16 : 9, 0.9, 5);
+    if (s.keeper) s.keeper.cheer = won.id ? 2.6 : 1.4;
   }
-  if (s.keeper && won.pay !== 'none') s.keeper.cheer = won.id ? 2.6 : 1.4;
   react(s.keeper, won.pay);
   PRIZES[won.pay](s, won);
 }
@@ -225,35 +251,36 @@ const amount = (def) =>
 
 /** arms fall from the hem of the Saint and stand there. A better one? The one before it goes back into the dark */
 function setOut(s, def) {
-  if (s.prize) removeInteractable(s.prize);
+  if (s.prize) {
+    removeInteractable(s.prize);
+    sink(s.prize.model);
+  }
   const { x, z } = s.tray;
   const c = rgb(def.c);
   const had = G.player.spare?.def;
+  const model = standing(def, hem(s), s.tray, s.rig.base);
   const it = {
     id: def.id,
     x,
     z,
-    r: 1.9,
+    r: isWorn(def) ? 2.3 : 1.9,
     label: def.name,
     sub: `${def.d}. ${amount(def)}${had ? `. ${tr('saint.instead', { name: had.name })}` : ''}`,
     mark: def.icon,
     own: 1,
     t: 0,
+    model,
 
     draw(dt) {
-      const near = G.interact === it;
       it.t += dt;
-      const drop = Math.max(0, 1 - it.t / 0.3);
-      const y = 1.5 + drop * drop * 4 + Math.sin(G.time * 2) * 0.07;
-      fx.rune(x, z, 1.15, c, 0.9, 1, near ? 0.9 : 0.5);
-      fx.shaft(x, 0.1, z, 1.1, 6, c, near ? 1 : 0.7);
-      fx.glow(x, y, z, near ? 2 : 1.6, c, 0.5);
-      fx.lamp(x, 1.6, z, c, 6, 1.2);
-      emblem(x, y, z, near ? 1.2 : 1.05, def.icon, c);
+      const near = G.interact === it;
+      model.draw(it.t, dt, near);
+      beacon(x, z, c, near, isWorn(def));
     },
 
     act() {
       removeInteractable(it);
+      model.rig.free();
       s.prize = null;
       giveSpare(G.player, def.id);
       audio.play('boon', { v: 0.6 });
@@ -262,10 +289,6 @@ function setOut(s, def) {
       G.ui.toast(def.name, tr('saint.taken'));
     },
   };
-  later(0.28, () => {
-    fx.shake(0.2);
-    audio.play('slam', { x, z, v: 0.45, p: 1.3 });
-  });
   s.prize = addInteractable(it);
 }
 
@@ -285,6 +308,7 @@ function drawDrums(s) {
 }
 
 export function tickSaint(dt) {
+  tickPrizes(dt);
   const s = saint;
   if (!s) return;
   const { rig, x, z } = s;

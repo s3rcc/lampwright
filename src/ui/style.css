@@ -1324,10 +1324,27 @@ input[type='range']:focus-visible {
 }
 .affs b {
   font-size: 15px;
+  white-space: nowrap;
   color: var(--c);
   text-shadow:
     0 1px 4px #000,
     0 0 3px #000;
+}
+/* how many fights a doom still lasts */
+.affs u {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 20px;
+  border-radius: 10px;
+  background: #1a0d10;
+  box-shadow: 0 0 0 1.5px var(--c);
+  color: #fff;
+  font:
+    800 14px/20px 'Alegreya Sans',
+    sans-serif;
+  text-align: center;
+  text-decoration: none;
 }
 .prompt .omen {
   display: flex;

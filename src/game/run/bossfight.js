@@ -4,6 +4,7 @@ import { track } from '../quests.js';
 import { store } from '../../core/save.js';
 import { fx } from '../../render/fx.js';
 import { audio, music } from '../../core/audio.js';
+import { emit } from '../../core/events.js';
 import { rgb, rand } from '../../core/utils.js';
 import { ROOM_STATE } from '../../constants/rooms.js';
 import { cure } from '../afflict.js';
@@ -149,6 +150,7 @@ export function bossDown() {
     G.bosses = null;
   });
   cure();
+  emit('fightWon');
   grade();
   mode.afterBoss(r);
 }

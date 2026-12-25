@@ -976,6 +976,11 @@ const FORGED = [
   'winter',
   'mortar',
   'pilgrim',
+  'wheel',
+  'organ',
+  'censer',
+  'gospel',
+  'stylite',
 ];
 
 /** the canvas and texture of the atlas, once it is built */

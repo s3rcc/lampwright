@@ -259,6 +259,14 @@ body.cine .dock :is(.pn, .pn-h, button) {
 .touch .affs b {
   display: none;
 }
+.touch .affs u {
+  top: -5px;
+  right: -5px;
+  min-width: 14px;
+  font:
+    800 11px/14px 'Alegreya Sans',
+    sans-serif;
+}
 .touch .affs svg {
   width: 28px;
   height: 28px;

@@ -3,15 +3,15 @@
 // Their moves are written like a hero's (heroes/<id>.js), and count as the hero's Attack and Special for every gift.
 import { G, later } from '../../core/state.js';
 import { audio } from '../../core/audio.js';
-import { TAU, rgb } from '../../core/utils.js';
+import { TAU, angOf, rgb } from '../../core/utils.js';
 import { FLOW } from '../../render/flow.js';
 import { fx } from '../../render/fx.js';
-import { hitCircle, hitLine } from '../combat/blows.js';
+import { damageEnemy, hitCircle, hitLine } from '../combat/blows.js';
 import { hazard, zone } from '../combat/hazards.js';
-import { eachIn, nearest } from '../combat/space.js';
+import { eachIn, gap, nearest } from '../combat/space.js';
 import { status } from '../combat/status.js';
-import { DEEP, cord, flash } from '../heroes/forms/ink.js';
-import { bolt, both, chain, draw, face, pose, stun, swing, w } from '../kit.js';
+import { DEEP, cord, flash, hands, puffs } from '../heroes/forms/ink.js';
+import { bolt, both, chain, draw, face, front, pose, stun, swing, w } from '../kit.js';
 import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
@@ -413,6 +413,380 @@ const mortar = {
   },
 };
 
+// ------------------------------------------------------------ the Broken Wheel
+const FLAME = [0.34, 0.05, 0.01];
+
+/** a wheel of fire that has got loose: from one foe to the next, and never twice in a row at the same.
+ *  o: x, z, ang, dmg, src, hops, c, r (how far it looks for the next) */
+const roll = (o) => {
+  let { ang, hops } = o;
+  let last = null;
+  zone({
+    x: o.x,
+    z: o.z,
+    r: 0.1,
+    own: 0,
+    dur: 2.8,
+    every: 99,
+    tick: () => {},
+
+    move: (q, dt) => {
+      const next = nearest(q.x, q.z, last ? o.r : 4, last && new Set([last]));
+      if (next) ang = angOf(next.x - q.x, next.z - q.z);
+      else if (last) q.dur = Math.min(q.dur, q.t + 0.22); // nobody left to roll to
+      q.x += S(ang) * 16 * dt;
+      q.z += K(ang) * 16 * dt;
+      if (!G.arena.free(q.x, q.z, 0.2)) q.kill = true;
+      if (!next || gap(next, q.x, q.z) > 0.6) return;
+      last = next;
+      fx.art('blaze', next.x, 0, next.z, o.c, 1.1, 0, FLAME, hops % 2, 0.5);
+      flash(next.x, next.z, o.c, 2.6);
+      audio.play('hitH', { x: next.x, z: next.z, v: 0.4, p: 1.1 + hops * 0.05 });
+      damageEnemy(next, o.dmg, o.src, { heavy: true, kb: 7, pc: 1, stag: 0.35, ox: q.x - S(ang), oz: q.z - K(ang) });
+      status.burn(next, 30 * might());
+      if (--hops <= 0) q.kill = true;
+    },
+
+    draw: (q, k, a) => {
+      fx.show('cog', q.x, 0.75, q.z, o.c, 1.05, 0, q.t * 2.4, a, FLAME);
+      fx.show('disc', q.x, 0.1, q.z, o.c, 1.2, q.t * 9, q.t, a * 0.7, FLAME);
+      fx.lamp(q.x, 0.9, q.z, o.c, 6, 1.4 * a);
+      if (Math.random() < 0.6)
+        fx.burst({ n: 1, x: q.x, z: q.z, y: 0.3, c: o.c, sp: 1, up: 2.5, grav: -1, life: 0.45, size: 0.13 });
+    },
+
+    end: (q) => fx.wave(q.x, q.z, 1.4, o.c, 0.25),
+  });
+};
+
+const wheel = {
+  range: 7.5,
+
+  *attack(p, n) {
+    face(p);
+    const side = n % 2 ? -1 : 1;
+    pose(p, both(-1.2 * side, -1.5, 0.6, 0.05), 24);
+    yield* w(p, 0.17);
+    p.lunge(5);
+    pose(p, both(0.9 * side, -1.25, 0.6, 0.35), 50);
+    const c = tint(p, 'attack');
+    swing(p, {
+      c,
+      dmg: 58 * might(),
+      arc: 2.6,
+      r: 3.2,
+      dir: side,
+      kb: 6,
+      heavy: true,
+      pc: 0.8,
+      art: 'reap',
+      deep: FLAME,
+    });
+    audio.play('fire', { v: 0.5, p: 1.1 });
+    const at = ahead(p, 1.3);
+    roll({ ...at, ang: p.yaw, dmg: 66 * might(), src: 'attack', hops: 4, c, r: 7 * (1 + p.st.reach) });
+    yield* w(p, 0.27);
+  },
+
+  /** three of them round whoever let them go */
+  *special(p) {
+    pose(p, both(0, -2.8, 0.4, -0.25), 26);
+    yield* w(p, 0.2);
+    pose(p, both(0, -0.9, 1.1, 0.5), 50);
+    const c = tint(p, 'special');
+    const r = 2.9 * (1 + p.st.reach);
+    const place = (q, i) => {
+      const a = q.t * 5.2 + (i / 3) * TAU;
+      const d = r * Math.min(1, q.t * 3);
+      return { x: q.x + S(a) * d, z: q.z + K(a) * d };
+    };
+    audio.play('fire', { v: 0.8, p: 0.7 });
+    fx.shake(0.3);
+    fx.wave(p.x, p.z, r + 1, c, 0.4);
+    zone({
+      x: p.x,
+      z: p.z,
+      r: r + 1,
+      own: 0,
+      dur: 3.6,
+      every: 0.2,
+
+      move: (q) => {
+        q.x = p.x;
+        q.z = p.z;
+        if (p.dead) q.kill = true;
+      },
+
+      draw: (q, k, a) => {
+        for (let i = 0; i < 3; i++) {
+          const o = place(q, i);
+          fx.show('cog', o.x, 0.8, o.z, c, 1.15, 0, q.t * 2 + i * 0.13, a, FLAME);
+          fx.lamp(o.x, 0.9, o.z, c, 5, a);
+        }
+        fx.show('gale', q.x, 0.08, q.z, c, r + 0.4, 0, q.t, a * 0.55, FLAME);
+      },
+
+      tick: (q) => {
+        for (let i = 0; i < 3; i++) {
+          const o = place(q, i);
+          hitCircle(o.x, o.z, 1.35, 34 * might(), 'special', { kb: 5, pc: 0.4, soft: true, stag: 0.2 });
+          eachIn(o.x, o.z, 1.35, (e) => status.burn(e, 10 * might()));
+        }
+      },
+    });
+    yield* w(p, 0.28);
+  },
+};
+
+// ------------------------------------------------------------ the Little Organ
+const NOTES = [1, 1.25, 1.5, 1.88, 2.25];
+
+/** from the hip, like the other gun. k: how much of the last note is still in it */
+const played = (k) => both(0.1, -1.3 + k * 0.25, -0.15, 0.1 - k * 0.2, 0.1);
+
+const organ = {
+  range: 9,
+
+  /** five notes, one pipe each */
+  *attack(p) {
+    face(p);
+    pose(p, played(0), 34);
+    yield* w(p, 0.14);
+    const c = tint(p, 'attack');
+    p.lunge(-4);
+    pose(p, played(1), 50);
+    p.free = 0.4;
+    for (let i = 0; i < 5; i++) {
+      const off = (i - 2) * 0.13;
+      const at = ahead(p, 1.5);
+      audio.play('bell', { v: 0.3, p: NOTES[i] });
+      fx.art('shove', at.x, 1, at.z, c, 1.4, p.yaw + off, DEEP.plum);
+      bolt(p, {
+        c,
+        off,
+        sp: 25,
+        dmg: 40 * might(),
+        r: 0.5,
+        size: 0.4,
+        style: 'none',
+        pierce: 2,
+        life: 0.42 * (1 + p.st.reach),
+        kb: 5,
+        pc: 0.5,
+        lit: 1,
+        draw: (q) => fx.show('shard', q.x, 1.1, q.z, c, 1.5, q.ang, q.t, 1, DEEP.plum),
+      });
+      yield* w(p, 0.035);
+    }
+    yield* w(p, 0.2);
+  },
+
+  /** a chord that can be seen coming: three walls of it, one behind the other */
+  *special(p) {
+    face(p);
+    pose(p, both(0, -1.7, -0.3, -0.25, 0.1), 28);
+    audio.play('charge', { v: 0.4, p: 1.2 });
+    yield* w(p, 0.24);
+    const c = tint(p, 'special');
+    const half = 2.7 * (1 + p.st.reach);
+    for (let i = 0; i < 3; i++) {
+      pose(p, played(1), 60);
+      p.rig.squash(0.88);
+      p.lunge(-5);
+      const at = ahead(p, 1.4);
+      audio.play('bell', { v: 0.8, p: [0.5, 0.63, 0.75][i] });
+      audio.play('beam', { v: 0.35, p: 0.6 + i * 0.1 });
+      fx.shake(0.25);
+      flash(at.x, at.z, c, 4);
+      front(at.x, at.z, {
+        a: p.yaw,
+        half,
+        L: 11,
+        v: 15,
+        dmg: 78 * might(),
+        kb: 9,
+        draw: (q, k, a) => {
+          fx.show('crest', q.x, 0.9, q.z, c, half, p.yaw, q.t, a, DEEP.plum);
+          fx.lamp(q.x, 1.2, q.z, c, 7, 1.2 * a);
+        },
+      });
+      yield* w(p, 0.17);
+    }
+    yield* w(p, 0.18);
+  },
+};
+
+// ------------------------------------------------------------ the Green Censer
+/** smoke that stays: who stands in it chokes, sees little, and falls over a moment later */
+const smoulder = (p, o) =>
+  zone({
+    x: o.x,
+    z: o.z,
+    r: o.r,
+    own: 0,
+    dur: o.dur,
+    every: 0.4,
+
+    draw: (q, k, a) => {
+      fx.show('pit', q.x, 0.05, q.z, o.c, o.r, 0, q.t, a * 0.8, DEEP.venom);
+      fx.pool(q.x, q.z, o.r * 1.2, o.c, 0.3 * a);
+      if (Math.random() < o.r * 0.02) puffs(q.x, q.z, o.r, 1, o.c, DEEP.venom, 1 + o.r * 0.14);
+    },
+
+    tick: (q) => {
+      hitCircle(q.x, q.z, o.r, o.dmg * might(), o.src, { soft: true, kb: 0, pc: 0.3, stag: 0.15 });
+      eachIn(q.x, q.z, o.r, (e) => {
+        status.dazzle(e, 1);
+        status.hex(e, o.dmg * 0.6 * might());
+      });
+    },
+  });
+
+const censer = {
+  range: 3.8,
+
+  *attack(p, n) {
+    face(p);
+    const side = n % 2 ? -1 : 1;
+    pose(p, both(-1.4 * side, -1.45, 0.5, 0.05), 24);
+    yield* w(p, 0.18);
+    p.lunge(6);
+    pose(p, both(1.4 * side, -1.3, 0.5, 0.25), 46);
+    const c = tint(p, 'attack');
+    swing(p, {
+      c,
+      dmg: 84 * might(),
+      arc: 3.9,
+      r: 4.1,
+      dir: side,
+      kb: 8,
+      heavy: true,
+      pc: 1,
+      snd: 'swing2',
+      v: 0.6,
+      p: 0.7,
+      art: 'reap',
+      deep: DEEP.venom,
+    });
+    audio.play('gear', { v: 0.3, p: 1.5 });
+    const at = ahead(p, 2.3);
+    puffs(at.x, at.z, 1.8, 3, c, DEEP.venom, 1);
+    smoulder(p, { ...at, r: 1.9, dur: 1.9, dmg: 18, src: 'attack', c });
+    yield* w(p, 0.25);
+  },
+
+  /** the lid comes off */
+  *special(p) {
+    face(p);
+    pose(p, both(0.3, -2.8, 0.3, -0.2), 26);
+    yield* w(p, 0.22);
+    pose(p, both(0, -1.2, 0.8, 0.4), 48);
+    const c = tint(p, 'special');
+    const o = p.aimPoint(9);
+    const r = 4 * (1 + p.st.reach);
+    audio.play('fire', { x: o.x, z: o.z, v: 0.6, p: 0.6 });
+    audio.play('boom', { x: o.x, z: o.z, v: 0.4, p: 1.3 });
+    fx.wave(o.x, o.z, r + 0.5, c, 0.4);
+    puffs(o.x, o.z, r, 7, c, DEEP.venom, 1.5);
+    hitCircle(o.x, o.z, r, 70 * might(), 'special', { heavy: true, kb: 3, pc: 1, stag: 0.5 });
+    smoulder(p, { ...o, r, dur: 4.4, dmg: 30, src: 'special', c });
+    yield* w(p, 0.26);
+  },
+};
+
+// ------------------------------------------------------------ the Black Gospel
+const GRAVE = [0.07, 0.05, 0.03];
+
+const gospel = {
+  range: 9,
+
+  /** three pages, and each knows for whom it is */
+  *attack(p, n) {
+    face(p);
+    pose(p, both(n % 2 ? 0.4 : -0.4, -1.9, 0.3, -0.05), 28);
+    yield* w(p, 0.15);
+    pose(p, both(n % 2 ? -0.2 : 0.2, -1.4, 0.3, 0.25), 50);
+    const c = tint(p, 'attack');
+    const at = ahead(p, 1.4);
+    audio.play('deal', { v: 0.7, p: 1 + (n % 3) * 0.08 });
+    audio.play('hex', { v: 0.25, p: 1.6 });
+    flash(at.x, at.z, c, 2.6);
+    for (let i = -1; i <= 1; i++) {
+      bolt(p, {
+        c,
+        off: i * 0.42,
+        sp: 15,
+        dmg: 60 * might(),
+        r: 0.55,
+        size: 0.4,
+        style: 'none',
+        home: 7,
+        life: 1.1 * (1 + p.st.reach),
+        kb: 5,
+        pc: 0.8,
+        lit: 1,
+        draw: (q) => {
+          fx.show('wisp', q.x, 1.1, q.z, c, 0.72, q.ang, q.t, 0.75, GRAVE);
+          fx.show(
+            'page',
+            q.x,
+            0.9 + S(q.t * 9 + i) * 0.12,
+            q.z,
+            c,
+            0.62,
+            0,
+            (q.t * 1.6 + i * 0.3 + 0.3) % 0.9,
+            1,
+            GRAVE,
+          );
+        },
+        onHit: (e) => status.mark(e, 3),
+      });
+    }
+    yield* w(p, 0.24);
+  },
+
+  /** the names of six are read out, and the ground knows them */
+  *special(p) {
+    face(p);
+    pose(p, both(0, -2.5, 0.2, -0.3), 24);
+    audio.play('deal', { v: 0.8, p: 0.7 });
+    audio.play('hex', { v: 0.6, p: 0.8 });
+    const c = tint(p, 'special');
+    fx.rune(p.x, p.z, 2.4, c, 0.9, 1, 2);
+    yield* w(p, 0.28);
+    pose(p, both(0, -1, 0.9, 0.45), 50);
+    const read = new Set();
+    for (let i = 0; i < 6; i++) {
+      const foe = nearest(p.x, p.z, 11 * (1 + p.st.reach), read);
+      if (!foe) break;
+      read.add(foe);
+      later(i * 0.07, () => foe.dead || bury(foe.x, foe.z, c, i, foe));
+    }
+    if (!read.size) {
+      const o = ahead(p, 3);
+      bury(o.x, o.z, c, 0);
+    }
+    yield* w(p, 0.36);
+  },
+};
+
+/** a stone out of the floor for the one who was named, and hands round it that hold whoever stands there */
+function bury(x, z, c, i, named) {
+  audio.play('slam', { x, z, v: 0.45, p: 1 + i * 0.05 });
+  audio.play('bell', { x, z, v: 0.3, p: 0.6, gap: 0.05 });
+  fx.art('tomb', x, 0, z, c, 2, 0, GRAVE, i % 2);
+  hands(x, z, 1.7, c, GRAVE);
+  fx.shaft(x, 0.1, z, 1.2, 6, c, 0.9);
+  fx.shake(0.16);
+  hitCircle(x, z, 1.7, 26 * might(), 'special', { soft: true, kb: 0, pc: 0.4 });
+  if (named) damageEnemy(named, 165 * might(), 'special', { heavy: true, kb: 0, pc: 1.6 });
+  eachIn(x, z, 1.7, (e) => {
+    stun(e, 1.6);
+    status.mark(e, 5);
+  });
+}
+
 // ------------------------------------------------------------ what they are
 const votive = (id, icon, c, most, moves) => ({
   id,
@@ -432,4 +806,8 @@ export const VOTIVES = [
   votive('anchor', 'anchor', 0x5fc8ff, 14, anchor),
   votive('scythe', 'winter', 0x9aecff, 16, scythe),
   votive('mortar', 'mortar', 0xff8a3a, 12, mortar),
+  votive('wheel', 'wheel', 0xff7a22, 16, wheel),
+  votive('organ', 'organ', 0xb98aff, 14, organ),
+  votive('censer', 'censer', 0x9ae06a, 16, censer),
+  votive('gospel', 'gospel', 0xf0dca0, 18, gospel),
 ];

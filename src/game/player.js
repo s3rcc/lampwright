@@ -12,6 +12,7 @@ import { HEROES, mine, aspectOf, novaOf } from './heroes.js';
 import { BOONS, STARS, boonValue } from './boons.js';
 import { CARDS, RELICS } from './meta.js';
 import { applyGrowth } from './growth.js';
+import { DOOMS } from './saint/dooms.js';
 import { bend, resetAff, tickAff } from './afflict.js';
 import { assisted, LOOK, SPREAD } from './combat/aiming.js';
 import { CHARGES, full, refilled, spent } from './combat/charges.js';
@@ -61,6 +62,7 @@ export const S0 = () => ({
   reach: 0,
   armor: 0,
   dodge: 0,
+  frail: 0,
   speed: 0,
   atkSpeed: 0,
   maxHp: 0,
@@ -295,6 +297,7 @@ export class Player {
     }
     this.addB = 0;
     applyGrowth(this, s);
+    for (const { id } of G.run?.dooms || []) DOOMS[id].st(s);
     this.trMax = s.trMax;
     this.tr = Math.min(this.tr, this.trMax);
     if (s.killHeal) {

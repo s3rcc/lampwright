@@ -211,16 +211,64 @@ export function showDrawn(hero, { def, out }) {
   hero.flash = 0;
   hero.rig.squash(out ? 1.2 : 0.85);
   audio.play(def.hull ? 'gear' : 'swing2', { v: 0.6, p: out ? 1 : 0.8 });
-  if (!out) return;
+  if (def.hull && !out) showOpened(hero);
+  if (def.hull || !out) return;
   audio.play('ready', { v: 0.35, p: 1.2 });
-  fx.wave(x, z, def.hull ? 3.4 : 2.2, def.c, 0.3);
+  fx.wave(x, z, 2.2, def.c, 0.3);
   fx.light(x, 1.4, z, def.c, 6, 0.3, 2.5);
   fx.burst({ n: 12, x, z, y: 1.1, c: def.c, sp: 5, up: 4 });
-  if (def.hull) {
-    fx.art('rubble', x, 0, z, def.c, 1.6);
-    audio.play('slam', { v: 0.6, p: 0.8 });
-    fx.shake(0.3);
-  }
+}
+
+const STEAM = [0.5, 0.48, 0.46];
+/** steam, all round and close to the floor. n: how much of it */
+const steam = (x, z, n, y = 0.3) =>
+  fx.burst({ n, x, z, y, rad: 0.5, c: STEAM, kind: 2, size: 0.75, sp: 3.4, up: 1.4, life: 0.7, a: 0.42 });
+
+/** the hatch flies open, and they are out */
+function showOpened({ x, z }) {
+  audio.play('block', { v: 0.55, p: 0.6 });
+  steam(x, z, 12, 1.4);
+}
+
+/** the floor opens round them, and an engine begins to put itself together */
+export function showClosing({ x, z }, def) {
+  audio.play('boom', { v: 0.3, p: 1.5 });
+  fx.rune(x, z, 2.6, def.c, 0.9, 1, 3);
+  fx.art('rubble', x, 0, z, def.c, 1.6);
+  fx.light(x, 1.4, z, def.c, 7, 0.5, 2.5);
+  steam(x, z, 10);
+}
+
+/** one part of an engine has snapped into place. i: which of LOCKS: legs, trunk, left arm, right arm, head */
+export function showLock(hero, def, i) {
+  const side = [0, 0, 1, -1, 0][i];
+  const x = hero.x + Math.cos(hero.yaw) * side * 0.8;
+  const z = hero.z - Math.sin(hero.yaw) * side * 0.8;
+  const y = def.tall * [0.2, 0.5, 0.65, 0.65, 0.85][i];
+  audio.play('block', { v: 0.5, p: 0.6 + i * 0.12 });
+  audio.play('gear', { v: 0.35, p: 0.9 + i * 0.15 });
+  fx.burst({ n: 9, x, z, y, c: C.ember, sp: 6, up: 3, grav: 12, life: 0.4, size: 0.09 });
+  fx.light(x, y, z, def.c, 5, 0.16, 2);
+  hero.rig.squash(0.94, 0.12);
+  fx.shake(0.1);
+}
+
+/** it stands, and lets everybody know */
+export function showDressed(hero, def) {
+  const { x, z } = hero;
+  audio.play('slam', { v: 0.8, p: 0.75 });
+  audio.play('ready', { v: 0.45, p: 0.8 });
+  fx.art('quake', x, 0, z, def.c, 3.2, hero.yaw);
+  fx.wave(x, z, 4.2, def.c, 0.4);
+  fx.light(x, 2, z, def.c, 10, 0.4, 3);
+  for (const [n, y] of [
+    [8, 0.2],
+    [6, def.tall * 0.75],
+  ])
+    steam(x, z, n, y);
+  hero.rig.squash(0.82, 0.3);
+  fx.shake(0.4);
+  input.rumble(140, 0.7, 0.4);
 }
 
 /** there was one blow left in it, and that was it */
@@ -232,12 +280,14 @@ export function showSpent(hero, def) {
   fx.number(x, 2.6, z, 0, def.c, 1, tr('spare.broken', { name: def.name }));
 }
 
+const tallest = (hero) => hero.spare?.def.tall || 2.2;
+
 /** a hull has taken a blow */
 export function showHull(hero, dmg) {
   const { x, z } = hero;
   audio.play('block', { v: 0.7, p: 0.7 });
   fx.burst({ n: 14, x, z, y: 2, c: C.ember, sp: 8, up: 4 });
-  fx.number(x, 4.2, z, dmg, C.armor, 0.95);
+  fx.number(x, tallest(hero) + 0.3, z, dmg, C.armor, 0.95);
   hero.rig.squash(0.95);
   hero.flash = 0.1;
   fx.shake(0.2);
@@ -248,15 +298,16 @@ export function showHull(hero, dmg) {
 export function showSmoke(hero, spare, dt) {
   const share = Math.min(spare.left / spare.def.most, spare.hull / spare.def.hull);
   if (Math.random() > dt * 16) return;
-  const side = Math.random() < 0.5 ? 1 : -1;
-  const x = hero.x + Math.cos(hero.yaw) * side * 0.58 - Math.sin(hero.yaw) * 0.84;
-  const z = hero.z - Math.sin(hero.yaw) * side * 0.58 - Math.cos(hero.yaw) * 0.84;
+  const { stacks } = spare.def;
+  const [side, high, ahead] = stacks[Math.floor(Math.random() * stacks.length)];
+  const x = hero.x + Math.cos(hero.yaw) * side + Math.sin(hero.yaw) * ahead;
+  const z = hero.z - Math.sin(hero.yaw) * side + Math.cos(hero.yaw) * ahead;
   const g = 0.1 + share * 0.16;
   fx.burst({
     n: 1,
     x,
     z,
-    y: 3.6 + hero.y,
+    y: high + hero.y,
     c: [g, g, g],
     kind: 2,
     size: 0.55,
@@ -266,7 +317,7 @@ export function showSmoke(hero, spare, dt) {
     life: 0.9,
     a: 0.45,
   });
-  if (share < 0.25) fx.burst({ n: 1, x, z, y: 2.4 + hero.y, c: C.ember, sp: 1.5, up: 3, life: 0.5 });
+  if (share < 0.25) fx.burst({ n: 1, x, z, y: high * 0.67 + hero.y, c: C.ember, sp: 1.5, up: 3, life: 0.5 });
 }
 
 /** what was worn bursts */

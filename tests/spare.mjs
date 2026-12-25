@@ -1,4 +1,4 @@
-// The second hand: every votive arm and the Iron Pilgrim, drawn, used, used up. One sheet of pictures for each.
+// The second hand: every votive arm and both engines, put on, used, taken off, used up. One sheet of pictures for each.
 //   ONLY=lance,pilgrim HERO=maren REALM=1 node tests/cdp.mjs tests/spare.mjs --size 1280x720 --max 200 --url "http://localhost:5199/?debug"
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -25,7 +25,7 @@ export default async (p) => {
       const x = c.getContext('2d');
       // what is worn moves like a hero: running, every blow of its round, the jump, the blow out of the jump, Cast and Nova
       const rows = worn
-        ? [['stand', 9], ['run', 6], ['attack', 7], ['attack', 7, 50], ['attack', 8, 106], ['special', 9], ['dash', 5], ['leap', 4, 28], ['cast', 4], ['nova', 6]]
+        ? [['don', 7], ['off', 8], ['stand', 9], ['run', 6], ['attack', 7], ['attack', 7, 50], ['attack', 8, 106], ['special', 9], ['dash', 5], ['leap', 4, 28], ['cast', 4], ['nova', 6]]
         : [['stand', 9], ['attack', 14], ['special', 14], ['dash', 5]];
       c.width = W * N; c.height = H * rows.length;
       const step = (n = 1) => { for (let i = 0; i < n; i++) g.sim(1 / 60); };
@@ -41,8 +41,10 @@ export default async (p) => {
         I.clear(); I.touch = true;
         pl.god = true;
         g.giveSpare(pl, '${id}');
-        tap('swap');
-        step(28);
+        if (kind !== 'don') {
+          tap('swap');
+          step(worn ? 60 : 28);
+        }
         const s = Math.SQRT1_2;
         for (let i = 0; i < 5; i++) g.spawnFoe('husk', pl.x - 3.4 * s + (i - 2) * s, pl.z - 3.4 * s - (i - 2) * s, { quick: true, hpm: 60 });
         step(30);
@@ -50,7 +52,7 @@ export default async (p) => {
         const life = () => G.enemies.reduce((a, e) => a + Math.max(0, e.hp), 0);
         const before = life(), left = pl.spare.left;
         pl.aim = pl.yaw = Math.PI * 1.25;
-        const button = { stand: '', run: '', leap: 'dash' }[kind] ?? kind;
+        const button = { stand: '', run: '', leap: 'dash', don: 'swap', off: 'swap' }[kind] ?? kind;
         if (kind === 'nova') pl.nova = 100;
         if (kind === 'run') G.enemies.forEach((e) => { e.dead = true; });
         if (button) I.down(button);
@@ -62,7 +64,7 @@ export default async (p) => {
           const q = g.R.toScreen(pl.x, 1, pl.z);
           const cv = document.querySelector('#c');
           const z = cv.width / innerWidth;
-          const w = kind === 'stand' ? (worn ? 270 : 200) : worn ? 400 : 560;
+          const w = kind === 'stand' ? (worn ? 290 : 200) : worn ? 400 : 560;
           x.drawImage(cv, (q.x - w * 0.5) * z, (q.y - w * (worn ? 0.62 : 0.5)) * z, w * z, w * z * H / W, k * W, row * H, W, H);
         }
         I.clear(); I.tx = I.ty = 0;
@@ -75,6 +77,7 @@ export default async (p) => {
       pl.god = false;
       while (pl.spare && n++ < 6000) { pl.hp = pl.maxHp; I.down('attack'); step(); if (n % 30 === 0) I.up('attack'); }
       I.clear();
+      step(120);
       seen.gone = [n, pl.spare === null, pl.r, pl.rig.id];
       return [c.toDataURL('image/jpeg', 0.85).split(',')[1], seen];
     `);

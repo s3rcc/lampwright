@@ -92,6 +92,9 @@ test('a hero always loses at least one life, and armour stops at 60%', () => {
   tough.st.armor = 5;
   expect(woundOf(100, tough)).toBe(40);
   expect(woundOf(100, hero({ aff: { marked: {} } }))).toBe(125);
+  const brittle = hero();
+  brittle.st.frail = 0.25;
+  expect(woundOf(100, brittle)).toBe(125);
 });
 
 test('dazzled foes hit softer, and a raised guard holds only what comes from the front', () => {

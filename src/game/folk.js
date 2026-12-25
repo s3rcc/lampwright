@@ -235,6 +235,7 @@ const ABROAD = {
     heart: [tr('folk.brian.heart.0'), tr('folk.brian.heart.1')],
     arms: [tr('folk.brian.arms.0'), tr('folk.brian.arms.1')],
     engine: [tr('folk.brian.engine.0'), tr('folk.brian.engine.1')],
+    doom: [tr('folk.brian.doom.0'), tr('folk.brian.doom.1'), tr('folk.brian.doom.2')],
   },
 };
 const person = (id) => CAST[id] || ABROAD[id];
@@ -294,7 +295,7 @@ export function speak(n, t) {
 
 export const react = (n, k) => {
   if (!n) return;
-  if (k === 'poor' || k === 'none') {
+  if (k === 'poor' || k === 'none' || k === 'doom') {
     n.shake = 0.5;
   } else {
     n.nod = 0.7;

@@ -2,6 +2,7 @@
 // 'down' and 'won' only wait: bossfight.js and the modes have already planned what comes next.
 import { G, later } from '../../core/state.js';
 import { audio, music } from '../../core/audio.js';
+import { emit } from '../../core/events.js';
 import { ROOM_STATE } from '../../constants/rooms.js';
 import { cure } from '../afflict.js';
 import { heal } from '../combat/blows.js';
@@ -60,6 +61,7 @@ export function clearRoom() {
   if (p.st.roomHeal) heal(p.st.roomHeal);
   addAsh(1 + r.realm);
   cure();
+  emit('fightWon');
   grade();
   ROOM_TYPES[r.type].pay?.(r);
   const q = (r.due = r.reward);

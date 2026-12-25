@@ -272,8 +272,13 @@
         "1": "Oh, she had that one for years. Swing it hard."
       },
       "engine": {
-        "0": "THE PILGRIM! Get in! Get in! I am too wide for it!",
-        "1": "Ha! The big fellow! Mind the ceiling!"
+        "0": "ONE OF THE BIG ONES! Get in! Get in! I am too wide for it!",
+        "1": "Ha! Mind the ceiling! And mind me!"
+      },
+      "doom": {
+        "0": "Three skulls. Oh dear. Do not look at it. It is looking at you.",
+        "1": "She does that. Win a few fights and it wears off. Mine did. Mostly.",
+        "2": "Ouch. A heart would lift that. She has hearts. Somewhere."
       }
     }
   },

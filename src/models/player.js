@@ -3,6 +3,8 @@
 // Attack poses live with the moves themselves (game/heroes/*.js) and are laid on top through p.pose.
 import { poseEmote } from './emotes.js';
 import { PILGRIM } from './pilgrim.js';
+import { STYLITE } from './stylite.js';
+import { LONG } from './votives.js';
 export { heroDef, heroRig, BODY } from './heroes.js';
 const S = Math.sin;
 const K = Math.cos;
@@ -778,13 +780,33 @@ export const MOTION = {
   },
 };
 
-/** how they stand and walk now: whoever wears the Iron Pilgrim moves as it does */
-export const motionOf = (p) => (p.spare?.out && p.spare.id === 'pilgrim' ? PILGRIM : MOTION[p.hid]);
+/** the engines of war, by their id in SPARES */
+export const ENGINES = { pilgrim: PILGRIM, stylite: STYLITE };
+
+/** how they stand and walk now: whoever wears an engine moves as it does */
+export const motionOf = (p) => (p.spare?.out && ENGINES[p.spare.id]) || MOTION[p.hid];
+
+/** into an engine that closes round them: up, knees to the chest, and out of sight. k: 0 to 1 */
+export function climbIn(r, k) {
+  r.zero();
+  const up = Math.min(1, k * 1.7);
+  r.set('torso', 0.25 * up);
+  r.set('head', -0.4 * up);
+  for (const [n, s] of [
+    ['L', 1],
+    ['R', -1],
+  ]) {
+    r.set('arm' + n, -2.7 * up, 0, s * 0.35);
+    r.set('fore' + n, -0.3);
+    r.set('leg' + n, -1.5 * up, 0, s * 0.1);
+    r.set('shin' + n, 1.8 * up);
+  }
+}
 
 /** the arms, with something in the right hand that is not their own (models/votives.js) */
 function carryVotive(r, p, t, m) {
   const swing = S(t * 11) * 0.12 * m;
-  if (p.spare.id === 'mortar') {
+  if (!LONG.has(p.spare.id)) {
     r.set('armR', -0.5 + swing, 0, -0.1);
     r.set('foreR', -0.95);
     r.set('wR', 1.05, 0.1, 0);
@@ -819,7 +841,7 @@ export function posePlayer(r, p, dt) {
     } else {
       Z.idle(r, p, t);
     }
-    if (p.spare?.out && Z !== PILGRIM) carryVotive(r, p, t, m);
+    if (p.spare?.out && Z === MOTION[p.hid]) carryVotive(r, p, t, m);
     else Z.after?.(r, p, t, m);
   }
   p.float = Z.float || 0;

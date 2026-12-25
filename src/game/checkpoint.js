@@ -7,6 +7,7 @@ import { Player } from './player.js';
 import { HEROES, STEP, mine } from './heroes.js';
 import { BOONS } from './boons.js';
 import { MILE } from './growth.js';
+import { keptDooms } from './saint/dooms.js';
 import { kept, toKeep } from './spare/spares.js';
 import { irand, seedRandom } from '../core/utils.js';
 
@@ -159,6 +160,7 @@ export function restore(from) {
   G.mode = 'run';
   G.hubFight = false;
   G.run = { carry: [], ...q.run }; // a run saved before gifts could be carried has no such list
+  G.run.dooms = keptDooms(q.run.dooms);
   G.run.owed = G.run.owed.filter((l) => MILE[l]); // saved when every Wick was a choice
   G.runStats = q.stats;
   G.player?.rig.free();

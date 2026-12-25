@@ -6,6 +6,7 @@ import { Geo } from '../render/geo.js';
 import { Rig } from '../render/rig.js';
 import { TAU } from '../core/utils.js';
 import { pilgrimDef } from './pilgrim.js';
+import { styliteDef } from './stylite.js';
 import { votive } from './votives.js';
 import { arm } from './weapons.js';
 
@@ -1380,12 +1381,15 @@ export const BODY = {
   },
 };
 
+/** what is worn instead of held: the whole body is another one */
+const WORN = { pilgrim: pilgrimDef, stylite: styliteDef };
+
 /**
  * a hero to look at. spare: what they hold instead of their own weapon (models/votives.js), or what they wear
- * (models/pilgrim.js); bare: nothing at all
+ * (models/engine.js); bare: nothing at all
  */
 export function heroDef(id, aspect, { spare, bare } = {}) {
-  if (spare === 'pilgrim') return pilgrimDef(BODY[id]);
+  if (Object.hasOwn(WORN, spare || '')) return WORN[spare](BODY[id]);
   const B = BODY[id];
   return {
     bones: B.bones,
