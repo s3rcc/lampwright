@@ -30,6 +30,7 @@ export const input = {
   sx: 0,
   sy: 0,
   held: {},
+  since: {},
   pressed: {},
   pad: false,
   aimX: 0,
@@ -40,12 +41,20 @@ export const input = {
   ty: 0,
 
   down(a) {
-    if (!this.held[a]) this.pressed[a] = 0.16;
+    if (!this.held[a]) {
+      this.pressed[a] = 0.16;
+      this.since[a] = 0;
+    }
     this.held[a] = true;
   },
 
   up(a) {
     this.held[a] = false;
+  },
+
+  /** for how long a button has been down without a break, in s */
+  heldFor(a) {
+    return this.held[a] ? this.since[a] : 0;
   },
 
   /** consume a buffered press */
@@ -74,6 +83,7 @@ export const input = {
   },
 
   update(dt) {
+    for (const a in this.held) if (this.held[a]) this.since[a] += dt;
     for (const a in this.pressed) if (this.pressed[a] > 0) this.pressed[a] -= dt;
     const k = this.keys;
     let x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0);

@@ -19,6 +19,13 @@ export function* w(p, t) {
     k += G.dt * p.aspd;
     yield;
   }
+  yield* ready(p);
+}
+
+/** Before an Attack or a Special does anything: is the button tapped or held? (tapOrHold in player.js). The first w() of
+ *  a move ends with it, so only a move that strikes without one has to ask by itself */
+export function* ready(p) {
+  while (p.undecided) yield;
 }
 
 export const col = (p, s) => p.slotCol[s] || p.col;

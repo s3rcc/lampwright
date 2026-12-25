@@ -9,7 +9,7 @@ import { hitCircle, damageEnemy } from '../../combat/blows.js';
 import { zone } from '../../combat/hazards.js';
 import { shake } from '../../combat/poise.js';
 import { alive, gap } from '../../combat/space.js';
-import { T, w, col, face, swing, bolt, pose, both, low, gain, draw, stun } from '../../kit.js';
+import { T, w, ready, col, face, swing, bolt, pose, both, low, gain, draw, stun } from '../../kit.js';
 import { breaks, hooked, roll, thrust } from '../nerys.js';
 import { DEEP, cord, flash, fling, shot } from './ink.js';
 
@@ -90,7 +90,10 @@ const whaler = {
   /** in, and out again. It hurts more on the way out */
   *attack(p, n) {
     face(p);
-    if (p.tr >= p.trMax) breaks(p);
+    if (p.tr >= p.trMax) {
+      yield* ready(p);
+      breaks(p);
+    }
     if (!n) {
       pose(p, both(-1.3, -0.75, 0.9, -0.12), 30);
       yield* w(p, 0.16);
@@ -290,7 +293,10 @@ const moon = {
   /** turn, turn, turn, all the way round, and out. The pike never comes to rest */
   *attack(p, n) {
     face(p);
-    if (p.tr >= p.trMax) breaks(p);
+    if (p.tr >= p.trMax) {
+      yield* ready(p);
+      breaks(p);
+    }
     if (n < 3) {
       const s = n % 2 ? 1 : -1;
       pose(p, both(-1.2 * s, -1.35, 1.3, 0.06), 30);
@@ -354,6 +360,7 @@ const moon = {
     const c = wet(p, 'special');
     const n = T(p).has('barbs') ? 3 : 1;
     pose(p, both(0.2, -1.9, 1.5, 0), 40);
+    yield* ready(p);
     audio.play('throw', { v: 0.7, p: 1 });
     p.free = 0.5;
     let fed = false;

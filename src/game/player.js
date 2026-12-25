@@ -107,6 +107,9 @@ export const S0 = () => ({
 
 const v3 = new THREE.Vector3();
 
+/** a button down for longer than this is held, not tapped. s */
+const HOLD = 0.18;
+
 /** the ring at your feet is the same for every hero, and nothing else on the floor has this colour */
 const MARK = [1, 0.4, 0.075];
 
@@ -153,6 +156,7 @@ export class Player {
     this.castCd = 0;
     this.lantern = null;
     this.charge = null;
+    this.undecided = false; // a move has begun, and may yet turn out to be a hold
     this.dead = false;
     this.captor = null;
     this.emote = this.emoji = null; // emotes.js
@@ -366,6 +370,7 @@ export class Player {
     this.act = gen;
     this.actKind = kind;
     this.free = 0;
+    this.undecided = false;
     this.look = look;
     this.aimed = null;
     this.keepAim();
@@ -374,13 +379,48 @@ export class Player {
   stop() {
     this.act = null;
     this.actKind = null;
+    this.charge = null;
+    this.stand();
+    stopEmote(this);
+  }
+
+  /** out of whatever a move had made of the body */
+  stand() {
     this.pose = null;
     this.spin = 0;
     this.guard = false;
     this.free = 0;
-    this.charge = null;
     this.leap = this.veil = 0;
-    stopEmote(this);
+    this.undecided = false;
+  }
+
+  /**
+   * A button is down: tap or hold? The move begins at once, and its wind-up is the time to find out, so a tap loses
+   * nothing by it. A hold leaves the wind-up for the charge without a blow. Who lets go of that too early gets the move.
+   * @param {{kind: string, move: () => Generator, cost: number, time: number, fire: Generator, stance: Function}} o
+   *   cost, time, fire, stance: of the Ω
+   * @returns {Generator<void, boolean>} true if it became the Ω
+   */
+  *tapOrHold({ kind, move, cost, time, fire, stance }) {
+    let go = move();
+    if (G.settings.holdOmega && !this.aff.hush && this.lumen >= cost) {
+      this.undecided = true;
+      while (input.held[kind]) {
+        if (input.heldFor(kind) >= HOLD) {
+          this.stand();
+          this.pose = stance;
+          if (yield* this.omega(kind, cost, time, fire)) return true;
+          this.stand();
+          go = move();
+          break;
+        }
+        go.next();
+        yield;
+      }
+      this.undecided = false;
+    }
+    yield* go;
+    return false;
   }
 
   *omega(kind, cost, time, fire) {
@@ -457,20 +497,23 @@ export class Player {
     this.combo = n + 1;
     this.comboT = 0.75;
     this.assist(this.look);
-    yield* w.attack(this, n);
-    this.used('attack');
-    const c = this.cost(w.sk.omA[1]);
-    if (!this.aff.hush && input.held.attack && G.settings.holdOmega && this.lumen >= c) {
-      this.pose = (r) => {
+    const omega = yield* this.tapOrHold({
+      kind: 'attack',
+      move: () => w.attack(this, n),
+      cost: this.cost(w.sk.omA[1]),
+      time: w.sk.omA[2],
+      fire: w.omAttack(this),
+      stance: (r) => {
         r.add('torso', 0.1, -0.5, 0);
         r.add('armR', -0.5);
         r.add('armL', -0.5);
-      };
-      if (yield* this.omega('attack', c, w.sk.omA[2], w.omAttack(this))) {
-        this.combo = 0;
-        return;
-      }
+      },
+    });
+    if (omega) {
+      this.combo = 0;
+      return;
     }
+    this.used('attack');
     if (input.held.attack) input.pressed.attack = 0.1;
   }
 
@@ -482,17 +525,20 @@ export class Player {
   *specialSeq() {
     const w = this.moves;
     this.assist(this.look);
-    yield* w.special(this);
-    this.used('special');
-    const c = this.cost(w.sk.omS[1]);
-    if (!this.aff.hush && input.held.special && this.lumen >= c && G.settings.holdOmega) {
-      this.pose = (r) => {
+    const omega = yield* this.tapOrHold({
+      kind: 'special',
+      move: () => w.special(this),
+      cost: this.cost(w.sk.omS[1]),
+      time: w.sk.omS[2],
+      fire: w.omSpecial(this),
+      stance: (r) => {
         r.add('torso', 0.1, 0.5, 0);
         r.add('armR', -0.7);
         r.add('armL', -0.7);
-      };
-      if (yield* this.omega('special', c, w.sk.omS[2], w.omSpecial(this))) return;
-    }
+      },
+    });
+    if (omega) return;
+    this.used('special');
     if (input.held.special) input.pressed.special = 0.1;
   }
 

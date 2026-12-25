@@ -10,7 +10,7 @@ import { hazard, zone } from '../../combat/hazards.js';
 import { nearest, alive, gap } from '../../combat/space.js';
 import { status } from '../../combat/status.js';
 import { shoot } from '../../combat/projectiles.js';
-import { T, w, col, face, bolt, pose, stun } from '../../kit.js';
+import { T, w, ready, col, face, bolt, pose, stun } from '../../kit.js';
 import { DEEP, flash, shot } from './ink.js';
 
 const S = Math.sin;
@@ -41,6 +41,7 @@ const hunter = {
       fx.line(p.x, p.z, p.yaw, 9, 0.05 + 0.1 * (1 - k / hold), col(p, 'attack'), 0.35, 1);
       yield;
     }
+    yield* ready(p);
     pose(p, this.loose, 46);
     audio.play('arrow', { v: 0.75, p: n ? 0.72 : 0.82 });
     p.lunge(-3);

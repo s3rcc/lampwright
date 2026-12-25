@@ -12,6 +12,7 @@ import { zone } from '../combat/hazards.js';
 import {
   T,
   w,
+  ready,
   col,
   face,
   swing,
@@ -505,7 +506,10 @@ export default {
 
   *attack(p, n) {
     face(p);
-    if (p.tr >= p.trMax) breaks(p);
+    if (p.tr >= p.trMax) {
+      yield* ready(p);
+      breaks(p);
+    }
     const L = 4.3;
     if (n < 2) {
       pose(p, both(n ? -1.2 : -1.0, -0.8, 0.95, -0.08), 40);

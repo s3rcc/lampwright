@@ -6,7 +6,7 @@ import { TAU, rand, hypot } from '../../../core/utils.js';
 import { hitCircle } from '../../combat/blows.js';
 import { eachIn } from '../../combat/space.js';
 import { zone } from '../../combat/hazards.js';
-import { T, w, col, face, swing, bolt, pose, duo, low, stab, chain, front, stun } from '../../kit.js';
+import { T, w, ready, col, face, swing, bolt, pose, duo, low, stab, chain, front, stun } from '../../kit.js';
 import { DEEP, flash, fling, puffs, shot } from './ink.js';
 
 const S = Math.sin;
@@ -110,6 +110,7 @@ const titan = {
     face(p);
     const t = p.aimPoint(4.6);
     pose(p, duo([-2.8, 0.2, -0.4, 0], [-2.8, -0.2, -0.4, 0], 0, -0.2), 40);
+    yield* ready(p);
     p.hop = 0.28;
     p.inv = Math.max(p.inv, 0.18);
     const d = hypot(t.x - p.x, t.z - p.z);
@@ -293,6 +294,7 @@ const spark = {
 
   /** through, not around */
   *special(p) {
+    yield* ready(p);
     for (let i = 0; i < (T(p).has('double') ? 2 : 1); i++) {
       face(p);
       const x0 = p.x;

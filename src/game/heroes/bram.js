@@ -10,6 +10,7 @@ import { eachIn, alive, gap } from '../combat/space.js';
 import {
   T,
   w,
+  ready,
   col,
   face,
   swing,
@@ -326,6 +327,7 @@ export default {
   *special(p) {
     p.guard = true;
     p.guardHits = 0;
+    yield* ready(p);
     audio.play('heavy', { v: 0.7, p: 1.2 });
     for (let i = 0; i < 2; i++) {
       let k = 0;

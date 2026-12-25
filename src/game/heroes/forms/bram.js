@@ -7,7 +7,7 @@ import { hitArc, hitCircle, heal } from '../../combat/blows.js';
 import { CHARGES } from '../../combat/charges.js';
 import { eachIn } from '../../combat/space.js';
 import { zone } from '../../combat/hazards.js';
-import { T, w, col, face, swing, bolt, pose, both, gain, draw, stun, front } from '../../kit.js';
+import { T, w, ready, col, face, swing, bolt, pose, both, gain, draw, stun, front } from '../../kit.js';
 import { settle, SLAB } from '../bram.js';
 import { DEEP, cord, flash, shot } from './ink.js';
 
@@ -146,6 +146,7 @@ const bulwark = {
     p.guardHits = 0;
     const c = col(p, 'special');
     pose(p, WALL, 40);
+    yield* ready(p);
     audio.play('block', { v: 0.6, p: 0.7 });
     let k = 0;
     while (k < 0.42) {
