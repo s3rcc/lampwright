@@ -38,6 +38,13 @@ describe('aim assist', () => {
     ).toBeNull();
   });
 
+  it('leaves out what is only there to stand behind', () => {
+    const boss = foe(0, 7);
+    const stone = foe(0, 2, { def: { cover: true } });
+    expect(assisted(from(NORTH), [stone, boss], touch).foe).toBe(boss);
+    expect(assisted(from(NORTH), [stone], touch)).toBeNull();
+  });
+
   it('turns to the limb of a giant that is in reach', () => {
     const giant = foe(0, 20, { limbs: [foe(4, 0)] });
     expect(assisted(from(NORTH), [giant], touch)).toEqual({ foe: giant, aim: Math.PI / 2 });

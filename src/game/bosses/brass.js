@@ -157,7 +157,7 @@ const loom = function* (e, t) {
   yield* wait(e, t + 0.3, () => turn(e, 2));
 };
 
-const OSSUAR = [
+export const OSSUAR = [
   {
     n: 'fists',
     w: 2,

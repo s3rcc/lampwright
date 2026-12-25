@@ -526,6 +526,41 @@
       "bark": {
         "fallWithMe": "Fall with me."
       }
+    },
+    "ewaldRelit": {
+      "name": "Ewald",
+      "title": "Who Lost Count",
+      "line": "Two hundred years without one mistake. Where was I?",
+      "bark": {
+        "organ": "All stops out.",
+        "again": "No. From the end. Backwards.",
+        "hold": "And hold it. Hold it."
+      }
+    },
+    "ossuarRelit": {
+      "name": "Ossuar",
+      "title": "Out of His Grave",
+      "line": "I carved every name but one. Come here and hold still.",
+      "bark": {
+        "row": "A row for you.",
+        "name": "How do you spell it?",
+        "stuck": "Not in there. Not THERE."
+      }
+    },
+    "headstone": {
+      "name": "Headstone"
+    },
+    "ysmereRelit": {
+      "name": "Ysmere and Partner",
+      "title": "the Dance for Two",
+      "line": "May I introduce? We grew up together.",
+      "bark": {
+        "closer": "Closer. That is how it goes.",
+        "bow": "Thank you. You are too kind."
+      }
+    },
+    "partner": {
+      "name": "Partner"
     }
   }
 }

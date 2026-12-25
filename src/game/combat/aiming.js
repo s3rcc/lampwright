@@ -11,7 +11,8 @@ export const LOOK = { special: 9, cast: 9, nova: 14, dashAttack: 4 };
 const STAY = 1;
 
 /**
- * the foe closest to the aim, and the direction of the part to strike; near ones count for a little more, null if none
+ * the foe closest to the aim, and the direction of the part to strike; near ones count for a little more, null if none.
+ * What is only there to stand behind (def.cover) can be struck, but nobody is turned towards it
  * @param {{x: number, z: number, aim: number}} from
  * @param {object[]} foes
  * @param {{range: number, spread: number, held?: object|null}} o held: the foe aimed at until now
@@ -20,7 +21,7 @@ export function assisted(from, foes, { range, spread, held = null }) {
   let best = null;
   let least = 1e9;
   for (const foe of foes) {
-    if (foe.dead || foe.ghost) continue;
+    if (foe.dead || foe.ghost || foe.def?.cover) continue;
     for (const part of foe.limbs?.length ? [foe, ...foe.limbs] : [foe]) {
       const dx = part.x - from.x;
       const dz = part.z - from.z;

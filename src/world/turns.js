@@ -33,6 +33,14 @@ const STEAM = [0.6, 0.62, 0.68];
 const GREY = [0.13, 0.13, 0.18];
 const PEARL = [0.95, 0.84, 1.1];
 const LAMP = [1.3, 0.86, 0.36];
+const PIPE = [0.66, 0.74, 0.82];
+const GILT = [1.2, 0.76, 0.24];
+const NOTE = [0.36, 0.8, 1.2];
+const CLAY = [0.4, 0.16, 0.1];
+const EMBER = [1.3, 0.5, 0.12];
+const CORAL = [1.05, 0.42, 0.44];
+const SPAWN = [1.25, 0.6, 0.95];
+const SPAWN2 = [0.3, 0.03, 0.2];
 
 // ---------------------------------------------------------------- paint: what happens to the points of a model
 const chance = (i) => (Math.sin(i * 127.1) * 43758.5453) % 1;
@@ -164,6 +172,45 @@ const pearled = (c, glow, y, i) => {
   const k = 0.5 + 0.5 * Math.sin(y * 2.3 + chance(i) * 0.8);
   into(c, l * PEARL[0], l * (PEARL[1] - k * 0.16), l * (PEARL[2] - (1 - k) * 0.12));
   return 0;
+};
+
+/** pipe metal from the floor to the roof, with a gilt ring round it every few feet */
+const piped = (c, glow, y) => {
+  if (glow > 0) {
+    const m = Math.max(...c);
+    into(c, GILT[0] * m, GILT[1] * m, GILT[2] * m);
+    return glow * 0.8;
+  }
+  const l = 0.03 + light(c) * 0.85;
+  const [r, g, b] = Math.abs(((y * 0.62) % 1) - 0.5) < 0.07 ? GILT : PIPE;
+  into(c, l * r, l * g, l * b);
+  return 0;
+};
+
+/** pulled out of the ground: red clay where it stood in it, and dry as a bone above */
+const uprooted = (c, glow, y, i) => {
+  const l = light(c);
+  if (glow > 0) {
+    into(c, EMBER[0] * l * 1.2, EMBER[1] * l, EMBER[2] * l);
+    return glow * 0.8;
+  }
+  const k = clamp(1.5 - y / 1.25 + chance(i) * 0.4, 0, 1);
+  const dry = 0.05 + l * 0.85;
+  into(c, lerp(dry, CLAY[0] * (0.3 + l), k), lerp(dry * 0.88, CLAY[1] * (0.3 + l), k), lerp(dry * 0.72, CLAY[2] * (0.3 + l), k)); // prettier-ignore
+  return 0;
+};
+
+/** the reef has grown over it: coral on every edge, and the tips of it have a light of their own */
+const overgrown = (c, glow, y, i) => {
+  const m = Math.max(...c);
+  if (glow > 0) {
+    into(c, SPAWN[0] * m * 0.6, SPAWN[1] * m * 0.4, SPAWN[2] * m * 0.6);
+    return glow * 0.5;
+  }
+  const l = 0.03 + light(c) * 0.8;
+  const k = 0.5 + 0.5 * Math.sin(y * 1.7 + chance(i) * 2.4);
+  into(c, l * lerp(0.62, CORAL[0], k), l * lerp(0.5, CORAL[1], k), l * lerp(0.86, CORAL[2], k));
+  return k > 0.97 ? 0.35 : 0;
 };
 
 // ---------------------------------------------------------------- more pieces: names and cracks
@@ -404,6 +451,48 @@ function ball(arena, dt, k, own) {
   if (Math.random() < dt * 20 * k) fx.mote(...near(0.1 + Math.random()), LAMP, 0.045, 3.2, 1.2, 0.8);
 }
 
+/** an organ as wide as the hall. Nobody sits at it, and it cannot keep time either */
+function sound(arena, dt, k, own) {
+  own.pipes ||= rim(arena, 2.4 / fx.density).filter((q) => q.s === 1);
+  own.t = (own.t || 0) + dt * (1.5 + Math.sin(G.time * 0.42));
+  own.pipes.forEach((q, i) => {
+    const up = Math.max(0, Math.sin(own.t * 2.2 - i * 0.55)) * k;
+    if (up < 0.04) return;
+    const c = i % 2 ? NOTE : GILT;
+    fx.ray(FLOW.light, q.x, q.y + 0.2, q.z, q.x, q.y + 0.4 + up * (2.4 + q.ph * 2), q.z, 0.17, c, i % 2 ? DEEP : WAX2, 0.75 * up); // prettier-ignore
+    if (i % 2) fx.ambient(q.x, q.z, 3, c, 0.16 * up);
+  });
+  if (Math.random() < dt * 14 * k) fx.mote(...near(0.2 + Math.random() * 2), Math.random() < 0.5 ? GILT : NOTE, 0.05, 3, 1.4, 0.8); // prettier-ignore
+}
+
+/** the ground has not settled yet: it runs down the walls, and there is a light under it */
+function settleDown(arena, dt, k, own) {
+  own.falls ||= rim(arena, 3.6 / fx.density);
+  const t = G.time;
+  own.falls.forEach((q, i) => {
+    const glow = 0.5 + 0.5 * Math.sin(t * 1.1 + q.ph * 30);
+    if (i % 2) fx.ambient(q.x, q.z, 3.2, EMBER, (0.08 + glow * 0.12) * k);
+    if (q.s === 1 && (t * 0.17 + q.ph * 5) % 1 < 0.5 && Math.random() < dt * 12 * k) {
+      fx.mote(q.x + Math.random() - 0.5, q.y + 5 + Math.random() * 2, q.z, CLAY, 0.13, 1.4, -4.4, 0.95);
+    }
+  });
+  if (Math.random() < dt * 16 * k) fx.mote(...near(0.1 + Math.random()), EMBER, 0.045, 2.8, 1, 0.75);
+}
+
+/** one night in the year the whole reef lets go of its eggs, and they all go up */
+function spawning(arena, dt, k, own) {
+  own.eggs ||= rim(arena, 2.8 / fx.density);
+  const t = G.time;
+  own.eggs.forEach((q, i) => {
+    const u = (t * 0.1 + q.ph * 7) % 1;
+    const a = Math.min(1, u * 6, (1 - u) * 5) * k;
+    const x = q.x + Math.sin(t * 0.7 + q.ph * 20) * 0.4;
+    fx.show('pearl', x, q.y + 0.4 + u * 5.5 * q.s, q.z, SPAWN, 0.2 + q.ph * 0.16, 0, (t + q.ph) % 0.5, a, SPAWN2);
+    if (i % 2) fx.ambient(q.x, q.z, 2.8, SPAWN, 0.13 * a);
+  });
+  if (Math.random() < dt * 26 * k) fx.mote(...near(0.1 + Math.random()), SPAWN, 0.055, 3.6, 1.3, 0.85);
+}
+
 /**
  * look: colours that take the place of the hall's own, as in REALMS. floor: cracks round the rim (red, green, blue, how
  * much) or flood (0 to 1). cast: how a model is painted, by its name, with `else` for all others; more: pieces for it
@@ -628,6 +717,60 @@ export const TURNS = {
     },
     cast: { else: pearled },
     live: ball,
+  },
+  pipes: {
+    look: {
+      sun: [1.0, 0.96, 0.9],
+      shade: [0.05, 0.06, 0.12],
+      sky: [0.12, 0.16, 0.24],
+      rim: [1.3, 0.95, 0.4],
+      fog: 0x04070e,
+      a: 0x04060c,
+      b: 0x1a2c48,
+      lift: 0x090d16,
+      orn: 0xf0b850,
+      lamp: 0xffc860,
+      tone: [0.74, 0.78, 0.88],
+    },
+    split: [1.2, 0.76, 0.24, 0.35],
+    cast: { else: piped },
+    live: sound,
+  },
+  uprooted: {
+    look: {
+      sun: [1.16, 0.9, 0.72],
+      shade: [0.1, 0.05, 0.06],
+      sky: [0.16, 0.11, 0.1],
+      rim: [1.4, 0.6, 0.22],
+      fog: 0x0d0605,
+      a: 0x100604,
+      b: 0x3c180c,
+      lift: 0x140a08,
+      orn: 0xd87a38,
+      lamp: 0xff9038,
+      tone: [0.8, 0.62, 0.54],
+    },
+    split: [1.0, 0.36, 0.08, 0.75],
+    cast: { else: uprooted },
+    live: settleDown,
+  },
+  spawning: {
+    look: {
+      sun: [0.98, 0.7, 0.98],
+      shade: [0.07, 0.02, 0.13],
+      sky: [0.16, 0.09, 0.24],
+      rim: [1.45, 0.6, 0.95],
+      fog: 0x0a0312,
+      a: 0x0a0210,
+      b: 0x4a1650,
+      lift: 0x120720,
+      orn: 0xff8ac0,
+      lamp: 0xff9ad8,
+      tone: [0.86, 0.7, 0.96],
+    },
+    flood: 0.25,
+    cast: { else: overgrown },
+    live: spawning,
   },
 };
 

@@ -284,6 +284,9 @@ export const RELIT = {
   groth: 'grothRelit',
   brannock: 'brannockRelit',
   ormgrath: 'ormgrathRelit',
+  ewald: 'ewaldRelit',
+  ossuar: 'ossuarRelit',
+  ysmere: 'ysmereRelit',
 };
 
 export const hallOf = (id) => Object.keys(BOSSES).find((hall) => BOSSES[hall].includes(id));
@@ -308,6 +311,8 @@ export const CALLS = {
   brannock: ['cogwheel'],
   quillon: ['sootpriest'],
   holm: ['knight'],
+  ossuarRelit: ['headstone'],
+  ysmereRelit: ['partner'],
 };
 
 /** spawn the boss (or pair) and hand back the list for the health bar */

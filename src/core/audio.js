@@ -360,6 +360,9 @@ const BOSS = {
   grothRelit: 'relit_wood',
   brannockRelit: 'relit_brass',
   ormgrathRelit: 'relit_abyss',
+  ewaldRelit: 'relit_wood',
+  ossuarRelit: 'relit_brass',
+  ysmereRelit: 'relit_abyss',
 };
 
 const SECOND = 'relit_'; // these files are only for whoever meets a Restless boss

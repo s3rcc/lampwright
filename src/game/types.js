@@ -89,6 +89,7 @@
  * @property {boolean} [boss]
  * @property {boolean} [mini] a guardian halfway through a realm
  * @property {boolean} [fixed] never moves
+ * @property {boolean} [cover] only there to stand behind: aim assist never turns to it
  * @property {boolean} [fly]
  * @property {boolean} [free] walks through walls and off edges
  * @property {(e: Foe) => Generator} ai

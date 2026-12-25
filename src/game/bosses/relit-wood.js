@@ -2,7 +2,8 @@
 // has been, his shape stays behind in ash, and bursts. Vesper: under the stone there was somebody. She no longer waits
 // to be answered, and the candles that burn are the arms that will strike. Morchel: something pale has climbed out of
 // the beetle. The shell still stands there, and its graves stay open. Groth: the hill has got to its feet, and it eats what is
-// in the hall. What he has eaten does him good.
+// in the hall. What he has eaten does him good. Ewald: the organ has come out of his back, and he has lost count. A ring on
+// the floor beats his time, now slow, now fast, and every blow of his falls on it.
 import { go } from '../foes/poses.js';
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
@@ -10,14 +11,32 @@ import { hazard, zone } from '../combat/hazards.js';
 import { eachHero, inLine } from '../combat/space.js';
 import { hurtHero, killEnemy } from '../combat/blows.js';
 import { TAU, angDiff, angOf, angTo, clamp, damp, hypot, rand, rgb, shuffle } from '../../core/utils.js';
-import { RED, dmgOf, snd, strike, rush, shockring, blink } from '../foes/attacks.js';
+import { RED, dmgOf, snd, strike, rush, shockring, shot, blink } from '../foes/attacks.js';
 import { aimAt, approach, dist, move, strafe, turn, wait } from '../foes/steering.js';
 import { lob } from '../foes/ordinary.js';
 import { spawnFoe } from '../foes/spawn.js';
-import { FI, GO, PK, add, again, at, boss, count, crash, fight, local, mid, poser, rock, root, spot } from './kit.js';
+import {
+  AQ,
+  FI,
+  GO,
+  PK,
+  add,
+  again,
+  at,
+  boss,
+  count,
+  crash,
+  fight,
+  local,
+  mid,
+  poser,
+  rock,
+  root,
+  spot,
+} from './kit.js';
 import { FLOW, WOOD, burst, deep, gash, ground, vanish } from './ink.js';
 import { GROTH, VESPER } from './wood.js';
-import { HARROW, LIME, MORCHEL } from './wood2.js';
+import { EWALD, HARROW, LIME, MORCHEL, ewaPose } from './wood2.js';
 import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
@@ -1995,5 +2014,392 @@ boss('grothRelit', {
     const p = at(e, 'belly', 0, 0.05, 0.9);
     fx.lamp(p[0], p[1], p[2], PK, 6, 0.9);
     if (Math.random() < 0.1) fx.mote(e.x + rand(-1.5, 1.5), 4 + rand(2), e.z + rand(-1.5, 1.5), SOIL, 0.1, 1.2, -2.6);
+  },
+});
+
+// ================================================================ EWALD, Who Lost Count
+const SLOWEST = 0.92; // seconds from beat to beat
+const QUICKEST = 0.44;
+const RALLY = [0.92, 0.76, 0.6, 0.48, 0.42, 0.42]; // the beats of his rubato
+const TIN = [0.62, 0.68, 0.74];
+const HELD = 3.4; // seconds he stands in his last chord
+const LANES = 2.7;
+
+/** how long a beat is at this moment of his own time */
+const beatLen = (e, at) => e.push || (SLOWEST + QUICKEST) / 2 + ((SLOWEST - QUICKEST) / 2) * S(at * 0.42);
+
+/** seconds until he comes to his nth beat from now */
+function until(e, n) {
+  const STEP = 0.01;
+  let t = 0;
+  let left = n - (e.beat || 0);
+  while (left > 0) {
+    left -= STEP / beatLen(e, (e.clock || 0) + t);
+    t += STEP;
+  }
+  return t;
+}
+
+/** what the organ and the two arms behind him do; the rest of him moves as it always has */
+const ORGAN = {
+  open: { fan: 1.25, lean: -0.1, up: 2.5, low: 0.35 },
+  chord: { fan: 1.5, lean: -0.05, up: 2.95, low: 0.1 },
+  shut: { fan: 0.3, lean: 0.2, up: 0.9, low: 1.1 },
+  rest: { fan: 1, lean: -0.16, up: 2.1, low: 0.7 },
+};
+const STOPS = { conduct: 'open', organ: 'open', roar: 'chord', chord: 'chord', kneel: 'shut', hurt: 'shut' };
+
+const relPose = (r, e, dt) => {
+  ewaPose(r, e, dt);
+  const own = e.stun > 0 ? 'hurt' : e.pn;
+  const o = ORGAN[STOPS[own] || 'rest'];
+  const beat = e.beat || 0;
+  const b = Math.abs(S(beat * Math.PI)); // up between two beats, down on each
+  for (const [q, s] of SIDES) {
+    for (let i = 0; i < 4; i++) {
+      const breath = S(e.t * 1.7 - i * 0.7) * 0.03;
+      r.set('p' + q + i, o.lean - i * 0.05, 0, -s * ((0.13 + i * 0.31) * o.fan + breath));
+    }
+    r.set('tn' + q, 0, 0, S(e.t * 46 + s) * 0.012 * (1 + (own === 'chord' ? 3 : 0)));
+    r.set('up' + q, -0.25, 0, s * (o.up - (own ? 0.2 : 0.35) * b));
+    r.set('low' + q, -0.2, 0, s * (o.low - b * 0.75));
+    r.set('ba' + q, -0.9 + b * 0.7);
+  }
+  if (own === 'chord' || own === 'organ') {
+    r.pos('hips', 0, 0.35 + S(e.t * 2) * 0.05, 0);
+    r.set('chest', -0.28, 0, S(e.t * 40) * 0.006);
+    r.set('head', -0.3);
+    for (const [q, s] of SIDES) {
+      r.set('arm' + q, -2.5, 0, s * (own === 'chord' ? 0.55 : 1.1));
+      r.set('fore' + q, -0.35);
+      r.set('w' + q, -0.55);
+    }
+  }
+  if (own === 'rise') {
+    r.pos('hips', 0, 0.5 + S(e.t * 2) * 0.05, 0);
+    r.set('chest', -0.4);
+    r.set('head', 0.15 + S(e.t * 3) * 0.05);
+    for (const [q, s] of SIDES) {
+      r.set('arm' + q, 0.25, 0, s * 0.75);
+      r.set('fore' + q, -0.4);
+    }
+  }
+};
+
+/** he remembers his last three strokes, where and how he made them */
+const struck = (e) => (s) => {
+  e.score = [...(e.score || []), { shape: s.shape, r: s.r, half: s.half, x: s.x, z: s.z, ang: s.ang }].slice(-3);
+};
+
+/** air out of the pipes */
+function blow(e, c, n = 8) {
+  for (let i = 0; i < n; i++) {
+    const p = at(e, 'p' + (i % 2 ? 'L' : 'R') + (i >> 1), 0, [2.9, 2.45, 1.95, 1.45][i >> 1], 0);
+    fx.show('ball', p[0], p[1] + 0.3, p[2], c, 0.4, 0, Math.random(), 1, deep(c));
+    if (Math.random() < 0.4) fx.mote(p[0], p[1] + 0.3, p[2], c, 0.09, 0.8, 2.6);
+  }
+}
+
+/** one lane of the hall sounds: a breath of light low over the floor, so that the next warning can be seen */
+function sounding(h, c) {
+  const [f, g] = [S(h.ang), K(h.ang)];
+  const [x1, z1] = [h.x + f * h.len, h.z + g * h.len];
+  zone({
+    x: h.x,
+    z: h.z,
+    r: 0.1,
+    dur: 0.42,
+    every: 99,
+    c,
+    draw: (z, k, a) => fx.ray(FLOW.light, h.x, 0.5, h.z, x1, 0.5, z1, h.w * 0.75, c, deep(c), 0.8 * a),
+  });
+  for (let u = 3 + Math.random() * 3; u < h.len; u += 4.5) {
+    fx.art('gush', h.x + f * u, 0, h.z + g * u, c, 1.5, 0, deep(c), Math.random() < 0.5);
+  }
+}
+
+const TIMES = [
+  {
+    // it begins too slowly, and ends too fast
+    n: 'rubato',
+    w: 2.2,
+    near: 7,
+
+    *f(e) {
+      yield* approach(e, 5.2, 2, 1.35);
+      const n = RALLY.length;
+      for (let i = 0; i < n; i++) {
+        e.push = RALLY[i];
+        const last = i === n - 1;
+        const s = i % 2;
+        yield* strike(e, {
+          r: last ? 7 : 5.8,
+          half: last ? 1.35 : 1.05,
+          t: until(e, last ? 2 : 1),
+          track: 0.6,
+          tr: 7,
+          wind: last ? 'windX' : s ? 'wind2' : 'wind',
+          hit: last ? 'cross' : s ? 'hit2' : 'hit',
+          dir: s ? -1 : 1,
+          hue: s ? GO : AQ,
+          lunge: 7 + i,
+          rec: 0.05,
+          m: last ? 1.2 : 0.9,
+          snd: last ? 'heavy' : 'swing2',
+          fn: struck(e),
+        });
+      }
+      e.push = 0;
+      yield* wait(e, 0.9);
+    },
+  },
+  {
+    // his shots stop in the air. Then they go on, one row to a beat
+    n: 'fermata',
+    w: 1.5,
+
+    *f(e) {
+      const ROWS = 3;
+      const N = 7;
+      const rows = [];
+      go(e, 'conduct', 10);
+      snd(e, 'charge', 0.5, 1.2);
+      yield* wait(e, 0.5, () => turn(e));
+      const a0 = rand(TAU);
+      for (let v = 0; v < ROWS; v++) {
+        const row = [];
+        const c = v % 2 ? AQ : GO;
+        for (let i = 0; i < N; i++) {
+          const one = { on: true };
+          one.q = shot(e, {
+            ang: a0 + ((i + v / ROWS) / N) * TAU,
+            sp: 12 - v * 2.6,
+            life: 12,
+            minSp: 0,
+            c,
+            size: 0.5,
+            snd: i ? 'blip' : 'fire',
+            onEnd: () => (one.on = false),
+          });
+          row.push(one);
+        }
+        rows.push(row);
+        yield* wait(e, 0.24, () => turn(e, 4));
+      }
+      const each = (row, f) => row.forEach((o) => o.on && f(o.q));
+      yield* wait(e, 0.45);
+      go(e, 'chord', 20);
+      snd(e, 'bell', 0.8, 0.7);
+      yield* wait(e, Math.max(0.5, until(e, 1)), () => {
+        for (const row of rows) each(row, (q) => (q.sp = damp(q.sp, 0, 12, e.dt)));
+      });
+      for (const row of rows) {
+        const T = Math.max(0.6, until(e, 1));
+        yield* wait(e, T, (k) => {
+          for (const o of rows) if (o !== row) each(o, (q) => (q.held !== e.uid ? (q.sp = 0) : 0));
+          each(row, (q) => {
+            q.sp = 0;
+            if (k < 0.72) q.ang = angOf(e.target.x - q.x, e.target.z - q.z);
+            fx.line(q.x, q.z, q.ang, 11, 0.32, RED, 0.8, k);
+          });
+        });
+        go(e, 'cross', 30);
+        snd(e, 'arrow', 0.7, 0.8);
+        each(row, (q) => {
+          q.held = e.uid;
+          q.sp = 15;
+          q.life = 1.7;
+        });
+        yield* wait(e, 0.1);
+        go(e, 'chord', 14);
+      }
+      yield* wait(e, 0.9);
+    },
+  },
+  {
+    // every other lane of the hall, and then the others
+    n: 'fullOrgan',
+    w: 1.6,
+
+    *f(e) {
+      go(e, 'organ', 9);
+      snd(e, 'charge', 0.8, 0.6);
+      G.ui?.bark(e.def.name, tr('bosses.ewaldRelit.bark.organ'));
+      yield* wait(e, 0.5, () => turn(e, 6));
+      const a = e.yaw;
+      const WARN = 1;
+      const from = Math.max(2, Math.ceil(2 - (e.beat || 0)));
+      for (let v = 0; v < 4; v++) {
+        const c = v % 2 ? AQ : GO;
+        const falls = until(e, from + v * 2 - (v > 1 ? v - 1 : 0));
+        for (let j = -4; j <= 4; j++) {
+          if ((j + v) & 1) continue;
+          const x = e.x + K(a) * j * LANES - S(a) * 17;
+          const z = e.z - S(a) * j * LANES - K(a) * 17;
+          hazard({
+            shape: 'line',
+            x,
+            z,
+            ang: a,
+            len: 34,
+            w: LANES * 0.42,
+            wait: Math.max(0, falls - WARN),
+            delay: Math.min(WARN, falls),
+            dmg: dmgOf(e),
+            from: e,
+            fn: (h) => {
+              sounding(h, c);
+              if (j > 1 || j < -1) return;
+              snd(e, 'boom', 0.5, 0.7 + v * 0.12);
+              fx.shake(0.25);
+              blow(e, c);
+            },
+          });
+        }
+      }
+      yield* wait(e, until(e, from + 4) + 0.7);
+    },
+  },
+  {
+    // the last three strokes once more, from the end to the beginning
+    n: 'daCapo',
+    w: 1.5,
+    if: (e) => e.score?.length === 3,
+
+    *f(e) {
+      const l = [...e.score].reverse();
+      e.score = [];
+      go(e, 'conduct', 12);
+      G.ui?.bark(e.def.name, tr('bosses.ewaldRelit.bark.again'));
+      snd(e, 'bell', 0.9, 1.3);
+      yield* wait(e, until(e, 1) + 0.25, (k) => {
+        l.forEach((s, i) => {
+          const R = s.r * 0.5;
+          fx.show('orb', s.x + S(s.ang) * R, 1.4, s.z + K(s.ang) * R, i % 2 ? GO : AQ, 0.7 * k, 0, e.t, 0.9, deep(AQ));
+          fx.cone(s.x, s.z, s.r * 1.2, s.ang, s.half, RED, 0.3, 0);
+        });
+      });
+      for (const [i, s] of l.entries()) {
+        yield* blink(e, s.x, s.z, 0.12);
+        e.yaw = s.ang;
+        yield* strike(e, {
+          r: s.r * 1.2,
+          half: s.half,
+          t: Math.max(0.55, until(e, 1)),
+          track: 0,
+          wind: i % 2 ? 'wind' : 'wind2',
+          hit: i % 2 ? 'hit' : 'hit2',
+          dir: i % 2 ? 1 : -1,
+          hue: i % 2 ? GO : AQ,
+          rec: 0.06,
+          m: 1.1,
+          snd: 'heavy',
+        });
+      }
+      // and one more that was never written down
+      yield* rush(e, { t: 0.78, len: 13, v: 28, w: 0.95, stop: 3, wind: 'aim', run: 'stab', rec: 0.15, m: 1.1 });
+      yield* wait(e, 0.7);
+    },
+  },
+  {
+    // his opening: the last chord. He holds it far too long
+    n: 'chord',
+    w: 9,
+    if: (e) => (e.played || 0) >= 4,
+
+    *f(e) {
+      e.played = 0;
+      go(e, 'up', 9);
+      e.push = 0.62;
+      snd(e, 'charge', 0.9, 0.6);
+      for (let i = 0; i < 3; i++) {
+        yield* wait(e, i ? until(e, 1) : until(e, 2), (k) => {
+          turn(e, 3);
+          fx.circ(e.x, e.z, 2.6, RED, 0.95, k);
+        });
+        go(e, 'chord', 26);
+        snd(e, 'nova', 0.6, 0.6 + i * 0.15);
+        const c = i % 2 ? AQ : GO;
+        blow(e, c);
+        fx.shake(0.35);
+        const gap = { ang: aimAt(e) + rand(-0.9, 0.9), half: 0.5 };
+        shockring(e.x, e.z, { r0: 1.2, r1: 16, v: 9.5, dmg: dmgOf(e, 0.9), from: e, c, gap });
+      }
+      G.ui?.bark(e.def.name, tr('bosses.ewaldRelit.bark.hold'));
+      e.vuln = HELD;
+      yield* wait(e, HELD);
+      go(e, 'kneel', 7);
+      e.push = 0;
+      yield* wait(e, 0.5);
+    },
+  },
+  again(EWALD, 'undertow', { w: 1.3 }),
+  again(EWALD, 'crossing', { w: 1.1 }),
+].map((m) => ({
+  ...m,
+  *f(e) {
+    e.played = (e.played || 0) + 1;
+    yield* m.f(e);
+  },
+}));
+
+/** the ring at his feet: it closes on the beat, blue when he drags and gold when he runs */
+function keepTime(e, dt) {
+  e.clock += dt;
+  const len = beatLen(e, e.clock);
+  e.beat += dt / len;
+  const q = clamp((SLOWEST - len) / (SLOWEST - QUICKEST), 0, 1);
+  const c = AQ.map((v, i) => v + (GO[i] - v) * q);
+  fx.ring(e.x, e.z, 4.4 - 2.4 * e.beat, c, 0.25 + e.beat * 0.55, 0.07);
+  fx.ring(e.x, e.z, 2, c, 0.5, 0.06);
+  if (e.beat < 1) return;
+  e.beat -= 1;
+  fx.wave(e.x, e.z, 2.6, c, 0.22);
+  snd(e, 'blip', 0.22, 0.6 + q * 0.5);
+}
+
+boss('ewaldRelit', {
+  name: tr('bosses.ewaldRelit.name'),
+  title: tr('bosses.ewaldRelit.title'),
+  line: tr('bosses.ewaldRelit.line'),
+  place: 'chapel',
+  hall: 'pipes',
+  hp: 1980,
+  dmg: 19,
+  sp: 4.1,
+  r: 1.15,
+  h: 6.8,
+  top: 8.4,
+  scale: 1.2,
+  soul: 0xffc850,
+  swing: 'cut',
+  view: { zoom: 1.2, pitch: 0.8 },
+  pose: relPose,
+  ai: (e) => fight(e, TIMES),
+  moves: TIMES,
+
+  init: (e) => {
+    e.phase = 2; // his old attacks in the strength they had at the end
+    Object.assign(e, { beat: 0, clock: 0, push: 0, played: 0, score: [] });
+  },
+
+  wake: (e, k) => {
+    // the pipes come through the cope one after another
+    if (Math.random() < 0.35) {
+      const p = at(e, (Math.random() < 0.5 ? 'pL' : 'pR') + Math.floor(k * 3.99), 0, 1.2, 0);
+      fx.art('puff', p[0], p[1], p[2], TIN, 1.1, 0, SOOT, Math.random() < 0.5, 0.8);
+    }
+  },
+
+  tick: (e) => {
+    if (e.inv <= 1) keepTime(e, e.dt);
+    for (const [n, c] of [
+      ['wL', GO],
+      ['wR', AQ],
+    ]) {
+      const p = at(e, n, 0, 0, 2.2);
+      fx.lamp(p[0], p[1], p[2], c, 6, 1);
+    }
+    if (e.pn === 'chord' && e.vuln > 0) blow(e, Math.random() < 0.5 ? GO : AQ, 4);
   },
 });

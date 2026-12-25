@@ -1,4 +1,4 @@
-// The bosses of the Sunken Wood as they get up again: Harrow, Vesper, Morchel, Groth.
+// The bosses of the Sunken Wood as they get up again: Harrow, Vesper, Morchel, Groth, Ewald.
 import { model } from '../../render/sculpt.js';
 import { FOES } from '../foes.js';
 import { TAU } from '../../core/utils.js';
@@ -1296,5 +1296,340 @@ FOES.grothRelit = model(
       { n: ['m1'], tip: [0, 0.75, -0.08], k: 70, d: 3.2, g: 0 },
       { n: ['m2'], tip: [0, 0.5, -0.08], k: 80, d: 3.2, g: 0 },
     ],
+  },
+);
+
+// ================================================================ EWALD: the organ was in him all the while
+/** the pipes on his back, from the middle outwards: how long and how thick */
+const PIPES = [
+  [2.9, 0.17],
+  [2.45, 0.15],
+  [1.95, 0.135],
+  [1.45, 0.12],
+];
+
+FOES.ewaldRelit = model(
+  {
+    hips: [null, 0, 2.85, 0],
+    spine: ['hips', 0, 0.6, 0],
+    chest: ['spine', 0, 0.75, 0.04],
+    neck: ['chest', 0, 0.62, 0.14],
+    head: ['neck', 0, 0.36, 0.16],
+    tnL: ['head', 0.06, 0.62, 0],
+    tnR: ['head', -0.06, 0.62, 0],
+    armL: ['chest', 0.66, 0.38, 0.06],
+    foreL: ['armL', 0, -1.1, 0],
+    wL: ['foreL', 0, -1.05, 0.03],
+    armR: ['chest', -0.66, 0.38, 0.06],
+    foreR: ['armR', 0, -1.1, 0],
+    wR: ['foreR', 0, -1.05, 0.03],
+    upL: ['chest', 0.42, 0.6, -0.34],
+    lowL: ['upL', 0, -1.35, 0],
+    baL: ['lowL', 0, -1.25, 0],
+    upR: ['chest', -0.42, 0.6, -0.34],
+    lowR: ['upR', 0, -1.35, 0],
+    baR: ['lowR', 0, -1.25, 0],
+    ...Object.fromEntries(
+      PIPES.flatMap((_, i) => [
+        ['pL' + i, ['chest', 0.16 + i * 0.13, 0.32 - i * 0.2, -0.42]],
+        ['pR' + i, ['chest', -0.16 - i * 0.13, 0.32 - i * 0.2, -0.42]],
+      ]),
+    ),
+    ...Object.fromEntries(
+      [...Array(6)].map((_, i) => {
+        const a = (i / 6) * TAU;
+        return ['k' + i, ['hips', sin(a) * 0.4, -0.25, cos(a) * 0.36]];
+      }),
+    ),
+    c1: ['hips', 0, 0.1, -0.42],
+    c2: ['c1', 0, -1.3, -0.5],
+    c3: ['c2', 0, -1.2, -0.75],
+  },
+  (S) => {
+    const L = 0xa89e80;
+    const L2 = 0x23302e;
+    const D = 0x2c4a44;
+    const D2 = 0x060f10;
+    const P = 0xc2ccb8;
+    const P2 = 0x4a5c58;
+    const A = 0xd8ac50;
+    const A2 = 0x55381a;
+    const G = 0xffc860;
+    const B = 0x7fdcff;
+    const T = 0xc4ccd2; // pipe metal, dull as tin
+    const T2 = 0x3a4650;
+
+    // the alb hangs in strips from what is left of him
+    S.paint(L, L2)
+      .b('hips')
+      .cap3([0, 0.3, 0], [0, -0.3, 0], 0.32, 0.42, { s: [1, 1, 0.85], k: 0.3 })
+      .b('spine')
+      .cap3([0, -0.35, 0], [0, 0.55, 0], 0.27, 0.27, { s: [1, 1, 0.85] })
+      .b('chest')
+      .ball([0, 0.12, 0.02], 0.42, { s: [1.2, 1.1, 0.8], k: 0.3 })
+      .b('neck')
+      .cap3([0, -0.1, -0.05], [0, 0.32, 0.12], 0.16, 0.12, { c: P, c2: P2 })
+      .skin({ cell: 0.09, rough: 0.08, freq: 3.4 });
+    ringN(6, (a, i) => {
+      const o = { p: [sin(a) * 0.08, 0, cos(a) * 0.08], r: [-0.14, a, 0] };
+      S.b('k' + i)
+        .ext(
+          [
+            [-0.24, 0.1],
+            [0.24, 0.1],
+            [0.4, -1.5],
+            [0.3, -2.25],
+            [0.12, -1.75],
+            [-0.02, -2.5],
+            [-0.18, -1.9],
+            [-0.36, -2.3],
+          ],
+          0.07,
+          { c: i % 2 ? L : D, c2: i % 2 ? L2 : D2, ...o },
+          0.015,
+        )
+        .box(0.08, 1.7, 0.05, { c: A, c2: A2, p: [sin(a) * 0.22, -0.85, cos(a) * 0.22], r: [-0.14, a, 0] });
+    });
+
+    // what the pipes left of the cope: two shoulders, and a torn edge standing up between them
+    S.paint(D, D2)
+      .b('chest')
+      .cap3([0.12, 0.42, -0.02], [0.7, 0.3, 0], 0.34, 0.3, { k: 0.25 })
+      .cap3([-0.12, 0.42, -0.02], [-0.7, 0.3, 0], 0.34, 0.3, { k: 0.25 })
+      .skin({ cell: 0.09, rough: 0.09 });
+    for (const s of S2) {
+      S.b('chest').tor(0.28, 0.055, { c: A, c2: A2, p: [s * 0.9, 0.28, 0], r: [0, 1.57, 0] }, TAU, 14);
+      S.ext(
+        [
+          [-0.1, 0.1],
+          [0.12, 0.12],
+          [0.16, -0.9],
+          [0.04, -1.25],
+          [-0.02, -0.95],
+          [-0.14, -1.15],
+        ],
+        0.05,
+        { c: A, c2: A2, p: [s * 0.22, 0.35, 0.36], r: [0.06, 0, 0] },
+      );
+      for (let i = 0; i < 4; i++) {
+        S.cone(
+          0.17,
+          0.62 - i * 0.06,
+          { c: D, c2: D2, p: [s * (0.12 + i * 0.2), 0.62 - i * 0.12, -0.36], r: [-0.75, s * i * 0.18, -s * i * 0.28] },
+          4,
+        );
+      }
+    }
+    S.b('chest')
+      .cyl(0.16, 0.16, 0.08, { c: A, c2: A2, p: [0, 0.42, 0.42], r: [1.57, 0, 0] }, 10)
+      .sph(0.1, { c: G, glow: 1.6, p: [0, 0.42, 0.47] }, 7)
+      // the wind chest: a box of oak where his back was
+      .box(1.25, 0.95, 0.34, { c: 0x6a4a34, c2: 0x1c120e, p: [0, 0.02, -0.4], r: [0.08, 0, 0], t: [0.72, 1] })
+      .box(1.2, 0.07, 0.4, { c: A, c2: A2, p: [0, -0.42, -0.44], r: [0.08, 0, 0] })
+      .box(0.94, 0.07, 0.4, { c: A, c2: A2, p: [0, 0.46, -0.38], r: [0.08, 0, 0] });
+
+    // the pipes stand in a fan; the pose opens and closes it
+    PIPES.forEach(([h, r], i) => {
+      for (const q of ['L', 'R']) {
+        S.b('p' + q + i)
+          .cyl(r, r * 0.35, 0.42, { c: T, c2: T2, p: [0, 0.2, 0] }, 9)
+          .cyl(r, r, h - 0.42, { c: T, c2: T2, p: [0, 0.41 + (h - 0.42) / 2, 0] }, 9)
+          .tor(r * 1.02, 0.035, { c: A, c2: A2, p: [0, h, 0], r: [1.57, 0, 0] }, TAU, 11)
+          .cyl(r * 0.8, r * 0.8, 0.03, { c: 0x181420, p: [0, h + 0.01, 0] }, 9)
+          .tor(r * 1.05, 0.03, { c: A, c2: A2, p: [0, h * 0.62, 0], r: [1.57, 0, 0] }, TAU, 11);
+        // the mouth of a pipe, and the breath in it, on both sides: he turns his back on nobody
+        for (const f of S2) {
+          S.box(r * 1.15, 0.13, 0.05, { c: G, glow: 1.7, p: [0, 0.5, f * r * 0.9] }).ext(
+            [
+              [-r * 0.6, 0],
+              [r * 0.6, 0],
+              [0, 0.36],
+            ],
+            0.04,
+            { c: 0xe4eaee, c2: T2, p: [0, 0.58, f * r * 0.98], r: [-f * 0.05, 0, 0] },
+          );
+        }
+      }
+    });
+
+    // the grille has burst open, and there is nothing to keep the coals in
+    S.paint(P, P2)
+      .b('head')
+      .ball([0, 0.02, -0.06], 0.29, { s: [0.9, 1.1, 1] })
+      .skin({ cell: 0.07 });
+    S.b('head')
+      .sph(0.27, { c: 0xffd888, c2: 0xff8a30, glow: 2.7, p: [0, 0, 0.12], s: [0.9, 1.2, 0.9] }, 10)
+      .tor(0.31, 0.055, { c: A, c2: A2, p: [0, 0.32, 0.02], r: [1.45, 0, 0], s: [0.95, 1.05, 1] }, TAU, 18);
+    for (let i = 0; i < 7; i++) {
+      const q = -1.05 + i * 0.35;
+      const out = 0.42 + (i % 2) * 0.16;
+      S.tube(
+        [
+          [sin(q) * 0.3, 0.3, cos(q) * 0.3 + 0.02],
+          [sin(q) * 0.38, 0.05, cos(q) * 0.42 + 0.06],
+          [sin(q) * (out + 0.06), -0.22 - (i % 3) * 0.07, cos(q) * out + 0.16],
+        ],
+        0.034,
+        { c: A, c2: A2 },
+        5,
+        0.014,
+      );
+    }
+
+    // the mitre is a tuning fork: one stem, two tines, and a note between them
+    S.cyl(0.13, 0.24, 0.32, { c: A, c2: A2, p: [0, 0.46, 0] }, 8).sph(0.15, { c: A, c2: A2, p: [0, 0.62, 0] }, 9);
+    for (const [n, s] of [
+      ['tnL', 1],
+      ['tnR', -1],
+    ]) {
+      S.b(n)
+        .tube(
+          [
+            [-s * 0.06, 0, 0],
+            [s * 0.17, 0.06, 0],
+            [s * 0.25, 0.3, 0],
+            [s * 0.25, 0.7, 0],
+          ],
+          0.1,
+          { c: 0xe8c878, c2: A2 },
+          8,
+          0.09,
+        )
+        .box(0.17, 1.9, 0.15, { c: 0xffe8b0, c2: 0x9a7030, p: [s * 0.25, 1.55, 0], t: [0.72, 0.8] })
+        // half of the cloth still clings to each
+        .ext(
+          [
+            [0, 0.12],
+            [0.2, 0.2],
+            [0.34, 0.7],
+            [0.2, 1.05],
+            [0.24, 1.35],
+            [0.05, 1.75],
+            [0, 1.2],
+          ],
+          0.2,
+          { c: L, c2: 0x5c5a48, p: [s * 0.3, 0, 0], r: [0, s > 0 ? 0 : Math.PI, 0] },
+          0.02,
+        );
+    }
+    S.b('head').cone(0.075, 1.25, { c: G, glow: 2.4, p: [0, 1.4, 0] }, 6);
+
+    // the train is down to a rag
+    S.rope(['c1', 'c2', 'c3'], [0, -0.15, -1.0], [0.1, 0.12, 0.09, 0.03], { c: D, c2: D2 }, 4, 6);
+    for (const [n, w0, w1, H, r] of [
+      ['c1', 0.42, 0.66, 1.4, 0.36],
+      ['c2', 0.66, 0.8, 1.42, 0.55],
+      ['c3', 0.8, 0.5, 1.05, 1.4],
+    ]) {
+      S.b(n).ext(
+        [
+          [-w0, 0.05],
+          [w0, 0.05],
+          [w1, -H * 0.8],
+          [w1 * 0.55, -H * (n === 'c3' ? 1.35 : 1)],
+          [w1 * 0.1, -H * 0.86],
+          [-w1 * 0.5, -H * (n === 'c3' ? 1.2 : 1.02)],
+          [-w1, -H * 0.8],
+        ],
+        0.07,
+        { c: D, c2: D2, r: [r, 0, 0] },
+      );
+    }
+
+    // his own arms, and the two tapers burnt down to their flames
+    S.mir((q, s) => {
+      S.paint(L, L2)
+        .b('arm' + q)
+        .ball([0, 0, 0], 0.23)
+        .cap3([0, 0, 0], [0, -1.05, 0], 0.18, 0.2)
+        .b('fore' + q)
+        .cap3([0, -0.02, 0], [0, -0.42, 0.02], 0.19, 0.28, { k: 0.12 })
+        .cut([0, -0.8, 0.02], [0, -0.55, 0.02], 0.24, 0.2, { k: 0.05 })
+        .skin({ cell: 0.085, rough: 0.06 });
+      S.paint(P, P2)
+        .b('fore' + q)
+        .cap3([0, -0.35, 0.02], [0, -0.98, 0.03], 0.1, 0.07)
+        .ball([0, -1.05, 0.03], 0.13)
+        .skin({ cell: 0.06 });
+      const c = s > 0 ? G : B;
+      const c2 = s > 0 ? 0xd87a2c : 0x2c7ab8;
+      S.b('w' + q)
+        .cyl(0.055, 0.055, 0.5, { c: A, c2: A2, r: [1.57, 0, 0] }, 6)
+        .lathe(
+          [
+            [0.03, -0.1],
+            [0.28, 0.04],
+            [0.3, 0.1],
+            [0.09, 0.1],
+          ],
+          { c: A, c2: A2, p: [0, 0, 0.3], r: [1.57, 0, 0] },
+          10,
+        )
+        .cyl(0.15, 0.19, 0.7, { c: 0xf6ecd0, c2: 0xb8a678, p: [0, 0, 0.72], r: [1.57, 0, 0] }, 9)
+        .ext(
+          [
+            [-0.12, 0],
+            [0.12, 0],
+            [0.24, 0.7],
+            [0.12, 1.15],
+            [0.22, 1.7],
+            [0.06, 2.1],
+            [0.02, 2.75],
+            [-0.1, 2.0],
+            [-0.05, 1.5],
+            [-0.2, 0.9],
+          ],
+          0.07,
+          { c, c2, glow: 2, p: [0, 0, 1.0], r: [1.57, 0, 0] },
+          0.015,
+        );
+      for (let i = 0; i < 4; i++) {
+        S.sph(
+          0.06,
+          { c: 0xf6ecd0, c2: 0xb8a678, p: [0.12 * (i % 2 ? 1 : -1), -0.16, 0.5 + i * 0.16], s: [0.8, 1.9, 0.8] },
+          6,
+        );
+      }
+      // two more arms behind him, made of the rods of the organ, with nothing to do but beat time
+      S.b('up' + q)
+        .sph(0.13, { c: A, c2: A2 }, 9)
+        .cyl(0.06, 0.075, 1.3, { c: T, c2: T2, p: [0, -0.66, 0] }, 7)
+        .cyl(0.025, 0.025, 1.25, { c: A, c2: A2, p: [0.09, -0.66, 0.02] }, 4)
+        .b('low' + q)
+        .sph(0.115, { c: A, c2: A2 }, 8)
+        .cyl(0.045, 0.065, 1.2, { c: T, c2: T2, p: [0, -0.61, 0] }, 7)
+        .b('ba' + q)
+        .sph(0.095, { c: P, c2: P2 }, 8);
+      for (let i = 0; i < 4; i++) {
+        const x = (i - 1.5) * 0.07;
+        S.tube(
+          [
+            [x, -0.02, 0],
+            [x * 2, -0.14, 0.09],
+            [x * 1.5, -0.24, 0.03],
+          ],
+          0.026,
+          { c: P, c2: P2 },
+          4,
+          0.014,
+        );
+      }
+      S.cyl(0.02, 0.035, 1.35, { c: 0xfff6e0, c2: 0xc8b890, p: [0, -0.1, 0.62], r: [1.57, 0, 0] }, 5).sph(
+        0.065,
+        { c: G, glow: 2.4, p: [0, -0.1, 1.32] },
+        7,
+      );
+    });
+  },
+  {
+    springs: [...Array(6)]
+      .map((_, i) => ({
+        n: ['k' + i],
+        tip: [sin((i / 6) * TAU) * 0.5, -2.2, cos((i / 6) * TAU) * 0.5],
+        k: 36,
+        d: 5,
+        g: 2,
+      }))
+      .concat([{ n: ['c1', 'c2', 'c3'], tip: [0, -0.2, -1.0], k: 32, d: 5, g: 6 }]),
   },
 );

@@ -44,6 +44,9 @@ export const VIEW = {
   grothRelit: [5, 25],
   brannockRelit: [4.4, 23],
   ormgrathRelit: [5, 25],
+  ewaldRelit: [5.2, 25],
+  ossuarRelit: [4.8, 26],
+  ysmereRelit: [4.4, 24],
 };
 
 export const INTRO = {

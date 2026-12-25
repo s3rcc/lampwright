@@ -2,18 +2,22 @@
 // its light keeps the water off, it does not stay where it is, and he goes where it goes. Vael: a star that has fallen in
 // on itself. It pulls, and on the beat it pushes. Holm: the ship has taken him back. Her floor leans to
 // one side, and everything on it slides. Ormgrath: she has let the skin go, and now the court. Its rim sinks piece by piece.
+// Ysmere: there was only light behind the mask. Somebody has stepped out of her gown and does everything she does, on the other
+// side of the hall.
 import { go } from '../foes/poses.js';
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
-import { hazard, zone } from '../combat/hazards.js';
+import { hazard, heroInside, zone } from '../combat/hazards.js';
 import { eachHero, inLine } from '../combat/space.js';
 import { afflict } from '../afflict.js';
 import { hurtHero } from '../combat/blows.js';
 import { TAU, angDiff, angOf, angTo, clamp, damp, hypot, rand, rgb } from '../../core/utils.js';
-import { RED, dmgOf, snd, shockring, blink, strike } from '../foes/attacks.js';
-import { aimAt, approach, dist, turn, wait } from '../foes/steering.js';
+import { RED, dmgOf, snd, shockring, shot, blink, strike } from '../foes/attacks.js';
+import { aimAt, approach, dist, move, turn, wait } from '../foes/steering.js';
+import { DEF } from '../foes/registry.js';
+import { spawnFoe } from '../foes/spawn.js';
 import { AQ, GO, PK, VI, again, at, boss, crash, fight, mid, poser, spot, spray } from './kit.js';
-import { FLOW, WOOD, burst, deep, fall, ground, plunge, smash } from './ink.js';
+import { FLOW, WOOD, burst, deep, fall, gash, ground, plunge, smash, vanish } from './ink.js';
 import { ORM, ORR, coil, drag, face as watch, prowl, swim } from './abyss.js';
 import { HOLM, IRON, VAEL } from './abyss2.js';
 import { tr } from '../../lang/index.js';
@@ -2060,6 +2064,700 @@ boss('ormgrathRelit', {
     if (e.pts && Math.random() < 0.2) {
       const q = e.pts[Math.floor(Math.random() * 20)];
       if (q[1] > -1) fx.mote(q[0], q[1], q[2], GO, 0.06, 1.6, 0.7);
+    }
+  },
+});
+
+// ================================================================ YSMERE and PARTNER
+const LOW = [0.26, 0.02, 0.2];
+const CURTSY = 3.2; // seconds of the bow
+const WIDE = 8.4; // how far from the middle they like to dance
+const UNDER = 2.3; // so close to a gown it does not reach
+
+/** the hub they both dance round, usually the middle of the hall */
+const hubOf = (e) => e.hub || mid();
+const opposite = (e) => {
+  const [x, z] = hubOf(e);
+  return [2 * x - e.x, 2 * z - e.z];
+};
+/** both of them, where they stand and look */
+const pair = (e) =>
+  e.mate && !e.mate.dead ? [e, { x: e.mate.x, z: e.mate.z, yaw: e.mate.yaw, h: e.h, r: e.r, def: e.def }] : [e];
+
+/** who of the two is closer to the hero, and which way she has to look so that this one looks at them */
+function leader(e) {
+  const m = e.mate;
+  const other = m && !m.dead && dist(m, e.target) < dist(e);
+  const who = other ? m : e;
+  return { who, turned: other ? Math.PI : 0, aim: angOf(e.target.x - who.x, e.target.z - who.z) };
+}
+
+const look = (e, k = 7) => {
+  const { turned, aim } = leader(e);
+  e.yaw = angTo(e.yaw, aim + turned, k * e.dt);
+};
+
+/** the closer one goes up to the hero; the other one has to go along */
+function* glide(e, r, max = 2, sp = 1) {
+  let k = 0;
+  go(e, null);
+  while (k < max) {
+    const { who, turned, aim } = leader(e);
+    if (hypot(e.target.x - who.x, e.target.z - who.z) < r) return;
+    k += e.dt;
+    look(e);
+    move(e, aim + turned, e.def.sp * sp);
+    yield;
+  }
+}
+
+/** she goes to a place in this time, and so the partner to the other */
+function* sweepTo(e, x, z, t, f) {
+  const [x0, z0] = [e.x, e.z];
+  yield* wait(e, t, (k) => {
+    const u = k * k * (3 - 2 * k);
+    e.x = x0 + (x - x0) * u;
+    e.z = z0 + (z - z0) * u;
+    f?.(k);
+  });
+}
+
+/** the partner fades out and stands opposite her again */
+function* regroup(e, t = 0.24) {
+  const m = e.mate;
+  if (m) {
+    yield* wait(e, t, (k) => (m.fadeV = k));
+    vanish(m);
+  }
+  e.hub = null;
+  e.apart = false;
+  yield* wait(e, t, (k) => m && (m.fadeV = 1 - k));
+  if (m) m.fadeV = 0;
+}
+
+/** one blow, made twice */
+function* together(e, o) {
+  go(e, o.wind || 'wind', 11);
+  yield* wait(e, o.t, (k) => {
+    if (k < 0.5) look(e, 8);
+    for (const p of pair(e)) fx.cone(p.x, p.z, o.r, p.yaw, o.half, RED, 0.95, k);
+  });
+  go(e, o.hit || 'hit', 42);
+  e.kx += S(e.yaw) * (o.lunge || 0);
+  e.kz += K(e.yaw) * (o.lunge || 0);
+  snd(e, o.snd || 'swing2', 0.6);
+  const both = pair(e);
+  for (const p of both) gash(p, p.x, p.z, p.yaw, o.r, o.dir || 1, PK, 'cut');
+  const inside = (h, p) => heroInside(h, { shape: 'cone', x: p.x, z: p.z, r: o.r, ang: p.yaw, half: o.half });
+  eachHero((h) => both.some((p) => inside(h, p)) && hurtHero(h, dmgOf(e, o.m || 1), e));
+  yield* wait(e, o.rec ?? 0.12);
+}
+
+/** the gown: how far each breadth stands out, and its ripple */
+const cloth = (r, e, open, low = open * 0.5) => {
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU;
+    const w = open + S(e.t * 2.1 - i * 1.6) * 0.06;
+    const l = low + S(e.t * 2.1 - i * 1.6 - 0.9) * 0.1;
+    r.set('s' + i, -K(a) * w, 0, S(a) * w);
+    r.set('q' + i, -K(a) * l, 0, S(a) * l);
+  }
+};
+
+const dance = poser(
+  (r, e) => {
+    const { t, moveAmt: m } = e;
+    r.pos('hips', S(t * 1.1) * 0.05, S(t * 2.2) * 0.04, 0);
+    r.set('hips', 0.03 + m * 0.14, S(t * 1.1) * 0.12, S(t * 1.1) * 0.05);
+    r.set('torso', 0.02 + m * 0.05, 0, -S(t * 1.1) * 0.05);
+    r.set('chest', -0.06 + S(t * 2.2) * 0.02, -0.12 - S(t * 1.1) * 0.08);
+    r.set('head', 0.04, 0.12 + S(t * 0.7) * 0.1, S(t * 1.1) * 0.1);
+    r.set('ruff', -0.1 + S(t * 1.4) * 0.05);
+    r.set('armL', -0.7, 0, 0.95 + S(t * 1.1) * 0.08);
+    r.set('foreL', -0.7);
+    r.set('haL', -0.3);
+    r.set('armR', -0.15, 0, -0.55);
+    r.set('foreR', -0.35);
+    r.set('wpn', 0.55);
+    cloth(r, e, 0.03 + m * 0.12);
+  },
+  {
+    wind: {
+      hips: [0, -0.4, 0],
+      torso: [0, -0.35, 0],
+      chest: [-0.05, -0.45, 0],
+      head: [0, 0.95, 0],
+      armR: [-1.5, 0, -1.3],
+      foreR: [-0.7],
+      wpn: [-0.4],
+      armL: [-1.1, 0, 0.3],
+    },
+    hit: {
+      hips: [0.14, 0.4, 0],
+      torso: [0.12, 0.45, 0],
+      chest: [0.1, 0.45, 0],
+      head: [0, -0.9, 0],
+      armR: [-1.4, 0.85, 0.35],
+      foreR: [-0.05],
+      wpn: [0.05],
+      armL: [0.6, 0, 1.1],
+      foreL: [-0.2],
+    },
+    wind2: {
+      hips: [0, 0.4, 0],
+      torso: [0, 0.4, 0],
+      chest: [0, 0.35, 0],
+      head: [0, -0.8, 0],
+      armR: [-1.4, 1.0, 0.7],
+      foreR: [-1.0],
+      wpn: [0.1],
+      armL: [0.2, 0, 1.1],
+    },
+    hit2: {
+      hips: [0.05, -0.4, 0],
+      torso: [0.05, -0.4, 0],
+      chest: [0, -0.4, 0],
+      head: [0, 0.9, 0],
+      armR: [-1.45, -0.8, -1.2],
+      foreR: [0],
+      wpn: [0],
+      armL: [-1.2, 0, 0.5],
+    },
+    up: {
+      $hips: [0, 0.15, 0],
+      torso: [-0.14],
+      chest: [-0.22],
+      head: [-0.25],
+      armR: [-3.0, 0, 0.05],
+      foreR: [-0.05],
+      wpn: [-1.35],
+      armL: [-2.4, 0, 0.8],
+      foreL: [-0.4],
+    },
+    slam: (r, e) => {
+      r.pos('hips', 0, -0.55, 0);
+      r.set('hips', 0.3);
+      r.set('chest', 0.35);
+      r.set('head', -0.4);
+      r.set('armR', -1.1, 0, 0.1);
+      r.set('foreR', 0);
+      r.set('wpn', 0.35);
+      r.set('armL', 0.5, 0, 1.3);
+      cloth(r, e, 0.42, 0.1);
+    },
+    aim: {
+      hips: [0.05, -0.55, 0],
+      chest: [0, -0.45, 0],
+      head: [0, 0.95, 0],
+      armR: [-1.2, -0.5, -0.4],
+      foreR: [-1.4],
+      wpn: [1.0],
+      armL: [-1.5, 0.3, 0.2],
+      foreL: [-0.05],
+    },
+    // on the way across: flat over the floor, the needle in front
+    pas: (r, e) => {
+      r.pos('hips', 0, -0.2, 0.2);
+      r.set('hips', 0.6);
+      r.set('torso', 0.1, 0.3);
+      r.set('chest', 0, 0.35);
+      r.set('head', -0.6, -0.5);
+      r.set('armR', -1.95, 0.2, 0.1);
+      r.set('foreR', 0);
+      r.set('wpn', -0.15);
+      r.set('armL', 0.9, 0, 0.8);
+      r.set('foreL', -0.1);
+      cloth(r, e, -0.05, 0.25);
+      for (let i = 0; i < 8; i++) r.add('s' + i, 0.5);
+    },
+    // hands together above, and somebody goes up
+    throw: {
+      hips: [-0.1],
+      torso: [-0.1],
+      chest: [-0.35],
+      head: [-0.45],
+      armR: [-2.7, 0, -0.35],
+      foreR: [-0.2],
+      wpn: [0.9],
+      armL: [-2.7, 0, 0.35],
+      foreL: [-0.2],
+    },
+    lifted: (r, e) => {
+      r.set('hips', -0.25);
+      r.set('torso', -0.2);
+      r.set('chest', -0.3);
+      r.set('head', -0.5);
+      r.set('armR', -2.2, 0, -1.1);
+      r.set('foreR', -0.1);
+      r.set('wpn', -0.8);
+      r.set('armL', -1.6, 0, 1.4);
+      r.set('foreL', -0.1);
+      cloth(r, e, 0.65, 0.5);
+    },
+    // round and round, the needle out to the side
+    turn: (r, e) => {
+      r.set('hips', 0.05, 0, 0.08);
+      r.set('chest', -0.1);
+      r.set('head', -0.1, 0.4);
+      r.set('armR', -0.25, 0, -1.5);
+      r.set('foreR', -0.05);
+      r.set('wpn', 0.1, -1.2);
+      r.set('armL', -0.3, 0, 1.5);
+      r.set('foreL', -0.3);
+      cloth(r, e, 0.38, 0.3);
+    },
+    gather: (r, e) => {
+      r.pos('hips', 0, -0.35, 0);
+      r.set('chest', 0.35);
+      r.set('head', 0.3);
+      r.set('armR', -0.6, 0.6, 0.5);
+      r.set('foreR', -1.2);
+      r.set('armL', -0.6, -0.6, -0.5);
+      r.set('foreL', -1.2);
+      cloth(r, e, -0.12, -0.25);
+    },
+    curtain: (r, e) => {
+      r.pos('hips', 0, 0.1, 0);
+      r.set('chest', -0.3);
+      r.set('head', -0.3);
+      r.set('armR', -0.4, 0, -1.6);
+      r.set('foreR', -0.05);
+      r.set('armL', -0.4, 0, 1.6);
+      r.set('foreL', -0.05);
+      cloth(r, e, 0.8, 0.55);
+    },
+    bow: (r, e) => {
+      r.pos('hips', 0, -0.75, 0);
+      r.set('hips', 0.25);
+      r.set('torso', 0.35);
+      r.set('chest', 0.45 + S(e.t * 1.4) * 0.03);
+      r.set('head', 0.55);
+      r.set('armR', 0.55, 0, -1.15);
+      r.set('foreR', -0.15);
+      r.set('wpn', 0.6);
+      r.set('armL', -0.5, -0.7, -0.1);
+      r.set('foreL', -1.4);
+      cloth(r, e, 0.5, 0.15);
+    },
+    rise: (r, e) => {
+      r.set('chest', -0.2);
+      r.set('head', 0.35, S(e.t * 0.9) * 0.2);
+      r.set('armR', -0.4, 0, -0.9);
+      r.set('foreR', -0.4);
+      r.set('armL', -0.9, 0, 1.2);
+      r.set('foreL', -0.5);
+      cloth(r, e, 0.25, 0.2);
+    },
+    roar: (r, e) => {
+      r.pos('hips', 0, 0.2, 0);
+      r.set('chest', -0.45);
+      r.set('head', -0.4, 0, S(e.t * 36) * 0.05);
+      r.set('armR', -1.0, 0, -1.5);
+      r.set('foreR', -0.2);
+      r.set('armL', -1.0, 0, 1.5);
+      r.set('foreL', -0.2);
+      cloth(r, e, 0.7, 0.4);
+    },
+    kneel: (r, e) => {
+      r.pos('hips', 0, -0.9, 0);
+      r.set('chest', 0.5);
+      r.set('head', 0.5);
+      r.set('armR', -0.7, 0, -0.4);
+      r.set('foreR', -0.6);
+      r.set('armL', -0.7, 0, 0.4);
+      r.set('foreL', -0.6);
+      cloth(r, e, 0.6, 0.1);
+    },
+    hurt: { chest: [-0.4], head: [-0.5], armL: [0.3, 0, 1.1], armR: [0.3, 0, -1.1] },
+  },
+);
+
+/** what is left for her is right for the partner */
+const flip = (n) => {
+  if (n === 'wpn') return 'haL';
+  if (n === 'haL') return 'wpn';
+  if (/^[sq]\d$/.test(n)) return n[0] + ((8 - Number(n[1])) % 8);
+  return n.replace(/[LR]$/, (q) => (q === 'L' ? 'R' : 'L'));
+};
+const FLIP = Object.fromEntries(['armL', 'armR', 'foreL', 'foreR', 'haL', 'wpn', ...[...Array(8)].flatMap((_, i) => ['s' + i, 'q' + i])].map((n) => [n, flip(n)])); // prettier-ignore
+const glass = new WeakMap();
+/** a rig that does in a mirror what it is told */
+function mirrored(r) {
+  if (!glass.has(r)) {
+    const to = (n) => FLIP[n] || n;
+    glass.set(r, {
+      ix: r.ix,
+      names: r.names,
+      zero: () => r.zero(),
+      set: (n, x = 0, y = 0, z = 0) => r.set(to(n), x, -y, -z),
+      add: (n, x = 0, y = 0, z = 0) => r.add(to(n), x, -y, -z),
+      pos: (n, x = 0, y = 0, z = 0) => r.pos(to(n), -x, y, z),
+    });
+  }
+  return glass.get(r);
+}
+
+DEF.partner = {
+  name: tr('bosses.partner.name'),
+  hp: 9999,
+  dmg: 0,
+  sp: 0,
+  fixed: true,
+  mass: 9,
+  r: 0.95,
+  h: 3.9,
+  cost: 0,
+  scale: 1.5,
+  soul: 0xff8ae0,
+  swing: 'cut',
+  pose: (r, e, dt) => dance(mirrored(r), e, dt),
+};
+
+/** the partner does what she does, on the other side */
+function mimic(e) {
+  const m = e.mate;
+  if (!m || m.dead) return;
+  m.t = e.t;
+  m.moveAmt = e.moveAmt;
+  m.ghost = true; // nobody can strike what is only a reflection
+  if (e.apart) return;
+  // out of her gown beside her, and once she is up away to the other side
+  if (e.inv <= 1) e.parted = Math.min(1, (e.parted || 0) + (e.dt || 0) * 1.4);
+  const k = e.parted || 0;
+  const u = k * k * (3 - 2 * k);
+  const [x, z] = opposite(e);
+  const [bx, bz] = [e.x + K(e.yaw) * 3.4, e.z - S(e.yaw) * 3.4];
+  m.x = bx + (x - bx) * u;
+  m.z = bz + (z - bz) * u;
+  m.yaw = e.yaw + Math.PI * u;
+  m.spinA = -(e.spinA || 0);
+  m.hop = e.hop;
+  m.fadeV = e.fadeV;
+  m.pn = e.stun > 0 ? 'hurt' : e.pn;
+}
+
+const DUET = [
+  {
+    // three cuts, and each of them is made twice
+    n: 'duet',
+    w: 2,
+
+    *f(e) {
+      yield* glide(e, 4.4, 1.8, 1.4);
+      yield* together(e, { r: 5.4, half: 1, t: 0.76, lunge: 5 });
+      yield* together(e, { r: 5.4, half: 1, t: 0.52, lunge: 5, wind: 'wind2', hit: 'hit2', dir: -1 });
+      yield* together(e, { r: 6.2, half: 1.2, t: 0.85, lunge: 6, wind: 'up', m: 1.2, rec: 0.6, snd: 'heavy' });
+    },
+  },
+  {
+    // both cross the hall, and they meet in the middle
+    n: 'pasDeDeux',
+    w: 1.8,
+
+    *f(e) {
+      for (let j = 0; j < 4; j++) {
+        const [x, z] = hubOf(e);
+        const at0 = angOf(e.x - x, e.z - z);
+        // a line through the middle and through the hero
+        let a = angOf(e.target.x - x, e.target.z - z);
+        if (Math.abs(angDiff(at0, a)) > Math.PI / 2) a += Math.PI;
+        go(e, 'aim', 10);
+        const d0 = hypot(e.x - x, e.z - z);
+        const T = j ? 0.68 : 0.95;
+        yield* wait(e, T, (k) => {
+          const u = Math.min(1, k / 0.55);
+          const w = at0 + angDiff(at0, a) * u * u * (3 - 2 * u);
+          const d = d0 + (WIDE - d0) * u;
+          e.x = x + S(w) * d;
+          e.z = z + K(w) * d;
+          e.yaw = w + Math.PI;
+          fx.line(x + S(a) * (WIDE + 1.4), z + K(a) * (WIDE + 1.4), a + Math.PI, WIDE * 2 + 2.8, 1.4, RED, 0.95, k);
+        });
+        go(e, 'pas', 40);
+        snd(e, 'dash', 0.8, 0.9);
+        snd(e, 'swing2', 0.6, 0.8);
+        for (const p of pair(e)) fx.art('lance', p.x, 1.1, p.z, PK, WIDE * 1.5, p.yaw, LOW);
+        const seen = new Set();
+        yield* wait(e, 0.36, (k) => {
+          const d = WIDE * (1 - 2 * k);
+          e.x = x + S(a) * d;
+          e.z = z + K(a) * d;
+          eachHero((h) => {
+            const near = pair(e).some((p) => hypot(h.x - p.x, h.z - p.z) < 1.75);
+            if (near && !seen.has(h) && hurtHero(h, dmgOf(e, 1.1), e)) seen.add(h);
+          });
+        });
+        yield* wait(e, 0.16);
+      }
+      yield* wait(e, 0.7);
+    },
+  },
+  {
+    // one throws the other
+    n: 'lift',
+    w: 1.6,
+    if: (e) => e.mate && !e.mate.dead,
+
+    *f(e) {
+      const m = e.mate;
+      e.apart = true;
+      for (let j = 0; j < 3; j++) {
+        const [up, base] = j % 2 ? [e, m] : [m, e];
+        const [x0, z0] = [up.x, up.z];
+        const near = angOf(x0 - base.x, z0 - base.z);
+        base.pn = 'throw';
+        up.pn = 'gather';
+        snd(e, 'charge', 0.5, 1.2 + j * 0.15);
+        yield* wait(e, 0.42, (k) => {
+          up.x = x0 + (base.x + S(near) * 1.1 - x0) * k * k;
+          up.z = z0 + (base.z + K(near) * 1.1 - z0) * k * k;
+          base.yaw = angTo(base.yaw, angOf(e.target.x - base.x, e.target.z - base.z), 6 * e.dt);
+        });
+        up.pn = 'lifted';
+        const [x1, z1] = [up.x, up.z];
+        let [tx, tz] = [e.target.x, e.target.z];
+        snd(e, 'dash', 0.8, 0.7);
+        yield* wait(e, 1, (k) => {
+          if (k < 0.32) [tx, tz] = [e.target.x, e.target.z];
+          up.x = x1 + (tx - x1) * k;
+          up.z = z1 + (tz - z1) * k;
+          up.hop = S(Math.PI * k) * 5 + 1.6 * (1 - k);
+          up.yaw = angOf(tx - x1, tz - z1);
+          fx.circ(tx, tz, 3.2, RED, 0.95, k);
+        });
+        up.hop = 0;
+        up.pn = 'slam';
+        crash(e, tx, tz, 3, { c: PK });
+        eachHero((h) => hypot(h.x - tx, h.z - tz) < 3.4 && hurtHero(h, dmgOf(e, 1.25), e));
+        if (j === 2) shockring(tx, tz, { r0: 3, r1: 13, v: 9, dmg: dmgOf(e, 0.8), from: e, c: PK });
+        yield* wait(e, 0.3);
+      }
+      yield* regroup(e);
+      go(e, null);
+      yield* wait(e, 0.6);
+    },
+  },
+  {
+    // round you, and closer and closer
+    n: 'promenade',
+    w: 1.5,
+
+    *f(e) {
+      const [mx, mz] = mid();
+      const T = 4.6;
+      const dir = rand() < 0.5 ? 1 : -1;
+      let r = hypot(e.x - mx, e.z - mz);
+      let a = angOf(e.x - mx, e.z - mz);
+      e.hub = [mx, mz];
+      go(e, 'turn', 10);
+      G.ui?.bark(e.def.name, tr('bosses.ysmereRelit.bark.closer'));
+      const step = (k, sp) => {
+        const h = e.hub;
+        const f = 2.6 * e.dt * Math.min(1, k * 3);
+        h[0] = clamp(h[0] + clamp(e.target.x - h[0], -f, f), mx - 5, mx + 5);
+        h[1] = clamp(h[1] + clamp(e.target.z - h[1], -f, f), mz - 5, mz + 5);
+        a += dir * sp * e.dt;
+        e.x = h[0] + S(a) * r;
+        e.z = h[1] + K(a) * r;
+        e.yaw = a + dir * (Math.PI / 2);
+      };
+      const r0 = r;
+      yield* wait(e, 0.7, (k) => {
+        r = r0 + (7.6 - r0) * k;
+        step(0.1, 0.9 * k);
+        for (const p of pair(e)) fx.circ(p.x, p.z, 2.5, RED, 0.9, k);
+      });
+      snd(e, 'swing1', 0.6, 0.7);
+      let beat = 0;
+      yield* wait(e, T, (k) => {
+        r = 7.6 - 3.5 * k;
+        step(k + 0.3, 1.05 + k * 1.75);
+        for (const p of pair(e)) fx.circ(p.x, p.z, 2.5, RED, 0.9, 1);
+        eachHero((h) => pair(e).some((p) => hypot(h.x - p.x, h.z - p.z) < 2.4) && hurtHero(h, dmgOf(e, 0.9), e));
+        if ((beat += e.dt) < 0.3) return;
+        beat = 0;
+        for (const p of pair(e)) fx.art('reapround', p.x, 0.6, p.z, PK, 2, rand(TAU), LOW, dir < 0);
+        snd(e, 'swing1', 0.35, 0.9 + k * 0.5);
+      });
+      const [x, z] = e.hub;
+      go(e, 'up', 14);
+      yield* wait(e, 0.8, (k) => {
+        e.yaw = angTo(e.yaw, angOf(x - e.x, z - e.z), 9 * e.dt);
+        fx.circ(x, z, 3.5, RED, 0.95, k);
+      });
+      go(e, 'slam', 40);
+      crash(e, x, z, 3.4, { c: PK });
+      eachHero((h) => hypot(h.x - x, h.z - z) < 3.7 && hurtHero(h, dmgOf(e, 1.3), e));
+      yield* wait(e, 0.5);
+      yield* regroup(e);
+      yield* wait(e, 0.4);
+    },
+  },
+  {
+    // two gowns sweep the floor. Under the arms of either there is room
+    n: 'curtain',
+    w: 1.6,
+
+    *f(e) {
+      for (let j = 0; j < 2; j++) {
+        const [x, z] = hubOf(e);
+        const a = angOf(e.x - x, e.z - z);
+        go(e, 'gather', 9);
+        yield* sweepTo(e, x + S(a) * 6, z + K(a) * 6, 0.35, () => look(e, 5));
+        const FAR = 9;
+        const [m, th] = [(FAR + UNDER) / 2, (FAR - UNDER) / 2];
+        yield* wait(e, j ? 0.95 : 1.15, (k) => {
+          for (const p of pair(e)) {
+            fx.ring(p.x, p.z, FAR, RED, 0.5 + k * 0.5, (2 * th) / FAR);
+            fx.ring(p.x, p.z, FAR, RED, 0.95, 0.03);
+            fx.ring(p.x, p.z, UNDER + 0.1, GO, 0.4 + k * 0.4, 0.07);
+          }
+        });
+        go(e, 'curtain', 30);
+        snd(e, 'wave', 0.9, 0.8);
+        fx.shake(0.4);
+        const both = pair(e);
+        for (const p of both) {
+          fx.ripple(FLOW.surf, p.x, p.z, UNDER, FAR, 0.5, PK, LOW, 1);
+          fx.art('tideround', p.x, 0.3, p.z, PK, m + th * 0.6, rand(TAU), LOW);
+        }
+        eachHero((h) => {
+          const d = both.map((p) => hypot(h.x - p.x, h.z - p.z));
+          if (Math.min(...d) > UNDER + 0.25 && Math.min(...d) < FAR + 0.2) hurtHero(h, dmgOf(e, 1.2), e);
+        });
+        yield* wait(e, 0.4, (k) => (e.spinA = k * TAU));
+        e.spinA = 0;
+      }
+      yield* wait(e, 0.8);
+    },
+  },
+  {
+    // petals from both sides at once
+    n: 'petals',
+    w: 1.3,
+
+    *f(e) {
+      for (let i = 0; i < 4; i++) {
+        const w = i % 2 ? -1 : 1;
+        go(e, w > 0 ? 'wind' : 'wind2', 12);
+        yield* wait(e, i ? 0.52 : 0.8, (k) => {
+          if (k < 0.6) look(e, 8);
+          for (const p of pair(e)) fx.cone(p.x, p.z, 7, p.yaw, 0.7, RED, 0.5, k);
+        });
+        go(e, w > 0 ? 'hit' : 'hit2', 40);
+        for (const p of pair(e)) {
+          for (let j = -2; j <= 2; j++) {
+            shot(e, {
+              x: p.x + S(p.yaw) * 1.2,
+              z: p.z + K(p.yaw) * 1.2,
+              off: 0,
+              ang: p.yaw + j * 0.3,
+              sp: 9,
+              turn: w * 0.35,
+              life: 2.6,
+              c: PK,
+              size: 0.55,
+              art: 'crest',
+              snd: j ? 'blip' : 'swing1',
+            });
+          }
+        }
+      }
+      yield* wait(e, 0.7);
+    },
+  },
+  {
+    // their opening: the applause. Both stand still for it
+    n: 'bow',
+    w: 9,
+    if: (e) => (e.danced || 0) >= 4,
+
+    *f(e) {
+      e.danced = 0;
+      const [x, z] = hubOf(e);
+      const a = angOf(e.x - x, e.z - z);
+      go(e, 'turn', 10);
+      yield* sweepTo(e, x + S(a) * 4.6, z + K(a) * 4.6, 0.6, (k) => {
+        e.spinA = k * TAU;
+        e.yaw = angTo(e.yaw, a + Math.PI, 6 * e.dt);
+      });
+      e.spinA = 0;
+      go(e, 'bow', 8);
+      G.ui?.bark(e.def.name, tr('bosses.ysmereRelit.bark.bow'));
+      snd(e, 'bell', 0.7, 1.1);
+      e.vuln = CURTSY;
+      yield* wait(e, CURTSY);
+      go(e, null);
+      yield* wait(e, 0.35);
+    },
+  },
+].map((m) => ({
+  ...m,
+  *f(e) {
+    e.danced = (e.danced || 0) + 1;
+    yield* m.f(e);
+  },
+}));
+
+/** between two figures they go round the hall, always across from each other */
+function* waltz(e, t) {
+  const [x, z] = hubOf(e);
+  const s = rand() < 0.5 ? 1 : -1;
+  go(e, null);
+  yield* wait(e, t + 0.25, () => {
+    const a = angOf(e.x - x, e.z - z);
+    const d = hypot(e.x - x, e.z - z);
+    look(e, 6);
+    move(e, a + s * (Math.PI / 2 + clamp((d - 6.5) * 0.3, -0.9, 0.9)), e.def.sp * 0.9);
+  });
+}
+
+boss('ysmereRelit', {
+  name: tr('bosses.ysmereRelit.name'),
+  title: tr('bosses.ysmereRelit.title'),
+  line: tr('bosses.ysmereRelit.line'),
+  place: 'reef',
+  hall: 'spawning',
+  hp: 2020,
+  dmg: 19,
+  sp: 5,
+  r: 1.1,
+  h: 5.4,
+  top: 6.6,
+  scale: 1.5,
+  soul: 0xff8ae0,
+  swing: 'cut',
+  view: { zoom: 1.22, pitch: 0.84 },
+  pose: dance,
+  ai: (e) => fight(e, DUET, waltz),
+  moves: DUET,
+
+  init: (e) => {
+    e.phase = 2;
+    e.danced = 0;
+    e.parted = 0;
+    const m = spawnFoe('partner', ...opposite(e), { minion: e.uid });
+    m.spawnT = 0;
+    m.rig.u.uDiss.value = 0;
+    e.mate = m;
+    mimic(e);
+  },
+
+  wake: (e, k) => {
+    // the gown opens, and somebody goes out of it
+    const a = Math.random() * TAU;
+    const d = 0.8 + k * 3;
+    if (Math.random() < 0.5) fx.art('puff', e.x + S(a) * d, 0.3, e.z + K(a) * d, PK, 1.2, 0, LOW, a > 3, 0.9);
+    if (Math.random() < 0.4) fx.mote(e.x + S(a) * d, 1 + Math.random() * 3, e.z + K(a) * d, VI, 0.09, 1.6, 1.2);
+  },
+
+  tick: (e) => {
+    mimic(e);
+    const p = at(e, 'head', 0, 0.15, 0.3);
+    fx.lamp(p[0], p[1], p[2], PK, 6, 1.1);
+    if (e.pn === 'bow' && Math.random() < 0.4) {
+      const a = Math.random() * TAU;
+      fx.mote(e.x + S(a) * 2, 3 + Math.random() * 2, e.z + K(a) * 2, PK, 0.1, 1.6, -1.2);
     }
   },
 });

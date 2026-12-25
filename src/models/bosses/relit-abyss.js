@@ -1,4 +1,4 @@
-// The bosses of the Tidal Abyss as they get up again: Orrhal, Vael, Holm, Ormgrath.
+// The bosses of the Tidal Abyss as they get up again: Orrhal, Vael, Holm, Ormgrath, Ysmere.
 import { model } from '../../render/sculpt.js';
 import { FOES } from '../foes.js';
 import { TAU } from '../../core/utils.js';
@@ -1057,4 +1057,437 @@ FOES.ormgrathRelit = model(
     outline: 0.05,
     springs: [{ n: ['ring'], tip: [0, 0.8, 0], k: 60, d: 4, g: 0 }],
   },
+);
+
+// ================================================================ YSMERE and PARTNER: the reef has taught itself to dance
+/** the eight breadths of a gown: a bone at the waist and one at the knee for each */
+const BREADTHS = 8;
+const DANCER = (hip, wide) => ({
+  hips: [null, 0, hip, 0],
+  torso: ['hips', 0, 0.2, 0],
+  chest: ['torso', 0, 0.42, 0.02],
+  head: ['chest', 0, 0.6, 0.05],
+  armL: ['chest', 0.33, 0.27, 0],
+  foreL: ['armL', 0.02, -0.56, 0],
+  haL: ['foreL', 0, -0.52, 0.02],
+  armR: ['chest', -0.33, 0.27, 0],
+  foreR: ['armR', -0.02, -0.56, 0],
+  wpn: ['foreR', 0, -0.52, 0.02],
+  h1: ['head', 0, 0.1, -0.2],
+  h2: ['h1', 0, -0.5, -0.32],
+  h3: ['h2', 0, -0.55, -0.4],
+  ruff: ['chest', 0, 0.28, -0.14],
+  ...Object.fromEntries(
+    [...Array(BREADTHS)].flatMap((_, i) => {
+      const a = (i / BREADTHS) * TAU;
+      return [
+        ['s' + i, ['hips', sin(a) * 0.17, -0.04, cos(a) * 0.15]],
+        ['q' + i, ['s' + i, sin(a) * wide, -hip * 0.42, cos(a) * wide]],
+      ];
+    }),
+  ),
+});
+
+/** cloth between the bones of a gown. o: hip as in DANCER, wide: how far it stands out at the knee, hem: and below */
+function gown(S, { hip, wide, hem, c, c2, rib, rib2, glow = 0 }) {
+  const drop = hip * 0.42;
+  const low = hip * 0.5;
+  const n = BREADTHS * 4;
+  const rows = [];
+  for (let j = 0; j <= n; j++) {
+    const i = Math.floor(((j + 1) % n) / 4) % BREADTHS;
+    const at = (i / BREADTHS) * TAU;
+    const a = (j / n) * TAU - TAU / n / 2;
+    const fold = j % 2 ? 1.1 : 0.88;
+    const out = (r, m) => [sin(a) * r * m, cos(a) * r * m];
+    const [x0, z0] = out(0.2, 1);
+    const [x1, z1] = out(0.17 + wide * 0.62, fold);
+    const [x2, z2] = out(0.17 + wide, fold);
+    const [x3, z3] = out(0.17 + wide + hem, fold);
+    const s = [sin(at) * 0.17, cos(at) * 0.15];
+    const q = [s[0] + sin(at) * wide, s[1] + cos(at) * wide];
+    rows.push([
+      ['s' + i, [x0 - s[0], 0.06, z0 - s[1]]],
+      ['s' + i, [x1 - s[0], -drop * 0.45, z1 - s[1]]],
+      ['q' + i, [x2 - q[0], 0, z2 - q[1]]],
+      ['q' + i, [x3 - q[0], -low + (j % 4 === 1 ? 0.16 : j % 2 ? -0.02 : 0.06), z3 - q[1]]],
+    ]);
+  }
+  S.web(rows, { c, c2, glow, t: 0.02 });
+  for (let i = 0; i < BREADTHS; i++) {
+    const a = (i / BREADTHS) * TAU;
+    const [x, z] = [sin(a), cos(a)];
+    S.b('s' + i).tube(
+      [
+        [x * 0.05, 0.05, z * 0.05],
+        [x * wide * 0.7, -drop * 0.42, z * wide * 0.7],
+        [x * wide * 1.06, -drop, z * wide * 1.06],
+      ],
+      0.045,
+      { c: rib, c2: rib2 },
+      7,
+      0.035,
+    );
+    S.b('q' + i).tube(
+      [
+        [x * 0.06, 0, z * 0.06],
+        [x * (hem * 0.75), -low * 0.5, z * (hem * 0.75)],
+        [x * (hem * 1.12), -low * 0.98, z * (hem * 1.12)],
+      ],
+      0.035,
+      { c: rib, c2: rib2 },
+      6,
+      0.02,
+    );
+  }
+}
+
+/** a twig of coral: from p, h high, leaning by l and forking once */
+function twig(S, [x, y, z], h, [lx, lz], r, c, c2, tip) {
+  S.tube(
+    [
+      [x, y, z],
+      [x + lx * 0.35, y + h * 0.5, z + lz * 0.35],
+      [x + lx, y + h, z + lz],
+    ],
+    r,
+    { c, c2 },
+    6,
+    r * 0.4,
+  )
+    .sph(r * 0.8, { c: tip, p: [x + lx, y + h, z + lz] }, 5)
+    .tube(
+      [
+        [x + lx * 0.35, y + h * 0.5, z + lz * 0.35],
+        [x + lx * 0.35 - lz * 0.6 + 0.06, y + h * 0.82, z + lz * 0.35 + lx * 0.6],
+      ],
+      r * 0.65,
+      { c, c2 },
+      4,
+      r * 0.3,
+    );
+}
+
+/** the needle both of them dance with */
+function needle(S, hand, c) {
+  S.b(hand)
+    .cyl(0.024, 0.024, 0.4, { c: 0x1c0618, p: [0, 0, -0.05], r: [1.57, 0, 0] }, 6)
+    .lathe(
+      [
+        [0.02, 0],
+        [0.15, 0.03],
+        [0.18, 0.09],
+        [0.02, 0.05],
+      ],
+      { c: 0xe8bc68, c2: 0x6a3c1c, p: [0, 0, 0.14], r: [1.57, 0, 0] },
+      12,
+    )
+    .ext(
+      [
+        [-0.055, 0],
+        [0.055, 0],
+        [0.065, 1.6],
+        [0.035, 2.4],
+        [0, 2.9],
+        [-0.035, 2.4],
+        [-0.055, 1.6],
+      ],
+      0.024,
+      { c: 0xfff0f4, c2: c, glow: 0.4, p: [0, 0, 0.2], r: [1.57, 0, 0] },
+      0.008,
+    );
+}
+
+const TRESSES = [{ n: ['h1', 'h2', 'h3'], tip: [0, -0.5, -0.5], k: 34, d: 4, g: 4 }];
+
+FOES.ysmereRelit = model(
+  DANCER(2.15, 0.85),
+  (S) => {
+    const P = 0xe6d6dc;
+    const P2 = 0x7a5a78;
+    const D = 0x8a2458;
+    const D2 = 0x1c0618;
+    const F = 0xff9a62;
+    const F2 = 0x8a1c4c;
+    const C = 0xff6e5c;
+    const C2 = 0x5a1428;
+    const A = 0xe8bc68;
+    const A2 = 0x6a3c1c;
+    const G = 0xff9ad0;
+    const J = 0xc8a8ff; // jellyfish
+    const J2 = 0x4a2a78;
+
+    S.paint(D, D2)
+      .b('hips')
+      .ball([0, 0.02, 0], 0.23, { s: [1, 0.85, 0.85] })
+      .b('torso')
+      .cap3([0, -0.05, 0], [0, 0.3, 0.01], 0.145, 0.165, { s: [1.05, 1, 0.85] })
+      .b('chest')
+      .ball([0, 0.05, 0.03], 0.23, { s: [1.12, 0.95, 0.85] })
+      .cap3([0, 0.2, 0.01], [0, 0.32, 0.02], 0.15, 0.08, { c: P, c2: P2 })
+      .ball([0.25, 0.25, 0], 0.1, { c: P, c2: P2 })
+      .ball([-0.25, 0.25, 0], 0.1, { c: P, c2: P2 })
+      .cap3([0, 0.3, 0.02], [0, 0.54, 0.04], 0.07, 0.055, { c: P, c2: P2 })
+      .skin({ cell: 0.045, rough: 0.012, freq: 9 });
+    S.b('torso').tor(0.17, 0.028, { c: A, c2: A2, p: [0, 0.0, 0], r: [1.57, 0, 0], s: [1.15, 0.95, 1] }, TAU, 16);
+    for (let i = 0; i < 4; i++) {
+      S.b('torso').box(0.14 - i * 0.015, 0.018, 0.02, { c: A, p: [0, 0.08 + i * 0.08, 0.15 + i * 0.012] });
+    }
+    S.b('chest').sph(0.055, { c: G, glow: 2.2, p: [0, 0.2, 0.17] }, 8);
+
+    // there was no face behind the mask. An oval of hair, and light
+    S.b('head')
+      .sph(0.165, { c: 0xfff0fa, c2: G, glow: 2.7, p: [0, 0.14, 0.06], s: [0.8, 1.18, 0.6] }, 12)
+      .tor(0.165, 0.045, { c: A, c2: A2, p: [0, 0.14, 0.1], s: [0.9, 1.25, 1] }, TAU, 20)
+      .sph(0.2, { c: 0xa02c50, c2: 0x3a0a24, p: [0, 0.17, -0.06], s: [1.02, 1.2, 0.95] }, 12);
+    // half of the mask still hangs from its ribbon
+    S.ext(
+      [
+        [0, -0.04],
+        [0.15, 0.01],
+        [0.22, 0.15],
+        [0.09, 0.1],
+        [0, 0.12],
+      ],
+      0.035,
+      { c: A, c2: A2, p: [0.13, -0.09, 0.16], r: [0.2, 0.5, -0.9] },
+      0.008,
+    );
+    for (const s of S2) {
+      twig(S, [s * 0.1, 0.32, -0.04], 0.75, [s * 0.34, -0.06], 0.045, C, C2, 0xffd0c0);
+      twig(S, [s * 0.16, 0.24, -0.08], 0.48, [s * 0.42, -0.14], 0.038, C, C2, 0xffd0c0);
+    }
+    twig(S, [0, 0.36, -0.08], 0.9, [0.05, -0.16], 0.045, C, C2, 0xffd0c0);
+    S.rope(['h1', 'h2', 'h3'], [0, -0.45, -0.45], [0.17, 0.2, 0.14, 0.03], { c: 0xb03058, c2: 0x2c0820 }, 5, 8);
+
+    // a collar as wide as a sea fan
+    S.b('ruff');
+    const fan = (r, w) => [sin(w) * r, cos(w) * r * 0.95, -0.12 - r * 0.22];
+    S.web(
+      [...Array(13)].map((_, i) => {
+        const w = -1.75 + (i / 12) * 3.5;
+        return [0.16, 0.55, 0.92 + (i % 2) * 0.14].map((r) => ['ruff', fan(r, w)]);
+      }),
+      { c: F, c2: F2, glow: 0.15, fade: 1, t: 0.015 },
+    );
+    for (let i = 0; i < 7; i++) {
+      const w = -1.75 + (i / 6) * 3.5;
+      S.tube([fan(0.12, w), fan(0.6, w), fan(1.02, w)], 0.024, { c: C, c2: C2 }, 6, 0.012);
+    }
+
+    // the gown: coral above, and jellyfish where other people have lace
+    gown(S, { hip: 2.15, wide: 0.85, hem: 0.62, c: F, c2: F2, rib: C, rib2: C2, glow: 0.08 });
+    for (let i = 0; i < BREADTHS; i++) {
+      const a = ((i + 0.5) / BREADTHS) * TAU;
+      const [x, z] = [sin(a), cos(a)];
+      const at = (i / BREADTHS) * TAU;
+      const p = [x * 0.95 - sin(at) * 0.85, 0.02, z * 0.95 - cos(at) * 0.85];
+      const r = 0.22 + (i % 3) * 0.045;
+      S.b('q' + i)
+        .lathe(
+          [
+            [r * 0.35, -0.01],
+            [r * 1.05, -0.03],
+            [r, r * 0.35],
+            [r * 0.62, r * 0.8],
+            [0.01, r * 0.95],
+          ],
+          { c: J, c2: J2, glow: 0.08, p, r: [z * 0.45, 0, -x * 0.45] },
+          11,
+        )
+        .sph(r * 0.4, { c: 0xffb0f0, glow: 0.9, p: [p[0], p[1] - r * 0.1, p[2]] }, 7);
+      for (let k = 0; k < 3; k++) {
+        const w = a + (k - 1) * 0.7;
+        S.tube(
+          [
+            [p[0] + sin(w) * r * 0.6, p[1], p[2] + cos(w) * r * 0.6],
+            [p[0] + sin(w) * r + x * 0.1, p[1] - 0.35, p[2] + cos(w) * r + z * 0.1],
+            [p[0] + sin(w) * r * 0.7 + x * 0.25, p[1] - 0.62 - k * 0.07, p[2] + cos(w) * r * 0.7 + z * 0.25],
+          ],
+          0.022,
+          { c: G, c2: J2, glow: 0.3 },
+          5,
+          0.01,
+        );
+      }
+      // a bustle of coral round the waist
+      S.b('s' + i);
+      twig(S, [x * 0.08, -0.02, z * 0.08], 0.3 + (i % 2) * 0.12, [x * 0.3, z * 0.3], 0.036, C, C2, 0xffd0c0);
+    }
+
+    // skin on the left, reef on the right, and the reef has got further
+    S.paint(P, P2)
+      .b('armL')
+      .cap3([0, 0, 0], [0.02, -0.54, 0], 0.075, 0.055)
+      .b('foreL')
+      .cap3([0, 0, 0], [0, -0.48, 0.01], 0.055, 0.04)
+      .b('haL')
+      .ball([0, -0.02, 0], 0.055, { s: [0.8, 1.3, 0.7] })
+      .skin({ cell: 0.034 });
+    for (let i = 0; i < 5; i++) {
+      const x = (i - 2) * 0.03;
+      S.b('haL').tube(
+        [
+          [x, -0.05, 0],
+          [x * 2.2, -0.24, 0.03],
+          [x * 3, -0.42 + Math.abs(i - 2) * 0.05, 0.0],
+        ],
+        0.017,
+        { c: C, c2: C2 },
+        4,
+        0.006,
+      );
+    }
+    S.paint(C, C2)
+      .b('armR')
+      .ball([0, 0, 0], 0.12)
+      .cap3([0, 0, 0], [-0.02, -0.54, 0], 0.095, 0.075)
+      .b('foreR')
+      .ball([0, 0, 0], 0.09)
+      .cap3([0, 0, 0], [0, -0.48, 0.01], 0.085, 0.06)
+      .ball([0, -0.53, 0.02], 0.08)
+      .skin({ cell: 0.04, rough: 0.05, freq: 7 });
+    for (const [n, y, rx, rz, h] of [
+      ['armR', 0.1, 0, 0.7, 0.4],
+      ['armR', -0.1, -0.6, 0.9, 0.3],
+      ['armR', -0.3, 0.5, 1.1, 0.26],
+      ['foreR', -0.1, -0.9, 0.8, 0.3],
+      ['foreR', -0.28, -0.6, 0.9, 0.24],
+    ]) {
+      S.b(n).cone(0.045, h, { c: C, c2: C2, p: [-0.12, y + 0.06, -0.03], r: [rx, 0, rz] }, 5);
+    }
+    // sleeves like fins, one on each arm
+    for (const [n, s] of [
+      ['foreL', 1],
+      ['foreR', -1],
+    ]) {
+      S.web(
+        [0, 1, 2, 3].map((i) => [
+          [n, [0, -0.02 - i * 0.12, -0.03]],
+          [n, [s * 0.14, -0.1 - i * 0.2, -0.3 - (i % 2) * 0.1]],
+          [n, [s * 0.18, -0.3 - i * 0.26, -0.62 - (i % 2) * 0.16]],
+        ]),
+        { c: F, c2: F2, fade: 1, glow: 0.12, t: 0.015 },
+      );
+    }
+    needle(S, 'wpn', 0xd89ab8);
+  },
+  { outline: 0.036, springs: TRESSES },
+);
+
+FOES.partner = model(
+  DANCER(2.45, 0.42),
+  (S) => {
+    const C = 0xe85a58;
+    const C2 = 0x3c0c24;
+    const W = 0xf0dcd4; // bleached coral
+    const W2 = 0x7a4458;
+    const D = 0x3a1a44;
+    const D2 = 0x0a0414;
+    const G = 0xff9ad0;
+    const A = 0xe8bc68;
+    const A2 = 0x6a3c1c;
+
+    // a tailcoat, or what a reef takes for one
+    S.paint(D, D2)
+      .b('hips')
+      .ball([0, 0.02, 0], 0.22, { s: [1, 0.9, 0.85] })
+      .b('torso')
+      .cap3([0, -0.05, 0], [0, 0.32, 0.01], 0.17, 0.2, { s: [1.08, 1, 0.85] })
+      .b('chest')
+      .ball([0, 0.08, 0.02], 0.26, { s: [1.3, 1, 0.85] })
+      .ball([0.3, 0.26, 0], 0.14)
+      .ball([-0.3, 0.26, 0], 0.14)
+      .cap3([0, 0.3, 0.02], [0, 0.52, 0.04], 0.09, 0.075, { c: C, c2: C2 })
+      .skin({ cell: 0.05, rough: 0.02, freq: 8 });
+    S.b('chest')
+      .ext(
+        [
+          [-0.13, 0.3],
+          [0.13, 0.3],
+          [0.05, -0.12],
+          [0, -0.2],
+          [-0.05, -0.12],
+        ],
+        0.04,
+        { c: W, c2: W2, p: [0, 0, 0.23], r: [-0.05, 0, 0] },
+      )
+      .sph(0.05, { c: G, glow: 2.2, p: [0, 0.16, 0.27] }, 8);
+    for (const s of S2) {
+      for (let i = 0; i < 3; i++) S.b('chest').sph(0.026, { c: A, c2: A2, p: [s * 0.13, 0.08 - i * 0.12, 0.23] }, 5);
+      // antlers for epaulettes
+      twig(S, [s * 0.36, 0.32, 0], 0.5, [s * 0.35, 0.06], 0.06, C, C2, W);
+      twig(S, [s * 0.4, 0.28, -0.1], 0.36, [s * 0.5, -0.16], 0.05, C, C2, W);
+      twig(S, [s * 0.3, 0.34, 0.08], 0.32, [s * 0.18, 0.2], 0.042, C, C2, W);
+    }
+
+    // a head grown out of one branch. Its hollow holds the same light as hers
+    S.paint(C, C2)
+      .b('head')
+      .ball([0, 0.15, 0], 0.18, { s: [0.9, 1.25, 1] })
+      .cap3([0, 0.02, 0.02], [0, -0.1, 0.02], 0.12, 0.09)
+      .cut([0, 0.16, 0.24], [0, 0.14, 0.06], 0.13, 0.11, { k: 0.05, s: [0.85, 1.3, 1] })
+      .skin({ cell: 0.034, rough: 0.03, freq: 9 });
+    S.b('head').sph(0.1, { c: 0xfff0fa, c2: G, glow: 2.5, p: [0, 0.15, 0.06], s: [0.85, 1.35, 0.6] }, 9);
+    for (const [x, z, h, lx, lz] of [
+      [0.1, 0, 0.55, 0.3, 0.02],
+      [-0.1, 0, 0.62, -0.22, 0.03],
+      [0.02, -0.1, 0.72, 0.06, -0.26],
+      [0.13, -0.08, 0.36, 0.38, -0.2],
+      [-0.13, -0.08, 0.4, -0.4, -0.16],
+    ]) {
+      twig(S, [x, 0.32, z], h, [lx, lz], 0.046, C, C2, W);
+    }
+    S.rope(['h1', 'h2', 'h3'], [0, -0.4, -0.4], [0.05, 0.07, 0.05, 0.02], { c: W, c2: W2 }, 4, 6);
+    S.b('ruff').tor(0.19, 0.06, { c: W, c2: W2, p: [0, 0.02, 0.14], r: [1.3, 0, 0], s: [1.15, 0.9, 1] }, TAU, 14);
+
+    // long tails to the floor, wet and heavy
+    gown(S, { hip: 2.45, wide: 0.42, hem: 0.34, c: D, c2: D2, rib: C, rib2: C2 });
+    for (let i = 0; i < BREADTHS; i++) {
+      const a = (i / BREADTHS) * TAU;
+      S.b('q' + i);
+      twig(
+        S,
+        [sin(a) * 0.36, -1.18, cos(a) * 0.36],
+        0.34 + (i % 3) * 0.12,
+        [sin(a) * 0.3, cos(a) * 0.3],
+        0.045,
+        C,
+        C2,
+        W,
+      );
+    }
+
+    for (const q of ['L', 'R']) {
+      const s = q === 'L' ? 1 : -1;
+      S.paint(D, D2)
+        .b('arm' + q)
+        .ball([0, 0, 0], 0.13)
+        .cap3([0, 0, 0], [s * 0.02, -0.54, 0], 0.11, 0.085)
+        .b('fore' + q)
+        .cap3([0, 0, 0], [0, -0.36, 0.01], 0.085, 0.095)
+        .skin({ cell: 0.045, rough: 0.02 });
+      S.paint(W, W2)
+        .b('fore' + q)
+        .cap3([0, -0.34, 0.01], [0, -0.52, 0.02], 0.05, 0.065)
+        .skin({ cell: 0.034 });
+      S.b('fore' + q).tor(0.1, 0.022, { c: A, c2: A2, p: [0, -0.36, 0.01], r: [1.57, 0, 0] }, TAU, 11);
+      twig(S, [s * 0.05, -0.05, -0.04], 0.26, [s * 0.18, -0.2], 0.034, C, C2, W);
+    }
+    for (let i = 0; i < 4; i++) {
+      S.b('wpn').tube(
+        [
+          [(i - 1.5) * 0.03, -0.03, 0],
+          [(i - 1.5) * 0.06, -0.16, 0.03],
+          [(i - 1.5) * 0.07, -0.26, 0.01],
+        ],
+        0.02,
+        { c: W, c2: W2 },
+        4,
+        0.01,
+      );
+    }
+    needle(S, 'haL', 0xb87ad8);
+  },
+  { outline: 0.036, springs: TRESSES },
 );

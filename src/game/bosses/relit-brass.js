@@ -2,21 +2,25 @@
 // He is polite to the end: he answers, he signs, he bows. Vharok: the wings are gone and the scales have run off him. He
 // drips. What he loses burns while it is hot and carries you once it is cold. Quillon: a great bird of wet ink, and the
 // ink runs after you along the way you have walked. Brannock: the boiler has burst, he was in it, and nothing cools him any
-// more but whoever strikes his valves.
+// more but whoever strikes his valves. Ossuar: he has climbed out of his grave, and there is nothing below his ribs. He puts up
+// gravestones, and they stop his blows as well as yours.
 import { go } from '../foes/poses.js';
 import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { hazard, zone } from '../combat/hazards.js';
 import { eachHero, inLine } from '../combat/space.js';
-import { hurtHero } from '../combat/blows.js';
-import { angDiff, angOf, angTo, clamp, hypot, rand, TAU } from '../../core/utils.js';
+import { hurtHero, killEnemy } from '../combat/blows.js';
+import { PROC } from '../combat/damage.js';
+import { angDiff, angOf, angTo, clamp, damp, hypot, rand, rgb, TAU } from '../../core/utils.js';
 import { RED, dmgOf, done, snd, strike, rush, shockring, shot } from '../foes/attacks.js';
-import { approach, aimAt, dist, turn, wait } from '../foes/steering.js';
-import { FI, GO, VI, again, at, boss, breath, crash, fight, lane, mid, poser } from './kit.js';
+import { approach, aimAt, dist, move, turn, wait } from '../foes/steering.js';
+import { DEF } from '../foes/registry.js';
+import { spawnFoe } from '../foes/spawn.js';
+import { FI, GO, VI, again, at, boss, breath, crash, fight, lane, local, mid, poser, spot } from './kit.js';
 import { burst, deep, fall, FLOW, DUST } from './ink.js';
-import { VHAROK } from './brass.js';
+import { OSSUAR, VHAROK } from './brass.js';
 import { BRANNOCK, GREY, HALVARD, INK, PALE, QUILLON, STEAM, WET } from './brass2.js';
-import { PETALS } from '../../models/bosses/relit-brass.js';
+import { PALMS, PETALS, TAIL } from '../../models/bosses/relit-brass.js';
 import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
@@ -2251,5 +2255,471 @@ boss('brannockRelit', {
       const s = at(e, 'chest', Math.random() < 0.5 ? 0.4 : -0.38, 1.4, -0.5);
       fx.art('puff', s[0], s[1], s[2], STEAM, 0.7 + e.press * 0.7, 0, GREY, Math.random() < 0.5, 0.8);
     }
+  },
+});
+
+// ================================================================ OSSUAR, Out of His Grave
+const GLOW = rgb(0xff8a2a);
+const BONE = [0.62, 0.54, 0.42];
+const EARTH = [0.1, 0.06, 0.05];
+const STONE = [0.46, 0.4, 0.38];
+const WEDGED = 3.2; // seconds his chisel sticks in a stone
+const FEWEST = 3; // stones he likes to have standing
+const CROWDED = 9;
+const SPAN = 9.6; // how far the tail reaches
+
+const stones = (e) => G.enemies.filter((o) => o.id === 'headstone' && o.minion === e.uid && !o.dead && !o.tip);
+
+function crumble(o) {
+  if (o.dead) return;
+  o.broken = true;
+  fx.art('rubble', o.x, 0, o.z, STONE, 1.5, 0, EARTH, Math.random() < 0.5);
+  snd(o, 'shatter', 0.5, 0.6);
+  killEnemy(o, 'net');
+}
+
+function plantStone(e, x, z) {
+  if (stones(e).length >= CROWDED || G.arena.sdf(x, z) > -0.9) return null;
+  const o = spawnFoe('headstone', x, z, { minion: e.uid, quick: true });
+  o.yaw = angOf(e.x - x, e.z - z);
+  o.spawnT = 0;
+  o.ghost = false;
+  o.rig.u.uDiss.value = 0;
+  fx.art('rubble', x, 0, z, BONE, 1, 0, EARTH, Math.random() < 0.5);
+  return o;
+}
+
+/** a stone counts blows, not damage. What burns on it does not count */
+const chipped = (o, src) => {
+  if (o.sealed || PROC.has(src) || G.time < (o.nextChip || 0)) {
+    o.hp = o.maxHp * (1 - (o.blows || 0) / 3);
+    return;
+  }
+  o.nextChip = G.time + 0.12;
+  o.blows = (o.blows || 0) + 1;
+  o.hp = o.maxHp * Math.max(0.01, 1 - o.blows / 3);
+  fx.art('rubble', o.x, 0.6, o.z, STONE, 0.6, 0, EARTH, Math.random() < 0.5);
+  if (o.blows >= 3) crumble(o);
+};
+
+DEF.headstone = {
+  name: tr('bosses.headstone.name'),
+  hp: 900,
+  dmg: 0,
+  sp: 0,
+  fixed: true,
+  cover: true,
+  mass: 99,
+  r: 0.62,
+  h: 2.2,
+  cost: 0,
+  soul: 0xff8a2a,
+
+  pose: (r, o, dt) => {
+    o.up = Math.min(1, (o.up || 0) + (dt || 0) * 4);
+    if (o.tip) o.tip = Math.min(1.5, o.tip + (dt || 0) * (3 + o.tip * 14));
+    r.zero();
+    r.pos('slab', 0, (o.up - 1) * 2.3, 0);
+    r.set('slab', o.tip || 0, 0, (o.blows || 0) * 0.07);
+    for (const n of ['base', 'slab']) r.snap(n);
+  },
+
+  init: (o) => {
+    o.onDamage = chipped;
+    o.onLethal = () => {
+      if (o.broken) return false;
+      chipped(o, 'attack');
+      return !o.dead;
+    };
+  },
+};
+
+/** where the point of the tail wants to be, and how fast it gets there */
+const sting = (e, x, y, z, k = 9) => {
+  e.point = [x, y, z];
+  e.pointK = k;
+};
+
+/** a sting with somebody under it: the shoulders of the curve over his back, the end pointing down */
+function curl(r, e, dt) {
+  const [f, g] = [S(e.yaw), K(e.yaw)];
+  const Z = e.scale;
+  const base = at(e, 'chest', 0, 0.55, -1.45);
+  const low = Math.min(1, base[1] / 3.2);
+  const aim = e.point || [
+    e.x + f * (1.7 + S(e.t * 0.7) * 0.4) + g * S(e.t * 0.9) * 0.9,
+    base[1] + 3.1 * low + S(e.t * 1.3) * 0.25,
+    e.z + g * (1.7 + S(e.t * 0.7) * 0.4) - f * S(e.t * 0.9) * 0.9,
+  ];
+  e.tip ||= [...aim];
+  for (let i = 0; i < 3; i++) e.tip[i] = damp(e.tip[i], aim[i], e.point ? e.pointK : 5, dt);
+  // the chisel itself goes on for a man's length past the last joint
+  const down = e.point ? 1 : 0.55;
+  const w = [f * (1.05 - down * 0.7), -down, g * (1.05 - down * 0.7)];
+  const l = Math.hypot(...w);
+  const iron = 1.55 * Z;
+  const end = e.tip.map((q, i) => q - (w[i] / l) * iron);
+  const c = end.map((q, i) => q - (w[i] / l) * 3.1 * Z);
+  const b = [base[0] - f * 3.3 * Z, base[1] + 3.6 * Z * low, base[2] - g * 3.3 * Z];
+  r.curve(TAIL, base, b, c, end, [-f, -0.4, -g]);
+}
+
+const crawl = poser(
+  (r, e) => {
+    const { t, moveAmt: m, walk: w } = e;
+    r.pos('base', 0, S(t * 1.1) * 0.08 - 0.15 + Math.abs(S(w)) * 0.12 * m, 0);
+    r.set('base', 0.04 + m * 0.05, S(w) * 0.05 * m, S(w) * 0.05 * m);
+    r.set('chest', S(t * 1.1 - 0.4) * 0.025);
+    r.set('neck', -0.12);
+    r.set('head', 0.2, S(t * 0.6) * 0.16, S(t * 0.8) * 0.06);
+    r.set('jaw', 0.1 + Math.max(0, S(t * 0.9)) * 0.08);
+    r.set('l1', 0, 0, S(t * 1.7) * 0.12);
+    for (const [n] of PALMS) r.set('fg' + n, S(t * 1.1 + Number(n)) * 0.05);
+  },
+  {
+    aim: { $base: [0, -0.35, -0.3], base: [0.1], head: [0.05], jaw: [0.35] },
+    stab: { $base: [0, -0.5, 0.35], base: [0.22], head: [-0.1], jaw: [0.6] },
+    wedged: (r, e) => {
+      r.pos('base', S(e.t * 23) * 0.09, -0.55, S(e.t * 17) * 0.1);
+      r.set('base', 0.2, S(e.t * 11) * 0.1, S(e.t * 9) * 0.07);
+      r.set('head', 0.35, S(e.t * 13) * 0.3);
+      r.set('jaw', 0.5 + S(e.t * 15) * 0.2);
+    },
+    stalk: { $base: [0, 0.45, 0], base: [0.1], neck: [0.25], head: [0.55], jaw: [0.45] },
+    write: { $base: [0, -0.7, 0], base: [0.16], neck: [0.1], head: [0.25], jaw: [0.1] },
+    up: { $base: [0, 0.55, -0.2], base: [-0.25], neck: [-0.2], head: [-0.1], jaw: [0.5] },
+    slam: { $base: [0, -0.9, 0.25], base: [0.25], head: [-0.1], jaw: [0.35] },
+    wind: { base: [-0.05, -0.3, 0.08], head: [0, 0.3, 0] },
+    wind2: { base: [-0.05, 0.3, -0.08], head: [0, -0.3, 0] },
+    hit: { $base: [0, -0.3, 0.3], base: [0.15, 0.3, 0] },
+    hit2: { $base: [0, -0.3, 0.3], base: [0.15, -0.3, 0] },
+    kneel: { $base: [0, -1.85, 0], base: [0.12], neck: [0.3], head: [0.5] },
+    rise: { $base: [0, -0.9, 0], base: [0.1], neck: [0.2], head: [0.4], jaw: [0.2] },
+    roar: (r, e) => {
+      r.pos('base', 0, 0.45, 0);
+      r.set('base', -0.32);
+      r.set('neck', -0.3);
+      r.set('head', -0.25, 0, S(e.t * 38) * 0.05);
+      r.set('jaw', 0.95);
+    },
+    hurt: { $base: [0, -0.8, 0], base: [0.1, 0.1, 0.12], head: [0.4], jaw: [0.6] },
+  },
+);
+
+/** between two attacks he walks up, and sees to it that there are stones */
+function* loiter(e, t) {
+  e.point = null;
+  yield* approach(e, 7, t + 0.35);
+  if (stones(e).length >= FEWEST) return;
+  go(e, 'slam', 16);
+  snd(e, 'slam', 0.6, 1.1);
+  yield* wait(e, 0.16);
+  const a0 = rand(TAU);
+  for (let i = 0; i < 3; i++) {
+    const a = a0 + (i / 3) * TAU + rand(-0.4, 0.4);
+    const d = rand(4, 5.5);
+    plantStone(e, e.target.x + S(a) * d, e.target.z + K(a) * d);
+  }
+  yield* wait(e, 0.35);
+}
+
+const MASON = [
+  {
+    // the tail comes down three times. A stone in the way holds the chisel fast
+    n: 'chisel',
+    w: 2.4,
+
+    *f(e) {
+      yield* approach(e, 7, 2, 1.3);
+      for (let i = 0; i < 3; i++) {
+        let [x, z] = [e.target.x, e.target.z];
+        go(e, 'aim', 9);
+        yield* wait(e, i ? 0.78 : 0.95, (k) => {
+          turn(e, 3);
+          if (k < 0.4) {
+            const a = aimAt(e);
+            const d = clamp(dist(e), 2.6, SPAN);
+            [x, z] = [e.x + S(a) * d, e.z + K(a) * d];
+          }
+          sting(e, x, 5.4 + k * 1.2, z, 9);
+          fx.circ(x, z, 1.9, RED, 0.95, k);
+        });
+        const o = stones(e).find((q) => hypot(q.x - x, q.z - z) < 1.9 + q.r * 0.6);
+        go(e, 'stab', 40);
+        snd(e, 'dash', 0.7, 0.6);
+        if (o) {
+          yield* stick(e, o);
+          return;
+        }
+        sting(e, x, 0.1, z, 38);
+        yield* wait(e, 0.09);
+        fx.art('quake', x, 0, z, GLOW, 1.9, rand(TAU), deep(GLOW));
+        fx.art('rubble', x, 0, z, DUST, 1.2, 0, EARTH, i % 2);
+        snd(e, 'slam', 0.8, 1.3);
+        fx.shake(0.35);
+        eachHero((p) => hypot(p.x - x, p.z - z) < 2.1 && hurtHero(p, dmgOf(e, 1.2), e));
+        yield* wait(e, 0.24);
+      }
+      e.point = null;
+      yield* wait(e, 0.8);
+    },
+  },
+  {
+    // over you and away, one hand after another
+    n: 'fourHands',
+    w: 1.4,
+
+    *f(e) {
+      const L = e.rig.legs;
+      const palm = PALMS.map(([n]) => at(e, 'hand' + n));
+      const put = () => palm.forEach((p, i) => (L[i].free = local(e, p[0], p[1], p[2])));
+      const STEP = 3.1;
+      go(e, 'stalk', 8);
+      e.point = null;
+      yield* wait(e, 0.45, () => turn(e, 5));
+      for (let s = 0; s < 8; s++) {
+        const pair = s % 2 ? [1, 3] : [0, 2];
+        const T = s ? 0.62 : 0.85;
+        const want = angDiff(e.yaw, aimAt(e));
+        const a = e.yaw + (dist(e) > 3 ? clamp(want, -0.5, 0.5) : 0);
+        const [X, Z] = [e.x + S(a) * STEP, e.z + K(a) * STEP];
+        const to = pair.map((i) => {
+          const [, px, pz] = PALMS[i];
+          const [hx, hz] = [px * (pz > 0 ? 3.2 : 2.9) * e.scale, pz * 2.9 * e.scale];
+          const [x, z] = [X + hx * K(a) + hz * S(a), Z - hx * S(a) + hz * K(a)];
+          // the hand would rather come down on somebody
+          return [x + clamp(e.target.x - x, -1.4, 1.4), z + clamp(e.target.z - z, -1.4, 1.4)];
+        });
+        const from = pair.map((i) => [...palm[i]]);
+        yield* wait(e, T, (k) => {
+          e.yaw = angTo(e.yaw, a, 3 * e.dt);
+          move(e, a, STEP / T);
+          pair.forEach((i, j) => {
+            const u = k * k * (3 - 2 * k);
+            palm[i][0] = from[j][0] + (to[j][0] - from[j][0]) * u;
+            palm[i][2] = from[j][2] + (to[j][1] - from[j][2]) * u;
+            palm[i][1] = 0.3 + S(k * Math.PI) * 2.7;
+            fx.circ(to[j][0], to[j][1], 1.7, RED, 0.95, k);
+          });
+          put();
+        });
+        snd(e, 'slam', 0.7, 0.9 + (s % 2) * 0.15);
+        fx.shake(0.3);
+        for (const [x, z] of to) {
+          fx.art('quake', x, 0, z, GLOW, 1.7, rand(TAU), deep(GLOW));
+          fx.art('rubble', x, 0, z, DUST, 1, 0, EARTH, s % 2);
+          for (const o of stones(e)) if (hypot(o.x - x, o.z - z) < 1.9) crumble(o);
+        }
+        eachHero((p) => to.some(([x, z]) => hypot(p.x - x, p.z - z) < 1.9) && hurtHero(p, dmgOf(e, 1), e));
+      }
+      L.forEach((l, i) => {
+        l.f.set(palm[i][0], 0, palm[i][2]);
+        l.free = null;
+      });
+      go(e, null);
+      yield* wait(e, 0.8);
+    },
+  },
+  {
+    // he puts them up in a row, and gives the first one a push. A gap in the row ends it
+    n: 'row',
+    w: 1.7,
+
+    *f(e) {
+      go(e, 'up', 8);
+      snd(e, 'charge', 0.7, 0.6);
+      G.ui?.bark(e.def.name, tr('bosses.ossuarRelit.bark.row'));
+      yield* wait(e, 0.5, () => turn(e, 5));
+      const a = aimAt(e);
+      const N = 6;
+      const LEN = 3;
+      const spots = [...Array(N)].map((_, i) => [e.x + S(a) * (3.6 + i * 2.1), e.z + K(a) * (3.6 + i * 2.1)]);
+      go(e, 'slam', 30);
+      for (const [i, [x, z]] of spots.entries()) {
+        spot(e, x, z, 0.95, { wait: i * 0.07, delay: 0.55, m: 0.6, f: () => {} });
+      }
+      yield* wait(e, 0.55);
+      const row = [];
+      for (const [x, z] of spots) {
+        const o = plantStone(e, x, z);
+        if (o) o.yaw = a;
+        row.push(o);
+        yield* wait(e, 0.07);
+      }
+      go(e, 'wind2', 10);
+      const up = (o) => o && !o.dead && !o.tip;
+      const T = 0.85;
+      let t = 0;
+      let next = 0;
+      yield* wait(e, T + N * 0.19 + 0.05, () => {
+        t += e.dt;
+        for (let i = next; i < N && up(row[i]); i++) {
+          fx.line(row[i].x, row[i].z, a, LEN, 0.85, RED, 0.95, clamp(t / (T + i * 0.19), 0, 1));
+        }
+        if (next >= N || t < T + next * 0.19) return;
+        if (!up(row[next])) return void (next = N);
+        if (!next) {
+          go(e, 'hit2', 30);
+          snd(e, 'heavy', 0.7, 0.8);
+        }
+        topple(e, row[next], a, LEN);
+        next++;
+      });
+      yield* wait(e, 0.8);
+    },
+  },
+  {
+    // he cuts a name. Only behind that stone does it not reach you
+    n: 'epitaph',
+    w: 1.5,
+    if: (e) => stones(e).some((o) => dist(e, o) > 4.5),
+
+    *f(e) {
+      const l = stones(e).filter((o) => dist(e, o) > 4.5);
+      const o = l.sort((p, q) => dist(p, e.target) - dist(q, e.target))[0];
+      const T = 2.5;
+      o.sealed = true;
+      go(e, 'write', 7);
+      G.ui?.bark(e.def.name, tr('bosses.ossuarRelit.bark.name'));
+      const g = angOf(o.x - e.x, o.z - e.z);
+      const d = dist(e, o);
+      const h = Math.max(0.2, Math.asin(Math.min(0.9, 1.5 / d)));
+      const FAR = 24;
+      let tap = 0;
+      yield* wait(e, T, (k) => {
+        e.yaw = angTo(e.yaw, g, 4 * e.dt);
+        const w = 1.5 - Math.floor(k * 4) * 0.22;
+        const u = ((k * 8) % 2) - 1;
+        const [x, z] = [o.x - S(g) * 0.25 + K(g) * u * 0.3, o.z - K(g) * 0.25 - S(g) * u * 0.3];
+        if (d < SPAN + 2) sting(e, x, w, z, 14);
+        fx.cone(e.x, e.z, FAR, g + Math.PI, Math.PI - h, RED, 0.8, k);
+        fx.cone(e.x, e.z, d - 0.5, g, h, RED, 0.8, k);
+        fx.ring(o.x + S(g) * 1.8, o.z + K(g) * 1.8, 1.2, GO, 0.8 + S(e.t * 9) * 0.2, 0.12);
+        fx.lamp(o.x, 1.4, o.z, GO, 6, 0.6 + k * 2);
+        if ((tap += e.dt) < 0.2) return;
+        tap = 0;
+        snd(o, 'hit1', 0.4, 1.6);
+        fx.show('star', x, w + 0.1, z, GO, 0.5, e.t, 0.05, 1, deep(GO));
+        fx.burst({ n: 3, x, z, y: w, c: GO, sp: 3, up: 2, size: 0.1, life: 0.3 });
+      });
+      go(e, 'roar', 24);
+      e.point = null;
+      snd(e, 'nova', 0.9, 0.6);
+      fx.climax(e.x, e.z, 0.7);
+      fx.shake(0.8);
+      fx.ripple(FLOW.light, e.x, e.z, 1.5, 16, 0.55, GLOW, deep(GLOW), 0.9);
+      eachHero((p) => {
+        const safe = dist(e, p) > d - 0.4 && Math.abs(angDiff(g, angOf(p.x - e.x, p.z - e.z))) < h + 0.04 && !o.dead;
+        if (!safe) hurtHero(p, dmgOf(e, 1.6), e);
+      });
+      crumble(o);
+      yield* wait(e, 1.3);
+    },
+  },
+  again(OSSUAR, 'boulders', { w: 1.1 }),
+  again(OSSUAR, 'graves', { w: 1 }),
+];
+
+/** his opening: the chisel is in the stone, and he cannot get it out */
+function* stick(e, o) {
+  o.sealed = true;
+  sting(e, o.x, 1.5, o.z, 34);
+  yield* wait(e, 0.1);
+  snd(e, 'block', 1, 0.6);
+  snd(e, 'hitH', 0.8, 0.7);
+  fx.shake(0.4);
+  fx.show('star', o.x, 2, o.z, GO, 1.2, 0, 0.05, 1, deep(GO));
+  fx.burst({ n: 14, x: o.x, z: o.z, y: 2, c: GO, sp: 6, up: 5, size: 0.12, life: 0.5 });
+  G.ui?.bark(e.def.name, tr('bosses.ossuarRelit.bark.stuck'));
+  go(e, 'wedged', 12);
+  e.stuckIn = o;
+  e.vuln = WEDGED;
+  yield* wait(e, WEDGED);
+  e.stuckIn = null;
+  crumble(o);
+  e.point = null;
+  go(e, 'up', 18);
+  yield* wait(e, 0.5);
+}
+
+/** it falls the way it faces, and breaks */
+function topple(e, o, a, len) {
+  o.tip = 0.01;
+  o.sealed = true;
+  hazard({
+    shape: 'line',
+    x: o.x,
+    z: o.z,
+    ang: a,
+    len,
+    w: 0.85,
+    delay: 0.17,
+    dmg: dmgOf(e, 1.1),
+    from: e,
+    fn: (h) => {
+      const [x, z] = [h.x + S(a) * 1.6, h.z + K(a) * 1.6];
+      fx.art('rubble', x, 0, z, STONE, 1.3, 0, EARTH, Math.random() < 0.5);
+      fx.scorch(x, z, 1.2);
+      fx.shake(0.2);
+      snd(o, 'slam', 0.6, 1.2);
+      crumble(o);
+    },
+  });
+}
+
+boss('ossuarRelit', {
+  name: tr('bosses.ossuarRelit.name'),
+  title: tr('bosses.ossuarRelit.title'),
+  line: tr('bosses.ossuarRelit.line'),
+  place: 'tombs',
+  hall: 'uprooted',
+  hp: 2640,
+  dmg: 20,
+  sp: 3.6,
+  r: 1.8,
+  h: 6,
+  top: 8.6,
+  scale: 1.15,
+  soul: 0xff8a2a,
+  view: { zoom: 1.32, pitch: 0.78 },
+  thud: 1.3,
+  stride: 1.15,
+  stepT: 0.34,
+  lift: 0.6,
+  pose: crawl,
+  solve: curl,
+  ai: (e) => fight(e, MASON, loiter),
+  moves: MASON,
+
+  init: (e) => {
+    e.phase = 2; // his old attacks in the strength they had at the end
+    // he was stuck at the rim. Now he is in the hall with you
+    const [x, z] = mid();
+    const d = hypot(e.x - x, e.z - z);
+    if (d < 9) return;
+    e.x = x + ((e.x - x) / d) * 8.5;
+    e.z = z + ((e.z - z) / d) * 8.5;
+  },
+
+  wake: (e, k) => {
+    // earth runs off him, and stones come up behind
+    if (Math.random() > 0.5) return;
+    const a = Math.random() * TAU;
+    const d = 1 + k * 3.5;
+    fx.art('rubble', e.x + S(a) * d, 0, e.z + K(a) * d, Math.random() < 0.5 ? BONE : STONE, 1.5, 0, EARTH, a > 3);
+    if (Math.random() < 0.3) fx.art('tomb', e.x + S(a) * (d + 1.5), 0, e.z + K(a) * (d + 1.5), GLOW, 1.8, 0, EARTH);
+  },
+
+  tick: (e) => {
+    const L = (e.limbs ||= []);
+    L.length = 0;
+    for (const [n] of PALMS) {
+      const p = at(e, 'hand' + n);
+      if (p[1] < 1.1) L.push({ x: p[0], z: p[2], r: 0.75 });
+    }
+    if (e.stuckIn) L.push({ x: e.stuckIn.x, z: e.stuckIn.z, r: 1 });
+    const c = at(e, 'l1');
+    fx.lamp(c[0], c[1], c[2], GLOW, 8, 1.4);
+    if (Math.random() < 0.08) fx.mote(e.x + rand(-1.6, 1.6), 3.4, e.z + rand(-1.6, 1.6), BONE, 0.09, 1, -2.8);
   },
 });

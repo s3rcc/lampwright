@@ -213,7 +213,10 @@
       "quillon": "The book is shut",
       "ysmere": "The dance is over",
       "holm": "The captain goes down with her",
-      "vael": "One star fewer, down here"
+      "vael": "One star fewer, down here",
+      "ewaldRelit": "At last, a rest",
+      "ossuarRelit": "His own stone has a name",
+      "ysmereRelit": "One bow, and the lights go down"
     },
     "bossDown": {
       "vanquished": "Vanquished"

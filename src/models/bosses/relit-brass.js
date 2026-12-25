@@ -1,4 +1,4 @@
-// The bosses of the Brass Necropolis as they get up again: Halvard, Vharok, Quillon, Brannock.
+// The bosses of the Brass Necropolis as they get up again: Halvard, Vharok, Quillon, Brannock, Ossuar.
 import { Euler, Matrix4, Vector3 } from 'three';
 import { model } from '../../render/sculpt.js';
 import { FOES } from '../foes.js';
@@ -1203,4 +1203,346 @@ FOES.brannockRelit = model(
     ),
     springs: [{ n: ['h1', 'h2'], tip: [0.05, -0.45, -0.05], k: 30, d: 2.5, g: 10 }],
   },
+);
+
+// ================================================================ OSSUAR: he has climbed out of his grave, and there is
+// nothing below his ribs but the spine
+/** the hands he walks on: which side, front or back */
+export const PALMS = [
+  ['1', 1, 1],
+  ['2', -1, 1],
+  ['3', -1, -1],
+  ['4', 1, -1],
+];
+/** the bones of the tail; the last one holds the chisel */
+export const TAIL = [...Array(9)].map((_, i) => 't' + i);
+
+FOES.ossuarRelit = model(
+  {
+    base: [null, 0, 3.35, 0],
+    chest: ['base', 0, 0, 0],
+    neck: ['chest', 0, 0.25, 1.7],
+    head: ['neck', 0, 0.3, 0.75],
+    jaw: ['head', 0, -0.3, 0.2],
+    l1: ['chest', 0, -0.35, 0.1],
+    ...Object.fromEntries(
+      PALMS.flatMap(([n, x, z]) => [
+        ['arm' + n, ['chest', x * (z > 0 ? 1.75 : 1.5), 0.35, z * 1.15]],
+        ['fore' + n, ['arm' + n, x * 0.4, -2.3, 0]],
+        ['hand' + n, ['fore' + n, 0, -2.45, 0.1]],
+        ['fg' + n, ['hand' + n, 0, -0.15, z * 0.7]],
+      ]),
+    ),
+    ...Object.fromEntries(TAIL.map((n, i) => [n, [i ? TAIL[i - 1] : null, 0, 0, i ? 1 : 0]])),
+    c1: ['chest', 0, 0.5, -0.2],
+    c2: ['c1', 0, -0.5, -1.3],
+  },
+  (S) => {
+    const B = 0xdcc8a0;
+    const B2 = 0x4e3826;
+    const D2 = 0x180c0a;
+    const A = 0xc8923c;
+    const A2 = 0x4a2a12;
+    const E = 0xff8a2a;
+    const ST = 0x8a7a70;
+    const ST2 = 0x2c2424;
+    const slab = (h, o, d = 0.14) =>
+      S.ext(
+        [
+          [-0.3, 0],
+          [0.3, 0],
+          [0.32, h * 0.7],
+          [0.17, h],
+          [-0.17, h],
+          [-0.32, h * 0.7],
+        ],
+        d,
+        { c: ST, c2: ST2, ...o },
+        0.02,
+      );
+
+    // the cage lies on its front now: spine on top, breastbone below
+    S.paint(B, B2).b('chest');
+    for (let i = 0; i < 7; i++) {
+      const z = -1.5 + i * 0.5;
+      S.ball([0, 0.55, z], 0.34, { s: [1.15, 0.95, 0.75], k: 0.1 }).cap3([0, 0.7, z], [0, 1.25, z - 0.3], 0.14, 0.05, {
+        k: 0.1,
+      });
+    }
+    for (const [n, x, z] of PALMS) {
+      void n;
+      S.cap3([x * 0.2, 0.6, z * 1.0], [x * (z > 0 ? 1.65 : 1.4), 0.4, z * 1.15], 0.26, 0.24, { k: 0.2 });
+    }
+    S.b('neck').cap3([0, 0.1, -0.35], [0, 0.35, 0.6], 0.3, 0.25);
+    S.skin({ cell: 0.16, rough: 0.12, freq: 2.2, soft: 0.3 });
+    S.paint(B, B2).b('chest');
+    for (const s of S2) {
+      for (let i = 0; i < 6; i++) {
+        const z = 1.25 - i * 0.52;
+        const w = [1.05, 1.38, 1.55, 1.5, 1.3, 0.95][i];
+        S.cap3([s * 0.15, 0.5, z], [s * w, 0.18, z - 0.05], 0.14, 0.14, { k: 0.12 }).cap3(
+          [s * w, 0.18, z - 0.05],
+          [s * w * 0.94, -0.62, z + 0.12],
+          0.14,
+          0.13,
+          { k: 0.12 },
+        );
+        if (i < 5) S.cap3([s * w * 0.94, -0.62, z + 0.12], [s * 0.18, -1.12, z + 0.3], 0.13, 0.1, { k: 0.12 });
+      }
+    }
+    S.cap3([0, -1.15, 1.45], [0, -1.15, -0.6], 0.18, 0.12).skin({ cell: 0.145, rough: 0.08 });
+
+    // the grave lamp still burns inside
+    S.b('l1').sph(0.5, { c: E, glow: 1.7, s: [1, 0.9, 1.35] }, 12);
+    for (const s of S2) {
+      for (const y of [0.42, -0.42]) {
+        S.tube(
+          [
+            [s * 0.1, y * 0.6, -0.95],
+            [s * 0.62, y, 0],
+            [s * 0.1, y * 0.6, 0.95],
+          ],
+          0.05,
+          { c: A, c2: A2 },
+          8,
+          0.05,
+        );
+      }
+      S.tor(0.6, 0.05, { c: A, c2: A2, p: [0, 0, s * 0.45], s: [1, 0.85, 1] }, TAU, 16);
+    }
+
+    // skull, chin up: he looks at you from below his crown
+    S.paint(B, B2)
+      .b('head')
+      .ball([0, 0.35, 0.0], 0.86, { s: [0.92, 0.95, 1.08] })
+      .cap3([0, 0.0, 0.48], [0, -0.2, 0.68], 0.52, 0.4)
+      .cap3([-0.52, 0.45, 0.68], [0.52, 0.45, 0.68], 0.19, 0.19)
+      .ball([0.52, -0.02, 0.48], 0.24)
+      .ball([-0.52, -0.02, 0.48], 0.24)
+      .cut([0.34, 0.2, 1.0], [0.36, 0.2, 0.66], 0.26, 0.24, { k: 0.08 })
+      .cut([-0.34, 0.2, 1.0], [-0.36, 0.2, 0.66], 0.26, 0.24, { k: 0.08 })
+      .cut([0, -0.02, 1.14], [0, 0.1, 0.9], 0.13, 0.08, { k: 0.05, s: [0.9, 1.4, 1] })
+      // the crack that was only a line before
+      .cut([0.2, 1.3, 0.5], [0.45, 0.75, 0.7], 0.09, 0.03, { k: 0.04 })
+      .skin({ cell: 0.115, rough: 0.09, freq: 3 });
+    S.paint(B, B2)
+      .b('jaw')
+      .cap3([0.46, 0.05, 0.05], [0.26, -0.3, 0.7], 0.17, 0.18)
+      .cap3([-0.46, 0.05, 0.05], [-0.26, -0.3, 0.7], 0.17, 0.18)
+      .cap3([-0.26, -0.32, 0.75], [0.26, -0.32, 0.75], 0.2, 0.2)
+      .skin({ cell: 0.115, rough: 0.06 });
+    for (let i = 0; i < 8; i++) {
+      const q = (i - 3.5) * 0.115;
+      const o = { c: 0xf4e6c4, c2: B2 };
+      S.b('head').box(0.1, 0.24, 0.1, { ...o, p: [q, -0.54, 1.02 - Math.abs(q) * 0.5], t: [1.1, 1] });
+      if (i % 7 && i !== 4) {
+        S.b('jaw').box(0.1, 0.2, 0.1, { ...o, p: [q, -0.08, 0.86 - Math.abs(q) * 0.5], t: [0.8, 0.8] });
+      }
+    }
+    for (const s of S2) S.b('head').sph(0.14, { c: E, glow: 3.4, p: [s * 0.34, 0.2, 0.68] }, 8);
+    S.b('head').tor(0.84, 0.13, { c: A, c2: A2, p: [0, 0.8, -0.02], r: [1.5, 0, 0], s: [0.95, 1.1, 1] }, TAU, 20);
+    ringN(9, (a, i) => {
+      if (i === 2) return; // one stone has fallen out
+      const h = 0.75 + (i % 3) * 0.3;
+      slab(h, {
+        p: [sin(a) * 0.82, 0.83, cos(a) * 0.9 - 0.02],
+        r: [-0.22 * cos(a), a, 0.12 * sin(a)],
+        s: [0.68, 1, 1],
+      });
+    });
+
+    // four arms to walk on. The back pair was under the ground all the time, and there is still earth on it
+    for (const [n, x, z] of PALMS) {
+      const [c, c2] = z > 0 ? [B, B2] : [0xb89a74, 0x35241a];
+      S.paint(c, c2)
+        .b('arm' + n)
+        .ball([0, 0, 0], 0.42)
+        .cap3([x * 0.04, -0.1, 0], [x * 0.37, -2.15, 0], 0.26, 0.2)
+        .ball([x * 0.4, -2.3, 0], 0.34, { s: [1, 0.85, 1] })
+        .b('fore' + n)
+        .cap3([0.12, -0.1, 0], [0.11, -2.25, 0.08], 0.17, 0.14)
+        .cap3([-0.12, -0.1, 0], [-0.11, -2.25, 0.08], 0.14, 0.13)
+        .b('hand' + n)
+        .ball([0, 0, 0.08 * z], 0.36, { s: [1.3, 0.55, 1.1] })
+        .skin({ cell: 0.155, rough: 0.1, freq: 2.4 });
+      S.paint(c, c2);
+      for (let i = 0; i < 4; i++) {
+        const u = (i - 1.5) * 0.24;
+        S.b('hand' + n)
+          .cap3([u, 0, 0.27 * z], [u * 1.35, 0.05, 0.72 * z], 0.12, 0.11, { k: 0.05 })
+          .b('fg' + n)
+          .cap3([u * 1.35, 0.2, 0.02 * z], [u * 1.7, 0.02, 0.55 * z], 0.12, 0.1, { k: 0.05 })
+          .cap3([u * 1.7, 0.02, 0.55 * z], [u * 1.75, -0.16, 0.95 * z], 0.1, 0.035, { k: 0.05 });
+      }
+      S.b('hand' + n)
+        .cap3([-x * 0.36, 0, 0.05 * z], [-x * 0.8, -0.03, 0.4 * z], 0.13, 0.1, { k: 0.05 })
+        .cap3([-x * 0.8, -0.03, 0.4 * z], [-x * 0.85, -0.16, 0.8 * z], 0.1, 0.05, { k: 0.05 })
+        .skin({ cell: 0.105, rough: 0.04 });
+      S.b('fore' + n)
+        .tor(0.3, 0.08, { c: A, c2: A2, p: [0, -1.85, 0.07], r: [1.57, 0, 0] }, TAU, 12)
+        .tor(0.27, 0.06, { c: A, c2: A2, p: [0, -2.08, 0.08], r: [1.57, 0, 0] }, TAU, 12);
+      // a broken chain on two of them
+      if (n === '2' || n === '4') {
+        for (let i = 0; i < 4; i++) {
+          S.tor(
+            0.12,
+            0.04,
+            {
+              c: 0x6a6068,
+              c2: 0x201a20,
+              p: [x * 0.33, -1.85 + i * 0.2, 0.05],
+              r: [0, i % 2 ? 1.57 : 0, 0],
+              s: [0.8, 1.2, 1],
+            },
+            TAU,
+            8,
+          );
+        }
+      }
+      S.b('arm' + n);
+      for (let i = 0; i < 2; i++) {
+        slab(0.85 - i * 0.12, {
+          p: [x * (0.16 + i * 0.14), 0.12 - i * 0.42, 0],
+          r: [0, 1.57, -x * (0.55 + i * 0.42)],
+          s: [1.25, 1, 1],
+        });
+      }
+    }
+
+    // the spine that used to stand in the ground: joint after joint, and a mason's chisel wired to the end
+    TAIL.forEach((n, i) => {
+      const last = i === TAIL.length - 1;
+      const w = 0.47 - i * 0.032;
+      S.paint(B, B2)
+        .b(n)
+        .cap3([0, 0, 0.12], [0, 0, last ? 0.5 : 0.86], w * 0.82, w * 0.7, { s: [1.12, 0.95, 1], k: 0.08 })
+        .ball([0, 0, 0.18], w, { s: [1.2, 0.92, 0.62], k: 0.08 })
+        .cap3([0, w * 0.6, 0.35], [0, w * 1.9, 0.02], w * 0.34, w * 0.1, { k: 0.08 })
+        .cap3([-w * 1.55, -w * 0.1, 0.25], [w * 1.55, -w * 0.1, 0.25], w * 0.26, w * 0.26, { k: 0.08 });
+      if (last) {
+        S.skin({ cell: 0.1, rough: 0.05 });
+        S.b(n)
+          .cyl(0.3, 0.24, 0.42, { c: A, c2: A2, p: [0, 0, 0.68], r: [1.57, 0, 0] }, 10)
+          .cyl(0.15, 0.17, 0.62, { c: 0x5a565e, c2: 0x201c24, p: [0, 0, 1.12], r: [1.57, 0, 0] }, 8)
+          .ext(
+            [
+              [-0.15, 0],
+              [0.15, 0],
+              [0.2, 0.5],
+              [0.44, 1.05],
+              [0.46, 1.22],
+              [-0.46, 1.22],
+              [-0.44, 1.05],
+              [-0.2, 0.5],
+            ],
+            0.17,
+            { c: 0xd8d4dc, c2: 0x5a5660, p: [0, 0, 1.38], r: [1.57, 0, 0] },
+            0.03,
+          )
+          .box(0.94, 0.05, 0.1, { c: 0xffb060, glow: 1.4, p: [0, 0, 2.63] });
+        for (let j = 0; j < 3; j++) {
+          S.tor(
+            0.27 - j * 0.02,
+            0.045,
+            { c: 0x6a6068, c2: 0x201a20, p: [0, 0, 0.5 + j * 0.13], r: [0.3, 0, 0] },
+            TAU,
+            11,
+          );
+        }
+      } else {
+        S.skin({ cell: 0.145, rough: 0.05, soft: 0.1 });
+      }
+    });
+
+    // the shroud, torn off at the ribs
+    S.b('c1').ext(
+      [
+        [-1.0, 0.1],
+        [1.0, 0.1],
+        [1.35, -1.3],
+        [-1.35, -1.3],
+      ],
+      0.1,
+      { c: 0x7a2a2a, c2: D2, p: [0, 0.35, 0], r: [1.2, 0, 0] },
+    );
+    S.b('c2').ext(
+      [
+        [-1.35, 0.1],
+        [1.35, 0.1],
+        [1.45, -0.9],
+        [0.8, -0.6],
+        [0.45, -1.5],
+        [-0.1, -0.8],
+        [-0.6, -1.7],
+        [-1.0, -0.7],
+        [-1.4, -1.2],
+      ],
+      0.1,
+      { c: 0x5a1c22, c2: D2, p: [0, 0.35, 0], r: [0.7, 0, 0] },
+    );
+  },
+  {
+    outline: 0.06,
+    seg: 1,
+    legs: PALMS.map(([n, x, z]) =>
+      leg(
+        'arm' + n,
+        'fore' + n,
+        [0, -2.45, 0.1],
+        [x * (z > 0 ? 3.2 : 2.9), z * 2.9],
+        [x * 1, 0.9, z * 0.5],
+        x > 0 === z > 0 ? 0 : 1,
+        { y: 0.26, foot: 'hand' + n },
+      ),
+    ),
+    springs: [{ n: ['c1', 'c2'], tip: [0, -1.2, -0.8], k: 30, d: 5, g: 6 }],
+  },
+);
+
+/** one of the stones he puts up. It turns over on its foot */
+FOES.headstone = model(
+  { base: [null, 0, 0, 0], slab: ['base', 0, 0, 0] },
+  (S) => {
+    const ST = 0xa09084;
+    const ST2 = 0x2c2424;
+    S.b('base').box(1.5, 0.2, 0.75, { c: 0x5a4a40, c2: 0x1a1412, p: [0, 0.08, 0], t: [0.86, 0.8] });
+    ringN(7, (a, i) =>
+      S.ico(0.14 + (i % 3) * 0.05, { c: 0x4a3830, c2: 0x140e0c, p: [sin(a) * 0.78, 0.05, cos(a) * 0.46] }),
+    );
+    S.b('slab')
+      .ext(
+        [
+          [-0.55, 0.1],
+          [0.55, 0.1],
+          [0.58, 1.55],
+          [0.44, 1.95],
+          [0.16, 2.2],
+          [-0.16, 2.2],
+          [-0.44, 1.95],
+          [-0.58, 1.55],
+        ],
+        0.26,
+        { c: ST, c2: ST2 },
+        0.04,
+      )
+      .ext(
+        [
+          [-0.4, 0.42],
+          [0.4, 0.42],
+          [0.42, 1.5],
+          [0.28, 1.82],
+          [-0.28, 1.82],
+          [-0.42, 1.5],
+        ],
+        0.32,
+        { c: 0x7a6c62, c2: 0x241c1c },
+      );
+    // the name is still to come: four lines, cut on both sides
+    for (const f of S2) {
+      for (let i = 0; i < 4; i++) {
+        S.box(0.52 - (i % 2) * 0.14, 0.05, 0.03, { c: 0xffa040, glow: 1.1, p: [0, 1.5 - i * 0.24, f * 0.165] });
+      }
+    }
+  },
+  { outline: 0.045 },
 );

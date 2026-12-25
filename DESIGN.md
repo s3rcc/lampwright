@@ -284,6 +284,9 @@ The second boss of every hall:
 | Groth | **the Hill That Walks** | the forest slides off his back; he stands up on his hind legs, with a second mouth across the belly | he eats. Every sporecap that goes down gives him life back, so kill them first | after he has thrown himself on his belly he needs his arms to get up |
 | Brannock | **Off the Clock** | the boiler has burst open like a flower; a man of pipes on four pistons, the fire behind his ribs | a gauge fills. Strike him from behind at one of two valves to let it down, or he blows up | when both valves are open he sinks to his knees in steam |
 | Ormgrath | **the Bare Coil** | she has shed her skin: pale bones, the lamps of the ballroom shining inside them, fins like fans | the rim of the court sinks piece by piece. Water slows you and makes her faster | after she has broken off a piece, her head lies there |
+| Ewald | **Who Lost Count** | his mitre has split like a tuning fork, organ pipes stand out of his back like ribs, two more arms conduct behind him | a ring on the floor closes on the beat. It drags (blue) and it runs (gold), and his blows go with it | the closing chord: he holds it with all arms up, far too long |
+| Ossuar | **Out of His Grave** | nothing below the ribs: he walks on four hands, his spine curled over him like a scorpion's tail with the chisel at the end | he puts up gravestones. They stop his chisel and what he writes; three blows break one | lure the chisel into a gravestone, and it sticks |
+| Ysmere | **and Partner** | the mask has fallen and there is only light behind it; out of a wide gown of coral and jellyfish has stepped a partner in black | the partner stands opposite her and does the same in a mirror. Both hurt you, only she can be hurt | when they take a bow |
 
 - How often is up to the night (`restless` in `DIFF`, 7c). It is thrown when the door is built, with dice of its own, so the rest of a run stays as it was.
 - The second form has 60% of the first one's life, hits a quarter to 40% harder, has at least four attacks of its own and keeps one or two in their strongest version.
@@ -304,9 +307,12 @@ The second boss of every hall:
 | `eaten` | Groth | raw and wet as far up as he could reach, bile-green lights, it drips from above |
 | `steam` | Brannock | the metal is scoured bright, red lamps go round, steam blows from the joints of the walls |
 | `gala` | Ormgrath | mother-of-pearl, and warm lamps on their way down through the water |
+| `pipes` | Ewald | everything is pipe metal with gilt rings, and notes of light go up along the wall in his time |
+| `uprooted` | Ossuar | red clay up to where it stood in the ground, dry as bone above; earth runs down the walls and there is a light under it |
+| `spawning` | Ysmere | coral has grown over everything, and the whole reef lets go of its eggs |
 
 - When both have fallen there is one more Starshard, and the Ledger shows the second form under the first.
-- The other six are designed in [docs/second-forms.md](docs/second-forms.md) and not built yet. A boss without a second form is never Restless.
+- The other three (Hesk, Cinder and Rime, Ygrith) are designed in [docs/second-forms.md](docs/second-forms.md) and not built yet. A boss without a second form is never Restless.
 
 Rules:
 - 6 to 10 attacks each, stronger versions and new attacks after a phase change. Every attack is drawn on the floor before it lands.

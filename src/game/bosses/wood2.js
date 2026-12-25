@@ -47,7 +47,7 @@ const SIDES = [
 // ================================================================ EWALD: every stroke is beaten twice
 const COLD = rgb(0x5fc8ff);
 
-const ewaPose = poser(
+export const ewaPose = poser(
   (r, e) => {
     const t = e.t;
     const m = e.moveAmt;
@@ -224,7 +224,7 @@ const echo = (e, s, delay = 0.62) => {
   });
 };
 
-const EWALD = [
+export const EWALD = [
   {
     n: 'canon',
     w: 2.2,
