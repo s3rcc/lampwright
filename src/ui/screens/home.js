@@ -50,6 +50,7 @@ const WORK = {
   ledger: ['ledger', tr('home.work.ledger.1'), tr('home.work.ledger.2')],
   spire: ['spire', tr('home.work.spire.1'), tr('home.work.spire.2')],
   vigil: ['lantern', tr('vigil.station.name'), tr('vigil.station.d')],
+  voyage: ['anchor', tr('voyage.station.name'), tr('voyage.station.d')],
 };
 
 /** work that is a way out: its window, and what happens when somebody goes */

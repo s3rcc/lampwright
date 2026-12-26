@@ -36,7 +36,8 @@ export async function readyPrograms() {
   const boss = charMaterials(true, 0.035, true);
   const all = [
     stand(FLOOR, floorMaterial(null, null)),
-    stand(SPLIT_FLOOR, floorMaterial(null, null, true)),
+    stand(SPLIT_FLOOR, floorMaterial(null, null, 'zones')),
+    stand(SPLIT_FLOOR, floorMaterial(null, null, 'under')),
     ...[boss.main, boss.out, boss.shadow].map((m) => stand(BOSS, m)),
   ];
   const scene = new THREE.Scene().add(...all);

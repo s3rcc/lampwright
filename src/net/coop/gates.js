@@ -5,10 +5,10 @@ import { G } from '../../core/state.js';
 import { audio } from '../../core/audio.js';
 import { fx } from '../../render/fx.js';
 import { C } from '../../game/combat/colors.js';
-import { ROOM_STATE } from '../../constants/rooms.js';
+import { READY, ROOM_STATE } from '../../constants/rooms.js';
 import { keepGifts } from '../../game/rewards/gifts.js';
 import { goThrough } from '../../game/run/doors.js';
-import { LAMP, kindle } from '../../game/run/watch.js';
+import { ROOM_TYPES } from '../../game/run/room-types.js';
 import { link } from '../link.js';
 import { session, hosting, on } from './session.js';
 import { hear, tellAll, tellHost, num, list } from './messages.js';
@@ -40,6 +40,9 @@ on('place', () => {
 });
 on('gone', (f) => gate.votes.delete(f.id));
 
+/** what begins here when everybody is ready, and its words (start in game/run/room-types.js) */
+const toStart = () => ROOM_TYPES[G.run.type].start;
+
 const cast = (id, door) => {
   if (door < 0) gate.votes.delete(id);
   else gate.votes.set(id, door);
@@ -51,7 +54,7 @@ export function vote(door) {
   if (door < 0) return true;
   const back = gate.votes.get(link.me) === door;
   if (back) G.ui.toast(tr('coop.vote.notYet'), tr('coop.vote.youAreNoLonger'));
-  else G.ui.toast(tr('coop.vote.ready'), door === LAMP ? tr('vigil.vote') : tr('coop.vote.theGateOpensWhen'));
+  else G.ui.toast(tr('coop.vote.ready'), door === READY ? toStart().vote() : tr('coop.vote.theGateOpensWhen'));
   audio.play(back ? 'uiNo' : 'ready', { v: 0.6 });
   cast(link.me, back ? -1 : door);
   if (!link.isHost) tellHost('vote', { i: back ? -1 : door });
@@ -104,10 +107,10 @@ export function count(dt) {
   share();
   if (calm < SETTLE && left > 0) return;
   const door = favourite();
-  if (door === LAMP) {
+  if (door === READY) {
     reset();
     share();
-    kindle();
+    toStart().go();
     return;
   }
   const q = G.run.doors?.[door];
@@ -118,7 +121,7 @@ export function count(dt) {
   goThrough(q);
 }
 
-/** the lamp of a Vigil as if it were a door, seen from the camera */
+/** the lamp of a Vigil or the bell of a ferry as if it were a door, seen from the camera */
 function lampAt() {
   const [x, z] = G.arena.spots?.lamp || [];
   return Number.isFinite(x) ? { x: x + 1, z: z + 1, nx: Math.SQRT1_2, nz: Math.SQRT1_2 } : null;
@@ -128,7 +131,7 @@ function lampAt() {
 export function drawVotes() {
   const at = {};
   for (const [id, door] of gate.votes) {
-    const d = door === LAMP ? lampAt() : G.run?.doors?.[door]?.d;
+    const d = door === READY ? lampAt() : G.run?.doors?.[door]?.d;
     if (!d) continue;
     const c = id === link.me ? G.player.col : session.friends.get(id)?.col || C.gold;
     const n = (at[door] = (at[door] || 0) + 1);

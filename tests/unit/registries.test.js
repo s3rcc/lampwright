@@ -56,7 +56,7 @@ test('every mode is signed up, and old saved runs find theirs', () => {
 });
 
 test('places that saved runs may stand in can be entered', () => {
-  expect(Object.keys(ENTER).sort()).toEqual(['floor', 'gatehall', 'landing', 'room', 'vigil']);
+  expect(Object.keys(ENTER).sort()).toEqual(['floor', 'gatehall', 'landing', 'room', 'vigil', 'voyage']);
 });
 
 test('the straw dummy and the guardians are there', () => {

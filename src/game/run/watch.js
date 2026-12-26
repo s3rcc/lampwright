@@ -6,7 +6,7 @@ import { G } from '../../core/state.js';
 import { audio, music } from '../../core/audio.js';
 import { on } from '../../core/events.js';
 import { chance, damp, hypot, pick } from '../../core/utils.js';
-import { REALM_ORDER, ROOMS_PER_REALM, ROOM_STATE, ROOM_TYPE } from '../../constants/rooms.js';
+import { READY, REALM_ORDER, ROOMS_PER_REALM, ROOM_STATE, ROOM_TYPE } from '../../constants/rooms.js';
 import { drain } from '../afflict.js';
 import { STARS } from '../boons.js';
 import { MINIS } from '../bosses.js';
@@ -39,8 +39,6 @@ const FEW = 2; // so many foes are left when the next wave comes
 const LATE = 30; // seconds after which it comes anyway
 const AWAY = 5; // metres between a new foe and every hero
 const EDGE = 1; // and between a new foe and the light
-/** what a vote for the lamp is called among the votes for doors (net/coop/gates.js) */
-export const LAMP = 7;
 
 /** @param {{ realm: string, theme: string, vows: object, diff: string, heads: number }} o as for plan() */
 export function planWatch(o) {
@@ -82,7 +80,7 @@ export function buildWatch(r) {
     label: tr('vigil.lamp'),
     sub: tr('vigil.lightIt'),
     draw: () => drawLamp(x, z, here()),
-    act: () => G.net.vote(LAMP) || kindle(),
+    act: () => G.net.vote(READY) || kindle(),
   });
   layGifts(r, A.spots.gifts);
 }

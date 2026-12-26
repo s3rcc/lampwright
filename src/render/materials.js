@@ -338,9 +338,10 @@ export function charMaterials(skin, outline = 0.035, boss = false) {
   return { main, out, shadow, u };
 }
 
-export function floorMaterial(map, ornament, zones = false) {
+/** own: '' for bare ground, 'zones' for tinted patches, 'under' for torchlight and water in the colours of its corners */
+export function floorMaterial(map, ornament, own = '') {
   return new THREE.ShaderMaterial({
-    defines: zones ? { ZONES: 1 } : {},
+    defines: own ? { OWN: 1, [own.toUpperCase()]: 1 } : {},
     uniforms: shared({
       uMap: { value: map },
       uOrn: { value: ornament },
@@ -360,12 +361,12 @@ export function floorMaterial(map, ornament, zones = false) {
       attribute vec2 edge;
       varying vec3 vW;
       varying vec2 vE;
-      #ifdef ZONES
+      #ifdef OWN
       attribute vec4 zone;
       varying vec4 vZ;
       #endif
       void main() {
-      #ifdef ZONES
+      #ifdef OWN
         vZ = zone;
       #endif
         vW = position;
@@ -379,7 +380,7 @@ export function floorMaterial(map, ornament, zones = false) {
         varying vec3 vW;
         varying vec2 vE;
         uniform sampler2D uMap, uOrn, uNoise;
-        #ifdef ZONES
+        #ifdef OWN
         varying vec4 vZ;
         #endif
         uniform vec3 uOrnCol, uTone;
@@ -395,6 +396,13 @@ export function floorMaterial(map, ornament, zones = false) {
             // the ground is seen through water that moves
             uv += (s1-.5)*.035*sea;
           }
+        #ifdef UNDER
+          if (vZ.a>0.) {
+            vec2 s2 = texture2D(uNoise, vW.xz*.05+uTime*vec2(.01, .014)).rg;
+            sea = max(sea, ss(.1, .75, vZ.a+(s2.x-.5)*.35));
+            uv += (s2-.5)*.035*sea;
+          }
+        #endif
           vec4 t = texture2D(uMap, uv);
           float h2 = texture2D(uMap, uv+vec2(.0035, -.0025)).a;
           float bump = clamp((t.a-h2)*2.2, -.6, .6);
@@ -414,10 +422,19 @@ export function floorMaterial(map, ornament, zones = false) {
         #endif
           a *= mix(.35, 1., ss(0., 2.4, vE.x))*(1.+vE.y*.16);
           float tr = ss(.13, .05, abs(vE.x-1.02))*ss(.25, .5, n+n2*.4);
+        #ifdef UNDER
+          a *= 1.-.6*ss(.0, .12, vZ.a)*ss(.34, .2, vZ.a); // the kerb of the water
+        #else
           a = mix(a, a*.42, tr); // carved border
+        #endif
           vec3 L = lightAt(normalize(vec3(bump*.5, 1., -bump*.4)), vW, 1.);
+        #ifdef UNDER
+          L += vZ.rgb*(.95+.12*sin(uTime*6.3+vW.x)*sin(uTime*2.7+vW.z));
+        #endif
           vec3 c = a*L;
+        #ifndef UNDER
           c += uOrnCol*ss(.05, .0, abs(vE.x-1.02))*.10*(.4+n);
+        #endif
           vec2 o = (vW.xz-uOrnPos.xy)/uOrnPos.z;
           if (max(abs(o.x), abs(o.y))<1.) {
             float m = texture2D(uOrn, o*.5+.5).r;
@@ -457,6 +474,10 @@ export function floorMaterial(map, ornament, zones = false) {
             float d = distance(vW.xz, uHero.xz);
             float ring = ss(.55, 1., sin(d*5.-uTime*6.))*ss(3.2, .6, d); // round whoever wades in it
             vec3 w = c*vec3(.34, .56, .72)+uSkyCol*.16+L*(s*s*vec3(.05, .13, .17)+ring*vec3(.03, .08, .1));
+          #ifdef UNDER
+            // no sky to mirror: black, but for what the lamps give it
+            w = c*vec3(.14, .24, .32)+L*(s*s*vec3(.02, .04, .05)+ring*vec3(.03, .07, .08));
+          #endif
             c = mix(c, w, sea);
           }
           gl_FragColor = vec4(c, 1.);

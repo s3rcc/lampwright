@@ -13,7 +13,10 @@ import { buildShop } from '../shop.js';
 import { bossDown, bossIntro } from './bossfight.js';
 import { openDoors } from './doors.js';
 import { buildRoads, fightRoads } from './two-roads.js';
-import { buildWatch, endWatch, fightWatch, tickWatch } from './watch.js';
+import { buildCrossing, fightCrossing, tickCrossing } from './crossing.js';
+import { castOff } from './ferry.js';
+import { buildStand, endStand, fightStand, tickStand } from './laststand.js';
+import { buildWatch, endWatch, fightWatch, kindle, tickWatch } from './watch.js';
 import { planWaves, spawnWave } from './waves.js';
 import { tr } from '../../lang/index.js';
 
@@ -55,6 +58,23 @@ const waves = {
   },
 };
 
+/** a ferry lies there until somebody rings its bell */
+const sailing = {
+  quiet: true,
+  foes: (r) => [...r.plan.flat().map((q) => q.id), ...(r.star ? ['starstone', 'starspire'] : [])],
+
+  begin(r) {
+    r.state = ROOM_STATE.QUIET;
+  },
+
+  start: {
+    go: castOff,
+    vote: () => tr('voyage.vote'),
+    ready: (o) => tr('voyage.ready', o),
+    soon: (o) => tr('voyage.leaving', o),
+  },
+};
+
 /**
  * arena: which plan the map generator draws     quiet: nobody fights here
  * tag(): the words shown on entering            build(r): what is set up while the screen is dark
@@ -62,6 +82,7 @@ const waves = {
  * fight(r, live): every frame of the fight, with the number of living foes; true when it is won
  * won(r): then happens this, in place of clearRoom()      pay(r): what it is worth on top
  * tick(r, dt): every frame, whatever the state and on every machine
+ * start: a place that begins when its hero is ready, or all of them: go(), and the words for the vote on it
  */
 export const ROOM_TYPES = {
   [ROOM_TYPE.COMBAT]: waves,
@@ -141,8 +162,38 @@ export const ROOM_TYPES = {
       r.state = ROOM_STATE.QUIET;
     },
 
+    start: {
+      go: kindle,
+      vote: () => tr('vigil.vote'),
+      ready: (o) => tr('vigil.ready', o),
+      soon: (o) => tr('vigil.lighting', o),
+    },
+
     pay(r) {
       endWatch(r);
+      modeOf(r).payForBoss(r);
+      modeOf(r).afterBoss(r);
+    },
+  },
+
+  [ROOM_TYPE.VOYAGE]: {
+    ...sailing,
+    arena: 'river',
+    build: buildCrossing,
+    tick: tickCrossing,
+    fight: fightCrossing,
+    pay: (r) => modeOf(r).payForBoss(r),
+  },
+
+  [ROOM_TYPE.STAR]: {
+    ...sailing,
+    arena: 'star',
+    build: buildStand,
+    tick: tickStand,
+    fight: fightStand,
+
+    pay(r) {
+      endStand(r);
       modeOf(r).payForBoss(r);
       modeOf(r).afterBoss(r);
     },

@@ -1,0 +1,86 @@
+/* The Last Ferry in the display (voyage.js) */
+.voyage {
+  display: grid;
+  gap: 5px;
+  width: 236px;
+  margin-top: 6px;
+}
+.voyage[hidden] {
+  display: none;
+}
+.voyage .planks {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 5px;
+}
+.voyage .planks span {
+  height: 11px;
+  background: #160a0b;
+  border: 1.5px solid #7a5426;
+  box-shadow: 0 0 0 1.5px #160a08;
+  overflow: hidden;
+}
+.voyage .planks i {
+  display: block;
+  height: 100%;
+  background: #9a7448;
+  transform-origin: left;
+}
+.voyage .planks .on {
+  border-color: #e0b060;
+}
+.voyage .planks .on i {
+  background: #ffc65a;
+}
+.voyage .planks .low i {
+  background: #ff6a3a;
+}
+.voyage .planks .gone {
+  border-style: dashed;
+  border-color: #6a4a44;
+}
+.voyage .way {
+  position: relative;
+  height: 5px;
+  background: #160a0b;
+  box-shadow: 0 0 0 1.5px #160a08;
+}
+.voyage .way > i {
+  display: block;
+  height: 100%;
+  background: #8fd8d8;
+  transform: scaleX(var(--k, 0));
+  transform-origin: left;
+}
+.voyage .way.slow > i {
+  background: #ff9a5a;
+}
+.voyage .way u {
+  position: absolute;
+  top: -2px;
+  width: 3px;
+  height: 9px;
+  background: #e8a040;
+}
+.voyage small {
+  font:
+    700 15px/1.2 'Alegreya Sans',
+    sans-serif;
+  color: #ead9bd;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 4px #000;
+}
+@media (max-width: 900px), (max-height: 560px) {
+  .voyage {
+    gap: 4px;
+    width: 156px;
+    margin-top: 3px;
+  }
+  .voyage .planks span {
+    height: 9px;
+  }
+  .voyage small {
+    font-size: 13px;
+  }
+}

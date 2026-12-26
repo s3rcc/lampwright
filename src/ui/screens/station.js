@@ -6,7 +6,7 @@ import { R } from '../../render/renderer.js';
 import { $ } from '../parts.js';
 import { HUB, PAGES, frame } from '../menus.js';
 import { altarPage } from '../pages/altar.js';
-import { VIGIL, nightView } from '../pages/night.js';
+import { VIGIL, VOYAGE, nightView } from '../pages/night.js';
 import { DIFF } from '../../game/rules.js';
 import { pick } from '../../core/utils.js';
 import { tr } from '../../lang/index.js';
@@ -78,6 +78,12 @@ export const STATION = {
   vigil(go, sure) {
     if (!sure && this.still(() => this.vigil(go, 1))) return;
     this.night(go, VIGIL);
+  },
+
+  /** and for a voyage */
+  voyage(go, sure) {
+    if (!sure && this.still(() => this.voyage(go, 1))) return;
+    this.night(go, VOYAGE);
   },
 
   /** way: the words that go with it (pages/night.js) */

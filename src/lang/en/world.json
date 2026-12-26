@@ -19,6 +19,10 @@
       "spire": {
         "name": "The Ninefold Spire",
         "sub": "nine floors, no way down"
+      },
+      "under": {
+        "name": "The Undercroft",
+        "sub": "what the sea keeps under its floor"
       }
     }
   },
@@ -78,6 +82,24 @@
         "2": {
           "1": "The Crown",
           "2": "nothing above you but the hole in the sky"
+        }
+      },
+      "under": {
+        "caverns": {
+          "name": "The Weeping Caverns",
+          "sub": "the rock has been crying for a hundred years"
+        },
+        "catacombs": {
+          "name": "The Drowned Catacombs",
+          "sub": "every shelf is taken"
+        },
+        "cells": {
+          "name": "The Sunken Cells",
+          "sub": "the doors were locked from outside"
+        },
+        "pit": {
+          "name": "The Star Pit",
+          "sub": "it fell through all of the floors"
         }
       }
     },

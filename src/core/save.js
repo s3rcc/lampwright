@@ -59,6 +59,7 @@ const fresh = () => ({
   quests: { on: {}, done: {} },
   rush: { runs: 0, best: {}, clears: {}, times: {} },
   vigil: { runs: 0, best: {}, clears: {}, times: {} }, // each by difficulty
+  voyage: { runs: 0, best: {}, clears: {}, times: {}, whole: 0 }, // whole: with nothing of the hull lost
   run: null, // a descent or climb still under way (game/checkpoint.js)
   settings: {
     master: 0.8,

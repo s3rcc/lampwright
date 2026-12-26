@@ -6,13 +6,26 @@ export const CELL = 0.8;
 export const STEP = 0.55;
 export const HR = 0.2; // floor cell, tallest walkable step, height-grid resolution
 
+const REACH = 15; // metres from somebody in which a point for them is looked for, on a map that is a long road
+const FLOWS = 8; // targets whose ways are remembered: four heroes and the parts of a ferry
+
 const boxD = (x, z, s) => {
-  const a = Math.abs(x - s[0]) - s[2] + 2;
-  const b = Math.abs(z - s[1]) - s[3] + 2;
-  return hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - 2;
+  const r = s[4] === 2 ? 0.3 : 2; // how round its corners are: 1 is a slab adrift, 2 is a room cut out of stone
+  const a = Math.abs(x - s[0]) - s[2] + r;
+  const b = Math.abs(z - s[1]) - s[3] + r;
+  return hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - r;
 };
 
 const ellD = (x, z, s) => (hypot((x - s[0]) / s[2], (z - s[1]) / s[3]) - 1) * Math.min(s[2], s[3]);
+
+/** on a deck that lies this way? It narrows towards the bow. The same shape is in fx.js, for what lies on the ground */
+export function onDeck({ x: X, z: Z, a, hx, hz }, x, z) {
+  const s = Math.sin(a);
+  const c = Math.cos(a);
+  const ahead = (x - X) * s + (z - Z) * c;
+  const aside = (x - X) * c - (z - Z) * s;
+  return Math.abs(ahead) < hz && Math.abs(aside) < hx * clamp((hz - ahead) / 2.2 + 0.2, 0, 1);
+}
 
 /** is the point inside one of these boxes? */
 export const within = (boxes, x, z) => boxes.some((b) => x >= b.x0 && x < b.x1 && z >= b.z0 && z < b.z1);
@@ -40,7 +53,13 @@ export class Field {
     this.stairs = [];
     this.obs = [];
     this.ph = [0, 0];
+    this.blend = 1.6; // metres in which two shapes run into each other
+    this.wobble = 0.35; // and how uneven the edge is
+    /** no island: rock stands round it, up to the roof, and nothing flies through that */
+    this.rock = false;
     this.top = 0;
+    /** something afloat that can be walked on: { x, z, a: heading, hx, hz: half its size, y: height, 0 if there is none } */
+    this.deck = null;
   }
 
   // ------------------------------------------------------------ footprint
@@ -48,10 +67,10 @@ export class Field {
     let d = 1e9;
     for (const s of this.shapes) {
       const q = s[4] ? boxD(x, z, s) : ellD(x, z, s);
-      const h = clamp(0.5 + (0.5 * (d - q)) / 1.6, 0, 1);
-      d = d * (1 - h) + q * h - 1.6 * h * (1 - h);
+      const h = clamp(0.5 + (0.5 * (d - q)) / this.blend, 0, 1);
+      d = d * (1 - h) + q * h - this.blend * h * (1 - h);
     }
-    return d + 0.35 * Math.sin(x * 0.55 + this.ph[0]) * Math.sin(z * 0.5 + this.ph[1]);
+    return d + this.wobble * Math.sin(x * 0.55 + this.ph[0]) * Math.sin(z * 0.5 + this.ph[1]);
   }
 
   /** signed distance to the edge of the floor, negative inside */
@@ -113,6 +132,7 @@ export class Field {
     this.walk = new Uint8Array(n);
     this.hc = new Float32Array(n);
     this.dist = new Float32Array(n).fill(1e9);
+    this.flows = new Map(); // cell -> the way there from everywhere (flow)
     this.q = new Int32Array(n * 6);
     this.sc = new Uint8Array(n);
     for (let k = 0; k < n; k++) {
@@ -128,7 +148,8 @@ export class Field {
     if (!this.top) return 0;
     const i = clamp(((x - this.x0) / HR) | 0, 0, this.hw - 1);
     const j = clamp(((z - this.z0) / HR) | 0, 0, this.hd - 1);
-    return this.hg[j * this.hw + i];
+    const h = this.hg[j * this.hw + i];
+    return this.deck && h < this.deck.y && onDeck(this.deck, x, z) ? this.deck.y : h;
   }
 
   X(k) {
@@ -269,7 +290,7 @@ export class Field {
 
   /** shots cross pits and fly off high ground, but cover and ledges stop them */
   shotStop(x, z, r, gy) {
-    if (this.outer(x, z) > -r + 0.35 || this.hAt(x, z) > gy + 0.75) return true;
+    if ((this.rock ? this.sdf(x, z) : this.outer(x, z)) > -r + 0.35 || this.hAt(x, z) > gy + 0.75) return true;
     for (const o of this.obs) {
       if (gy < (o.y || 0) + (o.h ?? 2) - 0.5 && gy > (o.y || 0) - 1 && this.obD(o, x, z) < r) return true;
     }
@@ -328,6 +349,7 @@ export class Field {
       this.walk[k] = ok ? 1 : 0;
     }
     this.flowK = -1;
+    this.flows.clear();
   }
 
   /**
@@ -345,11 +367,21 @@ export class Field {
     return Math.abs(a - b) === (s.dx ? 1 : this.nx);
   }
 
-  /** walking distance from every cell to the target, over walkable cells */
+  /** walking distance from every cell to the target, over walkable cells. The last few targets are remembered */
   flow(x, z) {
     const s = this.near(x, z);
     if (s < 0 || s === this.flowK) return;
     this.flowK = s;
+    const known = this.flows.get(s);
+    if (known) {
+      this.dist = known;
+      return;
+    }
+    // the oldest makes room, and its list is used again
+    const oldest = this.flows.size >= FLOWS ? this.flows.keys().next().value : null;
+    this.dist = oldest === null ? new Float32Array(this.walk.length) : this.flows.get(oldest);
+    this.flows.delete(oldest);
+    this.flows.set(s, this.dist);
     const D = this.dist;
     const W = this.walk;
     const Q = this.q;
@@ -485,7 +517,10 @@ export class Field {
         const x = this.X(k) + (rnd() - 0.5) * 0.6;
         const z = this.Z(k) + (rnd() - 0.5) * 0.6;
         if (want === 'high' && i < 30 && this.hc[k] < 0.9) continue;
-        if (this.free(x, z, i < 60 ? r : 0.5) && (!avoid || hypot(x - avoid.x, z - avoid.z) > minD * (1 - i / 110))) {
+        const d = avoid ? hypot(x - avoid.x, z - avoid.z) : 0;
+        // on a long road nobody is sent to its other end
+        if (this.river && avoid && d > REACH + i * 0.3) continue;
+        if (this.free(x, z, i < 60 ? r : 0.5) && (!avoid || d > minD * (1 - i / 110))) {
           return { x, z };
         }
       }

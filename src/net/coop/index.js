@@ -10,6 +10,7 @@
 // lamps.js     the lamps of Two Roads    emoji.js     a picture over a player's head
 // prizes.js    what stands before the One-Armed Saint
 // vigil.js     the lamp of a Vigil       knows.js     which ways to play a friend's version has
+// ferry.js     the Last Ferry: where it is, its hull, its casks
 // account.js   what everybody did, once the run is over
 //
 // This file answers what the game asks (SOLO in src/game/party.js) and keeps the beat.
@@ -28,6 +29,7 @@ import * as captive from './captive.js';
 import * as lamps from './lamps.js';
 import * as prizes from './prizes.js';
 import * as vigil from './vigil.js';
+import * as ferry from './ferry.js';
 import { tellWays } from './knows.js';
 import * as journey from './journey.js';
 import * as pings from './ping.js';
@@ -73,6 +75,10 @@ export const net = {
   light: lamps.light,
   oil: vigil.oil,
   guardian: vigil.guardian,
+  ferry: ferry.ferry,
+  deck: ferry.deck,
+  mends: ferry.mends,
+  over: ferry.over,
   laid: prizes.laid,
   took: prizes.took,
   wants: prizes.wants,

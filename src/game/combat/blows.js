@@ -28,6 +28,7 @@ import {
 } from './feedback.js';
 import { canStun, isSkill, shake, stands, stun } from './poise.js';
 import { inArc, inLine, alive } from './space.js';
+import { hurtWard } from './ward.js';
 
 let uid = 1;
 
@@ -186,6 +187,7 @@ export function killEnemy(e, src, ang = 0) {
  * @param {{dot?: boolean}} [o] dot: a little at a time, from standing in something
  */
 export function hurtHero(p, dmg, from, o = {}) {
+  if (p.planks) return hurtWard(dmg, from);
   if (p.remote) return G.net.hurt(p, dmg, from, o);
   if (p.dead || p.inv > 0 || G.mode !== 'run' || p.god) return false;
   const S = p.st;

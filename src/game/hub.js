@@ -67,10 +67,20 @@ const DO = {
     5,
     () => G.ui.vigil((level) => startMode(GAME_MODE.VIGIL, { level })),
   ],
+  voyage: [
+    tr('voyage.station.name'),
+    tr('voyage.station.d'),
+    0x8fd8d8,
+    'anchor',
+    'anchor',
+    3.4,
+    4,
+    () => G.ui.voyage((level) => startMode(GAME_MODE.VOYAGE, { level })),
+  ],
 };
 
 /** who comes home from here stands beside it: steps from the station. Everybody else wakes in the court */
-const DOORSTEP = { spire: [2.6, 2.6], vigil: [-1.8, 1.8] };
+const DOORSTEP = { spire: [2.6, 2.6], vigil: [-1.8, 1.8], voyage: [-1.6, -1.6] };
 
 /** a few steps for the camera, then the run. With friends in the room nobody waits for them */
 const setOff = (mode, options) => {

@@ -51,6 +51,7 @@ export default async (p) => {
     night: `u.descend(() => {}, 1)`,
     altar: `u.vows()`,
     vigil: `u.vigil(() => {}, 1)`,
+    voyage: `u.voyage(() => {}, 1)`,
     spire: `u.climb(() => {}, 1)`,
     settings: `u.settings()`,
     controls: `u.controls()`,

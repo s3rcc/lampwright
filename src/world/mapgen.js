@@ -8,6 +8,8 @@ import { isle } from './isle.js';
 import { LANDINGS, spireHall } from './spire.js';
 import { twoRoads } from './roads.js';
 import { lampGround } from './vigil.js';
+import { riverRoad, starBasin } from './under.js';
+import { hangTorches } from './rock.js';
 import { rng, hypot, TAU, lerp } from '../core/utils.js';
 
 // Metrics, from the hero: dash 5.1 units, run 6.9 units a second, melee reach about 2.6.
@@ -577,6 +579,7 @@ function doors(p, want) {
 }
 
 function entrance(p) {
+  if (p.start) return (p.entry = p.start);
   let b = null;
   let bs = -1e9;
   for (let k = 0; k < p.walk.length; k++) {
@@ -757,6 +760,10 @@ function prove(p) {
     return k >= 0 && S.has(k);
   };
   if (!p.doors.every((d) => near(d.x - d.nx * 1.8, d.z - d.nz * 1.8))) return false;
+  if (p.must?.some((q) => !near(q.x, q.z))) {
+    p.why = 'apart';
+    return false;
+  }
   for (const s of p.stairs) {
     const X = (s.x0 + s.x1) / 2;
     const Z = (s.z0 + s.z1) / 2;
@@ -785,6 +792,8 @@ const NEUTRAL = {
 
   roads: twoRoads,
   vigil: lampGround,
+  river: riverRoad,
+  star: starBasin,
 
   mini: (p) => {
     p.floor(0, 0, 13.6, 12.6);
@@ -799,26 +808,30 @@ export function attempt(seed, o, pat) {
   const p = new Plan(rng(seed), th);
   p.want = [];
   p.pattern = pat;
+  p.rock = o.realm === 'under';
   if (!PAT[pat]) p.m = [1, 0, 0, 1];
   (PAT[pat] || NEUTRAL[pat])(p, o);
+  if (p.why) return null; // the pattern itself found no room
   p.bake();
   for (const q of p.solids) put(p, q);
   if (p.solids.length) p.nav();
   contour(p);
   if (!entrance(p) || !doors(p, o.doors)) return null;
   furnish(p, th, o);
+  if (p.rock) hangTorches(p, o.size?.dim);
   if (!prove(p)) return o.debug ? p : null;
   return p;
 }
 
-/** o: {realm, theme, seed, kind: combat|mini|boss|quiet|roads|vigil, doors, level 0-24, not: pattern to avoid, pattern} */
+/** o: {realm, theme, seed, kind: combat|mini|boss|quiet|roads|vigil|river|star (these two with a size, river.js), doors, level 0-24, not: pattern to avoid, pattern} */
 export function generate(o) {
   const r = rng(o.seed);
   const th = THEMES[o.realm]?.[o.theme] || HUB;
   const w = Object.entries(th.pat).filter(([k]) => k !== o.not);
   let tries = 0;
   if (o.kind !== 'combat') {
-    for (; tries < 12; tries++) {
+    const most = o.kind === 'river' ? 30 : 12; // there is much on it that has to find room
+    for (; tries < most; tries++) {
       const p = attempt(o.seed + tries * 7919, o, o.kind);
       if (p) return Object.assign(p, { tries });
     }

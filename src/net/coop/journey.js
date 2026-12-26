@@ -44,6 +44,10 @@ const SHARED = [
   'watch',
   'soil',
   'ground',
+  'leg',
+  'chart',
+  'course',
+  'hull',
 ];
 const GRACE = 0.9; // seconds everybody has to be down before the run is lost
 const SLOW = 6; // seconds a fight waits for somebody whose computer is still building the place

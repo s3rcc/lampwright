@@ -25,6 +25,8 @@ const BUILT = new Set([
   'roads',
   'court',
   'lamp',
+  'ferry',
+  'star',
   'jars',
   'booms',
   'mk',

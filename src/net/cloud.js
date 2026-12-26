@@ -392,8 +392,8 @@ on('runEnded', (st) => {
   const coop = !!st.coop;
   const hero = G.player.hid;
   const l = [];
-  // a Vigil has no board of its own, and its time must not land on that of a descent
-  if (st.won && !st.vigil)
+  // a Vigil and a voyage have no board of their own, and their time must not land on that of a descent
+  if (st.won && !st.vigil && !st.voyage)
     l.push([st.climb ? `climb_${st.climb}_${st.diff}` : `run_${st.diff}`, Math.round(st.time * 10)]);
   if (st.climb === 'endless' && st.down > 0) l.push(['endless', st.down]);
   if (!coop) {

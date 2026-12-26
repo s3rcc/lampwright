@@ -19,6 +19,7 @@ export const LINES = {
   rooms: { icon: 'chamber', name: tr('ui.summary.chambers'), shared: true },
   floors: { icon: 'spire', name: tr('ui.summary.floorsCleared'), shared: true },
   watches: { icon: 'lantern', name: tr('vigil.end.watches'), shared: true },
+  legs: { icon: 'anchor', name: tr('voyage.end.legs'), shared: true },
   lvl: { icon: 'wick', name: tr('ui.summary.wicksGained'), shared: true },
   kills: { icon: 'skull', name: tr('ui.summary.foesFelled'), most: true },
   dealt: { icon: 'might', name: tr('ui.summary.damageDealt'), most: true },

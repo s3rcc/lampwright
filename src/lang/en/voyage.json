@@ -1,0 +1,145 @@
+{
+  "voyage": {
+    "station": {
+      "name": "The Last Ferry",
+      "d": "See a ferry through the Undercroft, and bring home a star"
+    },
+    "start": {
+      "d": "Three stretches of black water under the ground, and a star in its shell. Foes board the ferry; keep it afloat, find it oil, and bring it home.",
+      "go": "Cast off",
+      "kept": {
+        "one": "{n} stretch of 3 sailed",
+        "other": "{n} stretches of 3 sailed"
+      },
+      "night": {
+        "easy": "Calm water. Few will come aboard.",
+        "med": "The road as it has always been.",
+        "hard": "They know when the ferry is coming.",
+        "hell": "No plank has come back from there."
+      }
+    },
+    "stage": {
+      "1": { "name": "The Upper Vaults" },
+      "2": { "name": "The Lower Vaults" },
+      "3": { "name": "The Deep" },
+      "4": { "name": "The Fallen Star", "d": "Where the ferry has been going all along" }
+    },
+    "under": "{place}, {sign}",
+    "sign": {
+      "still": { "name": "Still Water", "d": "Nothing unusual" },
+      "hoards": { "name": "Hoards", "d": "More foes, and two more hoards to find" },
+      "crowned": { "name": "Crowned", "d": "Crowned foes in every other wave. Pays 1 Starshard more" },
+      "shoals": { "name": "Shoals", "d": "The ferry is slower. More oil seeps, and a heart at the end" },
+      "gloom": { "name": "Gloom", "d": "Few torches burn. Pays 25 Ash more" }
+    },
+    "bell": {
+      "ready": "Ring the bell",
+      "readySub": "The ferry sets out, and everything down here will hear it",
+      "stop": "Stop the ferry",
+      "stopSub": "To mend it, or to look around. Fewer foes come",
+      "go": "Sail on",
+      "goSub": "The ferry sets out again"
+    },
+    "mend": {
+      "name": "Mend the hull",
+      "d": "Hold the button and stay beside it"
+    },
+    "oil": {
+      "take": "Take an empty cask",
+      "pour": "Pour the oil in",
+      "left": {
+        "one": "{n} cask is still missing",
+        "other": "{n} casks are still missing"
+      },
+      "fill": "Set the cask down",
+      "fillSub": "It fills while somebody stays close",
+      "lift": "Take the full cask",
+      "liftSub": "Carry it back to the ferry"
+    },
+    "dry": {
+      "name": "The ferry has run dry",
+      "d": {
+        "one": "Fill {n} cask at the oil seeps and bring it back to the ferry",
+        "other": "Fill {n} casks at the oil seeps and bring them back to the ferry"
+      }
+    },
+    "full": "Oil enough. Ring the bell",
+    "sluice": "The sluice opens",
+    "there": "The ferry is in the lock",
+    "hull": {
+      "portGone": "The port side is broken",
+      "starboardGone": "The starboard side is broken",
+      "keelGone": "The keel is broken",
+      "gone": "It cannot be mended here. The yard at the next lock can",
+      "lost": "The ferry goes down"
+    },
+    "hoard": {
+      "name": "A hoard",
+      "d": "Somebody hid it here and never came back",
+      "gift": "A gift, to be opened at the lock",
+      "heart": "Something to get your strength back",
+      "gold": "Glints",
+      "ash": "Ash"
+    },
+    "turn": {
+      "1": "The shell cracks. The star answers",
+      "2": "The ram strikes again",
+      "3": "Once more, and it is free"
+    },
+    "foes": {
+      "starstone": "Falling Stone",
+      "starspire": "Glass Spire"
+    },
+    "hud": {
+      "name": "The ferry",
+      "port": "Port side",
+      "starboard": "Starboard side",
+      "keel": "Keel",
+      "moored": "The ferry waits for its bell",
+      "sail": "Under way",
+      "slow": {
+        "one": "{n} foe holds it back",
+        "other": "{n} foes hold it back"
+      },
+      "alone": "Nobody is with the ferry",
+      "dry": "Oil: {n} of {of} casks",
+      "there": "In the lock",
+      "ram": "The ram works: {n} of {of}",
+      "free": "The star is free"
+    },
+    "end": {
+      "won": "Homeward",
+      "lost": "The Ferry Is Lost",
+      "wonText": "The star lies on deck, and the lamp on the mast still burns.",
+      "sunk": "The keel broke at {stage}.",
+      "fell": "You fell at {stage}.",
+      "fellTo": "You fell to {by} at {stage}.",
+      "after": {
+        "0": "The water closed as if nothing had been there.",
+        "1": "Wherry is already sawing planks for the next one.",
+        "2": "The star is still waiting."
+      },
+      "legs": "Stretches sailed",
+      "unhurt": "Stretches unhurt",
+      "home": "Back to the harbour"
+    },
+    "where": {
+      "stage": "The Last Ferry, {stage}",
+      "stop": "The Last Ferry, after {stage}"
+    },
+    "saved": "Saved when you came here. You can leave and come back to it.",
+    "deeds": {
+      "harbour": {
+        "name": "Safe Harbour",
+        "d": "Bring a star home on the Last Ferry."
+      },
+      "plank": {
+        "name": "Not a Plank",
+        "d": "Bring a star home without losing a part of the hull."
+      }
+    },
+    "vote": "The ferry sets out when everybody is ready.",
+    "ready": "{n} of {of} ready to set out",
+    "leaving": "{n} of {of} ready to set out. Casting off in {left}"
+  }
+}

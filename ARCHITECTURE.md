@@ -60,7 +60,7 @@ isle (hub.js)
   playScene(moment)      scenes/play.js      what is watched before the first room, after the last one and on the way home
 ```
 
-`run/descent.js` holds the normal run, `run/spire.js` the Ninefold Spire, `run/vigil.js` the Vigil (one watch of it is `run/watch.js`).
+`run/descent.js` holds the normal run, `run/spire.js` the Ninefold Spire, `run/vigil.js` the Vigil (one watch of it is `run/watch.js`), `run/voyage.js` the Last Ferry (a stretch is `run/crossing.js`, its end `run/laststand.js`, the ferry `run/ferry.js`; its maps are rooms in rock, drawn by `src/world/under.js` with the walls of `src/world/rock.js`). A place that begins only when its heroes are ready has a `start` in `run/room-types.js`; in co-op that is a vote.
 
 ## A blow, step by step
 
@@ -167,6 +167,8 @@ The rules open a window through `G.ui` and hand over what happens next as a func
 **…something for sale.** Prices are in `PRICES` in `src/game/shop.js`. Services both traders offer are small functions such as `warmBroth()`.
 
 **…a wanderer.** One entry at the *end* of `ENCOUNTERS` in `src/game/encounters.js`. Saved runs remember them by number.
+
+**…a kind of place in the Undercroft.** An entry in `BUILT` in `src/world/under.js` (how its halls and passages are made), one of the same name in `THEMES.under` (its props, its moods, and in `haunts` whose foes live there), its name in `src/lang/en/world.json`, and what stands there in `src/models/under.js`. `tests/plan.mjs` then tries it by itself; add it to `KINDS` in `tests/unit/undercroft.test.js`; look at it with `PART=tour THEME=name SEED=3 node tests/cdp.mjs tests/voyage.mjs`.
 
 **…a kind of room.** A name in `src/constants/rooms.js`, an entry in `ROOM_TYPES`, and a door that leads to it, in the mode. One with a map and goals of its own, like Two Roads, has a plan in `src/world/roads.js` that says where things stand, and a rule in `run/two-roads.js` that only reads those places.
 

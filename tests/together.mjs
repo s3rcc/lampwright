@@ -1,5 +1,5 @@
 // Co-op in several tabs of one browser, joined over ?localnet (no server needed; works on the dev server only).
-// PART=meet,emote,scenes,fight,seize,roads,alone,gate,quiet,saint,late,boss,win,home,climb,vigil,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
+// PART=meet,emote,scenes,fight,seize,roads,alone,gate,quiet,saint,late,boss,win,home,climb,vigil,voyage,star,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
 import { enterHall } from './bossrooms.mjs';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
@@ -272,7 +272,7 @@ try {
     await Promise.all([host.shot(picture), guests[0].shot(picture + '-guest')]);
   };
 
-  if (PARTS.some((k) => !['meet', 'climb', 'vigil'].includes(k))) {
+  if (PARTS.some((k) => !['meet', 'climb', 'vigil', 'voyage', 'star'].includes(k))) {
     await host.eval("g.start('med')");
     if (PARTS.includes('scenes')) await theSame('way in', 't-scene-in', 1500);
     await every('all in the first room', "G.mode==='run' && net.serial===1 && !G.swap && net.here===1", 15000);
@@ -1107,6 +1107,218 @@ try {
     await wait(400);
     await Promise.all(P.map((p) => p.eval("document.querySelector('.end [data-a=ok]')?.click()")));
     await every('home, all of them', "G.mode==='hub' && !G.swap && !net.live", 15000);
+  }
+  if (PARTS.includes('voyage')) {
+    await Promise.all(P.map((p) => p.eval("u.close(true); if (G.mode!=='hub') g.hub()")));
+    await every(
+      'home before the voyage',
+      "G.mode==='hub' && !G.swap && !net.live && net.friends.size && [...net.friends.values()].every(f=>f.place===0)",
+    );
+    await Promise.all(
+      P.map((p) =>
+        p.eval('window.__h=setInterval(()=>{ if(G.run && !G.player.dead) G.player.hp=G.player.maxHp; u.guard=0 },100)'),
+      ),
+    );
+    await host.eval("g.voyage({level:'med'})");
+    await every(
+      'the ferry waits for everybody',
+      "G.run?.type==='voyage' && G.run.leg===1 && net.live && !G.swap && net.here===1",
+      15000,
+    );
+    const roads = await Promise.all(
+      P.map((p) =>
+        p.eval(
+          'return JSON.stringify([G.run.chart, G.arena.opt.theme, G.arena.opt.size, G.arena.river.to, G.arena.obs.length, G.run.ferry.casks.length])',
+        ),
+      ),
+    );
+    check(
+      'the same chart and road for all',
+      roads.every((q) => q === roads[0]),
+      roads.map((q) => q.slice(-60)),
+    );
+    await every('gifts for everybody', "G.run.state==='quiet' && G.interactables.filter(i=>i.gift).length===3", 4000);
+    const bell = "G.interactables.find(i=>i.mark==='anchor')";
+    const board = (p, i) =>
+      p.eval(
+        `const d=G.arena.deck, q=G.player; q.x=d.x+${i % 2 ? -0.8 : 0.8}; q.z=d.z+${(i >> 1) * 0.8}; q.gy=G.arena.hAt(q.x,q.z)`,
+      );
+    await Promise.all(P.map(board));
+    await wait(300);
+    await guests[0].eval(`${bell}.act()`);
+    await wait(1200);
+    check('one alone does not ring it', (await host.eval('return G.run.state')) === 'quiet');
+    await guests[0].shot('t-voyage-ready');
+    await Promise.all(P.filter((p) => p !== guests[0]).map((p) => p.eval(`${bell}.act()`)));
+    await every('all ready, and it sails', "G.run.state==='fight' && G.run.ferry.going==='sail'", 5000);
+    await every('foes come for all', 'G.enemies.filter(e=>!e.dead).length>1 && G.run.wave>=1', 9000);
+    check(
+      'some of them for the ferry, by the word of the host alone',
+      (await host.eval('return G.enemies.some(e=>e.boards!==undefined)')) &&
+        !(await guests[0].eval('return G.enemies.some(e=>e.boards)')),
+    );
+    await wait(1500);
+    const at = await Promise.all(
+      P.map((p) =>
+        p.eval(
+          'const d=G.arena.deck,q=G.player; return [G.run.ferry.s, Math.hypot(d.x-q.x,d.z-q.z), G.run.hull.join()]',
+        ),
+      ),
+    );
+    check(
+      'it is where the host says, on every screen',
+      at.every((q) => Math.abs(q[0] - at[0][0]) < 0.7) && at[0][0] > 7,
+      at,
+    );
+    await guests[0].shot('t-voyage-sail');
+    // a guest stops it, and mends it
+    await guests[0].eval(`${bell}.act()`);
+    await every('a guest can stop it', "G.run.ferry.going==='moored'", 2500);
+    await host.eval('G.run.hull=[0.3,1,1]');
+    await every('everybody knows how the hull is', 'G.run.hull[0]<0.6 && G.run.hull[1]===1', 2500);
+    // the place to do it appears with the next frame
+    await guests[0].until("G.interactables.some(i=>i.label==='Mend the hull' && i.r>0)", 2500);
+    const healing = await guests[0].eval(
+      "const it=G.interactables.find(i=>i.label==='Mend the hull' && i.r>0); if(!it) return null; G.player.x=it.x; G.player.z=it.z; window.__m=setInterval(()=>{ g.input.held.interact=1; G.player.x=it.x; G.player.z=it.z },20); return G.run.hull[0]",
+    );
+    await host.until('G.run.ferry.hands===1', 3000);
+    check('a guest mends it', (await host.eval('return G.run.ferry.hands')) === 1, healing);
+    await wait(1200);
+    await guests[0].eval('clearInterval(window.__m); g.input.held.interact=0');
+    await every('and has stopped', '!net.guest && G.run.ferry.hands===0 || net.guest', 3000);
+    // the landing: one fetches oil, another pours it
+    await host.eval("G.run.ferry.going='sail'; G.run.ferry.s=G.arena.river.stops[0].s-0.2; for(const e of G.enemies) if(!e.dead) g.hit(e,1e6,'attack')"); // prettier-ignore
+    await Promise.all(P.map(board));
+    await every('it runs dry for all', "G.run.ferry.going==='dry'", 6000);
+    const calm = setInterval(
+      () => host.eval("for(const e of G.enemies) if(!e.dead&&e.spawnT<=0) g.hit(e,1e6,'attack')").catch(() => {}),
+      400,
+    );
+    const casks = (await guests[0].eval('return G.run.ferry.casks.length')) || 0;
+    for (let i = 0; i < casks; i++) {
+      const p = P[(i + 1) % P.length];
+      const use = async (mark) => {
+        await p.until(`G.interactables.some(i=>i.mark==='${mark}' && i.r>0)`, 4000);
+        await p.eval(
+          `const it=G.interactables.find(i=>i.mark==='${mark}' && i.r>0), q=G.player; q.x=it.x; q.z=it.z; it.act()`,
+        );
+      };
+      await use('anchor');
+      await p.until("G.run.ferry.casks.some(c=>c.at==='hand' && c.by===G.player)", 2500);
+      await use('tide');
+      if (!i) {
+        await every('a cask at the seep, on every screen', "G.run.ferry.casks.some(c=>c.at==='seep')", 2500);
+        await p.shot('t-voyage-oil');
+      }
+      await p.until("G.run.ferry.casks.some(c=>c.at==='seep' && c.full>=1)", 12000);
+      await use('tide');
+      await p.until("G.run.ferry.casks.some(c=>c.at==='hand' && c.by===G.player && c.full>=1)", 2500);
+      await use('anchor');
+      await p.until(`G.run.ferry.casks.filter(c=>c.at==='in').length===${i + 1}`, 2500);
+    }
+    await every(
+      'oil enough, and everybody knows',
+      "G.run.ferry.going==='moored' && G.run.ferry.casks.every(c=>c.at==='in')",
+      3000,
+    );
+    await host.eval(`${bell}.act(); G.run.ferry.s=G.arena.river.to-1`);
+    await every('it is through', "G.run.state==='clear'", 15000);
+    clearInterval(calm);
+    const paid = await Promise.all(P.map((p) => p.eval('return [G.runStats.shards, G.run.hull.join()]')));
+    check(
+      'everybody is paid, and the yard has mended it',
+      paid.every((q) => q[0] >= 1 && q[1] === '1,1,1'),
+      paid,
+    );
+    const go = (i = 0) => Promise.all(P.map((p) => p.eval(`u.close(true); net.vote(${i})`)));
+    await wait(1500);
+    await go(1);
+    await every(
+      'the other course, for all',
+      "G.run.leg===2 && G.run.type==='voyage' && !G.swap && net.here===2",
+      15000,
+    );
+    const second = await Promise.all(P.map((p) => p.eval('return JSON.stringify([G.run.course, G.arena.obs.length])')));
+    check(
+      'and the same one',
+      second.every((q) => q === second[0]),
+      second,
+    );
+    await Promise.all(P.map((p) => p.eval('clearInterval(window.__h); g.hub()')));
+  }
+  // the end of a voyage: the star, and a ferry that is lost
+  if (PARTS.includes('star')) {
+    await Promise.all(P.map((p) => p.eval("u.close(true); if (G.mode!=='hub') g.hub()")));
+    await every(
+      'home before the voyage',
+      "G.mode==='hub' && !G.swap && !net.live && net.friends.size && [...net.friends.values()].every(f=>f.place===0)",
+    );
+    await Promise.all(
+      P.map((p) =>
+        p.eval('window.__h=setInterval(()=>{ if(G.run && !G.player.dead) G.player.hp=G.player.maxHp; u.guard=0 },100)'),
+      ),
+    );
+    await host.eval("g.voyage({level:'med'})");
+    await every('a ferry for everybody', "G.run?.type==='voyage' && G.run.ferry && !G.swap && net.here===1", 15000);
+    await wait(900);
+    // straight to the star
+    await Promise.all(
+      P.map((p) =>
+        p.eval(
+          "G.run.leg=3; G.run.state='clear'; Object.assign(G.run.doors[0],{t:{type:'star',reward:null,icon:'star',c:0xffd060,label:'star'},open:true})",
+        ),
+      ),
+    );
+    await Promise.all(P.map((p) => p.eval('u.close(true); net.vote(0)')));
+    await every('the star', "G.run.type==='star' && !G.swap && G.run.star && net.here===net.serial", 15000);
+    await wait(1200);
+    await Promise.all(P.map((p) => p.eval('net.vote(7)')));
+    await every('all ready again', "G.run.state==='fight'", 6000);
+    await host.eval('G.run.ferry.s=G.arena.river.to-0.3');
+    await every('the ram is at the shell', "G.run.ferry.going==='there'", 6000);
+    await host.eval('G.run.star.turn=1; G.run.star.done=0.1; G.run.star.answerT=0');
+    await wait(2500);
+    const turns = await Promise.all(P.map((p) => p.eval('return [G.run.star.turn, +G.run.star.done.toFixed(2)]')));
+    check(
+      'the same turn for all',
+      turns.every((q) => q[0] === turns[0][0] && Math.abs(q[1] - turns[0][1]) < 0.05),
+      turns,
+    );
+    await guests[0].shot('t-voyage-star');
+    await host.eval('G.run.star.turn=3; G.run.star.done=0.995');
+    await every('the star is free for all', 'G.run.done', 8000);
+    await every('and its window', "!!document.querySelector('.end.won')", 15000);
+    await wait(1200);
+    await guests[0].shot('t-voyage-end');
+    const books = await Promise.all(P.map((p) => p.eval('return [G.save.voyage.clears.med, G.save.voyage.runs]')));
+    check(
+      "it is in everybody's book",
+      books.every((b) => b[0] === 1 && b[1] === 1),
+      books,
+    );
+    const home = async (name) => {
+      await Promise.all(P.map((p) => p.eval("document.querySelector('.end [data-a=ok]')?.click()")));
+      await wait(400);
+      await Promise.all(P.map((p) => p.eval("document.querySelector('.end [data-a=ok]')?.click()")));
+      await every(name, "G.mode==='hub' && !G.swap && !net.live", 15000);
+    };
+    await home('home, all of them');
+    // and once more, to lose it
+    await wait(800);
+    await host.eval("g.voyage({level:'med'})");
+    await every('a second voyage', "G.run?.type==='voyage' && G.run.ferry && !G.swap && net.here===net.serial", 15000);
+    await wait(900);
+    await Promise.all(P.map((p) => p.eval('net.vote(7)')));
+    await every('under way', "G.run.state==='fight'", 6000);
+    await host.eval('G.run.hull=[0,0,0]');
+    await every(
+      'a lost ferry is lost for all',
+      "!!document.querySelector('.end') && !document.querySelector('.end.won')",
+      15000,
+    );
+    await guests[0].shot('t-voyage-lost');
+    await Promise.all(P.map((p) => p.eval('clearInterval(window.__h)')));
+    await home('and all are home');
   }
   if (PARTS.includes('back')) {
     const at = (n) => `net.live && net.here===${n} && !G.swap && !net.comeback && !G.paused`;

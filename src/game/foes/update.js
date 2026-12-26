@@ -3,6 +3,7 @@ import { G } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { C } from '../combat/colors.js';
 import { damageEnemy } from '../combat/blows.js';
+import { wardFor } from '../combat/ward.js';
 import { shake, stun } from '../combat/poise.js';
 import { tickStatus } from '../combat/status.js';
 import { rgb, rand, chance, clamp, damp, hypot } from '../../core/utils.js';
@@ -105,7 +106,7 @@ function isHeld(e, dt) {
 
 /** picks whom to go for. Only a boss goes on when that one has fallen */
 function worthIt(e) {
-  e.target = G.net.target(e) || G.player;
+  e.target = wardFor(e) || G.net.target(e) || G.player;
   return e.boss || !e.target.dead;
 }
 

@@ -13,6 +13,8 @@ export const ROOM_TYPE = Object.freeze({
   ROADS: 'roads', // two roads into one fight, for two heroes or more
   FORTUNE: 'fortune', // the One-Armed Saint, halfway through a realm
   VIGIL: 'vigil', // one lamp in the dark, kept alight through wave after wave
+  VOYAGE: 'voyage', // a stretch of drowned road, and a ferry to see to its end
+  STAR: 'star', // where the ferry is going
   REALM: 'realm', // only on doors: the way into the next realm
 });
 
@@ -25,6 +27,9 @@ export const ROOM_STATE = Object.freeze({
   DOWN: 'down', // a boss has fallen
   WON: 'won',
 });
+
+/** what a vote to begin is called among the votes for doors, which are counted from 0 (net/coop/gates.js). It is sent */
+export const READY = 7;
 
 /** the realms of a descent, from the top */
 export const REALM_ORDER = Object.freeze(['wood', 'brass', 'abyss']);

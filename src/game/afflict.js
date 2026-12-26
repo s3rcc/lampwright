@@ -41,6 +41,7 @@ const S = { warp: 0, dark: 0 };
 /** p: the hero it befalls */
 export function afflict(p, id, dur = 3, from) {
   const a = AFF[id];
+  if (p.planks) return false; // planks do not bleed
   if (p.remote) return G.net.afflict(p, id, dur);
   if (!a || p.dead || p.god === 2 || G.mode !== 'run' || p.affIm?.[id] > 0) return false;
   p.aff ||= {};

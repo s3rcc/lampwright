@@ -122,6 +122,42 @@ for (const realm in THEMES) {
   }
 }
 
+// the Undercroft of the Last Ferry, for one to four heroes: it gets through, and everything beside it can be reached
+const { SIGNS, sizeOf } = await vite.ssrLoadModule('/src/game/run/ferry-sums.js');
+const themes = Object.keys(THEMES.under).map((theme) => ['under', theme]);
+for (const [t, [realm, theme]] of themes.entries()) {
+  let wrong = 0;
+  for (let s = 0; s < 24; s++) {
+    const heads = 1 + (s % 4);
+    const sign = Object.values(SIGNS)[(s + t) % 5];
+    const size = sizeOf(1 + (s % 3), heads, sign);
+    const basin = theme === 'pit';
+    const p = generate({ realm, theme, kind: basin ? 'star' : 'river', seed: 1 + s * 977 + t, doors: basin ? 0 : 2, level: 6, size }); // prettier-ignore
+    const why = [];
+    if (p.fell) {
+      why.push('fell back');
+    } else {
+      const free = (x, z, r) => p.cells.some((k) => Math.hypot(p.X(k) - x, p.Z(k) - z) < r);
+      const { path, stops, coves, from, to } = p.river;
+      // nothing stands in its way: the hull is 1.75 m to either side
+      const beam = p.obs.filter((o) => path.some((q, m) => m >= from - 3 && m <= to + 3 && Math.hypot(q.x - o.x, q.z - o.z) < o.r + 1.7)); // prettier-ignore
+      if (beam.length) why.push(`${beam.length} things on the road`);
+      for (const q of stops.flatMap((q) => q.seeps)) if (!free(q.x, q.z, 1.5)) why.push('a seep out of reach');
+      for (const q of coves) if (!free(q.x, q.z, 2.4)) why.push('a hoard out of reach');
+      for (const q of p.spots.gifts) if (!free(q.x, q.z, 1.6)) why.push('a gift out of reach');
+      if (!basin && p.doors.length !== 2) why.push('a door is missing');
+      if (!basin && coves.length < size.coves - 1) why.push('too few hoards');
+    }
+    if (why.length) {
+      wrong++;
+      console.log('ferry', realm, theme, s, why.join(', '));
+    }
+    if (s === 1 && process.argv[2] === 'map') console.log(show(p));
+  }
+  console.log('ferry', realm, theme, wrong ? wrong + ' WRONG' : 'ok');
+  bad += wrong;
+}
+
 // two roads: each lamp can be reached and nothing leads into the court until the gates are gone
 for (const realm in THEMES) {
   for (const theme in THEMES[realm]) {

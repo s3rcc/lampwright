@@ -13,6 +13,7 @@ import './ui/spire.css';
 import './ui/hud/trait.css';
 import './ui/hud/gauge.css';
 import './ui/hud/oil.css';
+import './ui/hud/voyage.css';
 import './ui/touch.css';
 import './ui/film.css';
 import './ui/online.css';
@@ -375,6 +376,7 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
     climbTo: jumpTo,
     modes: { enter: (d) => modeOf(G.run).enter(d) },
     vigil: (options) => startMode(GAME_MODE.VIGIL, options),
+    voyage: (options) => startMode(GAME_MODE.VOYAGE, options),
     emit,
     hit: damageEnemy,
     later,

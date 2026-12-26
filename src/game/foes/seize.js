@@ -25,6 +25,7 @@ export const helpersOf = (hero, heroes = G.net.heroes || []) =>
 
 /** somebody must be left who can help, and nobody is taken twice in a row */
 export const mayTake = (foe, hero, now, heroes) =>
+  !hero.planks &&
   !foe.captive &&
   !(foe.restUntil > now) &&
   !hero.dead &&

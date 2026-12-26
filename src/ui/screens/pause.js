@@ -15,6 +15,7 @@ import { ROOM_STATE, ROOM_TYPE } from '../../constants/rooms.js';
 /** how far this run has come, in words */
 const whereIn = (r) => {
   if (r.watch) return tr(`vigil.watch.${r.watch}.name`);
+  if (r.leg) return tr(`voyage.stage.${r.leg}.name`);
   if (!r.rush) return tr('ui.pause.chamberOf24', { depth: r.depth });
   const { n } = r.rush;
   return n > 9 ? tr('ui.pause.floor', { floor: r.floor }) : tr('ui.pause.floorOf', { floor: r.floor, n });
@@ -23,6 +24,7 @@ const whereIn = (r) => {
 /** and what is kept if somebody leaves now */
 const savedAt = (r) => {
   if (r.watch) return tr('vigil.saved');
+  if (r.leg) return tr('voyage.saved');
   const place = r.rush ? (r.type === ROOM_TYPE.BOSS ? 'floor' : 'landing') : 'chamber';
   return tr(`ui.pause.savedAt.${place}`);
 };

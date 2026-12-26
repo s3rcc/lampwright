@@ -40,6 +40,20 @@ export const VIGIL = {
   },
 };
 
+/** and for a voyage with the Last Ferry */
+export const VOYAGE = {
+  title: tr('voyage.station.name'),
+  sub: tr('voyage.start.d'),
+  go: tr('voyage.start.go'),
+  says: (k) => tr(`voyage.start.night.${k}`),
+
+  record: (k) => {
+    const v = G.save.voyage;
+    if (v.clears[k]) return dawns(v.clears[k], v.times[k]);
+    return v.best[k] ? `${img('anchor')}${tr('voyage.start.kept', { n: v.best[k] })}` : '';
+  },
+};
+
 /** level: the night that is chosen. way: the words that go with it */
 export function nightView(level, way = DESCENT) {
   const s = G.save;

@@ -24,6 +24,9 @@ export async function play({
   restless,
   stopBoss,
   vigil = false, // a night at the lamp in place of a descent; what became of each watch is in the answer
+  hull = false, // the ferry cannot be lost; leg.sunk counts how often it would have been
+  onStep = null, // called after every step
+  voyage = false, // the Last Ferry in place of a descent; what became of each stretch is in the answer
 } = {}) {
   const t = T();
   const { G, input, ui } = t;
@@ -71,6 +74,62 @@ export async function play({
     watch.refills = hits - watch.refills0;
     watch.hp = Math.round(p.hp);
   };
+  const legs = [];
+  let leg = null;
+  /** a voyage: the hull, the time and the wounds of each stretch */
+  const noteLeg = (r) => {
+    const F = r.ferry;
+    if (!F) return;
+    if (leg?.n !== r.leg) {
+      leg = { n: r.leg, sign: r.course.sign, taken0: G.runStats.taken, refills0: hits, lvl: r.lvl, dry: 0, mend: 0 };
+      legs.push(leg);
+    }
+    if (r.state !== 'fight') return;
+    leg.t = Math.round(r.fightT);
+    leg.hull = r.hull.map((v) => Math.round(v * 100));
+    leg.wave = r.wave;
+    leg.star = r.star?.turn;
+    if (F.going === 'dry') leg.dry += 0.05;
+    if (F.mending) leg.mend += 0.05;
+    leg.taken = Math.round(G.runStats.taken - leg.taken0);
+    leg.refills = hits - leg.refills0;
+    leg.boons = G.player.boons.length;
+    if (hull && r.hull[2] < 0.3) {
+      leg.sunk = (leg.sunk || 0) + 1;
+      r.hull = [1, 1, 1];
+    }
+  };
+  /**
+   * what somebody on the ferry does when no foe is near: { x, z } to go there, use: 'tap' or 'hold' once they are there.
+   * null: fight
+   */
+  const errand = (r, p, live) => {
+    const F = r.ferry;
+    const d = G.arena.deck;
+    const close = live.some((e) => Math.hypot(e.x - p.x, e.z - p.z) < 6 || Math.hypot(e.x - d.x, e.z - d.z) < 6);
+    const can = (mark) => G.interactables.filter((i) => i.r > 0 && i.mark === mark);
+    const nearest = (l) => l.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
+    if (F.going === 'dry') {
+      const mine = F.casks.find((c) => c.at === 'hand' && c.by === p);
+      const low = F.casks.find((c) => c.at === 'seep' && c.full < 1);
+      const seep = low && G.arena.river.stops.flatMap((q) => q.seeps)[low.seep];
+      if (mine) {
+        const it = nearest(can(mine.full >= 1 ? 'anchor' : 'tide'));
+        return it && { x: it.x, z: it.z, use: 'tap', it };
+      }
+      if (close && secs % 12 < 7) return null; // foes or not, the oil has to be fetched
+      if (seep) return { x: seep.x, z: seep.z + 1.6, rest: 1.5 };
+      const it = nearest(can('tide')) || nearest(can('anchor'));
+      return it && { x: it.x, z: it.z, use: 'tap', it };
+    }
+    if (close) return null;
+    const mend = G.interactables.find((i) => i.r > 0 && i.label === 'Mend the hull');
+    if (mend && r.hull[r.hull.findIndex((v) => v > 0)] < 0.75) return { x: mend.x, z: mend.z, use: 'hold', it: mend };
+    const bell = nearest(can('anchor'));
+    if (F.going === 'moored') return bell && { x: bell.x, z: bell.z, use: 'tap', it: bell };
+    if (F.going === 'there' && live.length) return null;
+    return { x: d.x, z: d.z, rest: 1.4 };
+  };
   const step = (n = 1) => {
     for (let i = 0; i < n; i++) {
       const a = performance.now();
@@ -79,6 +138,7 @@ export async function play({
       try {
         t.sim(1 / 60);
         ui.tick();
+        onStep?.();
       } catch (e) {
         const k = String(e.stack || e)
           .split('\n')
@@ -117,6 +177,7 @@ export async function play({
   if (vows) G.save.vows = vows;
   input.touch = true;
   if (vigil) t.vigil({ level: diff });
+  else if (voyage) t.voyage({ level: diff });
   else t.start(diff);
   step(60);
   if (start) {
@@ -134,12 +195,19 @@ export async function play({
     }
     G.player.recalc();
   }
-  const key = () => `${G.run?.realm}.${G.run?.room}`;
+  /** one thing after another, some seconds each. On a voyage the bell comes last */
+  const around = () => {
+    const all = voyage ? G.interactables.filter((i) => i.r > 0 && (i.mark !== '' || !G.run.cleared)) : G.interactables;
+    const l = voyage && all.some((i) => i.gift) ? all.filter((i) => i.gift) : all;
+    return l[Math.floor(secs / 9) % Math.max(1, l.length)];
+  };
+  const key = () => `${G.run?.realm}.${G.run?.room}${voyage ? G.run?.type : ''}`;
   while (secs < minutes * 60 && performance.now() - t0 < budgetMs) {
     const p = G.player;
     const r = G.run;
     for (const k in p.aff || {}) affs.add(k);
     if (r) note(r, p);
+    if (r?.leg) noteLeg(r);
     if (!r) {
       log.push('back in hub');
       break;
@@ -226,9 +294,26 @@ export async function play({
     let gx = 0;
     let gz = 0;
     let tgt = null;
-    if (live.length) {
+    const afloat = r.ferry && r.state === 'fight';
+    const task = afloat && errand(r, p, live);
+    const D = G.arena.deck;
+    // on a voyage only those near the ferry matter, or near its hero
+    const foes = afloat
+      ? live.filter((e) => r.ferry.going === 'there' || Math.hypot(e.x - D.x, e.z - D.z) < 11 || Math.hypot(e.x - p.x, e.z - p.z) < 5)
+      : live;
+    if (task || (afloat && !foes.length)) {
+      for (const a of ['attack', 'special', 'cast', 'dash', 'nova']) input.up(a);
+      const to = task || { x: D.x, z: D.z, rest: 1.4 };
+      const d = Math.hypot(to.x - p.x, to.z - p.z) || 1;
+      const there = to.rest ? d < to.rest : d < 0.7 || G.interact === to.it;
+      if (!there) [gx, gz] = [(to.x - p.x) / d, (to.z - p.z) / d];
+      const press = to.use && G.interact === to.it && (to.use === 'hold' || Math.random() < 0.5);
+      input[press ? 'down' : 'up']('interact');
+      tgt = to;
+    } else if (foes.length) {
+      input.up('interact');
       let b = 1e9;
-      for (const e of live) {
+      for (const e of foes) {
         const d = Math.hypot(e.x - p.x, e.z - p.z);
         if (d < b) {
           b = d;
@@ -276,7 +361,7 @@ export async function play({
       }
     } else {
       for (const a of ['attack', 'special', 'cast', 'dash', 'nova']) input.up(a);
-      const it = G.interactables[Math.floor(secs / 9) % Math.max(1, G.interactables.length)];
+      const it = around();
       if (it) {
         const d = Math.hypot(it.x - p.x, it.z - p.z) || 1;
         gx = (it.x - p.x) / d;
@@ -292,7 +377,7 @@ export async function play({
     const wob = Math.sin(secs * 0.7) * 0.35;
     {
       const A = G.arena;
-      const o = live.length ? tgt : G.interactables[Math.floor(secs / 9) % Math.max(1, G.interactables.length)];
+      const o = tgt || around();
       if (o && Math.hypot(gx, gz) > 0.5 && !A.walkable(p.x, p.z, o.x, o.z, p.gy, 0.45)) {
         A.flow(o.x, o.z);
         const h = A.heading(p.x, p.z);
@@ -307,7 +392,7 @@ export async function play({
     input.ty = (-gx - gz) * Math.SQRT1_2;
     step(3);
     stuck += 0.05;
-    if (stuck > 240) {
+    if (stuck > (voyage ? 480 : 240)) {
       log.push({
         STUCK: last,
         state: r.state,
@@ -332,7 +417,7 @@ export async function play({
       maxTris = Math.max(maxTris, t.R.r.info.render.triangles);
       await wait(0);
     }
-    if (Math.abs(p.x) > 60 || Number.isNaN(p.x + p.z + p.hp)) {
+    if (Math.abs(p.x) > 120 || Number.isNaN(p.x + p.z + p.hp)) {
       errors.push('player state invalid ' + p.x + ' ' + p.z + ' ' + p.hp);
       break;
     }
@@ -350,6 +435,7 @@ export async function play({
     godRefills: hits,
     maxFoes,
     watches,
+    legs,
     affs: [...affs].join(),
     path: G.player?.path,
     steps: G.player?.steps?.join(),

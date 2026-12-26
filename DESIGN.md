@@ -490,7 +490,7 @@ Drawn by hand in `src/world/isle.js`, one walkable island in eight named places.
 | Library, Smithy | upper, left and right | the Ledger and Quill; the heroes' house and Hobb |
 | Observatory | top | the Orrery and Selka |
 | Quiet Garden, Yard | lower, left and right | the Vow Altar (also reached from the choice of a night, see 9) and Fen; the Mastery brazier, straw partners and Tamsin |
-| Harbour | lowest, front | the ferry to the Vigil (8f) and Old Wherry |
+| Harbour | lowest, front | the lamp that leads to the Vigil (8f), the bell of the Last Ferry (8g) and Old Wherry |
 | Ninefold Spire | across a chained bridge, two terraces up | Cresset and the door |
 
 - **Errands** (`src/game/quests.js`): 23, in a chain of two or three per person. An errand pays Ash and Shards; finishing a chain earns a gift that lasts, such as +20 max life. Up to four you have taken show on screen; all are on the Errand Board.
@@ -613,6 +613,7 @@ What was taken from where: striking a fallen friend to raise them, and each fall
 | `coop/captive.js` | Being held by a foe, and freeing a friend; the rule itself is `src/game/foes/seize.js` |
 | `coop/account.js` | What everybody did, for the windows at the end |
 | `coop/lamps.js` | The lamps of Two Roads; the rule itself is `src/game/run/two-roads.js` |
+| `coop/ferry.js` | The Last Ferry: where it is, its hull, casks and the star. The rule itself is `src/game/run/ferry.js`; what a guest does on board is asked of the host |
 | `coop/vigil.js` | The oil and the guardian of a Vigil; the rule itself is `src/game/run/watch.js`. Lighting the lamp is a vote like the one for a door (`gates.js`) |
 | `coop/knows.js` | Which ways to play a friend's version has. Nobody is taken along to a place their version cannot build |
 | `coop/prizes.js` | What stands before the One-Armed Saint, and who gets it; the rule itself is `src/game/saint/floor.js` |
@@ -679,6 +680,108 @@ Kills feed the lamp, and everything outside its light belongs to the dark. Old W
 
 ---
 
+## 8g. The Last Ferry (an escort)
+A ferry with a lamp on its mast sails through the Undercroft, the caves, crypts and cells below the three realms, towards a star that fell through all of it. It steers itself; everything else is up to the heroes: keep foes off its deck, mend its hull, fetch oil when it runs dry, and stand by it while it breaks the star out of its shell. It follows the shape of *Escort Duty* in Deep Rock Galactic, told in the world of the Lampwrights.
+
+| Escort Duty | The Last Ferry |
+|---|---|
+| The Drilldozer finds its own way to the Heartstone | The ferry follows the black water |
+| Swarms come for as long as it drives | The same, and they climb aboard |
+| Faster with dwarves near it, slower with bugs near it | The same with heroes and foes |
+| Left side, right side, body: they break in this order, and what is broken stays broken | Port, starboard, keel |
+| Fuel canisters and oil shale | Casks and oil seeps |
+| One or two refuelling stops, in large caves joined by the tunnels it digs | A landing in every stretch, and sluices only the ferry can open |
+| The Heartstone: four phases, an attack in the second and another in the fourth | The star's shell: the same |
+| A final shockwave clears the cave | The same |
+
+### The voyage
+| Place | What happens |
+|---|---|
+| The first stretch | Three gifts at the quay. At the end a gift, and a choice of two courses |
+| The second | One gift of three at the quay, as in every place from here on. At its end two doors: the ferry stall, and the One-Armed Saint (4a) |
+| The third | Again a choice of two courses |
+| The star | The last stand, then home |
+
+- **The chart** is drawn when a voyage begins: still water for the first stretch and two courses for each of the other two, each with its own kind of place, its own foes, its own seed and one **sign**. The three kinds come in any order, and never the same one twice running; a kind that comes back has other foes in it. The choice stands on the gates, and is known to everybody.
+
+| Sign | Makes it harder | Pays |
+|---|---|---|
+| Still water | nothing | nothing more |
+| Hoards | more foes in every wave | two more hoards to loot |
+| Crowned | one foe in every other wave wears a crown | 1 Starshard |
+| Shoals | the ferry is a quarter slower | two seeps more, and a heart |
+| Gloom | hardly a torch burns | 25 Ash |
+
+### The Undercroft
+Everywhere else a chamber is an island in the dark, open to the sky. Here it is the other way round: rooms cut out of the rock, with walls that rise around them, tunnels between them, and nothing but black where nobody has dug. The models are the dungeons of Diablo III and IV (a set of parts for each kind of place, laid out anew every time; you never see more than a small piece of a labyrinth) and the caves of Halls of Torment.
+
+| Kind | Built | What stands there | Foes from |
+|---|---|---|---|
+| The Weeping Caverns | washed out: round halls, a winding course, boulders | stalagmites, glowing caps, cocoons | Hollow, Reef, Briar |
+| The Drowned Catacombs | dug by masons: square halls, corners, rows of columns, alcoves with graves | skull shelves, opened tombs, the hooded dead, coffins | Chapel, Tombs, Archive |
+| The Sunken Cells | square halls with guardhouses, rows of cells along the passages | bars, racks, cages, irons, barricades | Foundry, Wreck, Trench |
+| The Star Pit | one round pit with three terraces | the last stand only | Trench, Chapel, Tombs |
+
+Each has three moods of colour, chosen by the seed. In every second map one hall is built like another kind: a crypt that breaks into a cave.
+
+One long map without a door in the middle, drawn from its seed (`src/world/under.js`, its course in `src/world/river.js`):
+quay hall -> passage -> **landing hall** -> sluice -> passage -> lock hall. The third stretch has a second landing for three heroes or four.
+
+- **Vaults** lie off the water, with one way in. In them are the hoards. **Galleries** leave a hall and come back to the water further on. Terraces with stairs stand in the halls, never in the water.
+- **A sluice** shuts the way behind every landing. Only the ferry opens it, and no gallery leads round it, so nobody runs ahead and leaves the ferry alone.
+- **Walls** (`src/world/rock.js`) are high at the back and knee-high in front, so that they never hide a floor. They stop shots.
+- **Light**: it is dark. Torches hang on the walls and light what is near them; the lamp of the ferry lights 12 m around it, 9 m under the sign of Gloom; heroes carry their own small light. Warnings on the floor shine and are seen everywhere.
+- A map is thrown away and drawn again until every hoard, seep and bell can be reached on foot.
+
+**By the number of heroes** (`CREW` in `src/game/run/ferry-sums.js`), on top of what every fight already grows by (`PARTY`):
+
+| Heroes | Length of a stretch | Halls and passages | Hoards | Casks at a landing | Hull of each part |
+|---|---|---|---|---|---|
+| 1 | 74 m | ×1 | 2 | 2 | ×1 |
+| 2 | 86 m | ×1.12 | 3 | 3 | ×1.3 |
+| 3 | 98 m | ×1.24 | 4 | 4 | ×1.6 |
+| 4 | 110 m | ×1.36 | 5 | 5 | ×1.9 |
+
+### The ferry
+- **The deck** can be walked on by anybody and carries them along. It is as high as a step, so foes climb over the rail wherever they reach it.
+- **The bell** at the stern makes it start and stop. It may be stopped anywhere, to mend it or to loot; foes keep coming, only half of each group and more slowly.
+- **Its pace** is 1.5 m a second. Every foe within 6 m takes a tenth off that, down to 35%. With no hero within 10 m it goes at 60%.
+- **The hull** has three parts. All damage goes to the first that still holds. Hold *use* beside a part to mend it; two mend twice as fast. A broken part cannot be mended, but at every lock the yard gives one back and makes the others whole. When the keel breaks, the voyage is lost, for everybody.
+- **Boarders**: more than half of the foes go for the ferry. Whoever strikes one draws it away for three seconds. Only they hurt the hull: a blow meant for a hero does nothing to the planks they stand on. To a foe the ferry looks like a hero who never dodges (`src/game/combat/ward.js`).
+- **Waves** are those of a chamber as deep, one after another for as long as it takes. Whoever comes after they have come twice is worth nothing, so nobody gains by waiting.
+
+### A landing
+The ferry runs dry and stops. Take an empty cask from the stern, set it down on a seep, and hold the place while it fills: 7 s, less with more heroes there. Carry it back and pour it in. A seep fills one cask. The bell starts the ferry again. Until then small groups come, and after a minute a full wave every time.
+
+### Loot
+Hoards lie in the vaults. One with coins, Ash or a heart is emptied at once; one with a gift is opened at the end of the stretch, with the others, so no window opens in a fight. Everybody has their own share.
+
+### The star
+The ferry sails into a round pit and makes fast. There its ram works on the shell by itself; foes near the ferry slow that down as well.
+
+| Turn | Lasts | What happens |
+|---|---|---|
+| 1 | 35 s | waves |
+| 2 | 40 s | few foes, and one of the star's three answers |
+| 3 | 45 s | waves |
+| 4 | 50 s | few foes, and another of its answers |
+
+- **Falling stones** gather above the shell and throw themselves at the ferry after 8 s. They can be broken before.
+- **Glass spires** grow around the pit and burn the ferry until they are struck down. Their light does nothing to a hero.
+- **Chains** seek one hero and close after 3 s. Carried away from the ferry they cost that hero a moment; beside it they tear the hull.
+- After every turn the shell bursts outward: a red circle shows how far.
+- After the fourth the star is free. Its light clears the pit, and the ferry carries it home.
+
+### What it pays
+A stretch 15, 20 and 25 Ash and 1 Starshard; the star 50 Ash and 2 Starshards; signs as above. Best time and most stretches are kept for each night. Two Deeds: *Safe Harbour* (bring a star home) and *Not a Plank* (do it without losing a part of the hull). No leaderboard: that would need a change on the server.
+
+### Together
+The host decides where the ferry is, its hull, the casks, the seeps, the shell and all foes, and tells them twice a second and with every change. In between every machine sails its own ferry by the same sums, and carries its own hero. A guest who uses something on board asks the host. Hoards and gifts are everybody's own.
+
+Code: `src/game/run/voyage.js` (the voyage), `crossing.js` (a stretch), `laststand.js` (the star), `ferry.js` (the ferry and what can be done on board), `ferry-sums.js` (all numbers and sums), `ferry-light.js` and `star-light.js` (what is seen), `src/game/foes/star.js` (stones and spires), `src/world/river.js` (the course), `under.js` (the rooms) and `rock.js` (walls and torches), `src/models/voyage.js` and `under.js`, `src/ui/hud/voyage.js` (the display), `src/net/coop/ferry.js`.
+
+---
+
 ## 9. Models and art direction
 
 Look: *stained glass at the bottom of the sea.* Near-black surroundings, two-band cel light, ink outlines, one saturated accent per realm, HDR glow reserved for things that matter.
@@ -692,6 +795,7 @@ Look: *stained glass at the bottom of the sea.* Near-black surroundings, two-ban
 | Sunken Wood | mossy flagstone | teal | A minor jig, 6/8, fiddle and frame drum |
 | Brass Necropolis | brass-inlaid slabs | crimson / gold | D minor march, 4/4, bass clarinet and anvils |
 | Tidal Abyss | wet basalt | violet / cyan | C minor, 5/4, bass flute and wine glasses |
+| The Undercroft (8g) | bare earth, or flags with black water between them | torchlight | the songs of the three realms |
 
 ### Boss models and rigs
 

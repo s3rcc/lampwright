@@ -1,19 +1,25 @@
 // Where things are: who stands inside a circle, an arc or a line, and who is closest.
 import { G } from '../../core/state.js';
 import { angDiff, angOf, hypot } from '../../core/utils.js';
+import { wardPoints } from './ward.js';
 
 export const alive = (e) => e && !e.dead && !e.gone;
 
 /**
- * asks f(hero) of everyone a foe could touch: alone that is the hero, in co-op the friends too. True if any answer was.
+ * asks f(hero) of everyone a foe could touch: alone that is the hero, in co-op the friends too, and what they guard
+ * (ward.js). True if any answer was.
  * f must use the hero it is given: G.player is only ever the one at this screen
  */
 export function eachHero(f) {
-  if (!G.net.heroes) return f(G.player);
   let any = false;
-  for (const hero of G.net.heroes) {
-    if (!hero.dead) any = f(hero) || any;
+  if (!G.net.heroes) {
+    any = f(G.player);
+  } else {
+    for (const hero of G.net.heroes) {
+      if (!hero.dead) any = f(hero) || any;
+    }
   }
+  for (const point of wardPoints()) any = f(point) || any;
   return any;
 }
 

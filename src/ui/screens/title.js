@@ -18,10 +18,17 @@ const whereVigil = ({ run, d }) =>
     ? tr('vigil.where.watch', { watch: tr(`vigil.watch.${run.watch + 1}.name`) })
     : tr('vigil.where.stop', { watch: tr(`vigil.watch.${run.watch}.name`) });
 
+/** on the road, or at a stop between two stretches. The next stretch is counted as somebody comes in, too */
+const whereVoyage = ({ run, d }) =>
+  [ROOM_TYPE.VOYAGE, ROOM_TYPE.STAR].includes(d.type)
+    ? tr('voyage.where.stage', { stage: tr(`voyage.stage.${run.leg + 1}.name`) })
+    : tr('voyage.where.stop', { stage: tr(`voyage.stage.${run.leg}.name`) });
+
 /** where a run that was left is waiting, in words */
 const WHERE = (q) => {
   const r = q.run;
   if (q.place === 'vigil') return whereVigil(q);
+  if (q.place === 'voyage') return whereVoyage(q);
   const on = q.d?.type === 'realm';
   const k = r.realm + (on ? 1 : 0);
   return q.place === 'room'

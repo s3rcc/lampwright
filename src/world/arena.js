@@ -7,11 +7,20 @@ import { PROPS, SETS, cliffRock } from '../models/props.js';
 import { rgb, rand, hypot, clamp, TAU, rng, css, lerp } from '../core/utils.js';
 import { Field, CELL } from './field.js';
 import { generate } from './mapgen.js';
+import { wetAt } from './river.js';
+import { raiseWalls, torchlight } from './rock.js';
 import { THEMES } from './themes.js';
 import { Turn, castsOf } from './turns.js';
 import { G } from '../core/state.js';
 import { LANDMARK } from '../models/landmarks.js';
 import '../models/house.js';
+
+// for moveProp, which is called every frame
+const AT = new THREE.Matrix4();
+const WHERE = new THREE.Vector3();
+const TURNED = new THREE.Quaternion();
+const LEAN = new THREE.Euler();
+const SIZE = new THREE.Vector3();
 
 const texs = new Map();
 let ornTex = null;
@@ -89,6 +98,31 @@ function groundTex(id, realm) {
         }
         poly(p, 0.35 + r() * 0.65, (130 + r() * 80) | 0);
       }
+    }
+  } else if (realm.style === 'earth') {
+    // no slabs: trodden rock, with lumps in it that shine where the light falls
+    for (let i = 0; i < 260; i++) {
+      const [a, b, q] = [r() * S, r() * S, 14 + r() ** 2 * 62];
+      const p = [];
+      for (let k = 0; k < 7; k++)
+        p.push([
+          a + Math.sin((k / 7) * TAU) * q * (0.7 + r() * 0.5),
+          b + Math.cos((k / 7) * TAU) * q * (0.6 + r() * 0.4),
+        ]);
+      const [tone, hh] = [0.15 + r() * 0.75, (90 + r() * 90) | 0];
+      wrap(() => {
+        for (const [ctx, fill] of [
+          [x, mix(B, A, tone)],
+          [y, `rgb(${hh},${hh},${hh})`],
+        ]) {
+          ctx.globalAlpha = 0.55;
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          p.forEach(([u, v], k) => (k ? ctx.lineTo(u, v) : ctx.moveTo(u, v)));
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      });
     }
   } else {
     const rows = realm.style === 'inlay' ? 4 : realm.style === 'plank' ? 16 : realm.style === 'slab' ? 8 : 6;
@@ -384,12 +418,20 @@ export class Arena extends Field {
     const base = REALMS[opt.realm];
     const th = THEMES[opt.realm]?.[opt.theme];
     this.theme = th || null;
+    const mood = th?.moods ? opt.seed % th.moods.length : -1; // the same place in another light
     this.realm = th
-      ? { ...base, ...th.look, style: th.style, tex: opt.realm + '_' + opt.theme }
+      ? {
+          ...base,
+          ...th.look,
+          ...th.moods?.[mood],
+          style: th.style,
+          tex: `${opt.realm}_${opt.theme}${mood < 0 ? '' : mood}`,
+        }
       : { ...base, tex: opt.realm };
     Object.assign(this, generate({ level: 0, kind: 'combat', doors: 0, ...opt }));
-    // how far from the middle the camera follows; two roads reach into the corners
-    this.camR = Math.max(this.x1 - this.x0, this.z1 - this.z0) / 2 - (this.roads ? -2.5 : 5.5);
+    // how far from the middle the camera follows; two roads reach into the corners, and a river
+    // into everything
+    this.camR = this.river ? 1e3 : Math.max(this.x1 - this.x0, this.z1 - this.z0) / 2 - (this.roads ? -2.5 : 5.5);
     this.set = th ? { ...th, sway: SETS[base.props].sway } : SETS[base.props];
     this.group = new THREE.Group();
     this.disposables = [];
@@ -435,6 +477,13 @@ export class Arena extends Field {
     let b = 0;
     let h = 0;
     let w = 0;
+    if (this.rock) {
+      // the light of the torches, and how much water stands here
+      const l = torchlight(this.torches, x, z);
+      const wet = this.river && !this.river.star ? wetAt(this.river.path, x, z) : 0;
+      out.push(...rgb(this.realm.lamp).map((v) => v * l), wet);
+      return;
+    }
     for (const q of this.zones) {
       const d = Math.max(q.x0 - x, x - q.x1, q.z0 - z, z - q.z1);
       const k = clamp(0.5 - d / 1.6, 0, 1);
@@ -459,11 +508,11 @@ export class Arena extends Field {
     const P = [];
     const ED = [];
     const ZN = [];
-    const zones = this.zones;
-    const put = (x, y, z, own) => {
+    const own = this.rock || this.zones.length > 0; // every corner has a colour of its own
+    const put = (x, y, z, base) => {
       P.push(x, y, z);
-      if (zones.length) this.ground(x, z, ZN);
-      ED.push(Math.max(0, Math.min(-this.sdf(x, z), 0.2 + this.foot(x, z, own))), own);
+      if (own) this.ground(x, z, ZN);
+      ED.push(Math.max(0, Math.min(-this.sdf(x, z), 0.2 + this.foot(x, z, base))), base);
     };
     for (const { i, j, pts } of this.cellsP) {
       const cx = x0 + (i + 0.5) * C;
@@ -501,8 +550,8 @@ export class Arena extends Field {
     const fg = new THREE.BufferGeometry();
     fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3));
     fg.setAttribute('edge', new THREE.BufferAttribute(new Float32Array(ED), 2));
-    if (zones.length) fg.setAttribute('zone', new THREE.BufferAttribute(new Float32Array(ZN), 4));
-    const fm = floorMaterial(groundTex(realm.tex, realm), ornament(), zones.length > 0);
+    if (own) fg.setAttribute('zone', new THREE.BufferAttribute(new Float32Array(ZN), 4));
+    const fm = floorMaterial(groundTex(realm.tex, realm), ornament(), this.rock ? 'under' : own ? 'zones' : '');
     const fu = fm.uniforms;
     const oc = rgb(realm.orn);
     const mk0 = this.mark || [0, 0];
@@ -511,7 +560,7 @@ export class Arena extends Field {
     fu.uWet.value = realm.wet;
     fu.uOrnPos.value.set(
       ...(this.opt.orn || [mk0[0], mk0[1], this.pattern === 'boss' ? 8 : 4.6]),
-      { quiet: 0.25, hub: 0.4 }[this.opt.kind] ?? 0.55,
+      this.rock ? 0 : ({ quiet: 0.25, hub: 0.4 }[this.opt.kind] ?? 0.55),
     );
     this.floorU = fu;
     const floor = new THREE.Mesh(fg, fm);
@@ -552,7 +601,7 @@ export class Arena extends Field {
         ca.push(g, 0);
       }
     };
-    for (const [a, b] of this.segs) {
+    for (const [a, b] of this.rock ? [] : this.segs) {
       const nr = [b[1] - a[1], -(b[0] - a[0])];
       const l = hypot(nr[0], nr[1]) || 1;
       let ox = nr[0] / l;
@@ -676,6 +725,7 @@ export class Arena extends Field {
       cg.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), k));
     }
     this.mats.main.side = THREE.DoubleSide;
+    if (this.rock) this.raise();
     const cl = new THREE.InstancedMesh(cg, this.mats.main, 1);
     cl.setMatrixAt(0, new THREE.Matrix4());
     cl.frustumCulled = false;
@@ -709,7 +759,11 @@ export class Arena extends Field {
       }
     }
     for (const v of this.vents) add('grate', v.x, this.hAt(v.x, v.z), v.z, r() * TAU, 1);
-    const placed = [];
+    const placed = (this.torches || []).map((t) => [t.x, t.z]);
+    for (const t of this.torches || []) {
+      add('torch', t.x - t.nx * 0.05, t.y, t.z - t.nz * 0.05, t.yaw, 1);
+      this.lamps.push({ x: t.x - t.nx * 0.6, z: t.z - t.nz * 0.6, y: t.y + 2.3, ph: r() * 9, r: 4 });
+    }
     const order = (this.bare ? [] : edge).map((e) => [r(), e]).sort((a, b) => a[0] - b[0]);
     const hall = this.opt.kind === 'boss' && th0(this.opt);
     if (hall) {
@@ -727,10 +781,11 @@ export class Arena extends Field {
       if (e.pit || (hall && e.nx + e.nz < -1.05)) continue;
       const tall = e.back > 0.25;
       const gap = tall ? 2.7 : 3.4;
-      const off = tall ? 1.0 + r() * 0.5 : 0.35;
+      const off = this.rock ? -0.2 : tall ? 1.0 + r() * 0.5 : 0.35; // in front of a wall, or beyond the edge
       const x = e.x + e.nx * off;
       const z = e.z + e.nz * off;
       if (placed.some((p) => hypot(p[0] - x, p[1] - z) < gap) || nearDoor(x, z, 3.2)) continue;
+      if (this.rock && (e.back < -0.2 || r() < 0.4)) continue; // nothing in front of a wall that is cut low
       if (!tall && r() < 0.35) continue;
       placed.push([x, z]);
       const n = tall ? one(set.tall) : e.back < -0.3 ? set.low[(r() * Math.min(2, set.low.length)) | 0] : one(set.low);
@@ -739,13 +794,13 @@ export class Arena extends Field {
         x,
         e.y - (tall ? 0.15 : 0),
         z,
-        Math.atan2(-e.nx, -e.nz) + (r() - 0.5) * 0.6,
+        Math.atan2(-e.nx, -e.nz) + (r() - 0.5) * (this.rock ? 0.15 : 0.6),
         (tall ? 0.85 : 0.7) + r() * 0.4,
         0.85 + r() * 0.3,
       );
-      if (tall && r() < 0.45) this.lamps.push({ x: e.x - e.nx * 0.5, z: e.z - e.nz * 0.5, ph: r() * 9 });
+      if (tall && !this.rock && r() < 0.45) this.lamps.push({ x: e.x - e.nx * 0.5, z: e.z - e.nz * 0.5, ph: r() * 9 });
     }
-    for (let i = 0; i < (this.bare ? 0 : 38); i++) {
+    for (let i = 0; i < (this.bare ? 0 : this.rock ? edge.length / 7 : 38); i++) {
       const e = edge[(r() * edge.length) | 0];
       const d = 0.5 + r() * 1.1;
       const x = e.x - e.nx * d;
@@ -787,7 +842,7 @@ export class Arena extends Field {
             continue;
           }
           add(one(set.small), x, this.hAt(x, z), z, r() * TAU, 0.4 + r() * 0.35, 0.8 + r() * 0.3);
-          if (r() < 0.25) this.lamps.push({ x, z, ph: r() * 9 });
+          if (!this.rock && r() < 0.25) this.lamps.push({ x, z, ph: r() * 9 });
         }
       }
     }
@@ -797,7 +852,7 @@ export class Arena extends Field {
     }
     // background islands sinking into fog
     const far = [];
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < (this.rock ? 0 : 26); i++) {
       const a = r() * TAU;
       const d = Math.max(x1 - x0, z1 - z0) / 2 + 7 + r() * 20;
       const x = this.cx + Math.sin(a) * d;
@@ -924,6 +979,19 @@ export class Arena extends Field {
     this.applyLook();
   }
 
+  /** the walls of a place in the rock, and the torches on them */
+  raise() {
+    const g = new THREE.BufferGeometry();
+    const lists = raiseWalls(this, this.realm, this.realm.style !== 'earth');
+    for (const n in lists)
+      g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(lists[n]), n === 'aux' ? 2 : 3));
+    const I = new THREE.InstancedMesh(g, this.mats.main, 1);
+    I.setMatrixAt(0, new THREE.Matrix4());
+    I.frustumCulled = false;
+    this.group.add(I);
+    this.disposables.push(g, I);
+  }
+
   /** the way on stays hidden until the hall is empty */
   doorsVisible(v) {
     for (const I of this.im[this.realm.door || 'door'] || []) {
@@ -961,26 +1029,21 @@ export class Arena extends Field {
     this.nav();
   }
 
-  /** place one authored prop (stations, stalls); r > 0 makes it solid */
-  prop(n, x, z, yaw = 0, s = 1, r = 0) {
+  /** n of the same thing, in place of one prop each: a call to draw them all. They are nowhere until moveProp() */
+  herd(n, count) {
     const g = PROPS[n]();
     const M = (this.sm ||= (() => {
       const q = charMaterials(false, 0.035);
       this.disposables.push(q.main, q.out, q.shadow);
       return q;
     })());
-    const m = new THREE.Matrix4().compose(
-      new THREE.Vector3(x, this.hAt(x, z), z),
-      new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw),
-      new THREE.Vector3(s, s, s),
-    );
+    const parts = [];
     for (const [mat, ro] of [
       [M.main, 0],
       [M.out, 0],
       [M.shadow, 1],
     ]) {
-      const I = new THREE.InstancedMesh(g, mat, 1);
-      I.setMatrixAt(0, m);
+      const I = new THREE.InstancedMesh(g, mat, count);
       I.frustumCulled = false;
       I.renderOrder = ro;
       this.group.add(I);
@@ -989,7 +1052,24 @@ export class Arena extends Field {
         I.visible = R.t.outline;
         this.outs.push(I);
       }
+      parts.push(I);
     }
+    for (let i = 0; i < count; i++) this.moveProp(parts, 0, 0, 0, 0, 0, i);
+    return parts;
+  }
+
+  /** where the i-th of a herd is now. s 0: nowhere */
+  moveProp(parts, x, y, z, yaw = 0, s = 1, i = 0, pitch = 0, roll = 0) {
+    AT.compose(WHERE.set(x, y, z), TURNED.setFromEuler(LEAN.set(pitch, yaw, roll, 'YXZ')), SIZE.set(s, s, s));
+    for (const I of parts) {
+      I.setMatrixAt(i, AT);
+      I.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  /** place one authored prop (stations, stalls); r > 0 makes it solid */
+  prop(n, x, z, yaw = 0, s = 1, r = 0) {
+    this.moveProp(this.herd(n, 1), x, this.hAt(x, z), z, yaw, s);
     if (r) {
       this.obs.push({ x, z, r, y: this.hAt(x, z), h: 3 });
       if (!this.bare) this.nav();
@@ -1014,7 +1094,7 @@ export class Arena extends Field {
     }
     abyss.material.uniforms.uA.value.setRGB(...rgb(L.a));
     abyss.material.uniforms.uB.value.setRGB(...rgb(L.b));
-    abyss.scale.setScalar(this.opt.realm === 'hub' ? 2.2 : 1);
+    abyss.scale.setScalar(this.opt.realm === 'hub' || this.river ? 2.2 : 1);
     abyss.position.x = this.cx;
     abyss.position.z = this.cz;
     this.seaU = abyss.material.uniforms;
@@ -1054,7 +1134,9 @@ export class Arena extends Field {
     const near = this.lamps;
     for (const l of near) {
       const f = 0.85 + 0.15 * Math.sin(t * 7 + l.ph) * Math.sin(t * 3.1 + l.ph * 2);
+      if (this.rock && hypot(l.x - R.focus.x, l.z - R.focus.z) > 24) continue;
       fx.ambient(l.x, l.z, l.r || 3.2, c, 0.22 * f);
+      if (l.y) fx.glow(l.x, l.y, l.z, 0.75 * f, c, 0.55 * f);
     }
     if (this.mt <= 0) {
       this.mt = 0.09 / fx.density;

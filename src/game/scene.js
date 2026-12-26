@@ -13,6 +13,7 @@ import { audio } from '../core/audio.js';
 import { Arena } from '../world/arena.js';
 import { FOES } from '../models/foes.js';
 import { clearCombat } from './combat/hazards.js';
+import { clearWard } from './combat/ward.js';
 import { DEF } from './foes/registry.js';
 import { clearFoes } from './foes/spawn.js';
 import { clearThralls } from './thralls/thralls.js';
@@ -27,6 +28,7 @@ export function setArena(opt) {
   clearScene();
   G.arena?.dispose();
   clearCombat();
+  clearWard();
   clearFoes();
   clearThralls();
   clearFolk();

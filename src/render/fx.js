@@ -86,7 +86,13 @@ export const PREMUL = {
 
 // Ground kinds: 0 circle telegraph, 1 ring, 2 cone, 3 line, 4 glow, 5 rune circle, 6 scorch, 7 arc-ring(gap),
 // 8 the mark under a hero
-const RE = { uH: { value: null }, uHB: { value: new THREE.Vector4() }, uTop: { value: 0 } };
+const RE = {
+  uH: { value: null },
+  uHB: { value: new THREE.Vector4() },
+  uTop: { value: 0 },
+  uDeck: { value: new THREE.Vector4() }, // something afloat that can be stood on: where it is, sine and cosine of its heading
+  uDeckS: { value: new THREE.Vector3() }, // half its size, and its height: 0 if there is none
+};
 
 /** RELIEF: the decal is cast onto the stepped floor by walking the view ray down the height map */
 const groundMk = (relief) =>
@@ -147,8 +153,15 @@ const groundMk = (relief) =>
         varying vec3 vW;
         varying vec4 vI;
         varying vec2 vZ;
+        uniform vec4 uDeck;
+        uniform vec3 uDeckS;
         float hh(vec2 p) {
-          return texture2D(uH, (p-uHB.xy)*uHB.zw).r*4.;
+          float h = texture2D(uH, (p-uHB.xy)*uHB.zw).r*4.;
+          if (uDeckS.z<=h) return h;
+          // the same shape as onDeck() in world/field.js
+          vec2 q = p-uDeck.xy;
+          float on = dot(q, uDeck.zw), side = abs(q.x*uDeck.w-q.y*uDeck.z);
+          return abs(on)<uDeckS.y&&side<uDeckS.x*clamp((uDeckS.y-on)/2.2+.2, 0., 1.) ? uDeckS.z : h;
         }
         #endif
         // a ring on the floor: a white front on the outside, its light trailing inward and breaking up
@@ -785,6 +798,13 @@ export const fx = {
     H = this.H = a.top ? (x, z) => a.hAt(x, z) : () => 0;
     U.uTopY.value = a.top;
     this.floor = (x, z) => a.sdf(x, z) < 0.3;
+    this.deck(null);
+  },
+
+  /** whatever lies on the ground lies on this deck too (Field.deck) */
+  deck(d) {
+    if (d) RE.uDeck.value.set(d.x, d.z, Math.sin(d.a), Math.cos(d.a));
+    RE.uDeckS.value.set(d?.hx || 0, d?.hz || 0, d?.y || 0);
   },
 
   H: () => 0,

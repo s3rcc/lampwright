@@ -156,6 +156,33 @@ export const SUMMARY = {
     });
   },
 
+  /** the end of a voyage with the Last Ferry */
+  voyageEnd(st, then) {
+    const me = account(st);
+    const won = !!st.won;
+    const stage = tr(`voyage.stage.${st.leg}.name`);
+    const how = st.sunk
+      ? tr('voyage.end.sunk', { stage })
+      : st.by
+        ? tr('voyage.end.fellTo', { by: someone(st.by), stage })
+        : tr('voyage.end.fell', { stage });
+    const after = [tr('voyage.end.after.0'), tr('voyage.end.after.1'), tr('voyage.end.after.2')];
+    this.end(me, then, {
+      ...common(st, me),
+      legs: Math.min(st.kept, 3),
+      title: won ? tr('voyage.end.won') : tr('voyage.end.lost'),
+      text: won ? tr('voyage.end.wonText') : `${how} ${pick(after)}`,
+      by: won || st.sunk ? '' : slayer(st.by),
+      lead: ['legs', 'dealt', 'time'],
+      rest: ['kills', 'taken', 'streak', 'flawless', 'lvl', 'gold'],
+      names: {
+        flawless: tr('voyage.end.unhurt'),
+        ...(st.best ? { time: tr('ui.summary.newBestTime') } : null),
+      },
+      go: won ? tr('voyage.end.home') : tr('ui.summary.wakeInTheLamphouse'),
+    });
+  },
+
   /** me: account() of this hero. then: called once, when the window has been closed */
   end(me, then, run) {
     const mine = { ...me, id: 'me', name: tr('online.room.you') };

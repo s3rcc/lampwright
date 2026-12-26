@@ -312,6 +312,18 @@ export const DEEDS = {
     ash: 40,
     t: (s, r) => !!r?.cleared && r.lamp?.low >= 50,
   },
+  harbour: {
+    name: tr('voyage.deeds.harbour.name'),
+    d: tr('voyage.deeds.harbour.d'),
+    ash: 80,
+    t: (s) => Object.keys(s.voyage?.clears || {}).length >= 1,
+  },
+  plank: {
+    name: tr('voyage.deeds.plank.name'),
+    d: tr('voyage.deeds.plank.d'),
+    ash: 120,
+    t: (s) => s.voyage?.whole >= 1,
+  },
   helper: {
     name: tr('growth.deeds.helper.name'),
     d: tr('growth.deeds.helper.d'),

@@ -1125,6 +1125,7 @@ export const SETS = {
     sway: { coral: 0.25, weed: 2 },
   },
   spire: { tall: ['tpier'], col: ['tstub'], low: ['firebowl'], small: ['skulls', 'candles'], sway: {} },
+  under: { tall: ['stalagmites'], col: ['stalagmite'], low: ['bones'], small: ['pebbles'], sway: {} }, // under.js
 };
 
 export const cliffRock = M('cliffRock', (g) => {

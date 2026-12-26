@@ -16,6 +16,7 @@ A fast action roguelike for the browser. Carry a lantern down through three drow
 - A home island to explore on several levels, with 9 people and 23 errands
 - The Ninefold Spire: a boss rush in random order, over 3 floors, 9 floors, or with no end
 - The Vigil: keep one lamp burning until dawn, through three watches of waves. Kills feed it, and the dark outside its light bites
+- The Last Ferry: see a ferry through caves, crypts and cells under the ground that are new every time and grow with the party. Foes board it, it runs dry, it has to be mended, and a fallen star waits at the end
 - Progress is saved in your browser, runs included: leave in the middle and continue later, or take your save along as a file
 - 12 pieces: dark folk for the road, orchestra and metal for the fights ([listening room](https://s3rcc.github.io/lampwright/listen.html))
 - Mouse and keyboard, touch, or gamepad
@@ -75,13 +76,13 @@ PLAYERS=3 PART=gate node tests/together.mjs
 node tests/cdp.mjs tests/resume.mjs --url "http://localhost:5199/?debug"
 ```
 
-`tests/balance.mjs` and `tests/vigilbalance.mjs` let a clumsy bot play a descent and a Vigil, and say how far it came. They judge nothing: compare them before and after a change of numbers.
+`tests/balance.mjs`, `tests/vigilbalance.mjs` and `tests/voyagebalance.mjs` let a clumsy bot play a descent, a Vigil and a voyage of the Last Ferry, and say how far it came. They judge nothing: compare them before and after a change of numbers.
 
 `node tests/live.mjs` checks the real server in `.env`: two guests sign in, one takes a username, they meet by code and play, and their accounts are deleted again. `tests/progress.mjs` plays a run on one account and picks it up in a second browser. `tests/comeback.mjs` breaks the line between two players in every way and looks whether they find each other again. `tests/relay.mjs` lets two players meet who are forbidden any direct line, as on a phone network. `tests/site.mjs` checks the published site through its own pages. All of them take a url.
 
 `tests/onlineui.mjs`, `tests/account.mjs` and `tests/stale.mjs` walk through the Online window against `tests/standin.mjs`, a small server that forgets everything when it stops, so no real account is touched. `tests/phone.mjs` checks zoom and full screen on phones, `tests/sharp.mjs` that the picture uses every pixel of phones and scaled desktops, `tests/newversion.mjs` the button that loads a newer version.
 
-`PART` is any of meet, emote, fight, gate, quiet, saint, late, boss, win, climb, vigil, fall, part. Each opens its own browser, so two or three can run side by side.
+`PART` is any of meet, emote, fight, gate, quiet, saint, late, boss, win, climb, vigil, voyage, star, fall, part. Each opens its own browser, so two or three can run side by side.
 
 ## Code style
 

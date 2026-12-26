@@ -81,6 +81,14 @@ export const SOLO = {
   oil: nothing, // (how much, wave): the host's word on it
   guardian: nothing, // (foe): it has come
 
+  // the Last Ferry (run/ferry.js)
+  ferry: nothing, // (everything about it): the host's word
+  /** something is to be done on board: what, and with which seep. true: the host has been asked */
+  deck: () => false,
+  mends: nothing, // (whether): this player is at work on the hull
+  /** the run is lost for everybody, though heroes still stand. false: there is nobody to tell */
+  over: () => false,
+
   // what stands before the One-Armed Saint (saint/floor.js)
   laid: nothing, // (thing): something of this player's stands there
   took: nothing, // (thing, id of the friend who has it now, or null)

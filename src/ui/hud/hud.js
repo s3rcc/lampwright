@@ -16,6 +16,7 @@ import { ROOM_TYPE } from '../../constants/rooms.js';
 import { page, H, last, set, pop } from '../page.js';
 import { findGauge, gauge, gaugeHtml } from './gauge.js';
 import { findOil, oil, oilHtml, watches } from './oil.js';
+import { findVoyage, stages, voyage, voyageHtml } from './voyage.js';
 
 const LONG = 110; // letters: from here on a prompt needs more than two lines
 /** what waits further along a realm: a wanderer or a guardian, the stall, the boss */
@@ -29,6 +30,7 @@ export function buildHud() {
           <div class="depth"></div>
           <div class="where"><div class="realm"></div><div class="place"></div></div>
           ${oilHtml()}
+          ${voyageHtml()}
           <div class="dock"></div>
         </div>
         <div class="tr">
@@ -154,6 +156,7 @@ export function buildHud() {
 
   findGauge(hud);
   findOil(hud);
+  findVoyage(hud);
   page.hud = hud;
   page.root.append(hud);
 }
@@ -352,7 +355,7 @@ function place(r) {
           }
         `
       : '';
-    H.depth.innerHTML = !r ? '' : r.watch ? watches(r) : r.rush ? floors(r) : chambers(r);
+    H.depth.innerHTML = !r ? '' : r.watch ? watches(r) : r.leg ? stages(r) : r.rush ? floors(r) : chambers(r);
   });
 }
 
@@ -536,6 +539,7 @@ export const HUD = {
     spare(p);
     gauge(p);
     oil(r);
+    voyage(r);
     trait(p);
     purses(p, r, s);
     place(r);

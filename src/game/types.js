@@ -141,6 +141,7 @@
  * @property {boolean} boss
  * @property {boolean} mini
  * @property {number} [minion] uid of whoever called it
+ * @property {boolean} [boards] it came for the ferry, not for a hero (combat/ward.js)
  * @property {number} [oil] what it gives the lamp of a Vigil when it falls (run/watch.js)
  * @property {number} dt seconds of its own time that passed in this frame; slowed by cold. Count with this in ai
  * @property {number} mvx where it wants to go; set by move()
@@ -260,6 +261,9 @@
  * @property {object[]|null} [roads] the two roads of a place that has them (run/two-roads.js)
  * @property {boolean} [court] and whether its last wave has come
  * @property {number} [watch] of a Vigil: which one it is, from 1
+ * @property {number} [leg] of a voyage: which stretch, from 1; the star is the last
+ * @property {number[]} [hull] of the ferry: port, starboard and keel, from 1 down to 0
+ * @property {object} [chart] of a voyage: the courses and the star (drawChart in run/ferry-sums.js)
  * @property {number} [soil] and the realm its lamp stands in, 0 to 2
  * @property {number} [ground] and the seed of the place, the same all night
  * @property {object} [lamp] and its lamp (run/watch.js)

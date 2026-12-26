@@ -25,6 +25,7 @@ export const STATION = {
   errands: ['board', 5.9, -5.9, 0, 1, 0.6],
   spire: [null, -42.3, 10.7, Q, 1, 0],
   vigil: ['hlamp', 32.6, 8.9, Q, 1.15, 0.55],
+  voyage: ['bellpost', 28.2, 11.6, Q, 1, 0.4],
 };
 
 /** where people live: [x, z, yaw] */

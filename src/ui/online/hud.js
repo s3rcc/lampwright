@@ -3,7 +3,8 @@ import { G } from '../../core/state.js';
 import { R } from '../../render/renderer.js';
 import { clamp, css } from '../../core/utils.js';
 import { tallOf } from '../../game/spare/spares.js';
-import { LAMP } from '../../game/run/watch.js';
+import { READY } from '../../constants/rooms.js';
+import { ROOM_TYPES } from '../../game/run/room-types.js';
 import { link } from '../../net/link.js';
 import { net } from '../../net/coop/index.js';
 import { tr } from '../../lang/index.js';
@@ -93,8 +94,9 @@ const gateText = () => {
   const { votes, of, left } = net.gate;
   if (net.live && votes.size && of) {
     const n = votes.size;
-    if ([...votes.values()].includes(LAMP)) {
-      return left === null ? tr('vigil.ready', { n, of }) : tr('vigil.lighting', { n, of, left });
+    if ([...votes.values()].includes(READY)) {
+      const { ready, soon } = ROOM_TYPES[G.run.type].start;
+      return left === null ? ready({ n, of }) : soon({ n, of, left });
     }
     return left === null ? tr('online.hud.readyOf', { n, of }) : tr('online.hud.leavingIn', { n, of, left });
   }
