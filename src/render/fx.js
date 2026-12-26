@@ -1358,4 +1358,5 @@ export const fx = {
   gout: () => {},
   ripple: () => {},
   flare: () => {},
+  roller: () => {}, // replaced by render/roller.js
 };

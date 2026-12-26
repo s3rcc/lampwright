@@ -1,4 +1,4 @@
-// What a siren's music looks like: notes, the staff they stand on, strings that ring, and a bubble with a breath in it.
+// What a siren's music looks like, and who comes to hear it: notes, the staff they stand on, strings that ring, and a bubble with a breath in it.
 import { tone, clamp, smooth, rand, spark, glint, LUX, S, K, TAU } from './kit.mjs';
 
 /** the head of a note: an egg that leans, lit from the upper left */
@@ -214,6 +214,67 @@ export const SONG = {
         p.px(K(a) * (23 + go * 10), S(a) * (23 + go * 10), tone(6 * k + 1));
       }
       p.glow(0, 0, 32, LUX, 0.5 * k);
+    },
+  },
+  // a small fish, on its way out of the water or back into it
+  fish: {
+    solid: 1,
+    at: 'along',
+    ref: 13,
+    size: [36, 24],
+    origin: [18, 12],
+    d: 0.22,
+    n: 6,
+    loop: 1,
+    draw(p, t) {
+      const f = (t / 0.22) * TAU;
+      const mid = (x) => S(f + x * 0.2) * clamp((4 - x) / 14) * 2.6; // the tail beats, the head does not
+      const thick = (x) => 5.6 * Math.sqrt(Math.max(0, 1 - ((x - 2.5) / 10.5) ** 2)) * (x < 0 ? 0.92 + x * 0.045 : 1);
+      p.shade(-9, -8, 14, 8, (x, y, o) => {
+        const w = thick(x);
+        const v = (y - mid(x)) / Math.max(0.6, w);
+        if (w < 0.7 || Math.abs(v) > 1) return;
+        const scale = (Math.floor(x) + Math.floor(y)) % 3 === 0 ? 0.7 : 0;
+        o.c = tone(v < -0.5 ? 2.8 : v < 0.25 ? 4.2 + scale : 5.8);
+      });
+      // the fork of the tail, a fin above and one below
+      for (let i = 0; i < 7; i++) {
+        const x = -7 - i;
+        for (const s of [-1, 1])
+          for (let j = 0; j < 2.4; j++) p.px(x, mid(x) + s * (i * 0.85 + 0.4) - s * j, tone(4.8 - j));
+      }
+      for (let i = 0; i < 6; i++)
+        for (let j = 0; j < 4 - i * 0.6; j++) p.px(3 - i, mid(3 - i) - 5 - j, tone(4.2 - j * 0.6));
+      p.px(-1, 5, tone(4.6));
+      p.px(-2, 6, tone(4));
+      p.px(8, -2, tone(0.6));
+      p.px(9, -2, tone(0.6));
+      p.px(8, -3, tone(7));
+      p.glow(1, 0, 14, LUX, 0.1);
+    },
+  },
+  // five lines that stream behind a note from a bow
+  stave: {
+    at: 'along',
+    ref: 50,
+    size: [60, 26],
+    origin: [54, 13],
+    d: 0.3,
+    n: 8,
+    loop: 1,
+    draw(p, t) {
+      const f = (t / 0.3) * TAU;
+      for (let i = -2; i <= 2; i++) {
+        const long = 50 - Math.abs(i) * 7;
+        for (let j = 0; j < long; j++) {
+          const q = j / long;
+          if (rand(j, i + 4, Math.floor(t * 27)) < (q - 0.45) * 1.5) continue;
+          const y = i * (1.1 + q * 2.3) + S(q * 6 - f) * 2.6 * q;
+          p.px(-j, y, tone(6.8 - q * 3.6 - Math.abs(i) * 0.3));
+        }
+      }
+      p.glow(-8, 0, 18, LUX, 0.24);
+      p.glow(-26, 0, 14, LUX, 0.1);
     },
   },
 };

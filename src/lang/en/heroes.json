@@ -2438,7 +2438,7 @@
         },
         "special": {
           "0": "Glissando",
-          "1": "Every string at once. A wall of sound rolls out and throws foes back."
+          "1": "Every string at once. A wave full of fish rolls out and throws foes back."
         },
         "cast": {
           "0": "Tide Pool",
@@ -2454,7 +2454,7 @@
         },
         "omS": {
           "0": "Breaking Wave",
-          "3": "A great wave from behind you, 145 damage to all it rolls over."
+          "3": "A great wave from behind you, and a shoal with it. 145 damage to all it rolls over."
         },
         "omC": {
           "0": "Spring Tide",
@@ -2468,11 +2468,11 @@
         },
         "conch": {
           "name": "Fog Conch",
-          "d": "Short of reach and very loud. Special deals +20% damage. +6% Defense."
+          "d": "Slow and very loud. Every blast is a wave that rolls far. Special deals +20% damage. +6% Defense."
         },
         "fiddle": {
           "name": "Catgut Fiddle",
-          "d": "Fast, and close enough to touch. Move 6% faster. Critical chance +5%."
+          "d": "Quick notes from far away, one for every stroke of the bow. Move 6% faster. Critical chance +5%."
         }
       },
       "techs": {
@@ -2663,7 +2663,7 @@
         "conch": {
           "attack": {
             "0": "Short, Short, Long",
-            "1": "Two blasts of the horn, then one that throws foes across the room."
+            "1": "Every blast rolls out as a wave. The third is the largest and throws foes across the room."
           },
           "special": {
             "0": "Low Note",
@@ -2671,7 +2671,7 @@
           },
           "omA": {
             "0": "Fog Horn",
-            "3": "One long breath while you move, and all of it at the end."
+            "3": "One long breath while you move, wave after wave, and a huge one at the end."
           },
           "omS": {
             "0": "The Sea Answers",
@@ -2679,7 +2679,7 @@
           },
           "strike": "Her tail, once around, and hard.",
           "techs": {
-            "grace": "The long blast sends a wave out for 44 damage.",
+            "grace": "A second wave follows the long blast for 44 damage.",
             "lure": "Fog Horn lasts longer and pulls foes in.",
             "ninth": "The Sea Answers is 40% larger and deals +40% damage."
           }
@@ -2687,24 +2687,24 @@
         "fiddle": {
           "attack": {
             "0": "Up, Down, Up, Down, Through",
-            "1": "Four quick cuts with the bow, and a long thrust."
+            "1": "Four notes that find a foe, then a chord that goes through up to four."
           },
           "special": {
             "0": "Pizzicato",
-            "1": "Five strings snap forward like needles, and you slip back."
+            "1": "Five strings snap across the room like needles, and you slip back."
           },
           "omA": {
             "0": "Presto",
-            "3": "Ten cuts faster than anybody can follow, then a thrust."
+            "3": "Ten notes faster than anybody can count, then three chords. You can move."
           },
           "omS": {
             "0": "Heartstrings",
-            "3": "A string to each foe near you. Play on them four times, then let go."
+            "3": "A string to each foe around you. Play on them four times, then let go: it throws them back."
           },
-          "strike": "The bow, all the way through.",
+          "strike": "Still wet, and already playing: three notes at once.",
           "techs": {
-            "grace": "The thrust is followed by two more cuts.",
-            "lure": "Presto has fourteen cuts and pulls foes in.",
+            "grace": "Two more notes go with the chord.",
+            "lure": "Presto has fourteen notes and pulls foes together in front of you.",
             "ninth": "Heartstrings reaches further, ties more foes and deals +30% damage."
           }
         }

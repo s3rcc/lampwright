@@ -1310,58 +1310,66 @@ const harp = {
     }
   },
 
-  // a fiddle cut from a wreck, strung with what the sea had. The bow is the backbone of a swordfish
+  // a fiddle cut from a wreck, strung with what the sea had. The bow is the backbone of a swordfish.
+  // Its numbers and those of the arms belong together: see fiddler.js
   fiddle(g, c, s) {
     if (s > 0) {
-      g.cyl(0.04, 0.036, 0.2, { c: LEA, c2: LEA2, p: [0, 0, 0], r: FWD }, 6);
-      g.box(0.1, 0.09, 0.08, { c: GOLD, c2: BRONZE, p: [0, 0, 0.13] });
+      g.box(0.05, 0.075, 0.13, { c: DARK, p: [0, -0.02, 0.1] });
+      g.cyl(0.026, 0.03, 0.16, { c: LEA, c2: LEA2, p: [0, 0, 0], r: FWD }, 6);
       blade(
         g,
         [
-          [0.14, -0.05, 0.05, 0.022],
-          [0.6, -0.085, 0.03, 0.022],
-          [1.1, -0.075, 0.015, 0.018],
-          [1.62, 0, 0.012, 0.008],
+          [0.04, -0.022, 0.022, 0.02],
+          [0.45, -0.018, 0.018, 0.018],
+          [0.92, -0.013, 0.013, 0.014],
+          [1.04, -0.004, 0.004, 0.006],
         ],
         { c: 0xe8f4ff, c2: 0x7a9ac8 },
       );
-      for (let i = 0; i < 6; i++) {
-        g.cone(0.024, 0.09, { c: 0xe8f4ff, c2: 0x7a9ac8, p: [-0.1, 0, 0.42 + i * 0.16], r: [0, 0, H + 0.3] }, 3);
+      for (let i = 0; i < 5; i++) {
+        g.cone(0.02, 0.07, { c: 0xe8f4ff, c2: 0x7a9ac8, p: [0, 0.035, 0.3 + i * 0.15], r: [-0.4, 0, 0] }, 3);
       }
-      g.tube(
-        [
-          [0.05, 0, 0.16],
-          [0.16, 0, 0.8],
-          [0.015, 0, 1.58],
-        ],
-        0.014,
-        { c, glow: 1.7 },
-        5,
-      );
+      g.box(0.02, 0.07, 0.03, { c: GOLD, p: [0, -0.035, 0.95] });
+      g.box(0.03, 0.012, 0.82, { c, glow: 1.2, p: [0, -0.07, 0.54] }); // the hair
       return;
     }
-    // the body toward her chin, the scroll away from her
-    for (const [z, w, l] of [
-      [-0.52, 0.19, 0.17],
-      [-0.24, 0.155, 0.15],
+    // the belly: two bouts and a waist, as anybody would draw it
+    const half = [
+      [0.055, 0.1],
+      [0.16, 0.06],
+      [0.2, -0.03],
+      [0.185, -0.12],
+      [0.125, -0.18],
+      [0.115, -0.27],
+      [0.19, -0.33],
+      [0.255, -0.44],
+      [0.245, -0.55],
+      [0.15, -0.64],
+    ];
+    const whole = [...half, ...half.map(([x, z]) => [-x, z]).reverse()];
+    const grown = whole.map(([x, z]) => [x * 1.09, z + (z > -0.25 ? 0.014 : -0.014)]);
+    g.ext(grown, 0.03, { c: GOLD, c2: BRASS, p: [0, 0.01, 0], r: FWD });
+    g.ext(whole, 0.13, { c: 0xd8584a, c2: 0x7a2038, p: [0, 0.04, 0], r: FWD });
+    // the neck, the board on it, and a scroll that is a small wave
+    g.box(0.07, 0.06, 0.4, { c: 0x7a2038, p: [0, 0.055, 0.26] });
+    g.box(0.075, 0.03, 0.66, { c: DARK, p: [0, 0.115, 0.12] });
+    g.box(0.07, 0.1, 0.13, { c: 0xd8584a, c2: 0x7a2038, p: [0, 0.05, 0.5] });
+    g.tor(0.062, 0.034, { c: 0xffb0a0, c2: 0xe0505a, p: [0, 0.06, 0.6], r: [0, H, 0] }, 5);
+    for (const [k, z] of [
+      [1, 0.45],
+      [-1, 0.48],
+      [1, 0.52],
+      [-1, 0.55],
     ]) {
-      g.add(new THREE.CylinderGeometry(w, w * 0.96, 0.1, 9), {
-        c: 0xb8485a,
-        c2: 0x4a1a3a,
-        p: [0, 0, z],
-        s: [1, 1, l / w],
-      });
+      g.box(0.12, 0.028, 0.03, { c: GOLD, p: [k * 0.075, 0.06, z] });
     }
-    g.box(0.21, 0.095, 0.2, { c: 0x9a3a50, c2: 0x4a1a3a, p: [0, 0, -0.38] });
-    g.box(0.05, 0.05, 0.46, { c: DARK, p: [0, 0.055, 0.02] });
-    g.tor(0.055, 0.03, { c: 0xffb0a0, c2: 0xe0505a, p: [0, 0.05, 0.3], r: [0, H, 0] }, 5);
-    for (const k of [-1, 1]) {
-      g.box(0.13, 0.022, 0.03, { c: GOLD, p: [k * 0.05, 0.05, 0.22] });
-      g.box(0.022, 0.012, 0.12, { c, glow: 1.5, p: [k * 0.075, 0.056, -0.38], r: [0, k * 0.2, 0] });
-      g.cone(0.04, 0.15, { c: 0xff8a9a, c2: 0x8a2a78, p: [k * 0.2, 0, -0.42], r: [0, 0, -k * H] }, 3);
-      g.box(0.01, 0.012, 0.78, { c, glow: 1.4, p: [k * 0.016, 0.088, -0.16] });
-    }
-    g.box(0.1, 0.05, 0.02, { c: GOLD, p: [0, 0.07, -0.42] });
+    // two sound holes, a bridge, and a shell that holds the strings
+    for (const k of [-1, 1]) g.box(0.024, 0.014, 0.13, { c: DARK, p: [k * 0.1, 0.108, -0.41], r: [0, k * 0.2, 0] });
+    g.box(0.13, 0.07, 0.022, { c: 0xffe4d0, p: [0, 0.135, -0.34] });
+    g.box(0.085, 0.03, 0.19, { c: 0xffb0a0, c2: 0xe0505a, p: [0, 0.13, -0.52] });
+    for (const k of [-1, 0, 1]) g.box(0.011, 0.012, 0.87, { c, glow: 1.3, p: [k * 0.026, 0.158, 0] });
+    // the rest for her chin
+    g.oct(0.085, { c: DARK, p: [0.1, 0.12, -0.56], s: [1.1, 0.3, 0.8] });
   },
 };
 

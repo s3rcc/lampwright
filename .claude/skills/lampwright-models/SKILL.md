@@ -46,6 +46,7 @@ For emotes (`src/models/emotes.js`), scenes (`moves.js`) and signatures (`signat
 - Hold a pose on a breath, not on nothing: two keys that differ a little.
 - No two of a kind: change the size or the time of each wave, laugh or clap.
 - One performance for nine bodies: look at it on Maren, Bram (wide), Sorrel (low), Odo (floats, no feet) and Ligeia (a tail: `src/models/swim.js` moves it after every pose, so a performance may do with the legs what it likes).
+- Two hands on one instrument: give the places and let the arms follow, as `src/models/fiddler.js` does for the violin.
 - Judge it from pictures a few frames apart (`tests/scenes.mjs`, `tests/emotes.mjs`), not from the numbers.
 
 ## Budgets

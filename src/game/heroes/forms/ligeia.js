@@ -1,16 +1,17 @@
-// Ligeia's other two instruments. The Fog Conch has breath enough for a whole coast; the Catgut Fiddle is played with a
-// bow that cuts.
+// Ligeia's other two instruments. The Fog Conch blows waves over the floor; the Catgut Fiddle lies under her chin, and
+// every stroke of the bow sends a note.
 import { G, later } from '../../../core/state.js';
 import { fx } from '../../../render/fx.js';
 import { audio } from '../../../core/audio.js';
-import { hypot, angOf, TAU } from '../../../core/utils.js';
-import { hitArc, hitCircle, damageEnemy } from '../../combat/blows.js';
+import { angOf, TAU } from '../../../core/utils.js';
+import { hitCircle, damageEnemy } from '../../combat/blows.js';
 import { shoot } from '../../combat/projectiles.js';
 import { alive, gap, eachIn } from '../../combat/space.js';
 import { status } from '../../combat/status.js';
-import { T, w, col, face, swing, stab, pose, draw, stun } from '../../kit.js';
+import { T, w, col, face, pose, draw, stun } from '../../kit.js';
+import { bowed } from '../../../models/fiddler.js';
 import { held, plash, slap, step, wet } from '../ligeia.js';
-import { DEEP, cord, flash, shot, surf } from './ink.js';
+import { DEEP, breaker, cord, flash, shot } from './ink.js';
 
 const S = Math.sin;
 const K = Math.cos;
@@ -28,28 +29,23 @@ const blowing = (k) => (r) => {
   r.set('foreL', -1.3 + k * 0.25);
 };
 
-/** what comes out of it: a cone of sound and salt water. o: arc, L, dmg, src, om, kb, heavy, v, p, pc */
+/** what comes out of it: a breath of fog, and a wave that opens like the sound does. o: half, L, high, and as front() */
 const blast = (p, o) => {
   const a = p.yaw;
-  const L = o.L * (1 + p.st.reach);
   const c = col(p, o.src);
-  fx.art('breath', p.x + S(a) * 0.5, 0.7, p.z + K(a) * 0.5, c, L, a, LAGOON);
-  fx.art('strain', p.x + S(a) * L * 0.3, 0.9, p.z + K(a) * L * 0.3, c, L * 0.72, a, LAGOON);
+  const x = p.x + S(a) * 0.6;
+  const z = p.z + K(a) * 0.6;
+  fx.art('breath', x, 0.9, z, c, 2.3, a, LAGOON);
   fx.light(p.x + S(a) * 2, 1.4, p.z + K(a) * 2, c, 5, 0.2, 2);
-  audio.play('horn', { v: o.v ?? 0.5, p: o.p || 1 });
-  return hitArc(p.x, p.z, a, o.arc, L, o.dmg, o.src, {
-    om: o.om,
-    kb: o.kb,
-    heavy: o.heavy,
-    pc: o.pc ?? 1,
-    stag: o.stag,
-  });
+  audio.play('horn', { v: o.loud ?? 0.5, p: o.p || 1 });
+  const L = o.L * (1 + p.st.reach);
+  breaker(x, z, { v: 17, spread: 1.6, c: wet(p, o.src), ...o, a, L });
 };
 
 const conch = {
-  rate: [5, 2, 3, 4],
+  rate: [4, 3, 3, 4],
   combo: 3,
-  range: 4,
+  range: 7.5,
 
   /** short, short, long */
   *attack(p, n) {
@@ -59,17 +55,27 @@ const conch = {
     yield* w(p, long ? 0.17 : 0.11);
     face(p);
     pose(p, blowing(1), 46);
-    p.lunge(long ? -3 : 2);
+    p.lunge(long ? -3 : -1);
     if (long) {
-      blast(p, { arc: 1.9, L: 5.4, dmg: 64, src: 'attack', heavy: true, kb: 14, pc: 1.5, v: 0.6, p: 0.75, stag: 0.4 });
+      blast(p, {
+        half: 1.9,
+        high: 1.45,
+        L: 11,
+        dmg: 64,
+        src: 'attack',
+        kb: 14,
+        pc: 1.5,
+        loud: 0.6,
+        p: 0.75,
+        stag: 0.4,
+      });
       if (T(p).has('grace')) {
-        const at = [p.x + S(p.yaw) * 0.6, p.z + K(p.yaw) * 0.6];
-        surf(...at, { a: p.yaw, half: 1.7, L: 7, v: 17, dmg: 44, src: 'attack', kb: 6, c: wet(p, 'attack') });
+        later(0.16, () => p.dead || blast(p, { half: 1.6, high: 1, L: 11, dmg: 44, src: 'attack', kb: 6, loud: 0.3 }));
       }
       yield* w(p, 0.29);
       return;
     }
-    blast(p, { arc: 1.6, L: 4.6, dmg: 37, src: 'attack', heavy: true, kb: 6, p: n ? 1.12 : 1 });
+    blast(p, { half: 1.25, high: 0.95, L: 9, dmg: 37, src: 'attack', kb: 5, p: n ? 1.12 : 1 });
     yield* w(p, 0.2);
   },
 
@@ -95,10 +101,10 @@ const conch = {
         x: p.x + S(p.yaw) * 0.9,
         z: p.z + K(p.yaw) * 0.9,
         ang: p.yaw + off,
-        sp: 13,
-        acc: -7,
-        home: 2,
-        life: 0.75,
+        sp: 17,
+        acc: -8,
+        home: 2.5,
+        life: 0.8,
         dmg: 0,
         r: 0.85,
         src: 'special',
@@ -127,14 +133,16 @@ const conch = {
       face(p);
       pose(p, blowing(0.8 + (i % 2) * 0.3), 40);
       blast(p, {
-        arc: 1.75,
-        L: 6.2,
+        half: 1.5,
+        high: i % 2 ? 0.75 : 1,
+        L: 10,
+        v: 19,
         dmg: 40,
         src: 'attack',
         om: 1,
         kb: lure ? -6 : 3,
         pc: 0.6,
-        v: 0.4,
+        loud: 0.4,
         p: 0.62,
         stag: 0.25,
       });
@@ -145,15 +153,15 @@ const conch = {
     face(p);
     pose(p, blowing(1.3), 50);
     blast(p, {
-      arc: 1.9,
-      L: 6.6,
+      half: 2.4,
+      high: 1.9,
+      L: 13,
       dmg: 88,
       src: 'attack',
       om: 1,
-      heavy: true,
       kb: 17,
       pc: 1.6,
-      v: 0.7,
+      loud: 0.7,
       p: 0.5,
       stag: 0.5,
     });
@@ -168,7 +176,7 @@ const conch = {
     yield* w(p, 0.1);
     pose(p, blowing(1.2), 40);
     const k = T(p).has('ninth') ? 1.4 : 1;
-    const t = p.aimPoint(8);
+    const t = p.aimPoint(9.5);
     const c = wet(p, 'special');
     audio.play('horn', { v: 0.7, p: 0.55 });
     audio.play('water', { x: t.x, z: t.z, v: 0.9, p: 0.7 });
@@ -176,9 +184,10 @@ const conch = {
     const FAR = 5.6;
     for (let i = 0; i < 3; i++) {
       const a = p.yaw + (i / 3) * TAU;
-      surf(t.x - S(a) * FAR, t.z - K(a) * FAR, {
+      breaker(t.x - S(a) * FAR, t.z - K(a) * FAR, {
         a,
         half: 2.5 * k,
+        high: 1.5 * k,
         L: FAR,
         v: 11,
         dmg: 62 * k,
@@ -203,87 +212,91 @@ const conch = {
 };
 
 // ------------------------------------------------------------ the fiddle
-/** the fiddle at her chin, the bow somewhere on its way across. k: -1 all the way in, 1 all the way out */
-const bowing =
-  (k, lean = 0.1) =>
-  (r) => {
-    r.set('torso', lean, -0.15 - k * 0.55, 0);
-    r.set('head', 0.05, 0.3 + k * 0.3, 0.12);
-    r.set('armL', -1.25, 0, 0.35);
-    r.set('foreL', -0.95);
-    r.set('armR', -1.35, 0, 0.35 - k * 0.95);
-    r.set('foreR', -0.85 + k * 0.6);
-    r.set('wR', 1.5, 0, 0);
-  };
+/** the bow drawn across the strings in t seconds, from one end to the other. lean: how far she goes with it */
+const stroke = (p, from, to, t, lean = 0.1) => {
+  const start = p.animT;
+  pose(
+    p,
+    (r) => {
+      const q = Math.min(1, Math.max(0, (p.animT - start) / t));
+      const k = from + (to - from) * q * q * (3 - 2 * q);
+      r.set('torso', lean, -0.12 - k * 0.2, -k * 0.05);
+      r.set('head', 0.14, 0.42 + k * 0.1, 0.24);
+      bowed(r, k);
+    },
+    46,
+  );
+};
 
-/** the bow drawn right through somebody. o: s (which way), dmg, r, om, src */
-const saw = (p, o) =>
-  swing(p, {
+/** what comes off the strings: a note with the five lines it was written on. o: off, side, dmg, big, pierce, life, om,
+ *  src, home, kb, pc */
+const send = (p, o) => {
+  const a = p.yaw + (o.off || 0);
+  const c = col(p, o.src || 'attack');
+  const big = o.big;
+  return shoot({
+    x: p.x + S(p.yaw) * 0.7 + K(p.yaw) * (o.side || 0),
+    z: p.z + K(p.yaw) * 0.7 - S(p.yaw) * (o.side || 0),
+    y: 1.35,
+    ang: a,
+    sp: big ? 25 : 27,
+    home: o.home ?? 5,
+    life: (o.life || 0.4) * (1 + p.st.reach),
     dmg: o.dmg,
-    arc: o.arc || 2.3,
-    r: o.r || 3.1,
-    dir: o.s,
-    kb: 2,
-    pc: o.pc ?? 0.6,
-    art: 'cut',
-    deep: BLOOD,
+    r: big ? 0.65 : 0.45,
+    pierce: o.pierce || 0,
+    src: o.src || 'attack',
     om: o.om,
-    src: o.src,
-    y: 0.9 + (o.s > 0 ? 0.25 : 0),
-    snd: 'fiddle',
-    v: 0.5,
-    p: o.p || 1,
-    stag: o.stag,
+    style: 'none',
+    kb: o.kb ?? 2,
+    pc: o.pc ?? 0.6,
+    c,
+    lit: big,
+    draw: shot(big ? 'chord' : 'note', big ? 0.62 : 0.44, {
+      deep: BLOOD,
+      also: (q) => fx.show('stave', q.x, q.y, q.z, q.c, big ? 1.7 : 1.15, q.ang, q.t, 0.9, PLUM),
+    }),
   });
+};
+const sound = (i, v = 0.5) => audio.play('fiddle', { v, p: i });
 
 const fiddle = {
-  rate: [3, 5, 2, 2],
+  rate: [3, 5, 4, 2],
   combo: 5,
-  range: 2.8,
+  range: 7.5,
 
-  /** four strokes, up and down, and the last one through the heart */
+  /** four quick notes, one to each stroke of the bow, and one that goes through everybody */
   *attack(p, n) {
     face(p);
     if (n < 4) {
       const s = n % 2 ? 1 : -1;
-      pose(p, bowing(-s), 42);
-      yield* w(p, 0.05);
-      p.lunge(4);
-      pose(p, bowing(s, 0.2), 52);
-      saw(p, { s, dmg: 21, p: step(n) });
-      yield* w(p, 0.095);
+      stroke(p, -s, s, 0.13);
+      yield* w(p, 0.06);
+      face(p);
+      sound(step(n));
+      send(p, { dmg: 21, side: s * 0.12, off: s * 0.07 });
+      yield* w(p, 0.085);
       return;
     }
-    pose(p, bowing(1.1, -0.05), 36);
-    yield* w(p, 0.08);
+    stroke(p, 1, -1, 0.09, -0.05);
+    yield* w(p, 0.09);
     face(p);
-    pose(p, bowing(-0.9, 0.35), 60);
-    p.lunge(9);
-    stab(p, {
-      len: 3.9,
-      wide: 0.8,
-      dmg: 48,
-      heavy: true,
-      kb: 7,
-      pc: 1.2,
-      art: 'lance',
-      deep: BLOOD,
-      snd: 'fiddle',
-      p: 1.5,
-    });
-    if (T(p).has('grace')) {
-      for (const s of [-1, 1]) saw(p, { s, dmg: 20, r: 3.4 });
-    }
-    yield* w(p, 0.2);
+    stroke(p, -1, 1, 0.2, 0.26);
+    yield* w(p, 0.04);
+    p.lunge(-2);
+    sound(1.5, 0.6);
+    send(p, { dmg: 48, big: true, pierce: 3, home: 2, kb: 7, pc: 1.2 });
+    if (T(p).has('grace')) for (const s of [-1, 1]) send(p, { dmg: 20, off: s * 0.22, side: s * 0.2 });
+    yield* w(p, 0.18);
   },
 
   /** five strings let go at once. They were wound very tight */
   *special(p) {
     face(p);
-    pose(p, bowing(-0.6, 0), 40);
+    stroke(p, 0, -0.9, 0.08, -0.04);
     yield* w(p, 0.08);
     face(p);
-    pose(p, bowing(0.9, 0.2), 50);
+    stroke(p, -0.9, -0.2, 0.06, 0.2);
     p.lunge(-5);
     const c = col(p, 'special');
     const go = (dmg) => {
@@ -292,9 +305,9 @@ const fiddle = {
         shoot({
           x: p.x + S(p.yaw) * 0.8,
           z: p.z + K(p.yaw) * 0.8,
-          ang: p.yaw + i * 0.13,
+          ang: p.yaw + i * 0.1,
           sp: 30,
-          life: 0.24 * (1 + p.st.reach),
+          life: 0.32 * (1 + p.st.reach),
           dmg,
           r: 0.4,
           pierce: 1,
@@ -314,47 +327,40 @@ const fiddle = {
 
   /** faster, and faster than that */
   *omAttack(p) {
-    const n = T(p).has('lure') ? 14 : 10;
+    const lure = T(p).has('lure');
+    const n = lure ? 14 : 10;
     p.free = 0.8;
     for (let i = 0; i < n; i++) {
       const s = i % 2 ? 1 : -1;
       face(p);
-      pose(p, bowing(s, 0.22), 70);
-      p.lunge(2.5);
-      saw(p, { s, dmg: 31, r: 3.4, arc: 2.6, om: 1, pc: 0.45, p: step(i) * (1 + i * 0.02), stag: 0.25 });
-      if (T(p).has('lure')) draw(p.x, p.z, 5, 5);
-      yield* w(p, 0.075);
+      stroke(p, -s, s, 0.075, 0.2);
+      sound(step(i) * (1 + i * 0.02), 0.45);
+      send(p, { dmg: 31, off: s * (0.05 + (i % 3) * 0.06), side: s * 0.2, pierce: 1, om: 1, pc: 0.45, home: 7 });
+      if (lure) draw(p.x + S(p.yaw) * 5, p.z + K(p.yaw) * 5, 5, 6);
+      yield* w(p, 0.085);
     }
     p.free = 0;
-    pose(p, bowing(1.1, -0.1), 50);
+    stroke(p, 1, -1, 0.08, -0.1);
     yield* w(p, 0.08);
     face(p);
-    pose(p, bowing(-0.9, 0.4), 64);
-    p.lunge(14);
-    stab(p, {
-      len: 5,
-      wide: 1,
-      dmg: 96,
-      om: 1,
-      heavy: true,
-      kb: 10,
-      pc: 1.6,
-      art: 'lance',
-      deep: BLOOD,
-      snd: 'fiddle',
-      p: 1.6,
-    });
+    stroke(p, -1, 1, 0.22, 0.32);
+    p.lunge(-4);
+    sound(1.6, 0.7);
+    audio.play('pizz', { v: 0.5, p: 0.7 });
+    for (const i of [-1, 0, 1]) {
+      send(p, { dmg: i ? 48 : 96, off: i * 0.16, big: true, pierce: 5, om: 1, home: 1.5, kb: 10, pc: i ? 0.8 : 1.6 });
+    }
     fx.shake(0.3);
-    yield* w(p, 0.2);
+    yield* w(p, 0.24);
   },
 
   /** a string to everybody in the room, and then she plays on them */
   *omSpecial(p) {
     const big = T(p).has('ninth');
-    const R = big ? 10 : 7.5;
+    const R = big ? 12 : 9;
     const c = col(p, 'special');
     face(p);
-    pose(p, bowing(-1, 0), 40);
+    stroke(p, 0, -1, 0.1, 0);
     audio.play('pizz', { v: 0.6, p: 0.7 });
     const tied = G.enemies
       .filter((e) => alive(e) && !e.ghost && gap(e, p.x, p.z) < R)
@@ -362,7 +368,7 @@ const fiddle = {
       .slice(0, big ? 12 : 8);
     for (let i = 0; i < 4; i++) {
       const s = i % 2 ? 1 : -1;
-      pose(p, bowing(s, 0.12), 46);
+      stroke(p, s, -s, 0.15, 0.12);
       audio.play('fiddle', { v: 0.6, p: step(i) * 0.75 });
       for (const e of tied) {
         if (!alive(e)) continue;
@@ -378,43 +384,28 @@ const fiddle = {
       }
     }
     // and all of them let go
-    pose(p, bowing(1.3, 0.3), 60);
+    stroke(p, 1, -1, 0.12, 0.3);
     audio.play('pizz', { v: 0.8, p: 0.55 });
     fx.shake(0.35);
     for (const e of tied) {
       if (!alive(e)) continue;
       fx.art('pop', e.x, 1.1, e.z, c, 1.2, 0, BLOOD);
-      damageEnemy(e, big ? 100 : 78, 'special', { om: 1, heavy: true, kb: 0, pc: 1.2, stag: 0.5 });
+      damageEnemy(e, big ? 100 : 78, 'special', { om: 1, heavy: true, kb: 9, pc: 1.2, stag: 0.5 });
       status.dazzle(e, 1.5);
-      if (!alive(e) || e.boss || e.def?.fixed) continue;
-      const d = Math.min(15, hypot(p.x - e.x, p.z - e.z) * 4) / Math.sqrt(e.def?.mass || 1);
-      const a = angOf(p.x - e.x, p.z - e.z);
-      e.kx += S(a) * d;
-      e.kz += K(a) * d;
     }
     yield* w(p, 0.24);
   },
 
+  /** still wet, and already playing: three at once */
   *dashAttack(p) {
     held(p, 'tail');
     face(p);
-    pose(p, bowing(1.1, 0), 60);
-    yield* w(p, 0.03);
-    pose(p, bowing(-0.9, 0.4), 64);
-    p.lunge(13);
-    stab(p, {
-      len: 4.4,
-      wide: 0.9,
-      dmg: 50,
-      heavy: true,
-      kb: 6,
-      pc: 1.2,
-      art: 'lance',
-      deep: BLOOD,
-      snd: 'fiddle',
-      p: 1.3,
-    });
-    plash(p.x + S(p.yaw) * 3, p.z + K(p.yaw) * 3, wet(p, 'attack'), 0.8);
+    stroke(p, 1, -1, 0.16, 0.24);
+    yield* w(p, 0.05);
+    face(p);
+    sound(1.3, 0.6);
+    for (const i of [-1, 0, 1]) send(p, { dmg: i ? 25 : 50, off: i * 0.18, big: !i, pierce: i ? 0 : 2, kb: i ? 2 : 6 });
+    plash(p.x, p.z, wet(p, 'attack'), 0.6);
     yield* w(p, 0.2);
   },
 };

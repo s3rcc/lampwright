@@ -162,6 +162,7 @@ export function front(x, z, o) {
     draw: o.draw,
 
     move: (q, dt) => {
+      o.half += (o.spread || 0) * dt;
       q.x += s * o.v * dt;
       q.z += k * o.v * dt;
       for (const e of G.enemies) {
@@ -172,7 +173,8 @@ export function front(x, z, o) {
         damageEnemy(e, o.dmg, o.src || 'special', {
           heavy: true,
           kb: o.kb ?? 13,
-          pc: 1,
+          pc: o.pc ?? 1,
+          stag: o.stag,
           ox: e.x - s,
           oz: e.z - k,
           om: o.om,

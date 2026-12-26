@@ -3,6 +3,7 @@
 // Attack poses live with the moves themselves (game/heroes/*.js) and are laid on top through p.pose.
 import { Body } from './acting/body.js';
 import { EMOTE_CLIPS } from './emotes.js';
+import { tuck } from './fiddler.js';
 import { PILGRIM } from './pilgrim.js';
 import { STYLITE } from './stylite.js';
 import { swim } from './swim.js';
@@ -786,12 +787,11 @@ export const MOTION = {
       // the instrument in the crook of the left arm, the right hand not far from it
       const s = S(t * 1.6) * 0.03;
       if (p.aspect?.id === 'fiddle') {
-        r.set('armL', -0.3 - m * 0.2, 0, 0.24);
-        r.set('foreL', -1.0 + s);
-        r.set('wL', 1.0, 0.25, 0);
-        r.set('armR', 0.12 + m * 0.35, 0, -0.32);
-        r.set('foreR', -0.4 - m * 0.2);
-        r.set('wR', 1.0 + m * 0.5, -0.15, 0);
+        // under her chin, always. The bow waits beside her
+        tuck(r);
+        r.set('armR', 0.05 + m * 0.4, 0, -0.34);
+        r.set('foreR', -0.55 - m * 0.2 + s);
+        r.set('wR', 0.75 + m * 0.4, 0.1, 0);
         return;
       }
       r.set('armL', -0.62 - m * 0.1, 0, 0.12);

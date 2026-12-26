@@ -3,6 +3,7 @@ import { photograph, prop } from '/src/render/studio.js';
 import { HEROES } from '/src/game/heroes.js';
 import { heroDef, MOTION, posePlayer } from '/src/models/player.js';
 import { arm } from '/src/models/weapons.js';
+import { bowed } from '/src/models/fiddler.js';
 import { Geo } from '/src/render/geo.js';
 import { FOLK } from '/src/models/folk.js';
 
@@ -18,7 +19,7 @@ const LAY = {
   crook: { roll: -0.62, R: [-H, 0, 0], crop: [0.36, 0, 1, 0.64] },
   harp: { roll: -0.12, L: [0, 0.62, 0] },
   harp_conch: { roll: 0.3, L: [0, 1.05, 0] },
-  harp_fiddle: { roll: -0.35, L: [-H, Math.PI, 0, 0.35, -0.1], R: [-H, 0, 0, -0.2, -0.75] },
+  harp_fiddle: { roll: -0.35, L: [H, 0, 0, 0.12, 0.05], R: [-H, H, 0, -0.42, -0.5] },
   bow: { roll: 0.35, L: [0, H, 0] },
   daggers: { roll: 0, R: [-H, 0.0, -0.62, -0.3, -0.36], L: [-H, 0, 0.62, 0.3, -0.36] },
   censers: { roll: 0, R: [H, 0, -0.45, -0.12, 0.62], L: [H, 0, 0.42, 0.12, 0.42] },
@@ -341,6 +342,13 @@ const SIT = {
   },
 };
 
+/** how far the bow is drawn, as bones by name */
+const fiddling = (k) => {
+  const b = {};
+  bowed({ set: (n, ...v) => (b[n] = v) }, k);
+  return b;
+};
+
 /** bones by name: [x, y, z] turns them, "at" lowers or shifts the hips */
 const lay = (o) => (r) => {
   for (const [b, v] of Object.entries(o)) {
@@ -398,19 +406,10 @@ const STANCE = {
       foreR: -0.85,
     },
   },
-  // the fiddle at the chin, the bow all the way out
+  // the violin under her chin, the bow halfway across
   ligeia_fiddle: {
-    fy: 0.2,
-    b: {
-      torso: [-0.05, -0.2, -0.08],
-      head: [0.1, 0.35, 0.22],
-      armL: [-1.35, 0, 0.5],
-      foreL: -0.75,
-      wL: [2.0, 0.2, 0],
-      armR: [-1.0, 0, -0.85],
-      foreR: -0.75,
-      wR: [1.4, 0.9, 0],
-    },
+    fy: -0.5,
+    b: { ...fiddling(0.2), torso: [-0.04, -0.12, 0], head: [0.1, 0.42, 0.24] },
   },
   // the hounds are already running: the lash thrown back over the shoulder, a finger pointing after them
   morrow_hunt: {

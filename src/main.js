@@ -40,6 +40,7 @@ import { R } from './render/renderer.js';
 import { pfx } from './render/pixelfx.js';
 import { art } from './render/art.js';
 import { flow } from './render/flow.js';
+import { roller } from './render/roller.js';
 import { readyPrograms } from './render/ready.js';
 import { fx } from './render/fx.js';
 import { U } from './render/materials.js';
@@ -153,6 +154,7 @@ function sim(raw, late = 0) {
   pfx.update(stop || still ? 0 : dt, R.cam);
   art.update(stop || still ? 0 : dt, R.cam);
   flow.update(stop || still ? 0 : dt);
+  roller.update();
   fx.flush(dt);
 }
 
@@ -191,6 +193,7 @@ async function boot() {
   pfx.init(R.scene);
   art.init(R.scene);
   flow.init(R.scene);
+  roller.init(R.scene);
   await step(30, tr('main.boot.namingTheStars'));
   await Promise.all([
     document.fonts.load('800 60px "Alegreya Sans"'),
@@ -220,6 +223,7 @@ async function boot() {
   await Promise.race([art.loaded, new Promise((r) => setTimeout(r, 4000))]);
   const gold = [1, 0.7, 0.3];
   flow.warm(G.player.x, G.player.z, gold);
+  roller.warm(G.player.x, G.player.z, gold);
   fx.show('quake', G.player.x, 0.05, G.player.z, gold, 1, 0, 0, 1, gold);
   sim(0.016);
   fx.warm(true);

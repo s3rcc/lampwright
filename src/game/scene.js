@@ -2,6 +2,7 @@
 import { pfx } from '../render/pixelfx.js';
 import { art } from '../render/art.js';
 import { flow } from '../render/flow.js';
+import { roller } from '../render/roller.js';
 import { fx } from '../render/fx.js';
 import { R } from '../render/renderer.js';
 import { Rig } from '../render/rig.js';
@@ -35,6 +36,7 @@ export function setArena(opt) {
   pfx.clear();
   art.clear();
   flow.clear();
+  roller.clear();
   every.length = 0;
   G.interactables.length = 0;
   G.interact = null;

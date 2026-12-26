@@ -23,6 +23,7 @@ const NOW = [
   'band',
   'ray',
   'gout',
+  'roller',
 ];
 // happen once and then play out by themselves
 const ONCE = [
@@ -177,6 +178,7 @@ const NC = {
   band: 5,
   ray: 8,
   gout: 7,
+  roller: 5,
 };
 // drawn in a style or as a picture, which must be the same one to move along
 const KIND = new Set(['show', 'band', 'ray', 'gout']);

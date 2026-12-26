@@ -10,8 +10,8 @@ import { zone, hazard } from '../combat/hazards.js';
 import { shoot } from '../combat/projectiles.js';
 import { alive, gap, eachIn, nearest } from '../combat/space.js';
 import { status } from '../combat/status.js';
-import { T, w, col, face, front, pose, lamp, inLamp, gain, spend, draw, stun, tm, aspect, node } from '../kit.js';
-import { DEEP, flash, shot, surf } from './forms/ink.js';
+import { T, w, col, face, pose, lamp, inLamp, gain, spend, draw, stun, tm, aspect, node } from '../kit.js';
+import { DEEP, breaker, flash, shot } from './forms/ink.js';
 import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
@@ -417,22 +417,17 @@ export default {
       const c = col(p, 'special');
       const a = p.yaw;
       audio.play('gliss', { v: 0.6 });
-      front(p.x + S(a) * 0.4, p.z + K(a) * 0.4, {
+      audio.play('water', { v: 0.3 * k, p: 1.25 });
+      breaker(p.x + S(a) * 0.4, p.z + K(a) * 0.4, {
         a,
         half: 2.1,
-        L: 7.5 * (1 + p.st.reach),
-        v: 21,
+        high: 0.8 + k * 0.4,
+        L: 9 * (1 + p.st.reach),
+        v: 17,
         dmg: 54 * k,
         src: 'special',
         kb: 12,
-
-        draw: (q) => {
-          if ((q.lap = (q.lap ?? 0) - G.dt) <= 0) {
-            q.lap = 0.085;
-            fx.art('strain', q.x - S(a) * 1.6, 0.8, q.z - K(a) * 1.6, c, 2.7, a, LAGOON);
-          }
-          fx.lamp(q.x, 1.4, q.z, c, 5, 1.2);
-        },
+        c,
       });
     };
     go(1);
@@ -476,9 +471,10 @@ export default {
     audio.play('water', { v: 0.9, p: 0.7 });
     audio.play('chord', { v: 0.4 });
     fx.shake(0.4);
-    surf(p.x - S(a) * 1.5, p.z - K(a) * 1.5, {
+    breaker(p.x - S(a) * 1.5, p.z - K(a) * 1.5, {
       a,
       half: 3.4 * k,
+      high: 2.1 * k,
       L: 14,
       v: 17,
       dmg: 145 * k,

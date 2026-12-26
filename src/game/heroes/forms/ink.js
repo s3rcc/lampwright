@@ -22,6 +22,7 @@ export const DEEP = {
   soul: [0.02, 0.1, 0.03],
   earth: [0.11, 0.055, 0.03],
   lagoon: [0.01, 0.09, 0.16],
+  reef: [0.005, 0.17, 0.32],
 };
 
 /** what a shot looks like on its way. o: deep, spin (turns by itself), at (one moment of the art only), also(q, dt) */
@@ -107,3 +108,63 @@ export const surf = (x, z, o) =>
       fx.lamp(q.x, 1.4, q.z, o.c, 5, a);
     },
   });
+
+// ------------------------------------------------------------ a wave with a body, and who lives in it
+const SCALES = [
+  [1, 0.42, 0.08],
+  [1, 0.3, 0.42],
+  [0.95, 0.78, 0.28],
+];
+/** the same number for the same question, 0 to 1. The rules have a chance of their own */
+const luck = (i, k) => (((S(i * 127.1 + k * 311.7) * 43758.5453) % 1) + 1) % 1;
+const LEAP = 0.46; // s in the air
+const REST = 0.12; // s under water
+
+/** small fish leaping out of the lip and back into the foot. q: the wave, o: as front() takes it, high: now */
+function shoal(q, o, high, seed) {
+  const n = Math.max(2, Math.round(o.half * 1.7));
+  for (let i = 0; i < n; i++) {
+    const at = (q.t + luck(i, seed) * 0.4) / (LEAP + REST);
+    const k = ((at % 1) * (LEAP + REST)) / LEAP;
+    if (k > 1) continue;
+    const turn = i * 7 + Math.floor(at);
+    const l = ((i + 0.2 + luck(turn, seed + 1) * 0.6) / n - 0.5) * 1.8 * o.half;
+    // out of the back, over the lip, and in again at the foot
+    const up = 0.5 + high * 0.3 + luck(turn, seed + 2) * 0.5;
+    const f = high * (k * 1.9 - 0.75) - (l * l * 0.22) / o.half;
+    const y = high * (0.8 - k * 0.5) + S(k * Math.PI) * up;
+    const rise = (K(k * Math.PI) * up * Math.PI - high * 0.5) / LEAP;
+    fx.show(
+      'fish',
+      q.x + S(o.a) * f + K(o.a) * l,
+      y,
+      q.z + K(o.a) * f - S(o.a) * l,
+      SCALES[turn % SCALES.length],
+      0.4 + luck(i, seed + 3) * 0.14,
+      o.a + (luck(turn, seed + 4) - 0.5) * 0.5,
+      q.t + i * 0.05,
+      1,
+      DEEP.sea,
+      0,
+      Math.atan2(rise, o.v * 0.55),
+    );
+  }
+}
+
+/** a wave that rolls over the floor. o: as front() takes it, and c, high */
+export const breaker = (x, z, o) => {
+  const seed = Math.random() * 50;
+  return front(x, z, {
+    ...o,
+
+    // it comes up out of the floor and sinks back into it
+    draw(q) {
+      const up = Math.min(1, 0.35 + q.t * 6) * Math.min(1, (q.dur - q.t) * 6 + 0.15);
+      const high = (o.high || 1.2) * up;
+      const wide = { ...o, half: o.half + (o.spread || 0) * q.t };
+      fx.roller(q.x, q.z, o.a, wide.half + 0.35, high, o.c, DEEP.reef, 1, q.t + seed);
+      shoal(q, wide, high, seed);
+      fx.lamp(q.x, 1.4, q.z, o.c, 5, 0.9);
+    },
+  });
+};
