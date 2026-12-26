@@ -143,7 +143,8 @@ const page = {
   },
 
   async ready() {
-    for (let i = 0; i < 100; i++) {
+    // a dev server that is asked by several browsers at once needs a while
+    for (let i = 0; i < 400; i++) {
       await wait(150);
       try {
         if (await page.eval('return window.__THREE_GAME_DIAGNOSTICS__?.state.frame > 5')) {

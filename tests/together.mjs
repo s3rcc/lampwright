@@ -127,7 +127,7 @@ async function tab(n) {
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
   if (LAG) await send('Page.addScriptToEvaluateOnNewDocument', { source: onItsWay(LAG) });
   await send('Page.navigate', { url });
-  if (!(await p.until('window.__THREE_GAME_DIAGNOSTICS__?.state.frame > 5', 25000)))
+  if (!(await p.until('window.__THREE_GAME_DIAGNOSTICS__?.state.frame > 5', 60000)))
     throw new Error('no start ' + problems);
   // only the part about them sits through the scenes, and it has them without asking, as a new player does
   if (!PARTS.includes('scenes')) await p.eval('G.settings.scenes = false');
@@ -152,7 +152,7 @@ setTimeout(
     console.log('test ran out of time');
     spawn('taskkill', ['/PID', String(proc.pid), '/T', '/F']).on('close', () => process.exit(2));
   },
-  PARTS.includes('scenes') ? 110e3 : 75e3,
+  PARTS.includes('scenes') ? 150e3 : 115e3,
 ).unref(); // the scenes run at their own pace
 
 try {
@@ -661,7 +661,9 @@ try {
       check('the host may pull as well', await host.eval(`return ${both}`));
       check('it can be pulled again', await one.until(`G.interactables.some(i=>i.mark==='saint')`, 9000));
       // what falls out for one of them is seen by all. It is theirs alone for five seconds, and goes into one hand only
-      const lies = (p, more = '') => p.until(`G.interactables.some(i=>i.key${more})`, 4000);
+      // the arm was pulled as well and may have dropped something of its own, but that is never half used up
+      const laid = 'i.key&&i.spare.left===7';
+      const lies = (p, more = '') => p.until(`G.interactables.some(i=>${laid}${more})`, 4000);
       await one.eval(`g.P0 = [G.player.x, G.player.z]; const { lay } = await import('/src/game/saint/floor.js');
         const { SPARES, fresh } = await import('/src/game/spare/spares.js'); const i = G.interactables.find(i=>i.mark==='saint');
         const at = { x: i.x + 2.5, z: i.z + 3 }; lay({ ...fresh(SPARES.maul), left: 7 }, { x: i.x, y: 1, z: i.z, yaw: 0 }, at.x, at.z)`);
@@ -671,7 +673,7 @@ try {
         'friends see it',
         (await Promise.all(others.map((p) => lies(p, `&&i.who&&i.id==='maul'&&!i.mark`)))).every(Boolean),
       );
-      const grab = `const i=G.interactables.find(i=>i.key); G.player.x=i.x; G.player.z=i.z; i.act(); return i.sub`;
+      const grab = `const i=G.interactables.find(i=>${laid}); G.player.x=i.x; G.player.z=i.z; i.act(); return i.sub`;
       const early = await host.eval(grab);
       await wait(700);
       check('it is not theirs yet', !(await host.eval('return G.player.spare')) && /5|4/.test(early), early);
@@ -679,10 +681,10 @@ try {
       await one.shot('t-saint-mine');
       check(
         'after five seconds it says so',
-        await host.until(`!/\\d s$/.test(G.interactables.find(i=>i.key).sub)`, 7000),
+        await host.until(`!/\\d s$/.test(G.interactables.find(i=>${laid}).sub)`, 7000),
       );
       await Promise.all(others.map((p) => p.eval(grab)));
-      const gone = await Promise.all(P.map((p) => p.until(`!G.interactables.some(i=>i.key)`, 4000)));
+      const gone = await Promise.all(P.map((p) => p.until(`!G.interactables.some(i=>${laid})`, 4000)));
       check('it is gone for everybody', gone.every(Boolean), gone);
       const hands = await Promise.all(
         P.map((p) => p.eval('return G.player.spare && [G.player.spare.id, G.player.spare.left]')),

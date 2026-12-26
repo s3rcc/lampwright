@@ -197,6 +197,8 @@ async function boot() {
     document.fonts.load('600 60px "Grenze Gotisch"'),
     document.fonts.load('500 20px "Alegreya Sans"'),
   ]).catch(() => {});
+  // the bold ones are wanted by the first window. The door does not wait for them
+  for (const f of ['700 20px "Alegreya Sans"', '700 60px "Grenze Gotisch"']) document.fonts.load(f).catch(() => {});
   buildAtlas(ICONS);
   await step(50, tr('main.boot.layingTheFloor'));
   R.onTier = () => {

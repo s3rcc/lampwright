@@ -14,9 +14,20 @@ export default async (p) => {
   const reads = () =>
     run(`const e = $('.gauge'), full = (q) => parseFloat(e.querySelector(q).style.strokeDasharray); return { hidden: e.hidden, n: e.querySelector('strong').textContent,
       ring: full('.lasts'), rests: e.classList.contains('rests'), low: e.classList.contains('low'), hull: full('.hulls') };`);
+  /** signs come in larger than they stay: nothing is measured before they have come to rest */
+  const settled = async () => {
+    for (let i = 0; i < 60; i++) {
+      const moving = await p.eval(`return document.getAnimations().some((a) => a.playState === 'running' &&
+        a.effect.getTiming().iterations !== Infinity && a.effect.target.closest('.affs, .gauge, .boss'))`);
+      if (!moving) return;
+      await p.wait(100);
+    }
+    check('the signs come to rest', false);
+  };
   /** what else lies under it, and whether its words fit */
   const clear = async (what) => {
     await p.wait(120);
+    await settled();
     const hit = await run(`const box = (e) => e.getBoundingClientRect(), a = box($('.gauge'));
       const over = [...document.querySelectorAll('.boss .bb, .vitals .bars > *, .vitals .nova, .abil > span, .acts button, .affs > span, .prompt, .tr, .tl > *, .blaze')]
         .filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).filter((e) => { const b = box(e); return b.width && b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top; })
