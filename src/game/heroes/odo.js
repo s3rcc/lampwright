@@ -122,6 +122,32 @@ const censer = (p, x, y, z, c, size = 0.7) => {
 
 const BRONZE = [0.62, 0.38, 0.12];
 
+/** cold light, for those who drowned */
+export const VERDIGRIS = [0.16, 0.72, 0.36];
+const SOUL = [0.26, 0.85, 0.5];
+const GRAVE = [0.02, 0.26, 0.15];
+
+/**
+ * The wave that took the choir, this frame, and who is in it: souls that sing on its crest, or fewer of them and the ship
+ * they went down with, burning. q: the wave, a: which way it goes, half its width, high: now, ship: how large, 0 for none
+ */
+export const organ = (q, a, half, high, c, ship = 0) => {
+  const [s, k] = [Math.sin(a), Math.cos(a)];
+  fx.choir(q.x, q.z, a, half, high, c, DEEP.crypt, ship ? 1 : 0, 1, q.t);
+  for (const u of ship ? [-0.8, -0.52, 0.52, 0.8] : [-0.78, -0.4, 0, 0.4, 0.78]) {
+    const l = u * half;
+    const f = u * u * half * 0.22 - 0.18 * high; // just behind the crest, which bends
+    const y = high * (1 - 0.3 * u * u) - 0.3 + 0.08 * Math.sin(q.t * 6 + u * 9);
+    const size = 0.72 - Math.abs(u) * 0.12;
+    fx.show('soul', q.x + s * f + k * l, y, q.z + k * f - s * l, SOUL, size, 0, q.t + u + 1, 1, GRAVE, u < 0);
+  }
+  if (!ship) return;
+  // drawn from the side: its bow points to where it goes on the screen. Coming toward the eye it breaks out of the face,
+  // or the water would hide it
+  const out = 0.3 + Math.max(0, s + k) * 0.75;
+  fx.show('wreck', q.x + s * out, high * 0.32, q.z + k * out, c, ship, 0, q.t, 1, undefined, s < k);
+};
+
 /** the way back of the Comet: along the chain to his hand, with everybody it meets */
 const haul = (p, h, c) => {
   const a = angOf(p.x - h.x, p.z - h.z);
@@ -730,7 +756,7 @@ export default {
           draw: (q) => {
             const [s, k] = [Math.sin(a), Math.cos(a)];
             const up = Math.min(1, q.t * 5) * Math.min(1, (q.dur - q.t) * 4);
-            fx.choir(q.x, q.z, a, HALF + 0.2, 2.3 * up, c, DEEP.crypt, 1.35, 1, q.t);
+            organ(q, a, HALF + 0.2, 2.3 * up, c, 2.3 * up);
             for (const l of [-1, 0, 1]) {
               const [x, z] = [q.x + k * l * HALF * 0.62, q.z - s * l * HALF * 0.62];
               fx.lamp(x, 1.6, z, c, 7, up);
