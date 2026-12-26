@@ -7,13 +7,13 @@ import { masteryPage } from './pages/mastery.js';
 import { orreryPage } from './pages/orrery.js';
 import { errandPage } from './screens/home.js';
 
-/** name on the tab, its icon, title, what the place is for */
+/** name on the tab, its icon, title */
 export const HUB = {
-  armoury: [tr('menus.hub.armoury.0'), 'armoury', tr('menus.hub.armoury.2'), tr('menus.hub.armoury.3')],
-  cards: [tr('menus.hub.cards.0'), 'orrery', tr('menus.hub.cards.2'), tr('menus.hub.cards.3')],
-  novas: [tr('menus.hub.novas.0'), 'brazier', tr('menus.hub.novas.2'), tr('menus.hub.novas.3')],
-  ledger: [tr('menus.hub.ledger.0'), 'ledger', tr('menus.hub.ledger.2'), tr('menus.hub.ledger.3')],
-  errands: [tr('menus.hub.errands.0'), 'quest', tr('menus.hub.errands.2'), tr('menus.hub.errands.3')],
+  armoury: [tr('menus.hub.armoury.0'), 'armoury', tr('menus.hub.armoury.2')],
+  cards: [tr('menus.hub.cards.0'), 'orrery', tr('menus.hub.cards.2')],
+  novas: [tr('menus.hub.novas.0'), 'brazier', tr('menus.hub.novas.2')],
+  ledger: [tr('menus.hub.ledger.0'), 'ledger', tr('menus.hub.ledger.2')],
+  errands: [tr('menus.hub.errands.0'), 'quest', tr('menus.hub.errands.2')],
 };
 
 /** (draw, ui) => ({ view(), on: what its buttons do, detail?(id), show?(id, window) }) */
@@ -31,7 +31,6 @@ export const frame = (id, page) =>
     tabs: HUB,
     on: id,
     title: HUB[id][2],
-    sub: HUB[id][3],
     money: true,
     body: page.view(),
   });

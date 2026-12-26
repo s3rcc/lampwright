@@ -51,7 +51,7 @@ export function ledgerPage(draw) {
     return markup`
       <div class="plinth" style="--c:${css(R.c)}">${pic(k, n ? '' : 'un')}</div>
       <h3>${n ? d.name : tr('menus.ledger.notMetYet')}</h3>
-      <div class="rk">
+      <div class="rk run">
         <span class="rank" style="--c:${css(R.c)}">${R.name}</span>
         <span>${img('chamber')}${REALM[d.realm] || tr('menus.ledger.anywhere')}</span>
         ${d.heads ? `<span>${img('twins')}${tr('menus.ledger.onlyTogether')}</span>` : ''}
@@ -59,10 +59,11 @@ export function ledgerPage(draw) {
       ${
         n
           ? markup`
+            ${bar('heart', tr('menus.ledger.life'), d.hp, 300)}${bar('claw', tr('menus.ledger.damage'), d.dmg, 20)}${bar('speed', tr('menus.ledger.speed'), d.sp, 6)}
+            <div class="count">${img('skull')}${tr('menus.ledger.felled', { n })}</div>
             <p>${d.note || ''}</p>
             ${d.trick ? `<div class="does">${img('mark')}<span><b>${tr('menus.ledger.trick')}</b>${d.trick}</span></div>` : ''}
-            ${bar('heart', tr('menus.ledger.life'), d.hp, 300)}${bar('claw', tr('menus.ledger.damage'), d.dmg, 20)}${bar('speed', tr('menus.ledger.speed'), d.sp, 6)}${a ? `<div class="does">${img(a.icon)}<span><b>${a.name}</b>${a.d}</span></div>` : ''}
-            <div class="count">${img('skull')}${tr('menus.ledger.felled', { n })}</div>
+            ${a ? `<div class="does">${img(a.icon)}<span><b>${a.name}</b>${a.d}</span></div>` : ''}
           `
           : `<p>${tr('menus.ledger.itIsWaitingFor')}</p>`
       }
@@ -97,14 +98,14 @@ export function ledgerPage(draw) {
     return markup`
       <div class="plinth big ${k}" style="--c:${css(B.soul)}">${two(k)}</div>
       <h3>${m ? B.name : tr('menus.ledger.someoneWaitsHere')}</h3>
-      <p>${m ? B.title[0].toUpperCase() + B.title.slice(1) + '.' : tr('menus.ledger.youHaveNotCome')}</p>
-      <div class="rk">
+      <div class="rk run">
         <span>${img('chamber')}${hall[k] ? THEMES[r][hall[k]].name : tr('menus.ledger.fourthChamber')}</span>
         <span>${img('gate')}${REALM[r]}</span>
       </div>
       <div class="count">
         ${img(n ? 'deed' : 'skull')}${n ? tr('menus.ledger.timeDefeated', { n }) : m ? tr('menus.ledger.notBeatenYet') : tr('menus.ledger.unknown')}
       </div>
+      <p>${m ? B.title[0].toUpperCase() + B.title.slice(1) + '.' : tr('menus.ledger.youHaveNotCome')}</p>
       ${again(k)}
     `;
   };
@@ -130,7 +131,6 @@ export function ledgerPage(draw) {
             <h4 style="--c:${css(RANK[4].c)}">
               <i></i>
               ${tr('menus.ledger.rareSights')}
-              <small>${tr('menus.ledger.anyFoeMayWear', { crowns: s.crowns || 0 })}</small>
             </h4>
             <div class="cells">${cell('magpie', met('magpie'), sel === 'magpie', 0xffd060)}</div>
           </div>
@@ -156,7 +156,7 @@ export function ledgerPage(draw) {
                                 hall[k] ? bossInfo(k).soul : DEF[k].soul,
                               )}" aria-label="${seen(k) ? (hall[k] ? bossInfo(k).name : DEF[k].name) : tr('menus.ledger.notMetYet')}">
                                 ${two(k)}${slain(k) ? `<em>${img('deed')}</em>` : ''}
-                                <b>${seen(k) ? (hall[k] ? bossInfo(k).name : DEF[k].name) : '?'}</b>
+                                <b class="run">${seen(k) ? (hall[k] ? bossInfo(k).name : DEF[k].name) : '?'}</b>
                               </button>
                             `,
                         )
@@ -180,7 +180,7 @@ export function ledgerPage(draw) {
               return markup`
                 <div class="deed ${o ? 'on' : ''}">
                   ${img('deed', '', o ? '' : 'off')}
-                  <span><b>${d.name}</b><span class="d">${d.d}</span></span>
+                  <span><b class="run">${d.name}</b><span class="d run">${d.d}</span></span>
                   <em>${o ? img('check') : `${img('ash')}+${d.ash}`}</em>
                 </div>
               `;

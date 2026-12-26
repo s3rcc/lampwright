@@ -40,7 +40,7 @@ export function altarPage(draw, embark) {
     return markup`
       <button class="rel ${on ? 'on' : ''} ${o ? '' : 'lk'} ${sel === k ? 'sel' : ''}" data-a="r" data-v="${k}" aria-pressed="${on}" aria-label="${o ? r.name : tr('menus.vows.lockedRelic')}">
         ${img(r.ic)}
-        <span><b>${o ? r.name : tr('menus.vows.notFoundYet')}</b><small ${S ? `style="--c:${css(S.hex)}"` : ''}>${S ? S.name : o ? tr('menus.vows.trophy') : REALM[NEED[k][0]]}</small></span>
+        <span><b class="run">${o ? r.name : tr('menus.vows.notFoundYet')}</b><small class="run" ${S ? `style="--c:${css(S.hex)}"` : ''}>${S ? S.name : o ? tr('menus.vows.trophy') : REALM[NEED[k][0]]}</small></span>
         <em class="flag">${on ? img('check') : o ? '' : img('lock')}</em>
       </button>
     `;
@@ -51,9 +51,11 @@ export function altarPage(draw, embark) {
     return markup`
       ${img(r.ic, '', o ? 'xl' : 'xl off')}
       <div>
-        <h3>${o ? r.name : tr('menus.vows.notFoundYet')}</h3>
-        <p>${o ? bold(r.d) : tr('menus.vows.defeatAnyBossOf', { REALM: REALM[NEED[sel][0]] })}</p>
-        ${o && !r.star ? `<span class="chs">${chips(r)}</span>` : ''}
+        <h3 class="run">${o ? r.name : tr('menus.vows.notFoundYet')}</h3>
+        <div class="tells runy">
+          <p>${o ? bold(r.d) : tr('menus.vows.defeatAnyBossOf', { REALM: REALM[NEED[sel][0]] })}</p>
+          ${o && !r.star ? `<span class="chs">${chips(r)}</span>` : ''}
+        </div>
       </div>
     `;
   };
@@ -63,7 +65,7 @@ export function altarPage(draw, embark) {
     return markup`
       <div class="vow ${n ? 'on' : ''}">
         ${img(v.ic)}
-        <span class="says"><b>${v.name}</b><span class="d">${bold(v.d(Math.max(1, n)))}</span></span>
+        <span class="says"><b class="run">${v.name}</b><span class="d run">${bold(v.d(Math.max(1, n)))}</span></span>
         ${studs(n, v.max, 'red')}
         <span class="stps">
           <button class="stp" data-a="dn" data-v="${k}" aria-label="${tr('menus.vows.lower', { name: v.name })}" ${n ? '' : 'disabled'}>−</button>
@@ -80,7 +82,6 @@ export function altarPage(draw, embark) {
     return folio({
       cls: 'altar',
       title: tr('menus.vows.title'),
-      sub: tr('menus.vows.sub'),
       body: markup`
         <div class="pg alt scroll">
           <section class="well relics">

@@ -49,7 +49,7 @@ export const line = (l, name, note) =>
 export const touchRows = () =>
   input.touch
     ? slider('pads', tr('ui.settings.touchButtons')) +
-      line([['arrange', tr('ui.settings.arrange')]], tr('ui.settings.buttonLayout'), tr('ui.settings.buttonLayoutIs'))
+      line([['arrange', tr('ui.settings.arrange')]], tr('ui.settings.buttonLayout'))
     : '';
 
 /** the number beside a slider follows it; f: what else a change does */

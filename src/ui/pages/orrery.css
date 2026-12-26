@@ -189,6 +189,7 @@
 .stones {
   flex: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 7px;
   padding: 2px 6px 2px 2px;
@@ -197,7 +198,7 @@
   display: flex;
   align-items: stretch;
   gap: 6px;
-  min-height: 56px;
+  height: 60px;
   padding: 3px 6px 3px 4px;
   color: #f5e8cd;
 }
@@ -213,12 +214,19 @@
   width: 44px;
   height: 44px;
 }
+.stone .what > span {
+  flex: 1;
+  min-width: 0;
+}
 .stone .what b {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 18px;
   line-height: 1.15;
+}
+.stone .dots {
+  flex: none;
 }
 .stone .chs {
   margin-top: 2px;
@@ -243,7 +251,7 @@
 }
 .stone .do {
   flex: none;
-  min-width: 92px;
+  width: 92px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -267,8 +275,8 @@
   filter: brightness(0.6) saturate(0.45);
 }
 .orr > .detail {
+  --strip: 108px;
   grid-area: 2 / 1;
-  min-height: 100px;
 }
 
 @media (max-width: 1100px) and (min-height: 561px) {
@@ -284,9 +292,8 @@
     padding-top: 10px;
   }
   .mech {
-    height: auto;
-    width: calc(100% - 70px);
-    max-width: none;
+    height: calc(100% - 44px);
+    max-width: calc(100% - 60px);
   }
   .node > span {
     display: none;
@@ -320,6 +327,8 @@
     flex-wrap: wrap;
   }
   .mech {
+    height: auto;
+    max-width: none;
     width: min(78%, 420px);
   }
   .node {
@@ -331,8 +340,10 @@
     width: 34px;
     height: 34px;
   }
+  /* as high as the page at least, or a short list would throw the reader back to the top */
   .vault {
     flex: none;
+    min-height: 100%;
     padding: 0;
     background: none;
     border: 0;
@@ -345,8 +356,7 @@
     padding: 2px;
   }
   .orr > .detail {
-    flex: none;
-    min-height: 0;
+    --strip: 104px;
   }
 }
 @media (max-width: 560px) and (min-height: 561px) {
@@ -359,15 +369,12 @@
     height: 44px;
   }
   .orr .deed0 {
-    max-width: 132px;
+    width: 142px;
   }
   .orr .deed0 .btn {
     font-size: 19px;
     border-width: 0 22px;
     border-image-width: 0 25px;
-  }
-  .orr .deed0 small {
-    font-size: 14px;
   }
 }
 /* on its side: the mechanism is as high as the page */
@@ -419,7 +426,7 @@
     gap: 5px;
   }
   .stone {
-    min-height: 50px;
+    height: 52px;
   }
   .stone .what > .ic {
     width: 34px;
@@ -429,21 +436,24 @@
     font-size: 16px;
   }
   .stone .do {
-    min-width: 74px;
+    width: 78px;
     font-size: 15px;
     padding: 2px 5px;
   }
   .orr > .detail {
+    --strip: 68px;
     grid-area: 2 / 2;
-    min-height: 0;
     padding-block: 3px;
   }
-  .orr > .detail :is(.xl, h3, div > small) {
+  .orr > .detail :is(.xl, h3) {
     display: none;
   }
   .orr > .detail p {
     font-size: 15px;
     line-height: 1.12;
+  }
+  .orr .deed0 {
+    width: 150px;
   }
   .orr .deed0 .btn {
     font-size: 19px;

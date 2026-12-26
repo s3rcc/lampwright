@@ -43,6 +43,16 @@ export function nightView(level) {
       : s.reach?.[k]
         ? `${img('gate')}${tr('menus.nightView.chamberOf24', { reach: s.reach[k] })}`
         : tr('menus.ledger.notYetTried');
+  const stats = (D) => markup`
+    <div class="st">
+      <h5>${tr('menus.ledger.foes')}</h5>
+      ${row('toughness', tr('menus.ledger.life'), D.hp)}${row('claw', tr('menus.ledger.damage'), D.dmg)}${row('crowd', tr('menus.nightView.numbers'), D.count)}${row('elite', tr('menus.nightView.rareFoes'), D.rare)}${row('gloom', tr('menus.nightView.afflictions'), D.aff)}${tricks(D.tricks)}
+    </div>
+    <div class="st pay">
+      <h5>${tr('menus.nightView.reward')}</h5>
+      ${row('ash', tr('menus.nightView.ash'), D.ash, true)}${row('gold', tr('menus.nightView.glints'), D.gold, true)}
+    </div>
+  `;
   const night = ([k, D], i) => {
     const on = level === k;
     return markup`
@@ -50,14 +60,7 @@ export function nightView(level) {
         <span class="flames">${img('ember').repeat(i + 1)}</span>
         <h3>${D.name}</h3>
         <p>${D.sub}</p>
-        <div class="st">
-          <h5>${tr('menus.ledger.foes')}</h5>
-          ${row('toughness', tr('menus.ledger.life'), D.hp)}${row('claw', tr('menus.ledger.damage'), D.dmg)}${row('crowd', tr('menus.nightView.numbers'), D.count)}${row('elite', tr('menus.nightView.rareFoes'), D.rare)}${row('gloom', tr('menus.nightView.afflictions'), D.aff)}${tricks(D.tricks)}
-        </div>
-        <div class="st pay">
-          <h5>${tr('menus.nightView.reward')}</h5>
-          ${row('ash', tr('menus.nightView.ash'), D.ash, true)}${row('gold', tr('menus.nightView.glints'), D.gold, true)}
-        </div>
+        ${stats(D)}
         <em>${record(k)}</em>
         <span class="pickd">${on ? `${img('check')}${tr('menus.nightView.selected')}` : tr('menus.nightView.select')}</span>
       </button>
@@ -66,13 +69,13 @@ export function nightView(level) {
   return folio({
     cls: 'desc',
     title: tr('menus.nightView.howDarkIsThe'),
-    sub: tr('menus.nightView.darkerNightsHurtMore'),
     body: markup`
       <div class="pg nightp">
         <div class="diffs scroll">${Object.entries(DIFF).map(night).join('')}</div>
+        <section class="leafc dsee">${stats(DIFF[level])}</section>
         <div class="well toaltar">
           ${img('vow')}
-          <span><b>${tr('menus.vows.title')}</b><small>${vowsInShort()}</small></span>
+          <span><b>${tr('menus.vows.title')}</b><small class="run">${vowsInShort()}</small></span>
           <button class="btn sm" data-a="vows">${tr('menus.nightView.swear')}</button>
         </div>
       </div>

@@ -131,7 +131,7 @@ export function heroPage(draw, ui) {
     if (k === 'trait') {
       return markup`
         ${img(h.trait.icon, '', 'xl')}
-        <div><small>${tr('heroPages.heroPage.trait')}</small><h3>${h.trait.name}</h3><p>${bold(h.trait.d)}</p></div>
+        <div><h3 class="run">${h.trait.name}</h3><div class="tells runy"><p>${bold(h.trait.d)}</p></div></div>
       `;
     }
     if (k[0] === '@') {
@@ -139,14 +139,15 @@ export function heroPage(draw, ui) {
       return markup`
         ${pic(`${h.arm}_${a.id}`, 'xl')}
         <div>
-          <small>${tr('heroPages.heroPage.aspect')}</small>
-          <h3>${a.name}</h3>
-          <p>${bold(a.d)}</p>
-          <p class="kit">
-            ${['attack', 'special', 'omA', 'omS']
-              .map((q) => `<span>${img(q === 'omA' || q === 'omS' ? 'lumen' : q)}${a.moves.sk[q][0]}</span>`)
-              .join('')}
-          </p>
+          <h3 class="run">${a.name}</h3>
+          <div class="tells runy">
+            <p>${bold(a.d)}</p>
+            <p class="kit">
+              ${['attack', 'special', 'omA', 'omS']
+                .map((q) => `<span>${img(q === 'omA' || q === 'omS' ? 'lumen' : q)}${a.moves.sk[q][0]}</span>`)
+                .join('')}
+            </p>
+          </div>
         </div>
       `;
     }
@@ -154,9 +155,11 @@ export function heroPage(draw, ui) {
     return markup`
       <span class="gl">${key(k)}</span>
       <div>
-        <h3>${m.sk[k][0]}</h3>
-        <p>${bold(m.sk[k][1])}</p>
-        ${k === 'special' ? chargeChips(m.charges || CHARGES) : ''}${k === 'dash' ? `${dashChips(h.dash)}<p class="om">${tr('heroPages.heroPage.outOfDash', { key: key('attack'), d: m.strike })}</p>` : ''}${o ? `<p class="om">${tr('heroPages.heroPage.holdFor', { o: o[0], img: img('lumen'), o2: o[1], o3: bold(o[3]) })}</p>` : ''}
+        <h3 class="run">${m.sk[k][0]}</h3>
+        <div class="tells runy">
+          <p>${bold(m.sk[k][1])}</p>
+          ${k === 'special' ? chargeChips(m.charges || CHARGES) : ''}${k === 'dash' ? `${dashChips(h.dash)}<p class="om">${tr('heroPages.heroPage.outOfDash', { key: key('attack'), d: m.strike })}</p>` : ''}${o ? `<p class="om">${tr('heroPages.heroPage.holdFor', { o: o[0], img: img('lumen'), o2: o[1], o3: bold(o[3]) })}</p>` : ''}
+        </div>
       </div>
     `;
   };
@@ -179,8 +182,8 @@ export function heroPage(draw, ui) {
               return markup`
                 <button data-a="w" data-v="${q.id}" data-key="${i + 1}" class="hc ${q.id === cur ? 'on' : ''} ${has ? '' : 'lk'}" ${KIND[kind][1](q) ? '' : 'hidden'} aria-label="${q.name}">
                   ${pic('h_' + q.id)}
-                  <b>${q.name}</b>
-                  <small>${has ? q.role : price('ash', q.cost, s.ash)}</small>
+                  <b class="run">${q.name}</b>
+                  ${has ? '' : `<small>${price('ash', q.cost, s.ash)}</small>`}
                   ${mark ? `<em class="flag">${img(mark)}</em>` : ''}
                 </button>
               `;
@@ -201,14 +204,7 @@ export function heroPage(draw, ui) {
           ${k === 'trait' ? img(h.trait.icon) : key(k)}
           <span>
             <small>${name}</small>
-            <b>${k === 'trait' ? h.trait.name : m.sk[k][0]}</b>
-            ${
-              T[k]
-                ? `<em>${m.sk[T[k]][0]}</em>`
-                : k === 'dash'
-                  ? `<em>${h.dash.style}${h.dash.n > 1 ? ` ×${h.dash.n}` : ''}</em>`
-                  : ''
-            }
+            <b class="run">${k === 'trait' ? h.trait.name : m.sk[k][0]}</b>
           </span>
         </button>
       `;
@@ -218,16 +214,15 @@ export function heroPage(draw, ui) {
         <div class="about">
           ${heroCard(h, shown(), awake(cur))}
           <div class="facts">
-            <h3>${h.name} <small>${h.title}</small></h3>
-            <p class="arm">${h.weapon}<i></i>${h.role}</p>
-            <p>${h.blurb}</p>
+            <h3 class="run">${h.name} <small>${h.title}</small></h3>
+            <p class="arm run">${h.weapon}<i></i>${h.role}</p>
+            <p class="blurb runy">${h.blurb}</p>
             <div class="nums">
               <span>${img('heart')}${tr('heroPages.heroPage.life', { life: B.life })}</span>
               <span>${img('shield')}${tr('heroPages.heroPage.defense', { armor: pct(B.armor) })}</span>
               <span>${img('lumen')}${tr('heroPages.heroPage.lumen', { lumen: B.lumen })}</span>
               <span>${img('speed')}${tr('heroPages.heroPage.speed', { speed: B.speed.toFixed(1) })}</span>
             </div>
-            ${bars(h.rate)}
           </div>
         </div>
         <div class="mvs">
@@ -261,7 +256,7 @@ export function heroPage(draw, ui) {
               return markup`
                 <button class="fcard ${eq ? 'on' : ''} ${o ? '' : 'lk'}" data-a="${has ? 'f' : 'see'}" data-v="${has ? '' : '@'}${f.id}" data-d="@${f.id}" ${has && !o && s.shards < f.cost ? 'aria-disabled="true"' : ''} style="--c:${css(f.c)}">
                   ${pic(`${h.arm}_${f.id}`)}
-                  <span class="tx"><b>${f.name}</b><span class="chs">${chips(f)}</span></span>
+                  <span class="tx"><b class="run">${f.name}</b><span class="chs run">${chips(f)}</span></span>
                   ${say ? `<em>${say}</em>` : ''}
                 </button>
               `;
@@ -269,7 +264,7 @@ export function heroPage(draw, ui) {
             .join('')}
         </div>
         <div class="with">
-          <h5>${tr('heroPages.heroPage.withWeapon', { name: now.name })}</h5>
+          <h5 class="run">${tr('heroPages.heroPage.withWeapon', { name: now.name })}</h5>
           ${bars(now.moves.rate, h.rate)}
         </div>
       </section>
@@ -282,15 +277,17 @@ export function heroPage(draw, ui) {
       ? markup`
         <div class="act">
           <button class="btn big" data-a="down" autofocus>
-            <span>${tr('heroPages.heroPage.goDown')}<small>${tr('heroPages.heroPage.goAs', { name: h.name, weapon: aspectOf(cur).name })}</small></span>
+            <span>${tr('heroPages.heroPage.goDown')}<small class="run">${tr('heroPages.heroPage.goAs', { name: h.name, weapon: aspectOf(cur).name })}</small></span>
           </button>
         </div>
       `
       : markup`
-        <div class="act sale">
-          <p>“${h.line}”<small>${tr('heroPages.heroPage.asleepUnderTheStairs')}</small></p>
+        <div class="act">
           <button class="btn big" data-a="buy" ${s.ash < h.cost ? 'disabled' : ''}>
-            ${tr('heroPages.heroPage.wake', { name: h.name })} ${price('ash', h.cost, s.ash)}
+            <span>
+              ${tr('heroPages.heroPage.wake', { name: h.name })} ${price('ash', h.cost, s.ash)}
+              <small class="run">“${h.line}”</small>
+            </span>
           </button>
         </div>
       `;
@@ -309,7 +306,7 @@ export function heroPage(draw, ui) {
       o.outerHTML = heroCard(h, f, awake(cur));
       $('.stand', e).classList.add('turn');
       $('.with', e).innerHTML =
-        `<h5>${tr('heroPages.heroPage.withWeapon', { name: f.name })}</h5>${bars(f.moves.rate, h.rate)}`;
+        `<h5 class="run">${tr('heroPages.heroPage.withWeapon', { name: f.name })}</h5>${bars(f.moves.rate, h.rate)}`;
     },
 
     on: {

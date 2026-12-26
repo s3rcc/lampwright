@@ -35,7 +35,7 @@
   border-radius: 0;
   border-image: var(--box, var(--slot)) 28 fill / var(--box-w) stretch;
 }
-:is(.ncard, .cell, .plinth, .calls > div) {
+:is(.cell, .plinth, .calls > div) {
   border-color: transparent;
   border-radius: 0;
   border-image: var(--bezel) 28 / var(--box-w) stretch;
@@ -89,7 +89,6 @@
     .seg button,
     .lens button,
     .dark button,
-    .ncard,
     .cell
   ):is(:hover, :focus-visible):not(:disabled) {
   box-shadow:
@@ -97,7 +96,7 @@
     0 0 14px #ffb84a66;
   outline: none;
 }
-:is(.cell.on, .ncard.on) {
+.cell.on {
   box-shadow: 0 0 0 2px #ffc65a;
 }
 .qrow.ready {

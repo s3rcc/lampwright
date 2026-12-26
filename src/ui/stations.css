@@ -89,6 +89,7 @@
   gap: 4px;
 }
 .price .ic {
+  flex: none;
   width: 22px;
   height: 22px;
 }
@@ -176,103 +177,6 @@
 }
 .detail p b {
   color: #8a1c14;
-}
-
-/* armoury */
-
-/* orrery */
-
-/* vow altar */
-
-/* nova */
-
-.ncard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  padding: 14px 13px 13px;
-  text-align: center;
-  color: #f5e8cd;
-  background: radial-gradient(80% 40% at 50% 24%, #ff9a3a44, transparent), var(--tile);
-  border: 2px solid var(--edge);
-  border-radius: 7px;
-  box-shadow:
-    0 0 0 1.5px #160a08,
-    0 4px 9px #0008;
-}
-.ncard > .ic {
-  width: 190px;
-  height: 190px;
-  max-width: 100%;
-  object-fit: contain;
-}
-.ncard h3 {
-  font-size: 31px;
-  margin: 0;
-  color: #ffe6b4;
-}
-.ncard .chs {
-  flex-direction: column;
-  align-items: center;
-}
-.ncard p {
-  font-size: 18.5px;
-  line-height: 1.25;
-  color: #ead6b4;
-}
-.ncard p b {
-  color: #ffc65a;
-}
-.ncard em {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: auto;
-  padding: 6px 18px;
-  font-weight: 700;
-  border: 1.5px solid #8a5a26;
-  border-radius: 5px;
-  background: #0a040580;
-}
-.ncard em .ic {
-  width: 22px;
-  height: 22px;
-}
-.ncard:hover,
-.ncard:focus-visible {
-  border-color: #ffe08c;
-  background: radial-gradient(80% 40% at 50% 24%, #ffb04a77, transparent), linear-gradient(#51281f, #2c1411);
-  outline: none;
-}
-.ncard.on {
-  border-color: #ffe08c;
-  background: radial-gradient(80% 45% at 50% 24%, #ffc65a99, transparent), linear-gradient(#5e3a18, #2f1a0c);
-  box-shadow:
-    0 0 0 1.5px #160a08,
-    0 0 18px #ffb03a99;
-}
-.ncard.on em {
-  color: #2a1006;
-  background: linear-gradient(#ffe7a0, #d99a34);
-  border-color: #fff0c0;
-}
-.how {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  color: #ead6b4;
-}
-.how i {
-  width: 26px;
-  height: 2px;
-  background: #c08a3e;
-}
-.how .ic {
-  width: 28px;
-  height: 28px;
 }
 
 /* ledger */
@@ -367,29 +271,25 @@
   background: linear-gradient(#8a6440, #4f321e);
 }
 .grid.big .cells {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
 }
 .grid.big .cell {
-  aspect-ratio: auto;
-  padding: 4px 4px 0;
+  padding: 4px;
   background: radial-gradient(circle at 50% 38%, #ffe7b0, color-mix(in oklab, var(--c) 46%, #9a6432) 46%, #3a1e14 92%);
 }
 .grid.big .cell:has(.un) {
   background: linear-gradient(#8a6440, #4f321e);
 }
-.grid.big .pic {
-  aspect-ratio: 1;
-  height: auto;
-}
+
 .cell > b {
-  display: block;
-  margin: 0 -4px;
-  padding: 3px 4px 4px;
+  position: absolute;
+  inset: auto 4px 4px;
+  padding: 14px 4px 3px;
   text-align: center;
   font-size: 16px;
   line-height: 1.15;
   color: #ffe9bd;
-  background: #1a0c0be6;
+  background: linear-gradient(transparent, #1a0c0be6 56%);
 }
 .grid.big .cell em {
   bottom: auto;
@@ -421,9 +321,7 @@
   left: auto;
   right: -4%;
 }
-.cell.twins > b {
-  position: relative;
-}
+
 aside.detail {
   overflow: auto;
   text-align: center;
@@ -440,7 +338,7 @@ aside.detail p {
 }
 .plinth {
   position: relative;
-  height: 186px;
+  height: 196px;
   display: flex;
   justify-content: center;
   background: radial-gradient(circle at 50% 46%, #fff3cf, color-mix(in oklab, var(--c) 40%, #b98548) 52%, #4a2816 96%);
@@ -450,17 +348,14 @@ aside.detail p {
 .plinth .pic {
   width: 100%;
 }
-.plinth.big {
-  height: 250px;
-}
+
 .plinth.twins .pic {
   width: 62%;
   margin: 0 -6%;
 }
 .rk {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  justify-content: safe center;
   align-items: center;
   gap: 4px 12px;
   font-size: 16px;
@@ -536,15 +431,7 @@ aside.detail p {
   color: #8a1c14;
 }
 
-/* the second form of a boss, under the first, which makes room for it */
-.plinth.big:has(~ .again) {
-  height: 136px;
-}
-
-.plinth:has(~ .again) .pic {
-  width: 132px;
-}
-
+/* the second form of a boss, under the first */
 .again {
   display: flex;
   align-items: center;
@@ -575,6 +462,7 @@ aside.detail p {
   display: flex;
   align-items: center;
   gap: 11px;
+  height: 62px;
   padding: 7px 13px 7px 8px;
   background: var(--tile);
   border: 1.5px solid #6d4a22;
@@ -586,6 +474,7 @@ aside.detail p {
 }
 .deed > span {
   flex: 1;
+  min-width: 0;
 }
 .deed b {
   display: block;
@@ -594,6 +483,7 @@ aside.detail p {
   color: #ffe6b4;
 }
 .deed .d {
+  display: block;
   font-size: 15.5px;
   line-height: 1.2;
   color: #dfc9a6;
@@ -972,23 +862,6 @@ aside.detail p {
     right: 13px;
   }
 
-  .ncard > .ic {
-    width: 88px;
-    height: 88px;
-  }
-  .ncard {
-    padding: 9px;
-    gap: 6px;
-  }
-  .ncard h3 {
-    font-size: 23px;
-  }
-  .ncard p {
-    font-size: 15.5px;
-  }
-  .how {
-    font-size: 15px;
-  }
   .word {
     font-size: 15.5px;
   }
@@ -998,9 +871,6 @@ aside.detail p {
   }
   .plinth {
     height: 130px;
-  }
-  .plinth.big {
-    height: 160px;
   }
   .detail:not(.body) h3 {
     font-size: 23px;
@@ -1023,14 +893,6 @@ aside.detail p {
   }
 }
 @media (max-width: 700px) {
-  .how {
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-  .how i {
-    width: 12px;
-  }
-
   .book {
     display: flex;
     flex-direction: column;
@@ -1039,17 +901,13 @@ aside.detail p {
   .book > aside {
     order: -1;
     flex: none;
-    max-height: 46%;
+    height: 238px;
   }
   .plinth {
     float: left;
     width: 104px;
-    height: 104px;
+    height: 134px;
     margin-right: 12px;
-  }
-  .plinth.big {
-    width: 122px;
-    height: 122px;
   }
   aside.detail {
     text-align: left;
@@ -1080,7 +938,7 @@ aside.detail p {
     grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
   }
   .grid.big .cells {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   }
   .hub .seg button {
     flex: 1;
@@ -1094,7 +952,7 @@ aside.detail p {
     line-height: 1;
   }
   .deeds {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .nights > div {
     grid-template-columns: 74px 1fr auto auto;
@@ -1137,8 +995,7 @@ aside.detail p {
     justify-content: flex-start;
     font-size: 14.5px;
   }
-  .plinth,
-  .plinth.big {
+  .plinth {
     float: left;
     width: 92px;
     height: 92px;
@@ -1148,13 +1005,6 @@ aside.detail p {
     clear: both;
   }
 
-  .ncard > .ic {
-    width: 70px;
-    height: 70px;
-  }
-  .how {
-    display: none;
-  }
   .book {
     grid-template-columns: minmax(0, 1fr) 290px;
   }

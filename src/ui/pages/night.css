@@ -125,6 +125,7 @@
 }
 .toaltar span {
   flex: 1;
+  min-width: 0;
   line-height: 1.15;
 }
 .toaltar b {
@@ -161,6 +162,11 @@
   font-weight: 500;
   font-size: 14.5px;
   color: #d9c19c;
+}
+
+/* upright on a phone the cards are small and all alike, and what the chosen night brings stands under them */
+.dsee {
+  display: none;
 }
 
 /* a low laptop: flames beside the name */
@@ -201,13 +207,15 @@
 }
 @media (max-width: 900px) and (min-height: 561px) {
   .diffs {
-    display: flex;
-    flex-direction: column;
+    flex: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
     padding: 2px;
   }
   .dcard {
     flex: none;
+    height: 92px;
+    align-content: center;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 12px;
@@ -228,9 +236,7 @@
     height: 24px;
   }
   .dcard p {
-    order: -1;
-    grid-column: 1 / 3;
-    font-size: 15.5px;
+    display: none;
   }
   .dcard em {
     order: 0;
@@ -245,12 +251,17 @@
     height: 18px;
   }
   .pickd,
-  .dcard:not(.on) .st {
+  .dcard .st {
     display: none;
   }
-  .dcard .st {
-    order: 1;
-    grid-column: 1 / 3;
+  .dsee {
+    display: block;
+    flex: none;
+    height: 200px;
+    overflow: hidden;
+  }
+  .dsee .st {
+    display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1px 16px;
   }

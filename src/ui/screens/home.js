@@ -108,7 +108,7 @@ export const HOME_UI = {
         <div class="panel trade folk">
           <header class="who">
             ${pic(n.id)}
-            <div><h2>${c.name}</h2><small>${c.title}</small><p class="story">${line}</p></div>
+            <div><h2>${c.name}</h2><small>${c.title}</small><p class="story runy">${line}</p></div>
           </header>
           ${quest()}
           <div class="svc">

@@ -34,7 +34,9 @@ export function onScreenChange(f) {
 function stuck(e) {
   if (!e.closest?.('.modal') || e.matches('input, select')) return false;
   for (let q = e; !q.matches('.modal'); q = q.parentElement) {
-    if (q.scrollHeight > q.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(q).overflowY)) return false;
+    const s = getComputedStyle(q);
+    if (q.scrollHeight > q.clientHeight + 1 && /auto|scroll/.test(s.overflowY)) return false;
+    if (q.scrollWidth > q.clientWidth + 1 && /auto|scroll/.test(s.overflowX)) return false;
   }
   return true;
 }

@@ -22,6 +22,11 @@
 .panel.folk {
   width: min(700px, 100%);
 }
+/* a new errand, one that runs and one that is done take the same room */
+.folk .errand {
+  align-content: space-between;
+  min-height: 266px;
+}
 .errand {
   display: grid;
   gap: 8px;
@@ -866,9 +871,11 @@
   }
   .panel.folk {
     width: min(740px, 100%);
+    --lines: 2;
     padding-top: 6px;
   }
   .panel.folk .errand {
+    min-height: 168px;
     padding: 0 6px;
     gap: 3px;
     border-width: 11px;
@@ -895,6 +902,9 @@
   }
 }
 @media (max-width: 640px) {
+  .folk .errand {
+    min-height: 294px;
+  }
   .chart {
     aspect-ratio: 1.08;
   }

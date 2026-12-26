@@ -42,36 +42,27 @@ const PARTS = {
     group(
       'g-display',
       tr('ui.settings.display'),
-      choice(
-        'q',
-        qualities(['auto', 'low', 'medium', 'high']),
-        G.settings.quality,
-        tr('ui.settings.quality'),
-        tr('ui.settings.qualityIs'),
-      ) +
+      choice('q', qualities(['auto', 'low', 'medium', 'high']), G.settings.quality, tr('ui.settings.quality')) +
         choice(
           'fx',
           qualities(['minimal', 'low', 'medium', 'high']),
           G.settings.effects,
           tr('ui.settings.effectQuality'),
-          tr('ui.settings.effectQualityIs'),
         ) +
         choice(
           'art',
           ART.map((k) => [k, tr(`ui.settings.art.${k}`)]),
           G.settings.art,
           tr('ui.settings.artwork'),
-          tr('ui.settings.artworkIs'),
         ) +
         (Object.keys(LANGS).length > 1 ? choice('l', Object.entries(LANGS), lang, tr('ui.settings.language')) : '') +
         slider('shake', tr('ui.settings.screenShake')) +
         `<div class="pairs">${
-          screenWay() ? doing('full', screenWay() === 'on', tr('ui.screen.full'), tr('ui.screen.hides')) : ''
-        }${toggle('pixelfx', tr('ui.settings.pixelEffects'), tr('ui.settings.pixelArtBurstsOn'))}${toggle(
+          screenWay() ? doing('full', screenWay() === 'on', tr('ui.screen.full')) : ''
+        }${toggle('pixelfx', tr('ui.settings.pixelEffects'))}${toggle(
           'numbers',
           tr('ui.settings.damageNumbers'),
-          tr('ui.settings.showDamageDealt'),
-        )}${toggle('fps', tr('ui.settings.frameRate'), tr('ui.settings.showFpsAndDraw'))}</div>`,
+        )}${toggle('fps', tr('ui.settings.frameRate'))}</div>`,
     ),
 
   gameplay: () =>
@@ -89,8 +80,8 @@ const PARTS = {
       'g-controls',
       tr('ui.settings.tabs.controls'),
       touchRows() +
-        line([['emotes', tr('ui.settings.choose')]], tr('ui.emotes.title'), tr('ui.settings.emotesAre')) +
-        line([['how', tr('ui.settings.show')]], tr('ui.settings.keys'), tr('ui.settings.keysAre')),
+        line([['emotes', tr('ui.settings.choose')]], tr('ui.emotes.title')) +
+        line([['how', tr('ui.settings.show')]], tr('ui.settings.keys')),
     ),
 
   save: (renew) =>

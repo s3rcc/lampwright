@@ -71,8 +71,11 @@ export default async (p) => {
       .concat([[visualViewport.offsetLeft, visualViewport.offsetTop, visualViewport.scale]]));`;
   const wide = `
     const m = $('#modals .modal:last-child'), l = [];
+    // what stands in a list that goes sideways may wait beyond the edge; the list itself may not
+    const row = (e) => { const q = e.parentElement?.closest('.scroll'); return q && q.scrollWidth > q.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(q).overflowX) && q.getBoundingClientRect().right <= innerWidth + 1; };
     for (const e of m.querySelectorAll('button, input, label, .set, .seg, output, h2, h3, p, .panel, .body')) {
       if (!e.checkVisibility({ visibilityProperty: true })) continue;
+      if (row(e)) continue;
       const r = e.getBoundingClientRect();
       const box = e.closest('.set, .panel') === e ? null : e.closest('.set, .panel')?.getBoundingClientRect();
       if (r.width && (r.right > innerWidth + 1 || r.left < -1)) l.push('off the screen: ' + (e.className || e.nodeName) + ' ' + Math.round(r.right));
@@ -119,6 +122,21 @@ export default async (p) => {
     'a long list still scrolls',
     await run(`return [...document.querySelectorAll('.modal:last-child .scroll')].some((e) => e.scrollTop > 20)`),
   );
+
+  if (p.H > p.W) {
+    await run(`while (u.busy) u.close(true)`);
+    await p.wait(180);
+    await run(`u.armoury()`);
+    await p.wait(300);
+    const y = await run(`const r = $('.cast6').getBoundingClientRect(); return r.y + r.height / 2`);
+    const at = `return $('.cast6').scrollLeft`;
+    const was = await run(at);
+    await drag(p.W * 0.8, y, -p.W * 0.6, 0);
+    const left = await run(at);
+    await drag(p.W * 0.2, y, p.W * 0.7, 0);
+    const back = await run(at);
+    check('the row of heroes goes sideways under a finger', left > was + 20 && back < left - 20, [was, left, back]);
+  }
 
   // ------------------------------------------------------------ emotes
   await run(`while (u.busy) u.close(true)`);

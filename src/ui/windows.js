@@ -98,6 +98,6 @@ export const WINDOWS = {
       }
     }
     b?.focus();
-    b?.scrollIntoView({ block: 'nearest' });
+    b?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   },
 };

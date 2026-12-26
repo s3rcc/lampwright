@@ -958,6 +958,8 @@ body:not(.fresh) :is(.lvl small, .blaze small) {
 }
 .who .story {
   margin: 10px 0 0 !important;
+  /* the same place for a short word and a long one */
+  height: calc(var(--lines, 3) * 1.32em);
   font-size: 20px;
   line-height: 1.32;
   color: #f5e8cd !important;

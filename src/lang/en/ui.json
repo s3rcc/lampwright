@@ -225,11 +225,9 @@
       "screenShake": "Screen shake",
       "touchButtons": "Touch buttons",
       "buttonLayout": "Button layout",
-      "buttonLayoutIs": "Move each button, and set its size and opacity",
       "arrange": "Arrange",
       "quality": "Quality",
       "effectQuality": "Effect quality",
-      "effectQualityIs": "Fades hits and blasts, never warnings. Minimal has no glow and is the fastest",
       "scenes": "Scenes",
       "scenesAre": "Entrances, endings and the way home. Attack skips one",
       "reducedMotion": "Reduced motion",
@@ -239,11 +237,8 @@
       "aimAssist": "Aim assist",
       "nudgesAttacksTowardClose": "Nudges attacks toward close foes",
       "pixelEffects": "Pixel effects",
-      "pixelArtBurstsOn": "Pixel-art bursts on hits and blasts",
       "damageNumbers": "Damage numbers",
-      "showDamageDealt": "Show damage dealt",
       "frameRate": "Frame rate",
-      "showFpsAndDraw": "Show FPS and draw calls",
       "yourSave": "Your save",
       "itLivesInThis": "It lives in this browser. Keep a copy, or carry it to another one",
       "saveToAFile": "Save to a file",
@@ -255,7 +250,6 @@
       "eraseEverything": "Erase everything?",
       "friendsVoices": "Friends' voices",
       "artwork": "Artwork",
-      "artworkIs": "The pictures and frames of the menus",
       "art": {
         "print": "Woodcut",
         "forged": "Forged"
@@ -277,12 +271,9 @@
       },
       "display": "Display and graphics",
       "gameplay": "Gameplay and accessibility",
-      "qualityIs": "Sharpness, outlines and glow",
       "choose": "Choose",
       "show": "Show",
-      "emotesAre": "The eight signs on your wheel",
       "keys": "Keys and buttons",
-      "keysAre": "What each one does",
       "saveFile": "Save file",
       "danger": "Danger zone",
       "eraseIs": "Everything you have earned is gone for good. Settings stay.",
@@ -378,7 +369,6 @@
     },
     "screen": {
       "full": "Full screen",
-      "hides": "Hides the browser's bars",
       "why": "On an iPhone a page cannot hide Safari's bars by itself. Opened from an icon on your home screen, the game has the whole screen.",
       "share": "Press Share in Safari. If you do not see it, turn the phone on its side.",
       "add": "Choose “Add to Home Screen”. If it asks, keep “Open as Web App” on.",
@@ -409,28 +399,23 @@
     "hub": {
       "armoury": {
         "0": "Heroes",
-        "2": "Who goes down tonight?",
-        "3": "Choose one Lampwright and one weapon. No two fight alike."
+        "2": "Who goes down tonight?"
       },
       "cards": {
         "0": "Orrery",
-        "2": "The Orrery",
-        "3": "Stones that last. Each one fills sockets of the mechanism."
+        "2": "The Orrery"
       },
       "novas": {
         "0": "Mastery",
-        "2": "The Brazier",
-        "3": "What your Lampwright learns here is never forgotten."
+        "2": "The Brazier"
       },
       "ledger": {
         "0": "Ledger",
-        "2": "The Ledger",
-        "3": "Everything you have met, felled and done."
+        "2": "The Ledger"
       },
       "errands": {
         "0": "Errands",
-        "2": "The Errand Board",
-        "3": "What people need, and the quickest way to them."
+        "2": "The Errand Board"
       }
     },
     "frame": {
@@ -445,8 +430,6 @@
     "cards": {
       "revive": "Revive",
       "toStart": "to start",
-      "yoursButThereAre": "Yours, but there are not enough free sockets.",
-      "fallAndBringHome": "Fall, and bring home more Ash.",
       "widenTheOrrery": "Widen the Orrery",
       "oneMoreSocketFor": "One more socket, for good. The Orrery holds up to 24.",
       "ofSockets": "<b>{n}</b> of {capacity} sockets filled",
@@ -460,9 +443,7 @@
       "vault": "Stone vault",
       "takeDown": "Take it down",
       "unlock": "Unlock",
-      "upTo": "Up to {n}, for good",
-      "fills": "Fills {n} of {capacity} sockets",
-      "needShards": "You need more Starshards."
+      "upTo": "Up to {n}, for good"
     },
     "vows": {
       "notFoundYet": "Not found yet",
@@ -476,7 +457,6 @@
       "raise": "Raise {name}",
       "lower": "Lower {name}",
       "title": "The Vow Altar",
-      "sub": "Carry one relic, and swear vows for a harder night and more Ash.",
       "trophy": "Taken from a boss",
       "found": "{n} of {all} found",
       "swornOf": "{n} of {all} sworn",
@@ -513,7 +493,6 @@
       "notBeatenYet": "Not beaten yet",
       "unknown": "Unknown",
       "rareSights": "Rare sights",
-      "anyFoeMayWear": "Any foe may wear a crown. You have felled {crowns} of those.",
       "descents": "Descents",
       "dawns": "Dawns",
       "foesFelled": "Foes felled",
@@ -530,7 +509,6 @@
     "nightView": {
       "normal": "Normal",
       "howDarkIsThe": "How dark is the night?",
-      "darkerNightsHurtMore": "Darker nights hurt more and pay more.",
       "numbers": "Numbers",
       "rareFoes": "Rare foes",
       "afflictions": "Afflictions",
@@ -684,7 +662,6 @@
     },
     "heroPage": {
       "trait": "Trait",
-      "aspect": "Aspect",
       "holdFor": "<b>Hold for {o}</b><i>{img}{o2}</i> {o3}",
       "life": "<b>{life}</b>Life",
       "defense": "<b>{armor}</b>Defense",
@@ -698,7 +675,6 @@
       "inHand": "In hand",
       "takeUp": "Take up",
       "unlock": "Unlock",
-      "asleepUnderTheStairs": "Asleep under the stairs. Light a lamp for them and they join you for good.",
       "wake": "Wake {name}",
       "chooseWho": "Choose who goes",
       "whatTheyDo": "What they do",
@@ -709,13 +685,9 @@
     },
     "masteryPage": {
       "learnedForGood": "Learned for good",
-      "fallAndBringHome": "Fall, and bring home more Ash.",
       "newNova": "New Nova",
       "lit": "Lit",
       "lightIt": "Light it",
-      "hitFoes": "Hit foes",
-      "theRingFills": "The ring fills",
-      "spendItAll": "Spend it all",
       "callings": "Callings",
       "chooseOneAtWick": "choose one at Wick 3",
       "atWick12": "<b>At Wick 12:</b> {d}",
@@ -725,10 +697,7 @@
       "nova": "Nova",
       "onADescent": "On a descent",
       "learn": "Learn",
-      "staysForGood": "It stays with them for good.",
-      "learnFirst": "Learn {name} first.",
       "comesWith": "Needs “{name}”.",
-      "place": "{name}, tier {n}",
       "tier": "Tier {n}",
       "learnedOf": "<b>{n}</b> of {all} learned"
     },

@@ -123,8 +123,8 @@ export function orreryPage(draw) {
         <button class="what" data-a="see" data-v="${k}" data-snd="ui" aria-pressed="${sel === k}">
           ${img(iconOf(k))}
           <span>
-            <b>${nameOf(k)}${k === MORE ? '' : dots(CARDS[k].cost)}</b>
-            <span class="chs">${k === MORE ? tr('menus.cards.upTo', { n: WIDEST }) : effect(CARDS[k])}</span>
+            <b><span class="run">${nameOf(k)}</span>${k === MORE ? '' : dots(CARDS[k].cost)}</b>
+            <span class="chs run">${k === MORE ? tr('menus.cards.upTo', { n: WIDEST }) : effect(CARDS[k])}</span>
           </span>
         </button>
         <button class="do" data-a="c" data-v="${k}" ${no ? 'aria-disabled="true"' : ''} aria-label="${nameOf(k)}: ${st}">
@@ -148,16 +148,12 @@ export function orreryPage(draw) {
     const deed =
       more && st === 'set'
         ? `<span class="done">${img('check')}${tr('menus.cards.fullyWidened')}</span>`
-        : markup`
-          <button class="btn" data-a="c" data-v="${sel}" ${st === 'poor' || st === 'full' ? 'disabled' : ''}>${words[st]}</button>
-          ${st === 'poor' || st === 'full' ? `<small>${st === 'full' ? tr('menus.cards.yoursButThereAre') : more ? tr('menus.cards.needShards') : tr('menus.cards.fallAndBringHome')}</small>` : ''}
-        `;
+        : `<button class="btn" data-a="c" data-v="${sel}" ${st === 'poor' || st === 'full' ? 'disabled' : ''}>${words[st]}</button>`;
     return markup`
       ${img(iconOf(sel), '', 'xl')}
       <div>
-        <small>${more ? '' : tr('menus.cards.fills', { n: c.cost, capacity: s.capacity })}</small>
-        <h3>${more ? tr('menus.cards.widenTheOrrery') : c.name}</h3>
-        <p>${more ? tr('menus.cards.oneMoreSocketFor') : bold(c.d)}</p>
+        <h3 class="run">${more ? tr('menus.cards.widenTheOrrery') : c.name}</h3>
+        <div class="tells runy"><p>${more ? tr('menus.cards.oneMoreSocketFor') : bold(c.d)}</p></div>
       </div>
       <div class="deed0">${deed}</div>
     `;

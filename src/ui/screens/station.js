@@ -37,6 +37,8 @@ export const STATION = {
     go(id);
     m.turn = (d) => swap(ids[(ids.indexOf(id) + d + ids.length) % ids.length]);
     draw();
+    // the one who is chosen may stand at the far end of a list
+    $('.scroll .on', m.e)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     if (input.pad && !input.touch) $('.ribbon .on', m.e)?.focus({ preventScroll: true });
   },
 

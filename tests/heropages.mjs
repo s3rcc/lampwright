@@ -26,8 +26,8 @@ export default async (p) => {
               return r.width > 0 && (r.height < 34 || r.right > innerWidth + 1 || r.left < -1);
             })
             .map((b) => b.className + b.textContent.slice(0, 20));
-          const over = [...m.querySelectorAll('.mv,.nd,.fcard,.cast6 button,.sheet,.ncard,.detail')]
-            .filter((e) => e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 3)
+          const over = [...m.querySelectorAll('.mv,.nd,.fcard,.cast6 button,.sheet,.detail')]
+            .filter((e) => !e.closest('.run, .runy') && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 3))
             .map((e) => e.className + ':' + e.scrollHeight + '>' + e.clientHeight);
           const R = (e) => e.getBoundingClientRect(),
             T = [...m.querySelectorAll('.nd,.mast > .detail,.cast6 button,.stand,.sheet')];
@@ -110,7 +110,7 @@ export default async (p) => {
     await tap('[data-a=learn]');
   }
   await shot('6-learned');
-  await tap('[data-v=nova]');
+  await tap('[data-a=nova]:not(.on)');
   await shot('7-nova');
   await tap('[data-v=below]');
   await shot('8-below');

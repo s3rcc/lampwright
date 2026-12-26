@@ -13,7 +13,7 @@ export const MEETINGS = {
         <div class="panel pick event">
           <header class="who">
             ${pic(n.id)}
-            <div><h2>${n.c.name}</h2><small>${n.c.title}</small><p class="story">${ev.d}</p></div>
+            <div><h2>${n.c.name}</h2><small>${n.c.title}</small><p class="story runy">${ev.d}</p></div>
           </header>
           ${hand(
             items.map((t, i) => ({ scene: 'night', icon: t.icon, no: i, name: t.name, d: bold(t.d), c: '#b088ff' })),
@@ -44,7 +44,7 @@ export const MEETINGS = {
         <div class="panel trade">
           <header class="who">
             ${pic(n.id)}
-            <div><h2>${n.c.name}</h2><small>${n.c.title}</small><p class="story">${said}</p></div>
+            <div><h2>${n.c.name}</h2><small>${n.c.title}</small><p class="story runy">${said}</p></div>
           </header>
           <div class="svc">
             ${list()

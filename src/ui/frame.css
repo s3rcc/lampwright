@@ -243,14 +243,15 @@
   flex: none;
   display: grid;
   justify-items: center;
-  gap: 2px;
-  max-width: 250px;
+  align-content: center;
+  width: 216px;
+  min-height: 54px;
   text-align: center;
 }
-.deed0 small {
-  font-size: 15px;
-  line-height: 1.15;
-  color: #5a3c26;
+.deed0 .btn {
+  width: 100%;
+  justify-content: center;
+  white-space: nowrap;
 }
 .deed0 .done {
   display: flex;
@@ -267,13 +268,45 @@
 .btn .price b {
   font: inherit;
 }
-.pg > .detail,
-.pg .detail:not(.body) {
+/* Nothing in a window grows with what is written in it, so nothing jumps when another thing is chosen: every box has a set
+   height, a list scrolls, and a text too long for its place runs through it (running.js). */
+.panel .run {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  min-width: 0;
+}
+.panel :is(.chs, .rk).run {
+  display: flex;
+  flex-wrap: nowrap;
+}
+:is(.chs, .rk).run > * {
   flex: none;
 }
-.pg .detail:not(.body) small {
-  color: #7a4a1c;
-  font-weight: 700;
+.panel .runy {
+  overflow: hidden;
+  min-height: 0;
+}
+/* what is chosen, in words: --strip is its height on each page */
+.pg .detail:not(.body) {
+  flex: none;
+  height: var(--strip, 120px);
+  min-height: 0;
+  overflow: hidden;
+}
+.pg .detail:not(.body) > div:first-of-type {
+  align-self: stretch;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.pg .detail:not(.body) > div > h3 {
+  flex: none;
+}
+.tells > * + * {
+  margin-top: 5px;
 }
 .pg .detail .xl {
   flex: none;
@@ -418,6 +451,14 @@
   .pg .detail .xl {
     width: 50px;
     height: 50px;
+  }
+  .deed0 {
+    width: 146px;
+  }
+  .deed0 .btn {
+    font-size: 19px;
+    border-width: 0 22px;
+    border-image-width: 0 25px;
   }
   .folio > .foot {
     gap: 8px;

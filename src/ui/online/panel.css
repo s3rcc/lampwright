@@ -28,8 +28,8 @@
 .net .halves > .leafc {
   gap: 14px;
 }
-.leafc .seg {
-  flex-wrap: wrap;
+.leafc .seg .sg {
+  white-space: nowrap;
 }
 .here > * + * {
   margin-top: 14px;
@@ -260,8 +260,12 @@
 }
 
 @media (min-width: 901px) and (min-height: 561px) {
+  /* signing in, making an account, a word about what went wrong: the leaves stay as they are */
   .n-room {
-    align-content: center;
+    padding-top: min(6vh, 60px);
+  }
+  .net .halves > .leafc {
+    min-height: 410px;
   }
 }
 @media (max-width: 900px) and (min-height: 561px) {
@@ -279,6 +283,9 @@
     display: flex;
     align-items: baseline;
     gap: 8px;
+  }
+  .net .halves > .acct {
+    min-height: 420px;
   }
   .account {
     grid-template-columns: minmax(0, 1fr);

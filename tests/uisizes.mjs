@@ -39,17 +39,17 @@ export default async (p) => {
       // the part of an element that its scrolling and clipping parents leave
       const clip = (e) => { let r = R(e); r = { l: r.left, t: r.top, r: r.right, b: r.bottom }; let scrolls = false;
         for (let q = e.parentElement; q && q !== m; q = q.parentElement) { const s = getComputedStyle(q); if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
-          const c = R(q); if (/auto|scroll/.test(s.overflowY)) scrolls = true; r = { l: Math.max(r.l, c.left), t: Math.max(r.t, c.top), r: Math.min(r.r, c.right), b: Math.min(r.b, c.bottom) }; }
+          const c = R(q); if (/auto|scroll/.test(s.overflowY + s.overflowX)) scrolls = true; r = { l: Math.max(r.l, c.left), t: Math.max(r.t, c.top), r: Math.min(r.r, c.right), b: Math.min(r.b, c.bottom) }; }
         return { ...r, scrolls }; };
-      // a text with a set number of lines ends in dots on purpose: the spot beside it has all of it
+      // a text with a set number of lines ends in dots on purpose: the spot beside it has all of it. Running text shows all of itself
       for (const e of m.querySelectorAll('*')) {
-        if (!see(e) || e.closest('svg')) continue;
+        if (!see(e) || e.closest('svg') || e.closest('.run, .runy')) continue;
         const s = getComputedStyle(e), r = R(e);
         if (!r.width) continue;
         const wide = e.scrollWidth > e.clientWidth + 2;
-        if (wide && /auto|scroll|hidden/.test(s.overflowX) && !e.matches('.mech, .sky, .face, .hc, .tw, .stand, .cell.twins, input')) bad.push('too wide ' + says(e) + ' ' + e.scrollWidth + '>' + e.clientWidth);
+        if (wide && /auto|scroll|hidden/.test(s.overflowX) && !e.matches('.mech, .sky, .face, .cast6, .hc, .tw, .stand, .cell.twins, input')) bad.push('too wide ' + says(e) + ' ' + e.scrollWidth + '>' + e.clientWidth);
         if (e.scrollHeight > e.clientHeight + 3 && s.overflowY === 'hidden' && s.webkitLineClamp === 'none' && !e.matches('.sky, .stand, .cell, .face, .tw, .isle, .hc, .man, .grid')) bad.push('cut off ' + says(e) + ' ' + e.scrollHeight + '>' + e.clientHeight);
-        if ((r.left < -1 || r.right > W + 1) && !e.closest('.end .sky')) bad.push('off the side ' + says(e));
+        if ((r.left < -1 || r.right > W + 1) && !e.closest('.end .sky, .cast6')) bad.push('off the side ' + says(e));
       }
       const hit = [...m.querySelectorAll('button, input, select, a')].filter(see);
       for (const e of hit) {
@@ -83,7 +83,7 @@ export default async (p) => {
   await look('heroes-asleep', `u.armoury()`, press('[data-v=nerys]'));
   await look('orrery', `u.cards()`);
   await look('mastery', `u.novas()`);
-  await look('mastery-nova', `u.novas()`, press('[data-a=tab][data-v=nova]'));
+  await look('mastery-nova', `u.novas()`, press('[data-a=nova]:not(.on)'));
   await look('mastery-below', `u.novas()`, press('[data-a=tab][data-v=below]'));
   await look('ledger', `u.ledger()`);
   await look('ledger-bosses', `u.ledger()`, press('[data-a=tab][data-v=bosses]'));

@@ -4,7 +4,7 @@ import { audio } from '../../core/audio.js';
 import { css } from '../../core/utils.js';
 import { HEROES, NODES, inWords, mine, movesOf, nodeState, novaOf, novasOf } from '../../game/heroes.js';
 import { tr } from '../../lang/index.js';
-import { bold, chip, chips, img, key, markup, pic, price } from '../parts.js';
+import { bold, chip, chips, img, markup, pic, price } from '../parts.js';
 import { become } from './heroes.js';
 
 const no = () => audio.play('uiNo', { v: 0.4 });
@@ -17,7 +17,6 @@ export function masteryPage(draw) {
   const m = movesOf(id);
   const all = h.mastery.flatMap((b) => b.nodes);
   const node = (k) => all.find((n) => n.id === k);
-  const branch = (n) => h.mastery.find((b) => b.nodes.includes(n));
   let sel = (all.find((n) => nodeState(id, n) === 'next') || all[0]).id;
   let tab = 'learn';
   const st = (n) => {
@@ -29,31 +28,26 @@ export function masteryPage(draw) {
   const deed = (n) => {
     const q = st(n);
     if (q === 'have') return `<span class="done">${img('check')}${tr('heroPages.masteryPage.learnedForGood')}</span>`;
-    const l = branch(n).nodes;
-    const why =
-      q === 'poor'
-        ? tr('heroPages.masteryPage.fallAndBringHome')
-        : q === 'far'
-          ? tr('heroPages.masteryPage.learnFirst', { name: l[l.indexOf(n) - 1].name })
-          : tr('heroPages.masteryPage.staysForGood');
-    return markup`
-      <button class="btn" data-a="learn" ${q === 'next' ? '' : 'disabled'}>
-        ${tr('heroPages.masteryPage.learn')} ${price('ash', n.ash, s.ash)}
-      </button>
-      <small>${why}</small>
-    `;
+    return `<button class="btn" data-a="learn" ${q === 'next' ? '' : 'disabled'}>${tr('heroPages.masteryPage.learn')} ${price('ash', n.ash, s.ash)}</button>`;
   };
+  /** a Nova is chosen by its own id; any other id is a node */
+  const novaDeed = (n) =>
+    n.id === novaOf(id).id
+      ? `<span class="done">${img('check')}${tr('heroPages.masteryPage.lit')}</span>`
+      : `<button class="btn" data-a="nova" data-v="${n.id}" disabled>${img('lock')}${tr('heroPages.masteryPage.lightIt')}</button>`;
   const detail = () => {
-    const n = node(sel);
-    const b = branch(n);
+    const nova = h.novas[sel];
+    const n = nova || node(sel);
     return markup`
       ${img(n.icon, '', 'xl')}
       <div>
-        <small>${tr('heroPages.masteryPage.place', { name: b.name, n: b.nodes.indexOf(n) + 1 })}</small>
-        <h3>${n.name}</h3>
-        <p>${bold(inWords(m, n.d))}</p>
+        <h3 class="run">${n.name}</h3>
+        <div class="tells runy">
+          <p>${bold(nova ? n.d : inWords(m, n.d))}</p>
+          ${nova ? `<span class="chs">${n.chips.map((t) => chip(...t)).join('')}</span>` : ''}
+        </div>
       </div>
-      <div class="deed0">${deed(n)}</div>
+      <div class="deed0">${nova ? novaDeed(n) : deed(n)}</div>
     `;
   };
 
@@ -61,14 +55,14 @@ export function masteryPage(draw) {
     const q = st(n);
     const what =
       n.id === 'c3'
-        ? `<small>${tr('heroPages.masteryPage.newNova')}</small>`
+        ? `<small class="run">${tr('heroPages.masteryPage.newNova')}</small>`
         : chips(n)
-          ? `<span class="chs">${chips(n)}</span>`
-          : `<small class="dd">${bold(inWords(m, n.d))}</small>`;
+          ? `<span class="chs run">${chips(n)}</span>`
+          : `<small class="dd run">${bold(inWords(m, n.d))}</small>`;
     return markup`
       <button class="nd s-${q} ${sel === n.id ? 'on' : ''}" data-a="n" data-v="${n.id}" data-snd="ui" aria-pressed="${sel === n.id}">
         <i>${img(q === 'far' ? 'lock' : n.icon)}</i>
-        <span><b>${n.name}</b>${what}</span>
+        <span><b class="run">${n.name}</b>${what}</span>
         <em>${q === 'have' ? img('check') : price('ash', n.ash, s.ash)}</em>
       </button>
     `;
@@ -91,9 +85,9 @@ export function masteryPage(draw) {
                   ? tr('heroPages.masteryPage.lightIt')
                   : tr('heroPages.masteryPage.comesWith', { name: node('c3').name });
             return markup`
-              <button class="nv ${cur === n.id ? 'on' : ''} ${o ? '' : 'lk'}" data-a="nova" data-v="${n.id}" ${o ? '' : 'aria-disabled="true"'}>
+              <button class="nv ${cur === n.id ? 'on' : ''} ${o ? '' : 'lk'} ${sel === n.id ? 'sel' : ''}" data-a="nova" data-v="${n.id}">
                 ${img(n.icon)}
-                <span><b>${n.name}</b><small>${say}</small></span>
+                <span><b class="run">${n.name}</b><small class="run">${say}</small></span>
               </button>
             `;
           })
@@ -120,48 +114,6 @@ export function masteryPage(draw) {
         <div class="detail">${detail()}</div>
       </div>
     `;
-  const nova = () => {
-    const own = novasOf(id);
-    const cur = novaOf(id).id;
-    return markup`
-      <div class="nov two">
-        ${Object.values(h.novas)
-          .map((n) => {
-            const o = own.includes(n.id);
-            return markup`
-              <button class="ncard ${cur === n.id ? 'on' : ''} ${o ? '' : 'lk'}" data-a="nova" data-v="${n.id}" ${o ? '' : 'aria-disabled="true"'}>
-                ${img(n.icon)}
-                <div>
-                  <h3>${n.name}</h3>
-                  <span class="chs">${n.chips.map((t) => chip(...t)).join('')}</span>
-                  <p>${bold(n.d)}</p>
-                  <em>
-                    ${
-                      cur === n.id
-                        ? `${img('check')}${tr('heroPages.masteryPage.lit')}`
-                        : o
-                          ? tr('heroPages.masteryPage.lightIt')
-                          : `${img('lock')}${tr('heroPages.masteryPage.comesWith', { name: node('c3').name })}`
-                    }
-                  </em>
-                </div>
-              </button>
-            `;
-          })
-          .join('')}
-      </div>
-      <p class="how">
-        ${img('attack')}
-        <span>${tr('heroPages.masteryPage.hitFoes')}</span>
-        <i></i>
-        ${img('nova')}
-        <span>${tr('heroPages.masteryPage.theRingFills')}</span>
-        <i></i>
-        ${key('nova')}
-        <span>${tr('heroPages.masteryPage.spendItAll')}</span>
-      </p>
-    `;
-  };
   const below = () =>
     markup`
       <div class="below scroll">
@@ -177,7 +129,6 @@ export function masteryPage(draw) {
                     ${img(c.icon)}
                     <span>
                       <b>${c.name}</b>
-                      <small>“${c.line}”</small>
                       <p>${inWords(m, l[0].d)}</p>
                       <p>${tr('heroPages.masteryPage.atWick12', { d: inWords(m, cap.d) })}</p>
                     </span>
@@ -201,7 +152,6 @@ export function masteryPage(draw) {
     `;
   const TAB = {
     learn: ['dawn', tr('heroPages.masteryPage.mastery'), learn],
-    nova: ['nova', tr('heroPages.masteryPage.nova'), nova],
     below: ['gate', tr('heroPages.masteryPage.onADescent'), below],
   };
   const view = () =>
@@ -250,8 +200,10 @@ export function masteryPage(draw) {
       },
 
       nova: (k) => {
+        sel = k;
         if (!novasOf(id).includes(k)) {
           no();
+          draw();
           return;
         }
         M.nova = k;
