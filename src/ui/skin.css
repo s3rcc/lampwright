@@ -73,7 +73,6 @@ h4 {
 
 /* what is written on parchment uses inks, not lights */
 .body,
-.dcard,
 .prompt,
 .toast {
   --bone: #2a160b;
@@ -682,16 +681,13 @@ h4 {
   margin-top: 4px;
   font-size: 18px;
 }
-.pick header,
-.end header {
+.pick header {
   text-align: center;
 }
-.pick header h2,
-.end header h1 {
+.pick header h2 {
   margin-inline: auto;
 }
-.pick header::after,
-.end header::after {
+.pick header::after {
   left: 50%;
   translate: -50% 0;
 }
@@ -722,7 +718,6 @@ h4 {
   scrollbar-color: auto;
 }
 .scroll::-webkit-scrollbar,
-.diffs::-webkit-scrollbar,
 .modal::-webkit-scrollbar {
   width: 10px;
 }
@@ -908,52 +903,7 @@ input[type='range']:focus-visible {
 .growm {
   background: radial-gradient(circle at 50% 40%, #5a2a12c0, #070304ee 64%);
 }
-.dcard {
-  background: none;
-  clip-path: none;
-  border: 24px solid transparent;
-  border-image: var(--leaf) 68 fill / 34px round;
-  filter: drop-shadow(0 6px 10px #000a);
-  transition:
-    transform 0.14s,
-    filter 0.14s;
-}
-.dcard:hover,
-.dcard:focus-visible {
-  background: none;
-  border-color: transparent;
-  transform: translateY(-8px);
-  filter: brightness(1.09) drop-shadow(0 0 16px #ffb84a);
-}
-.dcard.on {
-  border-width: 24px;
-  border-image: var(--gilt) 68 fill / 34px round;
-}
-.diffs {
-  padding: 10px 4px 12px;
-  overflow: visible auto;
-}
-.dcard h3 {
-  color: var(--cd);
-  font-size: 38px;
-}
-.panel.desc {
-  width: min(1160px, 100%);
-  height: auto;
-}
-.dcard {
-  padding: 2px 0;
-}
-.dcard p {
-  font-size: 17px;
-}
-.dcard em {
-  color: var(--cd);
-  font-weight: 700;
-}
-.flames .ic {
-  filter: drop-shadow(0 1px 1px #2a0f0699);
-}
+
 /* constellations are painted on night-blue enamel */
 .build em,
 .spl {
@@ -967,8 +917,7 @@ input[type='range']:focus-visible {
   color: var(--cd);
 }
 .build .ic,
-.spl .ic,
-.flames .ic {
+.spl .ic {
   filter: drop-shadow(0 0 1px #200a04) drop-shadow(0 0 1px #200a04);
 }
 
@@ -1019,33 +968,6 @@ input[type='range']:focus-visible {
 }
 .title small {
   color: #d6c0a2;
-}
-.end {
-  width: min(720px, 100%);
-}
-.end h1 {
-  font-size: 66px;
-  background: linear-gradient(#ffe0d0, #f0705e 45%, #a01c2a 72%, #ff9a86);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 3px 0 #1c0506);
-  padding-bottom: 8px;
-}
-.end.won h1 {
-  background: var(--goldtext);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.endm {
-  background: radial-gradient(circle at 50% 40%, #2a0c0cd9, #050203f2);
-}
-.night {
-  font-size: 28px;
-}
-.gain {
-  font-size: 22px;
 }
 
 /* ---------------------------------------------------------------- touch */
@@ -1143,16 +1065,7 @@ input[type='range']:focus-visible {
     width: 34px;
     height: 34px;
   }
-  .dcard {
-    border-width: 17px !important;
-    border-image-width: 26px !important;
-  }
-  .dcard h3 {
-    font-size: 27px;
-  }
-  .dcard p {
-    font-size: 15.5px;
-  }
+
   .affs span,
   .affs span::before {
     width: 56px;
@@ -1182,10 +1095,6 @@ input[type='range']:focus-visible {
   }
   .blaze em {
     font-size: 21px;
-  }
-  .end h1,
-  .end.won h1 {
-    font-size: 42px;
   }
   .bb b {
     font-size: 24px;
@@ -1241,25 +1150,7 @@ input[type='range']:focus-visible {
   .title > p {
     font-size: 18px;
   }
-  .diffs .dcard {
-    border-width: 14px !important;
-    gap: 1px;
-  }
-  .diffs .dcard .flames {
-    height: 18px;
-  }
-  .diffs .dcard .flames .ic {
-    width: 19px;
-    height: 19px;
-    margin-right: -4px;
-  }
-  .diffs .dcard .st div {
-    line-height: 18px;
-  }
-  .diffs .dcard .st .ic {
-    width: 17px;
-    height: 17px;
-  }
+
   .title nav .btn {
     width: auto;
     white-space: nowrap;
@@ -1273,31 +1164,7 @@ input[type='range']:focus-visible {
   .panel {
     padding: 20px 24px 14px;
   }
-  .diffs {
-    padding-top: 4px;
-  }
-  .end {
-    gap: 4px;
-  }
-  .end .night {
-    display: inline;
-    margin-left: 8px;
-    font-size: 20px;
-  }
-  .end header p {
-    display: inline;
-  }
-  .end .body {
-    border-width: 12px;
-    border-image-width: 20px;
-    flex: none;
-  }
-  .end .btn.big {
-    min-height: 48px;
-  }
-  .gain {
-    font-size: 18px;
-  }
+
   .pick:not(.event) header {
     display: flex;
     align-items: center;

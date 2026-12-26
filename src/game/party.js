@@ -57,6 +57,8 @@ export const SOLO = {
   target: () => null,
   /** the friends of this run as a scene shows them: { hid, hero, aspect, col, name, x, z, yaw, dead } and their TALLY */
   crew: () => [],
+  /** what the others of the run that has just ended did in it, as account() in tally.js tells it, with id and name */
+  accounts: () => [],
   /** the hero closest to a point */
   near: () => null,
   /** foes on a guest's screen, once a frame */

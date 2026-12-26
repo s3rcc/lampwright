@@ -41,7 +41,7 @@ The version is the one this list was checked against (December 2026).
 
 ### Read for ideas while designing
 
-Not needed to work on the game. [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0): `level-design`, `procedural-gen`, `roguelike` for the maps, `game-ui-ux` for the menus. [MengTo's skills](https://github.com/MengTo/Skills): encounters, action combat and rigging for the bosses. [awesome-design-skills](https://github.com/bergside/awesome-design-skills): `fantasy` for the interface.
+Not needed to work on the game. [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0): `level-design`, `procedural-gen`, `roguelike` for the maps, `game-ui-ux` for the menus. [MengTo's skills](https://github.com/MengTo/Skills): encounters, action combat and rigging for the bosses. [awesome-design-skills](https://github.com/bergside/awesome-design-skills): `fantasy` for the interface. [open-ui](https://github.com/21ar/open-ui): recordings of how other apps handle a gesture or a transition. It names no licence, so look at how something behaves and copy nothing out of it.
 
 ## Installing them
 

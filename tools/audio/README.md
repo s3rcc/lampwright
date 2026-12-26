@@ -4,7 +4,7 @@
 |---|---|
 | `score.py`, `score_bosses.py`, `score_relit.py` | the music, written as notes by bar; the last one for the second forms of the bosses |
 | `kit.py` | the players (which recorded instrument, where it sits) and the small helpers the scores use |
-| `effects.py` | the 64 effects and 4 beds, as layers of recordings; `WEIGHT` holds what makes the fight sounds big |
+| `effects.py` | the 66 effects and 4 beds, as layers of recordings; `WEIGHT` holds what makes the fight sounds big |
 | `pack.py` | turns finished renders into `public/audio` and `src/audio/library.json` |
 
 The game does not need any of this to run or build. It is only for changing the sound.
@@ -32,7 +32,7 @@ python pack.py fx_1                                           # takes the newest
 ```
 
 The sounds of the choosing screen ship in a file of their own (`cards.mp3`). To change them, render only those (`--sound card --sound deal ...`) and run
-`python pack.py fx_2 --sheet cards`: nothing else is touched. The same goes for the sounds of the scenes (`foley.mp3`, `--sheet foley`). For a few pieces of music it is
+`python pack.py fx_2 --sheet cards`: nothing else is touched. The same goes for the sounds of the scenes (`foley.mp3`, `--sheet foley`) and of the numbers at the end of a run (`end.mp3`, `--sheet end`). For a few pieces of music it is
 `python pack.py --songs relit_wood,relit_brass`, which needs no effects at all. A full pack needs masters of every effect, so keep the renders.
 
 Loudness is set in `pack.py`, not in the renders: `LOUD` for the layers of a fight, `LEVEL` for the effects.

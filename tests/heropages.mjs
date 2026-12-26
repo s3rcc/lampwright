@@ -105,7 +105,10 @@ export default async (p) => {
   await p.eval(`__THREE_GAME_TEST_HOOKS__.ui.close(true); __THREE_GAME_TEST_HOOKS__.ui.novas()`);
   await p.wait(700);
   await shot('5-mastery');
-  for (const n of ['c1', 'c2', 'c3', 'b1']) await tap(`[data-v=${n}]`);
+  for (const n of ['c1', 'c2', 'c3', 'b1']) {
+    await tap(`[data-v=${n}]`);
+    await tap('[data-a=learn]');
+  }
   await shot('6-learned');
   await tap('[data-v=nova]');
   await shot('7-nova');

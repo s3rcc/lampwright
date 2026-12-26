@@ -20,6 +20,13 @@ const SAY = 5000; // ms a line stays over somebody's head
 const SHALLOW = 820; // height of a window in which the cards stand closer and the chat keeps to two lines
 const TAG = [52, 17]; // half the width and height of a name tag
 
+/** what the two buttons show on a phone, where words would take the screen */
+const SIGN = {
+  write: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12h-9l-5 4.5V16H4Z"/></svg>',
+  voice:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v10H9ZM6 10v2a6 6 0 0 0 12 0v-2M12 18v3M8 21h8"/></svg>',
+};
+
 const tags = new Map(); // player id -> { tag, and what it shows }
 const L = {};
 let root = null;
@@ -40,8 +47,8 @@ export function build() {
     <div class="log" role="log" aria-live="polite"></div>
     <form><input type="text" maxlength="160" placeholder="${tr('online.hud.say')}" aria-label="${tr('online.hud.chat')}" autocomplete="off"></form>
     <div class="tools">
-      <button type="button" data-n="talk">${tr('online.hud.write')} <kbd>Enter</kbd></button>
-      <button type="button" data-n="mic" aria-pressed="false">${tr('online.hud.voiceOff')} <kbd>V</kbd></button>
+      <button type="button" data-n="talk"><span>${tr('online.hud.write')} </span>${SIGN.write}<kbd>Enter</kbd></button>
+      <button type="button" data-n="mic" aria-pressed="false"><span>${tr('online.hud.voiceOff')} </span>${SIGN.voice}<kbd>V</kbd></button>
       <span class="tip">${tr('online.hud.point')} <kbd>G</kbd></span>
     </div>
   `);
@@ -127,8 +134,8 @@ export function tick() {
   for (const f of net.friends.values()) nameTag(f, put);
   const height = innerHeight / (ui.zoom || 1);
   change(root, '_low', height < SHALLOW, (v) => document.body.classList.toggle('shallow', v));
-  // no room for a chat of its own over the thumbs or in a low window: it stands with the other panels there
-  const place = input.touch || height < 540 ? $('#hud .dock') : root;
+  // in a low window it stands with the other panels. For fingers it has a corner of its own on the right (online.css)
+  const place = !input.touch && height < 540 ? $('#hud .dock') : root;
   if (L.chat.el.parentNode !== place) place.append(L.chat.el);
   change(L.ready, '_v', gateText(), (v) => {
     L.ready.hidden = !v;

@@ -19,7 +19,7 @@ import {
 import { CAST, known, lineOf } from '../../game/folk.js';
 import { LENGTH, openLength, ALL } from '../../game/run/spire.js';
 import { DIFF } from '../../game/rules.js';
-import { whoami } from '../heroes.js';
+import { whoami } from '../pages/heroes.js';
 import { RELICS, heat } from '../../game/meta.js';
 import { bossInfo } from '../../game/bosses.js';
 import { PLACE, HOME } from '../../world/isle.js';
@@ -28,7 +28,7 @@ import { startMode } from '../../game/modes.js';
 import { GAME_MODE } from '../../constants/modes.js';
 import { img, pic, price, bold, time, markup } from '../parts.js';
 import { css, clamp, pick } from '../../core/utils.js';
-import { tr, num, short } from '../../lang/index.js';
+import { tr, short } from '../../lang/index.js';
 
 const pay = (p) =>
   `${p.ash ? price('ash', '+' + p.ash, 1e9) : ''}${p.shard ? price('shard', '+' + p.shard, 1e9) : ''}`.replace(
@@ -204,6 +204,7 @@ export const HOME_UI = {
       const best = rs.best[len] || 0;
       return markup`
         <div class="panel gatep">
+          <button class="shut" data-a="close" aria-label="${tr('menus.frame.close')}"></button>
           ${tower(len === 'short' ? 3 : 9, Math.min(best, 9), 0, best ? tr('home.climb.highest', { best }) : tr('home.climb.nobodyHasGoneIn'))}
           <div class="in">
             <header><h2>${tr('home.climb.theNinefoldSpire')}</h2><p>${tr('home.climb.nineFloorsNineTyrants')}</p></header>
@@ -261,12 +262,21 @@ export const HOME_UI = {
                   rel ? '' : 'off',
                 )}${img(W.nova.icon)}${h ? `${img('vow')}<b>+${h * 10}%</b>` : ''}
               </span>
+              <button class="btn sm" data-a="vows">${tr('home.climb.vows')}</button>
               <button class="btn sm" data-a="close">${tr('home.climb.notYet')}</button>
               <button class="btn big" data-a="go" autofocus>${tr('home.climb.goIn')}</button>
             </footer>
           </div>
         </div>
       `;
+    };
+    const enter = () => {
+      (s.rush ||= rs).last = len;
+      store();
+      this.close();
+      audio.play('door', { p: 0.6 });
+      audio.play('roar', { v: 0.4, p: 0.7 });
+      go({ len, level: lvl });
     };
     this.open(
       view(),
@@ -281,83 +291,10 @@ export const HOME_UI = {
           this.redraw(view());
         },
 
-        go: () => {
-          (s.rush ||= rs).last = len;
-          store();
-          this.close();
-          audio.play('door', { p: 0.6 });
-          audio.play('roar', { v: 0.4, p: 0.7 });
-          go({ len, level: lvl });
-        },
+        vows: () => this.vows({ label: tr('home.climb.goIn'), go: enter, back: () => this.redraw(view()) }),
+        go: enter,
       },
       { cls: 'spirem' },
-    );
-  },
-
-  climbEnd(st, then) {
-    const won = st.won;
-    const n = st.down;
-    const of = Number.isFinite(st.of) ? st.of : Math.max(9, st.floor);
-    const rows = [
-      ['clock', st.best ? tr('home.climbEnd.newBestTime') : tr('home.climbEnd.time'), time(st.time)],
-      ['spire', tr('home.climbEnd.floorsCleared'), n],
-      ['might', tr('home.climbEnd.damageDealt'), num(Math.round(st.dmg))],
-      ['claw', tr('home.climbEnd.damageTaken'), Math.round(st.taken)],
-      ['wick', tr('home.climbEnd.wicksGained'), st.lvl || 1],
-      ['shield', tr('home.climbEnd.floorsUnhurt'), st.flawless || 0],
-    ];
-    this.open(
-      markup`
-        <div class="panel gatep over ${won ? 'won' : ''}">
-          ${tower(of, n, won ? 0 : st.floor)}
-          <div class="in">
-            <header>
-              <h1>${won ? (st.of === 9 ? tr('home.climbEnd.theRoof') : tr('home.climbEnd.youCameBackOut')) : tr('home.climbEnd.theStairGoesDark')}</h1>
-              <p>
-                ${
-                  won
-                    ? st.of === 9
-                      ? tr('home.climbEnd.thereIsAHole')
-                      : tr('home.climbEnd.threeFloorsAndThe')
-                    : `${st.by ? tr('home.climbEnd.youFellTo', { floor: st.floor, by: st.by }) : tr('home.climbEnd.youFellOnFloor', { floor: st.floor })} ${pick([tr('home.climbEnd.theSpireSetsYou'), tr('home.climbEnd.somethingUpstairsIsLaughing'), tr('home.climbEnd.cressetHasKeptThe')])}`
-                }
-              </p>
-            </header>
-            <div class="lair">
-              <div>
-                ${st.order
-                  .map(
-                    (id, i) =>
-                      markup`
-                        <span class="${i < n ? 'ok' : 'no'}">
-                          ${pic(id === 'twins' ? 'cinder' : id)}
-                          <i>${i + 1}</i>
-                        </span>
-                      `,
-                  )
-                  .join('')}
-              </div>
-            </div>
-            <div class="tiles">
-              ${rows.map((r) => `<div>${img(r[0])}<b>${r[2]}</b><span>${r[1]}</span></div>`).join('')}
-            </div>
-            <div class="gain">
-              <span>${img('ash')}${tr('home.climbEnd.ash', { ash: st.ash })}</span>
-              <span>${img('shard')}${tr('home.climbEnd.starshard', { n: st.shards })}</span>
-            </div>
-            <footer>
-              <button class="btn big" data-a="ok" autofocus>${won ? tr('home.climbEnd.walkDown') : tr('home.climbEnd.wakeOnTheDoorstep')}</button>
-            </footer>
-          </div>
-        </div>
-      `,
-      {
-        ok: () => {
-          this.close(true);
-          then();
-        },
-      },
-      { close: false, cls: 'spirem' },
     );
   },
 };
@@ -572,7 +509,7 @@ export function errandPage(draw, ui) {
 const SILL = [0.8152, 0.7355, 0.6615, 0.5926, 0.5286, 0.469, 0.4137, 0.3622, 0.3142, 0.2697];
 
 /** of: how far this climb goes. Floors below lit burn, now is the one that burns red. A climb without a roof fits the nine */
-function tower(of = 9, lit = 0, now = 0, says = '') {
+export function tower(of = 9, lit = 0, now = 0, says = '') {
   const k = of > 9 ? 9 / of : 1;
   const band = (a, b, c) =>
     `<i class="${c}" style="clip-path:inset(${(SILL[b] * 100).toFixed(2)}% 0 ${(100 - SILL[a] * 100).toFixed(2)}%)"></i>`;

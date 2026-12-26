@@ -5,6 +5,7 @@
 //   playerDied()                 and has no wick left
 //   fightWon()                   the last foe of a chamber has fallen, or its boss; in co-op everybody hears it
 //   runEnded(stats)              a run is over and written down
+//   accountTold()                a friend has told what they did in the run that has just ended
 //   errandDone(errand)           somebody on the isle can be told
 const listeners = {};
 

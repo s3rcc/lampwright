@@ -5,8 +5,6 @@ import { G } from '../../core/state.js';
 import { enterHub } from '../../game/hub.js';
 import { leaveRun } from '../../game/run/leaving.js';
 import { transition } from '../../game/scene.js';
-import { HEROES } from '../../game/heroes.js';
-import { DIFF } from '../../game/rules.js';
 import {
   cloud,
   ways,
@@ -21,7 +19,6 @@ import {
   forget,
   setName,
   deleteMe,
-  board,
 } from '../../net/cloud.js';
 import { link, kick, leave, named, tidyCode, isCode, MAX, LOCAL } from '../../net/link.js';
 import { Fault, codeOf } from '../../net/fault.js';
@@ -33,11 +30,17 @@ import { tr, num, lang } from '../../lang/index.js';
 import { ui } from '../ui.js';
 import { el, img, pic, time, markup } from '../parts.js';
 import { ROOM_STATE } from '../../constants/rooms.js';
+import { folio, part, seg } from '../frame.js';
+import { boardPage, boards } from './board.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const TABS = ['room', 'board', 'me'];
+const TABS = {
+  room: [tr('online.tab.room'), 'twins'],
+  board: [tr('online.tab.board'), 'crown'],
+  me: [tr('online.tab.me'), 'lantern'],
+};
 const V = {
   tab: 'room',
   form: '', // in | up | lost | new
@@ -45,11 +48,6 @@ const V = {
   note: null, // { at: the button it belongs to, text, bad }
   sure: '', // a button that asks once more
   copied: false,
-  board: 'run',
-  level: 'med',
-  coop: false,
-  list: null,
-  reading: false,
 };
 let box = null; // the panel while it is open
 let invite = '';
@@ -97,14 +95,6 @@ const field = (n, label, o = {}) =>
       }" spellcheck="false" ${o.more || ''} ${V.busy || o.off ? 'disabled' : ''}>
     </label>
   `;
-
-const seg = (a, l, v) =>
-  `<span class="seg">${l
-    .map(
-      ([k, n]) =>
-        `<button type="button" data-a="${a}" data-v="${k}" class="${String(v) === String(k) ? 'on' : ''}" aria-pressed="${String(v) === String(k)}">${n}</button>`,
-    )
-    .join('')}</span>`;
 
 /** says up front why something is closed, and offers the way out */
 const notice = (why) => {
@@ -203,7 +193,7 @@ function form() {
     tr('online.door.weStore'),
   ];
   return markup`
-    <form class="acct" data-form="${k}">
+    <form class="${cloud.user ? 'acct' : 'leafc acct'}" data-form="${k}">
       ${
         lost
           ? `<h3>${tr('online.door.lost')}</h3>`
@@ -268,7 +258,7 @@ function door(what) {
       ${
         quick || others().length
           ? markup`
-            <section>
+            <section class="leafc">
               ${
                 quick
                   ? markup`
@@ -293,6 +283,7 @@ const PAGE = {
     if (link.on) {
       const n = link.peers.size + 1;
       return markup`
+        <section class="leafc here">
         <div class="code">
           <span>${tr('online.room.code')}</span>
           <b>${link.code}</b>
@@ -304,6 +295,7 @@ const PAGE = {
         <p class="d">${link.isHost ? tr('online.room.youLead') : tr('online.room.hostLeads')} ${tr('online.room.raising')}</p>
         <div class="line2">${btn('leave', tr('online.room.leave'), { cls: 'sm warn' })}</div>
         ${note('leave')}
+        </section>
       `;
     }
     if (!signed()) return door('room');
@@ -312,13 +304,13 @@ const PAGE = {
     return markup`
       ${why ? notice(why) : ''}
       <div class="halves ${off ? 'shut2' : ''}">
-        <section>
+        <section class="leafc">
           <h3>${tr('online.room.open')}</h3>
           <p class="d">${tr('online.room.openIs', { n: MAX - 1 })}</p>
           ${btn('create', tr('online.room.create'), { off })}
           ${note('create')}
         </section>
-        <form data-form="join">
+        <form class="leafc" data-form="join">
           <h3>${tr('online.room.join')}</h3>
           ${field('code', tr('online.room.code'), { off, max: 8, value: invite, more: 'required class="codein" autocapitalize="characters"' })}
           <div class="line2">
@@ -335,77 +327,14 @@ const PAGE = {
   board() {
     if (!cloud.ready) return `<p class="lead">${tr('online.board.none')}</p>`;
     if (!cloud.user) return door('board');
-    const kinds = ['run', 'climb_short', 'climb_full', 'endless', 'wins', 'kills'];
-    const timed = !['endless', 'wins', 'kills'].includes(V.board);
-    const own = ['wins', 'kills'].includes(V.board);
-    const show = (v) => (timed ? time(v / 10) : num(v));
-    const D = V.list;
-    const list = () =>
-      markup`
-        <ol class="top ${V.reading ? 'stale' : ''}" aria-busy="${V.reading}">
-          ${D.top
-            .map(
-              (s, i) =>
-                markup`
-                  <li class="${s.me ? 'mine' : ''}">
-                    <i>${i + 1}</i>${pic('h_' + (Object.hasOwn(HEROES, s.hero) ? s.hero : 'maren'))}
-                    <b>${esc(s.name)}</b><span>${show(s.value)}</span>
-                  </li>
-                `,
-            )
-            .join('')}
-        </ol>
-        ${D.mine && D.mine.place > 50 ? `<p class="d">${tr('online.board.youAre', { place: D.mine.place, value: show(D.mine.value) })}</p>` : ''}
-      `;
-    return markup`
-      <div class="filters">
-        ${seg(
-          'board',
-          kinds.map((k) => [k, tr(`online.board.kind.${k}`)]),
-          V.board,
-        )}
-        ${
-          timed
-            ? seg(
-                'level',
-                Object.entries(DIFF).map(([k, d]) => [k, d.name]),
-                V.level,
-              )
-            : ''
-        }
-        ${
-          own
-            ? ''
-            : seg(
-                'coop',
-                [
-                  [false, tr('online.board.alone')],
-                  [true, tr('online.board.together')],
-                ],
-                V.coop,
-              )
-        }
-      </div>
-      ${
-        D?.error
-          ? markup`
-            <div class="notice" role="alert">
-              <div><b>${tr('online.board.failed')}</b><p>${tr(`errors.${D.error}`)}</p></div>
-              <button class="btn sm" data-a="again">${tr('online.board.again')}</button>
-            </div>
-          `
-          : D?.top.length
-            ? list()
-            : `<p class="lead">${D && !V.reading ? tr('online.board.empty') : spin + tr('online.board.reading')}</p>`
-      }
-    `;
+    return boardPage(spin);
   },
 
   me() {
     if (!cloud.ready) return `<p class="lead">${tr('online.me.none')}</p>`;
     if (V.form === 'new') {
       return markup`
-        <form class="acct" data-form="new">
+        <form class="leafc acct" data-form="new">
           <h3>${tr('online.me.newPassword')}</h3>
           ${field('password', tr('online.me.newPasswordIs'), { type: 'password', auto: 'new-password', max: 72, more: 'required minlength="8"' })}
           ${note('new')}
@@ -419,91 +348,113 @@ const PAGE = {
     const u = cloud.user;
     if (!u) return door('me');
     const s = G.save;
-    const n = (i, v, t) => `<span>${img(i)}<b>${v}</b>${t}</span>`;
+    const tile = (i, v, t) => `<div>${img(i)}<b>${v}</b><span>${t}</span></div>`;
     const floor = s.rush?.best?.endless || Math.max(0, ...Object.values(s.rush?.best || {}));
     const keep = u.guest && G.mode !== 'run';
+    const linked = !u.guest && others().length;
     return markup`
-      <div class="own">
-        ${pic('h_' + s.hero)}
-        <div>
-          <p><b>${u.guest ? tr('online.me.guest') : u.login ? tr('online.me.signInAs', { login: esc(u.login) }) : esc(u.name)}</b></p>
-          <p class="d ${cloud.state === 'offline' ? 'bad' : ''}">${tr(`online.me.state.${cloud.state}`)}</p>
-        </div>
-        <div class="line2">
-          ${u.guest ? '' : btn('out', tr('online.me.out'), { cls: 'sm' })}
-        </div>
-      </div>
-      ${note('out')}
-      ${
-        keep
-          ? `<section class="keep"><h3>${tr('online.me.keep')}</h3><p class="d">${tr('online.me.keepIs')}</p>${form()}${logos()}${note(...others())}</section>`
-          : ''
-      }
-      <form class="acct row1" data-form="name">
-        ${field('name', tr('online.me.name'), { value: u.name, max: 16, more: 'required minlength="2"' })}
-        ${btn('name', tr('online.me.change'), { a: 'send', type: 'submit', cls: 'sm' })}
-      </form>
-      ${note('name', keep ? '' : 'up')}
-      <div class="nums you">
-        ${n('dawn', s.wins, tr('online.me.dawns'))}${n('chamber', s.runs, tr('online.me.descents'))}${n(
-          'skull',
-          s.kills,
-          tr('online.me.foes'),
-        )}${n('clock', s.bestTime ? time(s.bestTime) : '-', tr('online.me.bestTime'))}${n(
-          'spire',
-          floor,
-          tr('online.me.bestFloor'),
-        )}${n('crowns', s.crowns, tr('online.me.crowned'))}
-      </div>
-      ${
-        !u.guest && others().length
-          ? markup`
-            <div class="line2">
-              <p class="d">${tr('online.me.alsoWith')}</p>
-              ${others()
-                .map((k) => {
-                  const has = u.links.includes(k);
-                  return logo(
-                    k,
-                    has ? tr('online.me.linked', { place: PLACES[k] }) : tr('online.me.link', { place: PLACES[k] }),
-                    has,
-                  );
-                })
-                .join('')}
+      <div class="account">
+        <section class="leafc prof">
+          ${part(1, tr('online.me.profile'))}
+          <div class="own">
+            ${pic('h_' + s.hero)}
+            <div>
+              <p><b>${u.guest ? tr('online.me.guest') : u.login ? tr('online.me.signInAs', { login: esc(u.login) }) : esc(u.name)}</b></p>
+              <p class="d ${cloud.state === 'offline' ? 'bad' : ''}">${tr(`online.me.state.${cloud.state}`)}</p>
             </div>
-            ${note(...others())}
-          `
-          : ''
-      }
-      <div class="line2">
-        ${u.login ? `<button class="btn sm" data-a="form" data-v="new">${tr('online.me.changePassword')}</button>` : ''}
-        ${btn('erase', V.sure === 'erase' ? tr('online.me.reallyErase') : tr('online.me.erase'), { cls: 'sm warn' })}
+          </div>
+          <form class="acct row1" data-form="name">
+            ${field('name', tr('online.me.name'), { value: u.name, max: 16, more: 'required minlength="2"' })}
+            ${btn('name', tr('online.me.change'), { a: 'send', type: 'submit', cls: 'sm' })}
+          </form>
+          ${note('name', keep ? '' : 'up')}
+          ${
+            keep
+              ? `<div class="keep"><h3>${tr('online.me.keep')}</h3><p class="d">${tr('online.me.keepIs')}</p>${form()}${logos()}${note(...others())}</div>`
+              : ''
+          }
+        </section>
+        <section class="well career">
+          ${part(2, tr('online.me.career'))}
+          <div class="tiles">
+            ${tile('dawn', num(s.wins), tr('online.me.dawns'))}${tile('chamber', num(s.runs), tr('online.me.descents'))}
+            ${tile('skull', num(s.kills), tr('online.me.foes'))}
+            ${tile('clock', s.bestTime ? time(s.bestTime) : '-', tr('online.me.bestTime'))}
+            ${tile('spire', num(floor), tr('online.me.bestFloor'))}${tile('crowns', num(s.crowns), tr('online.me.crowned'))}
+          </div>
+        </section>
+        ${
+          u.guest
+            ? ''
+            : markup`
+              <section class="leafc sess">
+                ${part(3, tr('online.me.session'))}
+                <div class="line2">
+                  <p class="d">${tr('online.me.outIs')}</p>
+                  ${btn('out', tr('online.me.out'), { cls: 'sm' })}
+                </div>
+                ${note('out')}
+                ${
+                  u.login
+                    ? markup`
+                      <div class="line2">
+                        <p class="d">${tr('online.me.passwordIs')}</p>
+                        <button class="btn sm" data-a="form" data-v="new">${tr('online.me.changePassword')}</button>
+                      </div>
+                    `
+                    : ''
+                }
+                ${
+                  linked
+                    ? markup`
+                      <div class="line2">
+                        <p class="d">${tr('online.me.alsoWith')}</p>
+                        ${others()
+                          .map((k) => {
+                            const has = u.links.includes(k);
+                            return logo(
+                              k,
+                              has
+                                ? tr('online.me.linked', { place: PLACES[k] })
+                                : tr('online.me.link', { place: PLACES[k] }),
+                              has,
+                            );
+                          })
+                          .join('')}
+                      </div>
+                      ${note(...others())}
+                    `
+                    : ''
+                }
+              </section>
+            `
+        }
+        <section class="danger">
+          ${part('', tr('ui.settings.danger'))}
+          <p>${tr('online.me.eraseIs')}</p>
+          ${btn('erase', V.sure === 'erase' ? tr('online.me.reallyErase') : tr('online.me.erase'), { cls: 'sm warn' })}
+          ${note('erase')}
+        </section>
       </div>
-      ${note('erase')}
     `;
   },
 };
 
 const view = () =>
-  markup`
-    <div class="panel wide net">
-      <header class="row">
-        <h2>${tr('online.title')}</h2>
-        ${chip('data-a="tab" data-v="me"')}
-      </header>
-      <nav class="tabs" aria-label="${tr('online.title')}">
-        ${TABS.map(
-          (k) =>
-            `<button data-a="tab" data-v="${k}" class="${V.tab === k ? 'on' : ''}" ${V.tab === k ? 'aria-current="page"' : ''}>${tr(`online.tab.${k}`)}</button>`,
-        ).join('')}
-      </nav>
-      <div class="body scroll">
+  folio({
+    cls: 'net',
+    title: tr('online.title'),
+    tabs: TABS,
+    on: V.tab,
+    act: 'tab',
+    side: chip('data-a="tab" data-v="me"'),
+    body: markup`
+      <div class="pg netp n-${V.tab} scroll">
         ${note('top')}
         ${cloud.ready || LOCAL ? PAGE[V.tab]() : `<p class="lead">${tr('online.notSetUp')}</p>`}
       </div>
-      <footer><button class="btn sm" data-a="close">${tr('online.close')}</button></footer>
-    </div>
-  `;
+    `,
+  });
 
 /** the game calls this whenever something online has changed */
 export const redraw = () => {
@@ -540,30 +491,14 @@ async function act(id, f) {
   if (box && was?.isConnected && document.activeElement === document.body) was.focus({ preventScroll: true });
 }
 
-const read = () => {
-  const k = V.board === 'run' || V.board.startsWith('climb') ? `${V.board}_${V.level}` : V.board;
-  const coop = ['wins', 'kills'].includes(V.board) ? false : V.coop;
-  if (!cloud.user) {
-    redraw();
-    return;
-  }
-  const at = (V.asked = k + coop);
-  V.reading = true;
-  if (V.list?.error) V.list = null;
-  redraw();
-  board(k, coop)
-    .catch((e) => ({ error: codeOf(e) }))
-    .then((d) => {
-      if (V.asked !== at) return;
-      V.reading = false;
-      V.list = d;
-      redraw();
-    });
-};
+const lists = boards(
+  () => redraw(),
+  () => box,
+);
 
 const arrived = (r, text) => {
   if (r.ok) V.form = '';
-  if (r.ok && V.tab === 'board') read();
+  if (r.ok && V.tab === 'board') lists.read();
   return from(r, text);
 };
 
@@ -594,9 +529,9 @@ const show = (tab) => {
   V.tab = tab;
   V.note = null;
   V.sure = '';
-  if (tab === 'board') read();
+  if (tab === 'board') lists.read();
   else redraw();
-  const b = box?.e.querySelector('.body');
+  const b = box?.e.querySelector('.pg');
   if (b) b.scrollTop = 0;
 };
 
@@ -660,20 +595,7 @@ export function open(tab) {
       },
       leave: () => act('leave', goodbye),
       kick: (k) => kick(k),
-      board: (k) => {
-        V.board = k;
-        V.list = null; // another kind of number: the old rows would be read wrong
-        read();
-      },
-      level: (k) => {
-        V.level = k;
-        read();
-      },
-      coop: (k) => {
-        V.coop = k === 'true';
-        read();
-      },
-      again: read,
+      ...lists.on,
       out: () => act('out', signOut),
       drop: () => {
         if (V.sure === 'drop') {
@@ -707,7 +629,8 @@ export function open(tab) {
     },
   );
   box.turn = (d) => {
-    if (!V.busy) show(TABS[(TABS.indexOf(V.tab) + d + TABS.length) % TABS.length]);
+    const l = Object.keys(TABS);
+    if (!V.busy) show(l[(l.indexOf(V.tab) + d + l.length) % l.length]);
   };
   box.e.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -715,7 +638,13 @@ export function open(tab) {
     const f = Object.fromEntries(new FormData(e.target));
     if (forms[k]) act(k, () => forms[k](f));
   });
-  if (V.tab === 'board') read();
+  for (const k of ['change', 'input']) {
+    box.e.addEventListener(k, (e) => {
+      const f = e.target.dataset.f;
+      if (f && (k === 'input') === (f === 'find')) lists.alter(f, e.target.value);
+    });
+  }
+  if (V.tab === 'board') lists.read();
 }
 
 /** from the title straight into the house, where friends can see each other */

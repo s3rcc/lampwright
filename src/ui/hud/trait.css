@@ -1,0 +1,81 @@
+/* The trait over the life bar (hud.js) */
+.trait {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  margin-bottom: -7px;
+}
+.trait .ic {
+  display: block;
+  width: 26px;
+  height: 26px;
+}
+.trait > b {
+  font:
+    700 15px/1 'Alegreya Sans',
+    sans-serif;
+  color: #ffe2ac;
+  text-shadow:
+    0 0 3px #000,
+    0 1px 3px #000;
+}
+.trait .pip {
+  display: flex;
+  gap: 4px;
+}
+.trait .pip i {
+  width: 12px;
+  height: 12px;
+  rotate: 45deg;
+  background: #1a0c0acc;
+  border: 1.5px solid #8a5a26;
+}
+.trait .pip i.y {
+  background: #ffc04a;
+  border-color: #fff0c0;
+  box-shadow: 0 0 7px #ffa42e;
+}
+.trait .bar {
+  width: 116px;
+  height: 9px;
+  background: #1a0c0acc;
+  border: 1.5px solid #8a5a26;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.trait .bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#ffe08a, #ff8a2a);
+  transform-origin: 0 50%;
+}
+.trait.full > b {
+  color: #fff;
+  text-shadow:
+    0 0 8px #ff9a2a,
+    0 0 3px #000;
+}
+.trait.full .pip i.y,
+.trait.full .bar {
+  box-shadow: 0 0 10px 2px #ffb43a;
+}
+.touch .trait {
+  height: 18px;
+  margin: 0;
+}
+.touch .trait > b {
+  display: none;
+}
+.touch .trait .ic {
+  width: 19px;
+  height: 19px;
+}
+.touch .trait .pip i {
+  width: 9px;
+  height: 9px;
+}
+.touch .trait .bar {
+  width: 90px;
+  height: 7px;
+}

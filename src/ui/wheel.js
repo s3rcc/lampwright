@@ -82,6 +82,9 @@ function listen(ui) {
     from = null;
     move(e);
   });
+  // Safari sends mouse events after a touch, whatever became of the pointer event. The wheel is closed by then, so they
+  // would strike the ground under it, and the hero with them
+  box.addEventListener('touchend', (e) => e.cancelable && e.preventDefault());
   box.addEventListener('pointerup', (e) => {
     const { far } = under(e.clientX, e.clientY);
     if (e.button === 2 || (e.pointerType === 'touch' && far > BEYOND)) {

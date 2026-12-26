@@ -52,6 +52,8 @@ const KEYED = new Set([
   'take',
   'rare',
   'oath',
+  'tally',
+  'toll',
 ]);
 // long tails that make way when a window with a choice opens
 const TAIL = new Set(['coin', 'boon', 'nova', 'ready', 'clear', 'heal', 'pickup', 'temper', 'bell', 'death', 'kill']);

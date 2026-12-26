@@ -1,0 +1,26 @@
+/* The Ledger (ledger.js): which book, then its pages. The book itself is in stations.css. */
+.led {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.led > :last-child {
+  flex: 1;
+  min-height: 0;
+}
+.panel .grid h4 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 9px;
+  color: #ffd98a;
+}
+.grid h4 i {
+  align-self: center;
+}
+.grid h4 small {
+  font:
+    500 16px/1.2 'Alegreya Sans',
+    sans-serif;
+  color: #e4cfae;
+}

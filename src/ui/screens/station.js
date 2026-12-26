@@ -1,10 +1,13 @@
-// The stations of the Lamphouse: one frame, five pages (menus.js), and the door down.
+// The stations of the Lamphouse: one frame, five pages (menus.js), the Vow Altar, and the door down.
 import { G } from '../../core/state.js';
 import { input } from '../../core/input.js';
 import { audio } from '../../core/audio.js';
 import { R } from '../../render/renderer.js';
 import { $ } from '../parts.js';
-import { HUB, PAGES, frame, nightView } from '../menus.js';
+import { HUB, PAGES, frame } from '../menus.js';
+import { altarPage } from '../pages/altar.js';
+import { nightView } from '../pages/night.js';
+import { DIFF } from '../../game/rules.js';
 import { pick } from '../../core/utils.js';
 import { tr } from '../../lang/index.js';
 
@@ -12,9 +15,11 @@ export const STATION = {
   station(id) {
     const ids = Object.keys(HUB);
     let m;
+    /** top: true, or the class of the part that starts from its top again */
     const draw = (top) => {
-      this.redraw(frame(id, m.page));
-      if (top) for (const q of m.e.querySelectorAll('.scroll,.pg')) q.scrollTop = 0;
+      this.redraw(frame(id, m.page), { on: m });
+      const part = top === true ? '' : `.${top}`;
+      if (top) for (const q of m.e.querySelectorAll(`${part}.scroll, ${part} .scroll`)) q.scrollTop = 0;
     };
     const go = (k) => {
       id = k;
@@ -43,8 +48,15 @@ export const STATION = {
     this.station('cards');
   },
 
-  vows() {
-    this.station('vows');
+  /** embark: { label, go } where a descent or a climb can start from here */
+  vows(embark) {
+    let m;
+    const page = altarPage(() => this.redraw(page.view(), { on: m }), embark?.label);
+    const go = () => {
+      this.close();
+      embark.go();
+    };
+    m = this.open(page.view(), { ...page.on, embark: go }, { cls: 'altarm', onClose: embark?.back });
   },
 
   novas() {
@@ -57,14 +69,23 @@ export const STATION = {
 
   descend(go, sure) {
     if (!sure && this.still(() => this.descend(go, 1))) return;
-    this.open(
-      nightView(),
+    let level = DIFF[G.save.difficulty] ? G.save.difficulty : 'med';
+    let m;
+    const draw = () => this.redraw(nightView(level), { on: m });
+    const leave = () => {
+      this.close();
+      audio.play('door');
+      go(level);
+    };
+    m = this.open(
+      nightView(level),
       {
-        t: (k) => {
-          this.close();
-          audio.play('door');
-          go(k);
+        lvl: (k) => {
+          level = k;
+          draw();
         },
+        vows: () => this.vows({ label: tr('menus.nightView.embark'), go: leave, back: draw }),
+        go: leave,
       },
       { cls: 'descm' },
     );

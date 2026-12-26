@@ -15,3 +15,5 @@ Google
 Discord
 Bearer
 sm warn
+input, select
+leafc acct

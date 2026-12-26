@@ -983,33 +983,6 @@ input[type='range']:focus-visible {
   color: var(--dim);
   font-size: 16px;
 }
-.end {
-  text-align: center;
-}
-.end h1 {
-  font-size: 58px;
-  color: #ff8a8a;
-}
-.end.won h1 {
-  font-size: 104px;
-  color: var(--flame);
-}
-.end header p {
-  font-size: 19px;
-  text-wrap: pretty;
-}
-.gain {
-  display: flex;
-  justify-content: center;
-  gap: 30px;
-  font-size: 20px;
-}
-.end footer {
-  justify-content: center;
-}
-.endm {
-  background: rgba(9, 4, 18, 0.85);
-}
 
 /* touch */
 #touch {
@@ -1045,9 +1018,6 @@ input[type='range']:focus-visible {
   }
   .tr {
     gap: 10px;
-  }
-  .end {
-    overflow: auto;
   }
   .big.ic {
     width: 38px;
@@ -1103,17 +1073,6 @@ input[type='range']:focus-visible {
   .title nav .btn.big {
     font-size: 25px;
     padding: 11px 26px 13px;
-  }
-  .end h1,
-  .end.won h1 {
-    font-size: 38px;
-  }
-  .end header p {
-    font-size: 16px;
-  }
-  .end .btn.big {
-    font-size: 23px;
-    padding: 10px 26px 12px;
   }
   .card b {
     font-size: 44px;
@@ -1428,64 +1387,7 @@ input[type='range']:focus-visible {
 .growm {
   background: radial-gradient(circle at 50% 40%, rgba(70, 40, 20, 0.72), rgba(9, 4, 18, 0.9) 62%);
 }
-.panel.desc {
-  width: min(1080px, 100%);
-  height: auto;
-}
-.diffs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  min-height: 0;
-  overflow: auto;
-  padding-top: 8px;
-}
-.dcard {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  padding: 18px 16px 15px;
-  background: linear-gradient(color-mix(in srgb, var(--c) 26%, #160d26), #130b20 60%);
-  border: 2px solid color-mix(in srgb, var(--c) 38%, #1a1028);
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
-  transition:
-    transform 0.14s,
-    border-color 0.14s;
-  animation: deal 0.26s calc(var(--i) * 60ms) backwards;
-}
-.dcard h3 {
-  font-size: 38px;
-  color: var(--c);
-  margin: 0;
-}
-.dcard p {
-  text-wrap: balance;
-  font-size: 16px;
-  min-height: 2.8em;
-}
-.dcard em {
-  font-style: normal;
-  font-size: 15px;
-  color: var(--c);
-}
-.flames {
-  height: 26px;
-}
-.flames .ic {
-  width: 24px;
-  height: 24px;
-  margin-right: -4px;
-}
-.dcard.on {
-  border-color: var(--c);
-}
-.dcard:hover,
-.dcard:focus-visible {
-  transform: translateY(-7px);
-  border-color: var(--c);
-  background: linear-gradient(color-mix(in srgb, var(--c) 46%, #160d26), #1d1230 70%);
-  outline: none;
-}
+
 .spl {
   display: flex;
   gap: 6px;
@@ -1498,11 +1400,6 @@ input[type='range']:focus-visible {
 .spl .ic {
   width: 20px;
   height: 20px;
-}
-.night {
-  font:
-    600 25px/1 'Grenze Gotisch',
-    serif;
 }
 
 @keyframes deal {
@@ -1573,32 +1470,8 @@ input[type='range']:focus-visible {
     height: 23px;
     top: 10px;
   }
-  .diffs {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .dcard {
-    padding: 11px 13px;
-    gap: 4px;
-  }
-  .dcard h3 {
-    font-size: 28px;
-  }
-  .dcard p {
-    min-height: 0;
-    font-size: 15px;
-  }
 }
-@media (max-width: 560px) {
-  .diffs {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-height: 560px) and (min-width: 701px) {
-  .diffs {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
+
 @media (min-width: 1500px) and (min-height: 820px) {
   #ui {
     zoom: 1.18;

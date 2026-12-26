@@ -52,7 +52,6 @@
   },
   "online": {
     "title": "Online",
-    "close": "Close",
     "friend": "Friend",
     "guestName": "Lamp",
     "notSetUp": "Online play is not set up in this copy of the game.",
@@ -170,11 +169,38 @@
       },
       "alone": "Alone",
       "together": "With friends",
-      "youAre": "You are number {place} with {value}.",
       "failed": "The board could not be read",
       "again": "Try again",
       "empty": "Nobody is on this board yet.",
-      "reading": "Reading the board"
+      "reading": "Reading the board",
+      "yourRank": "Your rank",
+      "best": {
+        "time": "Best time",
+        "endless": "Best floor",
+        "wins": "Dawns",
+        "kills": "Foes"
+      },
+      "unit": {
+        "time": "Time",
+        "endless": "Floor",
+        "wins": "Dawns",
+        "kills": "Foes"
+      },
+      "hero": "Hero",
+      "jump": "Jump to my rank",
+      "past": "The board lists the first {n}.",
+      "rank": "Rank",
+      "player": "Player",
+      "nobody": "Nobody called “{name}” is on this list.",
+      "before": "Page before",
+      "after": "Next page",
+      "page": "Page {n} of {of}",
+      "mode": "Mode",
+      "difficulty": "Difficulty",
+      "party": "Party",
+      "find": "Find a player",
+      "findName": "Name",
+      "refresh": "Refresh"
     },
     "me": {
       "none": "Accounts need the server, which is not set up here.",
@@ -207,7 +233,13 @@
       "link": "Link {place}",
       "changePassword": "Change password",
       "erase": "Delete account",
-      "reallyErase": "Delete it all for good?"
+      "reallyErase": "Delete it all for good?",
+      "profile": "Profile",
+      "career": "Career",
+      "session": "Session and security",
+      "outIs": "Your progress stays on the account.",
+      "passwordIs": "Set a new password for signing in.",
+      "eraseIs": "Your account, its save and its scores are deleted for good."
     },
     "said": {
       "welcome": "Your account is ready.",

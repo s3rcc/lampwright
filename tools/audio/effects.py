@@ -714,6 +714,32 @@ S = [
         chain=hall,
         trim_db=-5,
     ),
+    # the end of a run is counted: one string for every line of it
+    sound(
+        'tally',
+        'ui',
+        'A line of a victory: one bright string and the rim of a glass.',
+        [
+            harp([(0, 74, .9, 78)], 1.1),
+            glass([(.01, 86, .7, 50)], .9, gain=-15),
+            r(0, .06, d('349291'), gain=-20, filt=lp(3500)),
+        ],
+        variants=1,
+        chain={'room': {'size': .8, 'decay': .6, 'mix': .1}},
+        trim_db=-6,
+    ),
+    sound(
+        'toll',
+        'ui',
+        'A line of a defeat: one low string over a drum struck with the palm.',
+        [
+            harp([(0, 50, 1.3, 70)], 1.5, filt=lp(2600)),
+            folk([(0, 35, .8, 46)], .9, gain=-9, filt=lp(700)),
+        ],
+        variants=1,
+        chain=hall,
+        trim_db=-6,
+    ),
     sound(
         'ui_no',
         'ui',

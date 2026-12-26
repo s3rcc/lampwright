@@ -95,8 +95,6 @@
   margin-top: 16px;
 }
 .emt {
-  background: #2a1714;
-  border-radius: 10px;
   display: grid;
   justify-items: center;
   align-content: start;
@@ -107,10 +105,6 @@
 }
 .emt:is(:hover, :focus-visible) {
   outline: none;
-  background: #46281f;
-}
-.emt.on {
-  background: #8a2a22;
 }
 .emt .ic {
   width: 52px;

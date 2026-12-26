@@ -734,6 +734,21 @@ try {
       check('back in the run', await late.until('net.live && net.here===4 && !G.swap', 15000));
       check('with the same hero', (await late.eval('return G.player.bonusHp')) >= 37);
     }
+    const numbersOfAll = async () => {
+      const l = await Promise.all(
+        P.map((p) =>
+          p.eval(`const st = G.runStats; document.querySelector('.end [data-v=all]')?.click(); return {
+            me: [Math.round(st.dmg), st.kills, Math.round(st.taken)].join(),
+            told: G.net.accounts().map((a) => [a.dealt, a.kills, a.taken].join()),
+            columns: document.querySelectorAll('.beside thead th').length }`),
+        ),
+      );
+      const right = l.every(
+        (q, i) =>
+          q.columns === P.length && [...q.told].sort().join('|') === l.filter((_, k) => k !== i).map((o) => o.me).sort().join('|'), // prettier-ignore
+      );
+      check('at the end everybody can read what the others really did', right, l);
+    };
     if (PARTS.includes('win') || PARTS.includes('home')) {
       await host.eval("g.room(2,12,'boss')");
       await every('the last boss', 'G.bosses?.length && G.enemies.some(e=>e.boss)', 25000);
@@ -744,6 +759,7 @@ try {
       }
       await every('won by all', "G.run.state==='won' && G.runStats.won", 12000);
       await wait(1500);
+      await numbersOfAll();
       await guests[0].shot('t-won');
     }
     if (PARTS.includes('win')) {
@@ -848,6 +864,7 @@ try {
       await Promise.all(P.map((p) => p.eval(die)));
       await every('all down ends the run for all', '!net.live', 9000);
       await wait(2500);
+      await numbersOfAll();
       await guests[0].shot('t-over');
       console.log(JSON.stringify(await states()));
     }

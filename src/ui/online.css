@@ -1,50 +1,7 @@
 /* Playing together: the Online panel, and the few things that show in the game while friends are here.
    Everything here begins with .net (the panel), #net (over the game) or .idchip: short names such as .pick, .two and
    .ready belong to other screens too. */
-.net > header.row {
-  flex-wrap: nowrap;
-  align-items: center;
-}
-.net .tabs {
-  flex: none;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-top: -6px;
-}
-.net .tabs button {
-  text-align: center;
-  min-height: 48px;
-  padding: 4px 10px;
-  font:
-    600 23px/1 'Grenze Gotisch',
-    serif;
-  color: #f5e8cd;
-  background: linear-gradient(#4a3038, #241418);
-  border: 1.5px solid #a8752f;
-  border-radius: 4px 4px 0 0;
-  cursor: var(--point);
-}
-.net .tabs button:hover,
-.net .tabs button:focus-visible {
-  background: linear-gradient(#7a3a34, #451a1c);
-}
-.net .tabs .on,
-.net .tabs button.on:hover {
-  background: linear-gradient(#ffe7a0, #d99a34);
-  color: #2a1006;
-  border-color: #fff0c0;
-}
-.net .body {
-  flex: 1;
-}
-.net .seg {
-  display: flex;
-  flex-wrap: wrap;
-}
-.net .body > * + * {
-  margin-top: 16px;
-}
+
 .net h3 {
   font-size: 27px;
 }
@@ -338,15 +295,13 @@
   width: 22px;
   height: 22px;
 }
-.net .crew,
-.net .top {
+.net .crew {
   list-style: none;
   padding: 0;
   display: grid;
   gap: 6px;
 }
-.net .crew li,
-.net .top li {
+.net .crew li {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -354,8 +309,7 @@
   padding: 2px 12px 2px 4px;
   background: rgb(120 70 30 / 0.13);
 }
-.net .crew .pic,
-.net .top .pic {
+.net .crew .pic {
   width: 42px;
   height: 42px;
   object-fit: cover;
@@ -363,37 +317,7 @@
 .net .crew small {
   margin-right: auto;
 }
-.net .top {
-  transition: opacity 0.15s;
-}
-.net .stale {
-  opacity: 0.45;
-}
-.net .top i {
-  width: 34px;
-  text-align: right;
-  font-style: normal;
-  font-variant-numeric: tabular-nums;
-}
-.net .top b {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.net .top span {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.net .top .mine {
-  background: rgb(230 160 50 / 0.42);
-}
-.net .filters {
-  display: grid;
-  gap: 8px;
-  justify-items: start;
-}
+
 .net .pair {
   display: grid;
   gap: 8px;
@@ -415,14 +339,6 @@
   height: 30px;
 }
 @media (max-width: 700px) {
-  .net .tabs button {
-    font-size: 19px;
-    min-height: 44px;
-    padding: 3px 4px;
-  }
-  .net .idchip {
-    max-width: 190px;
-  }
   .net .code b {
     font-size: 36px;
   }
@@ -434,59 +350,13 @@
     width: 100%;
   }
 }
-@media (max-height: 560px) {
-  .net > header.row {
-    padding-bottom: 12px;
-  }
-  .net .tabs button {
-    min-height: 40px;
-    font-size: 19px;
-  }
-  .net .idchip {
-    min-height: 44px;
-  }
-  .net .idchip .pic,
-  .net .idchip .ic {
-    width: 34px;
-    height: 34px;
-  }
-}
+
 /* a phone on its side: tabs, account and Close share one line, the page has the rest. The tabs name the window */
 @media (max-height: 500px) and (min-width: 701px) {
-  .panel.net {
-    display: grid;
-    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto auto;
-    gap: 8px 10px;
-    align-items: center;
-    padding: 26px 30px 24px;
-  }
-  .net > .tabs {
-    order: 1;
-    margin: 0;
-  }
-  .net > header.row {
-    order: 2;
-    padding: 0;
-  }
-  .net > header.row h2 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   .net > footer {
     order: 3;
     margin: 0;
     padding: 0;
-  }
-  .net > .body {
-    order: 4;
-    grid-column: 1 / -1;
-    align-self: stretch;
-  }
-  .net .idchip {
-    max-width: 170px;
   }
 }
 
@@ -573,7 +443,7 @@
   width: 320px;
 }
 /* at home there is no life bar, so the corner is free */
-#ui:has(#hud[data-mode='hub']) #net > .pn.chat {
+body:not(.touch) #ui:has(#hud[data-mode='hub']) #net > .pn.chat {
   bottom: calc(24px + var(--sb));
 }
 #net > .pn.chat {
@@ -662,32 +532,86 @@
 .chat .tools button[aria-pressed='true'] {
   background: #2f6a2a;
 }
+.chat .tools svg {
+  display: none;
+}
+/* under the buttons in the right corner: two signs as large as a finger, the last lines under them. The whole box belongs to
+   the chat, also between the buttons: no stick is born there (touch.js) */
+.touch #ui #net > .pn.chat {
+  left: auto;
+  right: calc(8px + var(--sr));
+  top: calc(52px + var(--st));
+  bottom: auto;
+  width: 94px; /* the two signs. The lines are wider and reach out to the left under them */
+}
+.touch .chat .pn-h,
 .touch .chat .tools :is(kbd, .tip) {
   display: none;
 }
-/* the whole box belongs to the chat, also between the buttons: no stick is born there (touch.js) */
-.touch .pn.chat {
-  pointer-events: auto;
-}
-.touch .chat .pn-h {
-  display: none;
+.touch .chat .pn-b {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
 }
 .touch .chat .tools {
+  isolation: isolate;
+  pointer-events: auto;
   padding: 0 0 3px;
 }
 .touch .chat .tools button {
-  flex: 1;
-  min-height: 40px;
-  text-align: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+}
+/* the circle is only drawn: a finger in the corner beside it counts too */
+.touch .chat .tools button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgb(11 6 20 / 0.62);
+  border: 1.5px solid rgb(201 145 63 / 0.6);
+}
+.touch .chat .tools button[aria-pressed='true']::before {
+  background: #2f6a2a;
+}
+.touch .chat .tools button > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.touch .chat .tools svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.touch .chat .log {
+  font-size: 14.5px;
 }
 .touch .chat:not(.typing) .log {
-  max-height: 40px;
+  width: max-content;
+  max-width: min(190px, 47vw);
+  max-height: 36px;
+  text-align: right;
 }
-.touch .pn.chat {
-  width: 158px;
+.touch #ui #net > .pn.chat.typing {
+  width: min(320px, 100% - 16px);
 }
-.touch .pn.chat.typing {
-  width: 230px;
+.touch .chat.typing .pn-b {
+  align-items: stretch;
 }
 .menu #net .ready,
 .menu #net .plea,

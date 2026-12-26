@@ -183,7 +183,9 @@
       "strikingFromBehindDeals": "Striking from <b>behind</b> deals 20% more.",
       "youCanDashThrough": "You can <b>Dash through</b> rings and shots.",
       "close": "Close",
-      "keyboard": "Keyboard"
+      "keyboard": "Keyboard",
+      "touch": "Touch buttons",
+      "inAFight": "In a fight"
     },
     "pause": {
       "technique": "<b>{name}</b> <em>Technique</em>",
@@ -265,7 +267,27 @@
         "low": "Low",
         "medium": "Medium",
         "high": "High"
-      }
+      },
+      "tabs": {
+        "all": "All",
+        "audio": "Audio",
+        "display": "Display",
+        "gameplay": "Gameplay",
+        "controls": "Controls"
+      },
+      "display": "Display and graphics",
+      "gameplay": "Gameplay and accessibility",
+      "qualityIs": "Sharpness, outlines and glow",
+      "choose": "Choose",
+      "show": "Show",
+      "emotesAre": "The eight signs on your wheel",
+      "keys": "Keys and buttons",
+      "keysAre": "What each one does",
+      "saveFile": "Save file",
+      "danger": "Danger zone",
+      "eraseIs": "Everything you have earned is gone for good. Settings stay.",
+      "resetDefaults": "Reset defaults",
+      "resetSure": "Reset all settings?"
     },
     "arrange": {
       "all": "All buttons",
@@ -311,7 +333,12 @@
       },
       "goHome": "Go home",
       "wakeInTheLamphouse": "Wake in the Lamphouse",
-      "youFellTo": "You fell in {realm}, chamber {room}, to {by}."
+      "youFellTo": "You fell in {realm}, chamber {room}, to {by}.",
+      "floorsCleared": "Floors cleared",
+      "assists": "Assists",
+      "timesFallen": "Times fallen",
+      "whose": "Whose run to look at",
+      "sideBySide": "Side by side"
     },
     "levelUp": {
       "wick": "Wick {l}",
@@ -383,17 +410,12 @@
       "armoury": {
         "0": "Heroes",
         "2": "Who goes down tonight?",
-        "3": "Eight Lampwrights, one weapon each. No two fight alike."
+        "3": "Choose one Lampwright and one weapon. No two fight alike."
       },
       "cards": {
         "0": "Orrery",
         "2": "The Orrery",
-        "3": "Lasting powers. Each one fills sockets."
-      },
-      "vows": {
-        "0": "Vow Altar",
-        "2": "The Vow Altar",
-        "3": "Carry one relic. Swear vows for a harder night and more Ash."
+        "3": "Stones that last. Each one fills sockets of the mechanism."
       },
       "novas": {
         "0": "Mastery",
@@ -412,7 +434,6 @@
       }
     },
     "frame": {
-      "lamphouse": "Lamphouse",
       "close": "Close"
     },
     "realm": {
@@ -424,32 +445,51 @@
     "cards": {
       "revive": "Revive",
       "toStart": "to start",
-      "setChooseItAgain": "Set. Choose it again to take it down.",
-      "yoursChooseItTo": "Yours. Choose it to set it.",
       "yoursButThereAre": "Yours, but there are not enough free sockets.",
-      "chooseItToUnlock": "Choose it to unlock it for good.",
       "fallAndBringHome": "Fall, and bring home more Ash.",
       "widenTheOrrery": "Widen the Orrery",
       "oneMoreSocketFor": "One more socket, for good. The Orrery holds up to 24.",
-      "ofSockets": "of {capacity} sockets",
+      "ofSockets": "<b>{n}</b> of {capacity} sockets filled",
       "set": "Set",
       "setIt": "Set it",
       "noRoom": "No room",
       "fullyWidened": "Fully widened",
-      "oneMoreSocket": "One more socket"
+      "oneMoreSocket": "One more socket",
+      "all": "All",
+      "available": "Available",
+      "vault": "Stone vault",
+      "takeDown": "Take it down",
+      "unlock": "Unlock",
+      "upTo": "Up to {n}, for good",
+      "fills": "Fills {n} of {capacity} sockets",
+      "needShards": "You need more Starshards."
     },
     "vows": {
       "notFoundYet": "Not found yet",
       "defeatAnyBossOf": "Defeat any boss of the {REALM} to earn this.",
-      "relic": "Relic",
-      "noneCarried": "none carried",
+      "relic": "Carry one relic",
+      "noneCarried": "No relic",
       "lockedRelic": "Locked relic",
-      "vows": "Vows",
-      "stackAsManyAs": "stack as many as you dare",
-      "danger": "<b>{h}</b> danger",
+      "vows": "Swear vows",
+      "danger": "Danger <b>{h}</b><small>/{max}</small>",
       "ash": "<b>+{h}%</b> Ash",
       "raise": "Raise {name}",
-      "lower": "Lower {name}"
+      "lower": "Lower {name}",
+      "title": "The Vow Altar",
+      "sub": "Carry one relic, and swear vows for a harder night and more Ash.",
+      "trophy": "Taken from a boss",
+      "found": "{n} of {all} found",
+      "swornOf": "{n} of {all} sworn",
+      "aboutFoes": "What the foes gain",
+      "aboutYou": "What you lose",
+      "noneSworn": "No vows sworn",
+      "inShort": {
+        "one": "{n} vow, danger {h}, +{ash}% Ash",
+        "other": "{n} vows, danger {h}, +{ash}% Ash"
+      },
+      "takeBack": "Take back all vows",
+      "back": "Back",
+      "done": "Done"
     },
     "ledger": {
       "treasure": "Treasure",
@@ -490,7 +530,7 @@
     "nightView": {
       "normal": "Normal",
       "howDarkIsThe": "How dark is the night?",
-      "darkerNightsHurtMore": "Darker nights hurt more and pay more. You can change your mind next time.",
+      "darkerNightsHurtMore": "Darker nights hurt more and pay more.",
       "numbers": "Numbers",
       "rareFoes": "Rare foes",
       "afflictions": "Afflictions",
@@ -509,15 +549,18 @@
       },
       "chamberOf24": "Chamber {reach} of 24",
       "lampwright": "Lampwright",
-      "youCarry": "<b>You carry</b>{kit}{kit2}",
       "none": "None",
       "nova": "Nova",
-      "ash2": "+{h}% Ash",
       "notYet": "Not yet",
       "dawnBest": {
         "one": "{n} dawn, best {time}",
         "other": "{n} dawns, best {time}"
-      }
+      },
+      "select": "Select",
+      "selected": "Selected",
+      "swear": "Swear vows",
+      "embark": "Embark",
+      "relic": "Relic"
     }
   },
   "home": {
@@ -583,15 +626,10 @@
       "notMetYet": "Not met yet",
       "youWillNotBe": "You will not be told the order.",
       "notYet": "Not yet",
-      "goIn": "Go in"
+      "goIn": "Go in",
+      "vows": "Swear vows"
     },
     "climbEnd": {
-      "newBestTime": "New best time",
-      "time": "Time",
-      "floorsCleared": "Floors cleared",
-      "damageDealt": "Damage dealt",
-      "damageTaken": "Damage taken",
-      "wicksGained": "Wicks gained",
       "floorsUnhurt": "Floors unhurt",
       "theRoof": "The roof",
       "youCameBackOut": "You came back out",
@@ -602,11 +640,6 @@
       "somethingUpstairsIsLaughing": "Something upstairs is laughing.",
       "cressetHasKeptThe": "Cresset has kept the fire in.",
       "youFellOnFloor": "You fell on floor {floor}.",
-      "ash": "<b>+{ash}</b> Ash",
-      "starshard": {
-        "one": "<b>+{n}</b> Starshard",
-        "other": "<b>+{n}</b> Starshards"
-      },
       "walkDown": "Walk down",
       "wakeOnTheDoorstep": "Wake on the doorstep",
       "youFellTo": "You fell on floor {floor}, to {by}."
@@ -662,23 +695,24 @@
       "cast": "Cast",
       "dash": "Dash",
       "outOfDash": "{key} <b>out of a dash:</b> {d}",
-      "youAre": "You are {name}",
-      "playAs": "Play as {name}",
       "inHand": "In hand",
       "takeUp": "Take up",
       "unlock": "Unlock",
       "asleepUnderTheStairs": "Asleep under the stairs. Light a lamp for them and they join you for good.",
-      "wake": "Wake {name}"
+      "wake": "Wake {name}",
+      "chooseWho": "Choose who goes",
+      "whatTheyDo": "What they do",
+      "chooseWeapon": "Choose a weapon",
+      "withWeapon": "With {name}",
+      "goDown": "Go down tonight",
+      "goAs": "{name}, {weapon}"
     },
     "masteryPage": {
-      "learnedForGood": "Learned for good.",
-      "chooseItToLearn": "Choose it to learn it for good.",
+      "learnedForGood": "Learned for good",
       "fallAndBringHome": "Fall, and bring home more Ash.",
-      "learnTheOneBefore": "Learn the one before it first.",
       "newNova": "New Nova",
       "lit": "Lit",
       "lightIt": "Light it",
-      "learnItUnder": "Learn it under {name}",
       "hitFoes": "Hit foes",
       "theRingFills": "The ring fills",
       "spendItAll": "Spend it all",
@@ -689,7 +723,19 @@
       "upToThreeA": "up to three a descent, from a forge",
       "mastery": "Mastery",
       "nova": "Nova",
-      "onADescent": "On a descent"
+      "onADescent": "On a descent",
+      "learn": "Learn",
+      "staysForGood": "It stays with them for good.",
+      "learnFirst": "Learn {name} first.",
+      "comesWith": "Needs “{name}”.",
+      "place": "{name}, tier {n}",
+      "tier": "Tier {n}",
+      "learnedOf": "<b>{n}</b> of {all} learned"
+    },
+    "kind": {
+      "all": "All",
+      "far": "Ranged",
+      "near": "Melee"
     }
   },
   "parts": {

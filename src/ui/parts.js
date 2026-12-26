@@ -321,7 +321,7 @@ const ROMAN = [
 
 /**
  * o: { i place in the hand, art ['star-pose', …] a painted beast, or scene + icon, badge, no, name, c colour
- * of its rank, rank, r 0-5, d, foot, v value, cls }
+ * of its rank, rank, r 0-5 its rarity: it shines in its colour, d, foot, v value, cls }
  */
 const face = (o) =>
   o.art
@@ -335,7 +335,7 @@ const face = (o) =>
 
 export const tarot = (o) =>
   markup`
-    <button class="tarot r${o.r || 0} ${o.art ? 'fig' : ''} ${o.cls || ''}" data-a="t" data-snd="${o.snd || 'take'}" data-v="${o.v ?? o.i}" data-key="${o.i + 1}" style="--c:${o.c};--i:${o.i}">
+    <button class="tarot r${o.r || 0} ${o.r === undefined ? '' : 'lit'} ${o.art ? 'fig' : ''} ${o.cls || ''}" data-a="t" data-snd="${o.snd || 'take'}" data-v="${o.v ?? o.i}" data-key="${o.i + 1}" style="--c:${o.c};--i:${o.i}">
       <span class="face">
         ${face(o)}
         <i class="fr"></i>

@@ -112,7 +112,7 @@ export default async (p) => {
           const b = document.querySelector(
             '.modal:last-child [data-a=t]:not(:disabled), .modal:last-child [data-a=b]:not(:disabled), .modal:last-child [data-a=ok]',
           );
-          const end = document.querySelector('.over');
+          const end = document.querySelector('.end');
           if (end) {
             const t = end.innerText.replace(/\\n+/g, ' | ').slice(0, 260);
             end.querySelector('[data-a=ok]').click();

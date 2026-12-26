@@ -1,30 +1,16 @@
-// The game at rest: how the hero stands, and what the keys do.
+// The game at rest: how the hero stands.
 import { G } from '../../core/state.js';
 import { RARITY_CSS } from '../../constants/rarity.js';
 import { STARS, RAR, BOONS, SLOTS, boonText } from '../../game/boons.js';
 import { quitRun, leaveRun } from '../../game/run/leaving.js';
-import { img, pic, time, purse, bold, markup } from '../parts.js';
+import { img, pic, time, bold, markup } from '../parts.js';
+import { folio } from '../frame.js';
 import { css, clamp } from '../../core/utils.js';
 import { DIFF } from '../../game/rules.js';
 import { CALLINGS, STEP, inWords } from '../../game/heroes.js';
 import { gainText, wickGain } from '../../game/growth.js';
 import { tr } from '../../lang/index.js';
 import { ROOM_STATE, ROOM_TYPE } from '../../constants/rooms.js';
-
-const CTRL = [
-  ['speed', tr('ui.ctrl.0.1'), 'W A S D', tr('ui.ctrl.0.3')],
-  ['mark', tr('ui.ctrl.1.1'), tr('ui.ctrl.1.2'), tr('ui.ctrl.1.3')],
-  ['attack', tr('ui.ctrl.2.1'), tr('ui.ctrl.2.2'), 'X'],
-  ['special', tr('ui.ctrl.3.1'), tr('ui.ctrl.3.2'), 'Y'],
-  ['cast', tr('ui.ctrl.4.1'), 'Q', 'B'],
-  ['dash', tr('ui.ctrl.5.1'), tr('ui.ctrl.5.2'), 'A'],
-  ['nova', tr('ui.ctrl.6.1'), 'F', 'RT'],
-  ['gate', tr('ui.ctrl.7.1'), 'E', 'RB'],
-  ['armoury', tr('ui.ctrl.11.1'), 'R', 'LB'],
-  ['emo-grin', tr('ui.ctrl.10.1'), 'B', tr('ui.ctrl.10.3')],
-  ['dust', tr('ui.ctrl.8.1'), tr('ui.ctrl.8.2'), tr('ui.ctrl.8.3')],
-  ['settings', tr('ui.ctrl.9.1'), tr('ui.ctrl.9.2'), tr('ui.ctrl.9.3')],
-];
 
 export const PAUSE = {
   pause() {
@@ -82,20 +68,15 @@ export const PAUSE = {
         : '';
     this.open(
       markup`
-        <div class="panel wide">
-          <header class="row">
-            <h2>${r ? tr('ui.pause.theLanternGutters') : tr('ui.hubEnter.theLamphouse')}</h2>
-            ${
-              r
-                ? markup`
-                  <p>
-                    ${tr('ui.pause.wick', { time: time(G.runStats.time), what: r.rush ? (r.rush.n > 9 ? tr('ui.pause.floor', { floor: r.floor }) : tr('ui.pause.floorOf', { floor: r.floor, n: r.rush.n })) : tr('ui.pause.chamberOf24', { depth: r.depth }), lvl: r.lvl })} <b style="color:${css(DIFF[r.diff].c)}">${DIFF[r.diff].name}</b>
-                  </p>
-                `
-                : purse()
-            }
-          </header>
-          <div class="cols">
+        ${folio({
+          cls: 'restf',
+          title: r ? tr('ui.pause.theLanternGutters') : tr('ui.hubEnter.theLamphouse'),
+          sub: r
+            ? `${tr('ui.pause.wick', { time: time(G.runStats.time), what: r.rush ? (r.rush.n > 9 ? tr('ui.pause.floor', { floor: r.floor }) : tr('ui.pause.floorOf', { floor: r.floor, n: r.rush.n })) : tr('ui.pause.chamberOf24', { depth: r.depth }), lvl: r.lvl })} <b class="dusk" style="--c:${css(DIFF[r.diff].c)}">${DIFF[r.diff].name}</b>`
+            : '',
+          money: !r,
+          body: markup`
+          <div class="pg cols rest">
             <nav class="menu">
               <button class="btn" data-a="close" autofocus>${img('play')}${tr('ui.pause.resume')}</button>
               <button class="btn" data-a="net">${img('twins')}${G.net.on ? tr('ui.pause.yourRoom') : tr('ui.title.playOnline')}</button>
@@ -176,7 +157,8 @@ export const PAUSE = {
               }
             </div>
           </div>
-        </div>
+          `,
+        })}
       `,
       {
         set: () => this.settings(),
@@ -204,37 +186,6 @@ export const PAUSE = {
           quitRun();
         },
       },
-    );
-  },
-
-  controls() {
-    this.open(
-      markup`
-        <div class="panel">
-          <header><h2>${tr('ui.title.controls')}</h2></header>
-          <div class="body scroll">
-            <table class="ctl keys">
-              <thead><tr><th></th><th>${tr('ui.controls.keyboard')}</th><th>${tr('ui.controls.gamepad')}</th></tr></thead>
-              <tbody>
-                ${CTRL.map(
-                  (c) => `<tr><td>${img(c[0])}${c[1]}</td><td><kbd>${c[2]}</kbd></td><td><kbd>${c[3]}</kbd></td></tr>`,
-                ).join('')}
-              </tbody>
-            </table>
-            <div class="tips">
-              <p>
-                ${img('omega')}
-                <span>${tr('ui.controls.holdAttackSpecialOr')}</span>
-              </p>
-              <p>${img('special')}<span>${tr('ui.controls.specialsComeBack')}</span></p>
-              <p>${img('shield')}<span>${tr('ui.controls.glowsStands')}</span></p>
-              <p>${img('thief')}<span>${tr('ui.controls.strikingFromBehindDeals')}</span></p>
-              <p>${img('dash')}<span>${tr('ui.controls.youCanDashThrough')}</span></p>
-            </div>
-          </div>
-          <footer><button class="btn sm" data-a="close">${tr('ui.controls.close')}</button></footer>
-        </div>
-      `,
     );
   },
 };

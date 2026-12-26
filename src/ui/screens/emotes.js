@@ -3,6 +3,7 @@ import { G } from '../../core/state.js';
 import { store } from '../../core/save.js';
 import { EMOJI, EMOTES, placed, signOf, wheelOf } from '../../game/emotes.js';
 import { img, markup } from '../parts.js';
+import { folio } from '../frame.js';
 import { dial } from '../wheel.js';
 import { tr } from '../../lang/index.js';
 
@@ -25,10 +26,11 @@ export const EMOTE_SCREEN = {
     `;
     const view = () => {
       const wheel = now();
-      return markup`
-        <div class="panel wide wheeling">
-          <header><h2>${tr('ui.emotes.title')}</h2></header>
-          <div class="cols emotes">
+      return folio({
+        cls: 'wheeling',
+        title: tr('ui.emotes.title'),
+        body: markup`
+          <div class="pg cols emotes">
             <div class="turn">
               ${dial(
                 wheel,
@@ -42,13 +44,13 @@ export const EMOTE_SCREEN = {
               ${all(tr('ui.emotes.emotes'), EMOTES, wheel)}${all(tr('ui.emotes.emoji'), EMOJI, wheel)}
             </div>
           </div>
-          <footer>
-            <button class="btn sm warn" data-a="reset">${tr('ui.emotes.reset')}</button>
-            <button class="btn sm" data-a="clear">${tr('ui.emotes.clear')}</button>
-            <button class="btn sm" data-a="close">${tr('ui.settings.done')}</button>
-          </footer>
-        </div>
-      `;
+        `,
+        foot: markup`
+          <button class="btn sm warn" data-a="reset">${tr('ui.emotes.reset')}</button>
+          <button class="btn sm" data-a="clear">${tr('ui.emotes.clear')}</button>
+          <button class="btn sm big" data-a="close">${tr('ui.settings.done')}</button>
+        `,
+      });
     };
     const again = () => this.redraw(view());
     const put = (id) => {

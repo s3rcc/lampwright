@@ -32,7 +32,7 @@ export default async (p) => {
     out[what] = ok ? 'ok' : `BAD ${JSON.stringify(more ?? '')}`;
     if (!ok) bad.push(what);
   };
-  const seen = () => e("return T('.net .body')?.slice(0, 160)");
+  const seen = () => e("return T('.net .pg')?.slice(0, 160)");
 
   await server('up');
   await e("u.online('me')");

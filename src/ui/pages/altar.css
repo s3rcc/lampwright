@@ -1,0 +1,378 @@
+/* The Vow Altar (altar.js): relics on the left, vows on the right, what comes of them at the foot. */
+.alt {
+  display: grid;
+  grid-template-columns: minmax(330px, 0.72fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.alt.scroll {
+  overflow: hidden;
+}
+.relics,
+.swear {
+  display: flex;
+  flex-direction: column;
+}
+.rels {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(58px, 1fr);
+  gap: 8px;
+  padding: 2px;
+  margin-bottom: 10px;
+}
+.rel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-height: 84px;
+  padding: 4px 26px 4px 6px;
+  color: #f5e8cd;
+}
+.rel > .ic {
+  width: 46px;
+  height: 46px;
+}
+.rel b {
+  display: block;
+  font-size: 17.5px;
+  line-height: 1.05;
+}
+.rel small {
+  font-size: 15px;
+  font-weight: 700;
+  color: #d9c19c;
+}
+.rel small[style] {
+  color: color-mix(in oklab, var(--c) 62%, #fff);
+}
+.rel .flag {
+  right: 6px;
+  top: calc(50% - 11px);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #8a5a26;
+}
+.rel:is(.on, .lk) .flag {
+  box-shadow: none;
+}
+.rel .flag .ic {
+  width: 23px;
+  height: 23px;
+}
+.rel.lk > .ic {
+  filter: brightness(0) opacity(0.6);
+}
+.rel.lk b {
+  color: #b7a48c;
+}
+.rel.sel {
+  box-shadow: 0 0 0 2px #ffe08c;
+}
+.alt .detail {
+  min-height: 116px;
+}
+.alt .detail .xl {
+  width: 88px;
+  height: 88px;
+}
+
+.heat {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 9px;
+  padding: 6px 14px;
+}
+.heat > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #e4cfae;
+  font-weight: 700;
+}
+.heat b {
+  font-size: 23px;
+  color: #ffe6b4;
+}
+.heat small {
+  font-size: 16px;
+}
+.heat.hot span:first-child b {
+  color: #ff9a88;
+}
+.heat.hot span:last-child b {
+  color: #b9f090;
+}
+.heat > div {
+  display: flex;
+  gap: 3px;
+}
+.heat > div i {
+  flex: 1;
+  height: 12px;
+  background: #0a0405;
+  box-shadow: inset 0 0 0 1px #7a5426;
+}
+.heat > div i.y {
+  background: linear-gradient(#ff9a6a, #c0262c);
+}
+.vowl {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 1px 6px 1px 1px;
+}
+.vowl h5 {
+  margin: 5px 0 0;
+}
+.vowl h5:first-child {
+  margin-top: 0;
+}
+.vow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 52px;
+  padding: 3px 8px;
+}
+.vow > .ic {
+  width: 38px;
+  height: 38px;
+}
+.vow .says {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.12;
+}
+.vow .says > b {
+  font-size: 18px;
+  color: #ffe6b4;
+}
+.vow .d {
+  font-size: 16px;
+  color: #e4cfae;
+}
+.vow .d b {
+  color: #ffc65a;
+}
+.vow .studs {
+  width: 62px;
+  justify-content: flex-end;
+}
+.vow .studs i {
+  width: 17px;
+  height: 12px;
+}
+.stps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.stps > b {
+  min-width: 34px;
+  text-align: center;
+  font-size: 19px;
+  color: #ffe6b4;
+}
+.stps > b small {
+  font-size: 15px;
+  color: #d9c19c;
+}
+.stp {
+  width: 42px;
+  height: 42px;
+  text-align: center;
+  font:
+    700 25px/1 'Alegreya Sans',
+    sans-serif;
+  color: #ffe9bd;
+}
+.stp:disabled {
+  opacity: 0.3;
+}
+.altar > .foot .sum {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  color: #ead6b4;
+  font-weight: 700;
+}
+.sum span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sum .ic {
+  width: 32px;
+  height: 32px;
+}
+
+@media (max-width: 900px) and (min-height: 561px) {
+  .alt {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .alt.scroll {
+    overflow: hidden auto;
+  }
+  .alt > .well {
+    flex: none;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .alt :is(.rels, .vowl) {
+    flex: none;
+    overflow: visible;
+    padding: 1px;
+  }
+  .rels {
+    grid-auto-rows: minmax(52px, auto);
+    gap: 6px;
+  }
+  .rel > .ic {
+    width: 38px;
+    height: 38px;
+  }
+  .rel b {
+    font-size: 16px;
+  }
+  .rel small {
+    font-size: 14px;
+  }
+  .alt .detail {
+    min-height: 0;
+  }
+  .alt .detail .xl {
+    width: 58px;
+    height: 58px;
+  }
+  .heat {
+    gap: 9px;
+    padding: 5px 10px;
+  }
+  /* the cross goes back as well */
+  .altar > .foot:has([data-a='embark']) [data-a='close'] {
+    display: none;
+  }
+  .altar > .foot .btn {
+    flex: 1;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .altar > .foot .sum {
+    flex: 1 0 100%;
+    justify-content: center;
+    gap: 2px 16px;
+    font-size: 15.5px;
+  }
+  .sum .ic {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (max-width: 560px) {
+  .vow {
+    gap: 8px;
+    padding-inline: 6px;
+  }
+  .vow > .studs {
+    display: none;
+  }
+  .stp {
+    width: 44px;
+    height: 44px;
+  }
+  .stps {
+    gap: 1px;
+  }
+  .vow .d {
+    font-size: 15px;
+  }
+}
+@media (max-height: 560px) {
+  .alt {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .rels {
+    grid-auto-rows: minmax(44px, auto);
+    gap: 5px;
+    margin-bottom: 5px;
+  }
+  .rel {
+    gap: 5px;
+    padding: 2px 22px 2px 3px;
+  }
+  .rel > .ic {
+    width: 30px;
+    height: 30px;
+  }
+  .rel b {
+    font-size: 15px;
+  }
+  .rel small {
+    display: none;
+  }
+  .alt .detail {
+    min-height: 0;
+  }
+  .alt .detail .xl {
+    width: 40px;
+    height: 40px;
+  }
+  .panel .alt .detail h3 {
+    font-size: 19px;
+  }
+  .alt .detail p {
+    font-size: 15px;
+  }
+  .heat {
+    margin-bottom: 5px;
+    padding: 1px 9px;
+    gap: 9px;
+    font-size: 15px;
+  }
+  .heat b {
+    font-size: 18px;
+  }
+  .heat .ic {
+    width: 20px;
+    height: 20px;
+  }
+  .vow {
+    min-height: 48px;
+    gap: 7px;
+    padding: 1px 4px;
+  }
+  .vow > .ic {
+    width: 28px;
+    height: 28px;
+  }
+  .vow > .studs {
+    display: none;
+  }
+  .vow .says > b {
+    font-size: 16px;
+  }
+  .vow .d {
+    font-size: 14.5px;
+  }
+  .altar > .foot .sum {
+    gap: 14px;
+    font-size: 15px;
+    flex-wrap: nowrap;
+  }
+  .sum .ic {
+    width: 22px;
+    height: 22px;
+  }
+}

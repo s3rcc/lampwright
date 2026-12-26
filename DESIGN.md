@@ -467,7 +467,7 @@ Drawn by hand in `src/world/isle.js`, one walkable island in eight named places.
 | Lamp Court | middle | the Great Lamp, the Descent, the Errand Board |
 | Library, Smithy | upper, left and right | the Ledger and Quill; the heroes' house and Hobb |
 | Observatory | top | the Orrery and Selka |
-| Quiet Garden, Yard | lower, left and right | the Vow Altar and Fen; the Mastery brazier, straw partners and Tamsin |
+| Quiet Garden, Yard | lower, left and right | the Vow Altar (also reached from the choice of a night, see 9) and Fen; the Mastery brazier, straw partners and Tamsin |
 | Harbour | lowest, front | the ferry and Old Wherry |
 | Ninefold Spire | across a chained bridge, two terraces up | Cresset and the door |
 
@@ -547,6 +547,7 @@ Bosses gain more than others because four heroes can all strike one body, and th
 | A boss is beaten | Old falls are forgotten, so the next one takes 3 seconds again. |
 | Everybody is down | The run is lost for all, and each gets their own summary. |
 | The run is won | Everybody reads their own summary and goes home when they like, in any order. Whoever is home is out of the run at once. |
+| Reading it | Each window at the end also shows what everybody else did, one by one or side by side. Everybody sends their own account when the run ends; until it arrives, what their card said counts, and what nobody told is a dash. |
 | Somebody joins during a run | They wait in the house and come in at the next gate, at the party's level, with up to four blessings to choose. |
 | A friend loses the line or reloads | Their run stands still under a window that says so, and the game knocks at the same room by itself for two minutes. They come back at the next gate with the hero they had at the last one. This works in the same tab; in another one the code or the invite link still lets them in, with a new hero. |
 | The host reloads or loses the line | The friends wait as above. The host's page opens the same room again and waits for them; then everybody goes on from the last gate. The host can also go on without them, or end the run. |
@@ -588,6 +589,7 @@ What was taken from where: striking a fallen friend to raise them, and each fall
 | `coop/friend.js`, `coop/foes.js` | Friends and foes on every screen |
 | `coop/thralls.js` | The dead who follow a friend |
 | `coop/captive.js` | Being held by a foe, and freeing a friend; the rule itself is `src/game/foes/seize.js` |
+| `coop/account.js` | What everybody did, for the windows at the end |
 | `coop/lamps.js` | The lamps of Two Roads; the rule itself is `src/game/run/two-roads.js` |
 | `coop/journey.js` | Starting, places, winning, losing, coming back |
 | `coop/comeback.js` | What happens after a lost line, and which room this tab belongs to |
@@ -656,12 +658,12 @@ One material means one kind of thing, and every piece is lit from the upper left
 | Leather board, iron edge, gilt filigree corners | Every panel |
 | Torn parchment, dark ink | Anything you read or choose |
 | Tarot card, crimson and gilt | Anything you choose between: Kindlings, Callings, Techniques, trades. Cards are turned over as they are dealt |
-| Wax seal | Rarity, by colour, with the word beside it |
+| Wax seal | Rarity, by colour, with the word beside it. The card also has a little light of that colour behind it (`.lit` in `cards.css`): the rarer, the stronger, but never more than a soft edge. A card without a rarity, such as a Technique, does not shine |
 | Forged mounts and rings | Life, Lumen, Wick, Nova, Cast, afflictions, touch buttons |
 | Scroll | "Press E" prompts |
 | Small box of tooled leather with a gold fillet | Every row, tab and tile: dark to press, red when chosen or worn, gold leaf for the tab that is open. All of them are set in `slots.css`; a new box joins the list there |
 
-Each way to grow in a run is dealt in a place of its own (`src/ui/screens/growth.js`, `growth.css`), so a player knows what kind of gift it is before reading a word: a Technique in a smithy with the hero's own weapon on the anvil, Stardust on a chart of the sky, a Calling in a chapel with the hero between the two cards, a lesson in the book of the Calling. The chosen card is struck for a third of a second before the window goes; in the smithy it drops to the anvil and the hammer falls. With reduced motion the window goes at once. `tests/growthfit.mjs` measures all of it for every hero.
+Each way to grow in a run is dealt in a place of its own (`src/ui/screens/growth.js`, `growth.css`), so a player knows what kind of gift it is before reading a word: a Technique in a smithy with the hero's own weapon on the anvil, Stardust on a chart of the sky, a Calling in a chapel with the hero between the two cards, a lesson in the book of the Calling. The chosen card is struck for a third of a second before the window goes; in the smithy it drops to the anvil and the hammer falls. With reduced motion the window goes at once. `tests/growthfit.mjs` measures all of it for every hero. The place is always darker than the cards (`--dusk` in `growth.css`): the smithy most of all, since it is as red as they are, and only the fire behind them lights it.
 
 The Ninefold Spire is a page of the same book: a block print of the tower on a leaf, its windows lit as far as you have climbed.
 
@@ -740,7 +742,7 @@ Everything that is a list over the game (friends, errands, chat, the keys) is on
 - In a low window (`.shallow`) the cards stand closer and the chat keeps to two lines.
 - What moves goes round what stands still: arrows at the edge and friends' names ask `free()` in `src/ui/room.js` for the nearest free place. A new fixed block only has to be added to the list there.
 - In a run the errands open for a moment when one of them moves, and show only that one.
-- On a phone the errands begin folded, and opening one list folds the others. The chat has no head there: its two buttons stand beside the open list with the last two lines under them.
+- On a phone the errands begin folded, and opening one list folds the others. The chat has a corner of its own there, on the right under pause: two round signs, Write and Voice, with the last two lines under them.
 - `tests/panels.mjs` measures every block on the screen and fails when two of them touch. `tests/thumb.mjs` presses the chat and the heads with a finger on a phone, and looks that the stick stays out of it.
 
 ### On a phone
@@ -749,13 +751,14 @@ The game owns the screen (`src/ui/touch.css`, all of it under `.touch`; the logi
 - Nothing sits in the middle and nothing has a frame. Life, Lumen and level are three thin lines in the top corner.
 - The stick appears under the thumb, anywhere on the lower left, and follows it. It lies under the interface: the chat and the heads of the lists take their own presses, and no stick is born on them. At rest it is not drawn (a faint one shows during the first two descents).
 - One thumb cannot walk one way and aim another. So while a move lasts (attack, special, lantern, Nova, charging included) the hero stays turned to a foe in reach, wherever the stick leads: the one closest to where the stick points, and once chosen it is not left for a mere tremble. With nobody in reach the stick aims, and between moves the hero looks where they walk. The sums are in `src/game/combat/aiming.js`; `tests/aim.mjs` runs away from a foe with every move.
-- Buttons are flat and see-through. Settings has a slider for how strongly they show.
-- *Settings > Button layout* (`src/ui/screens/arrange.js`) lets a player drag the stick and every button on the game itself, and set the size (70 to 180%) and opacity of one, or of all with none picked. The board with the sliders keeps to the half of the screen the picked button is not in. A phone held upright has a layout of its own. A stick that rests on the right is called from the right half. The first places are in `touch.css`; `settings.layout` keeps only what was changed, counted from the nearer side so that it fits another phone (`src/ui/controls.js`). A new button needs its place in `touch.css` and its name in `CONTROLS`. `tests/arrange.mjs` does all of it with a finger.
-- The emote wheel has a small button in the top corner beside pause. A tap opens the wheel, a second one takes a place, and a tap beside it closes it.
+- Buttons are flat and see-through. *Controls* has a slider for how strongly they show.
+- *Controls > Button layout* (`src/ui/screens/arrange.js`) lets a player drag the stick and every button on the game itself, and set the size (70 to 180%) and opacity of one, or of all with none picked. The board with the sliders keeps to the half of the screen the picked button is not in. A phone held upright has a layout of its own. A stick that rests on the right is called from the right half. The first places are in `touch.css`; `settings.layout` keeps only what was changed, counted from the nearer side so that it fits another phone (`src/ui/controls.js`). A new button needs its place in `touch.css` and its name in `CONTROLS`. `tests/arrange.mjs` does all of it with a finger.
+- The emote wheel has a small button in the top corner beside pause. A tap opens the wheel, a second one takes a place, and a tap beside it closes it. Safari sends mouse events after a touch, so a mouse press within a second of a finger is not one (`src/core/input.js`): it would strike.
 - Only what can be used is drawn: special and lantern leave between fights, the Nova button exists only when the ring is full.
 - Beside a person, a ware, a gift or a door, the attack button turns into that thing. It waits for half a second without an attack, so a hammering thumb never picks a door by accident.
 - A boss entrance hides the whole interface, and a tap anywhere skips it. Bosses speak in subtitles.
 - Held upright, the camera stands further back than on a desktop.
+- A window never follows the finger: only a `.scroll` in it does (`holdStill()` in `src/ui/device.js`). `tests/touchui.mjs` tries to drag every one of them with a finger, and taps the emote wheel the way Safari does.
 
 ### Effects
 PixelFX is the look of every hit, blast, death and heal. Follow its own guide, `node_modules/pixelfx/skills/pixelfx/SKILL.md`: use the ready-made effect, stand it on its origin, keep hard pixels, recolour through the tint. Do not swap these for another style. PixelFX draws from the side and the game's camera looks down, so `npm run bake:fx` bakes the same painter, colours and timing from the game's angle (`tools/look-down.mjs`): what spreads over the floor (shock rings, cracks, smoke, shards) is flattened to the floor, what flies up is foreshortened. Small sparks of a blow stay side on. In `src/render/pixelfx.js`, `SPAN` is how wide each effect was drawn, so `fx.fit(name, radius)` covers the area it really hits, and `LIFT` lowers the few that hang too high. After changing the angle or an effect, bake again.
@@ -777,9 +780,16 @@ Rules for an effect:
 Look at new art first as a sheet (`SHEET=out.png ONLY=name node tools/bake-art.mjs`), then in the game (`tests/formsheet.mjs` with `LIST=hero.aspect`, `tests/bosssheet.mjs` with `TH=hall`). `tests/framecost.mjs` times the same fight frame by frame.
 
 ### Reading a menu without reading
-Picture first, number second, sentence last. Every icon is forged in colour by `tools/icon-forge.js` (`npm run bake:icons`); every hero, aspect, foe, boss and character is a photograph of its real model (`npm run bake:portraits`). Run both again after changing a model or an icon, then the woodcut pack. Each Lampwright has a card for every weapon, 21 in all: its own stance (`STANCE` in `tools/studio-sets.js`) before its own country (`COUNTRY` in `src/ui/heroes.js`). Pointing at a weapon turns its card up.
+Picture first, number second, sentence last. Every icon is forged in colour by `tools/icon-forge.js` (`npm run bake:icons`); every hero, aspect, foe, boss and character is a photograph of its real model (`npm run bake:portraits`). Run both again after changing a model or an icon, then the woodcut pack. Each Lampwright has a card for every weapon, 21 in all: its own stance (`STANCE` in `tools/studio-sets.js`) before its own country (`COUNTRY` in `src/ui/pages/heroes.js`). Pointing at a weapon turns its card up.
 
-- The five Lamphouse stations share one frame (`src/ui/menus.js`): a ribbon to walk between them (Q and E, or the bumpers), one line that says what the place is for, pictures to choose from, and one spot that explains whatever you point at.
+- Every large window has the same frame (`folio()` in `src/ui/frame.js`): tabs, a title with one line that says what the place is for, a cross, the page, and a foot for what is done with it. On a desktop the tabs are at the top (Q and E, or the bumpers), on a phone held upright at the foot, on its side at the left. Each page has pictures to choose from and one spot that explains whatever you point at. Numbered parts (1, 2, 3) say in which order to look.
+- The tabs of the Lamphouse are Heroes, Orrery, Mastery, Ledger and Errands. **The Vow Altar is not among them**: vows and the relic belong to one descent, so the way there is the choice of the night (*How dark is the night?*) and the door of the Spire. Coming back from it goes on with that choice. Its place on the isle opens it too.
+- Learning a Mastery asks for a press on *Learn*, after the node has been looked at: it cannot be taken back.
+- Settings are grouped (audio, display and graphics, gameplay and accessibility, danger zone). What belongs to the hands, such as the opacity and the layout of the touch buttons, is under *Controls*. *Reset defaults* leaves the emote wheel and the button layout alone.
+- The leaderboard shows your own rank, best value and hero, and keeps your row in sight below the list. The server sends the first fifty, so looking for a name and turning pages happen among those (`src/ui/online/board.js`).
+- The end of a run (`src/ui/pages/end.js`, `src/ui/screens/summary.js`) has two looks, and nobody should need to read the title to know which. **Victory** is wide and gold: the sunrise behind the hero, the numbers on parchment. **Defeat** is a burnt-out frame: the hero in the dark, who felled them, the way down with the place where it ended, the numbers as a plain list. A climb shows the bosses of its floors instead of the way.
+- Its lines come one after another, about a fifth of a second apart, each with a note: upwards on a victory, downwards on a defeat. A press anywhere shows them all and never leaves the window. With *reduced motion* everything is there at once, with one sound. A new line is an entry in `LINES` and in `ACCOUNT` (`src/game/tally.js`).
+- `tests/uisizes.mjs` opens every window at one size of screen and says what is cut off, covered or too small for a finger.
 - Effects are chips read from the upgrade's own `st()`, so a menu can never disagree with the game. Green helps, red costs, gold is chosen.
 - Foes and bosses you have not met are silhouettes in the Ledger.
 - In a run, the bar at the lower right shows each button; a gift tints it and pins its star there. In the Lamphouse, every station has a name plate that points the way when it is off screen.
@@ -830,6 +840,8 @@ recordings of real instruments; every effect is made from recordings of real thi
   heard as it turns. The sound is called by the card's own animation (`animationstart` in `ui/listen.js`), so a slow frame moves both and a
   closed window is silent. Real cards on oak, two harp strings for the pick, a glass for a rare one, a soft drum and an open chord
   for a calling. No combat sound belongs here. `tests/cardsound.mjs` measures loudness and timing.
+- **The account.** The numbers at the end of a run each have a note, called by their own animation too: a bright harp string and a
+  touch of glass going up on a victory, a low string and a soft drum going down on a defeat. Both follow the key of the music.
 - **Place.** A quiet looping bed for each realm: hearth, wind and drips, furnace, deep water.
 - **Mix.** Music, effects and air buses, and a small stone room for distant effects. Big sounds push the music back; a heavy blow does so for a fifth of a second, which is what makes it land. Menus muffle
   it. Sliders are squared so they feel even.
@@ -873,7 +885,7 @@ src/game    player, kit, heroes/ (one file each), blessings, combat, enemies, bo
             run/ (the ways to play, rooms, doors, waves), rewards/, shop, encounters,
             rules (ranks, difficulty, omens), party (what more players change), afflict, setpieces, growth, checkpoint
 src/net     accounts and saves on the server, links between players, coop/ (see 8d)
-src/ui      online/ (rooms, chat, voice, friends on screen), HUD, menus, icons, portraits (style.css = layout, skin.css = materials, heroes.css = the hero pages, stations.css = stations and shared parts, cards.css = tarot cards, signposts, speech and the trade panel, slots.css = the small boxes, growth.css = the places where a hero grows, print.css = the woodcut pack, touch.css = everything about phones)
+src/ui      online/ (rooms, chat, voice, friends on screen), HUD, menus, icons, portraits (style.css = layout, skin.css = materials, frame.css = the frame of every large window, pages/ = one stylesheet for each page, stations.css = shared parts, cards.css = tarot cards, signposts, speech and the trade panel, slots.css = the small boxes, growth.css = the places where a hero grows, print.css = the woodcut pack, touch.css = everything about phones)
 tools       ui-forge.js draws the interface art; `npm run bake:ui` writes src/assets/ui; bake:arcana, bake:icons and bake:portraits write their folders
             (needs the dev server on port 5199)
 ```

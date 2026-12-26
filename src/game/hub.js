@@ -31,16 +31,7 @@ const RED = rgb(0xff3a2a);
 
 /** label, what it is for, colour, icon over it, map mark, height of the icon and of the name */
 const DO = {
-  gate: [
-    tr('hub.do.gate.0'),
-    tr('hub.do.gate.1'),
-    0xffd060,
-    'gate',
-    'gate',
-    4.6,
-    5.2,
-    () => G.ui.descend((level) => setOff(GAME_MODE.DESCENT, { level })),
-  ],
+  gate: [tr('hub.do.gate.0'), tr('hub.do.gate.1'), 0xffd060, 'gate', 'gate', 4.6, 5.2, () => openGate()],
   armoury: [
     tr('hub.do.armoury.0'),
     tr('hub.do.armoury.1'),
@@ -74,6 +65,9 @@ const setOff = (mode, options) => {
   if (G.net.on) go();
   else playScene(MOMENT.LEAVE, go, { stay: true, facts: { spire: mode === GAME_MODE.SPIRE } });
 };
+
+/** the door down: first the choice of the night, then the descent */
+export const openGate = () => G.ui.descend((level) => setOff(GAME_MODE.DESCENT, { level }));
 
 const near = (x, z, d = 24) => {
   const f = R.focus;

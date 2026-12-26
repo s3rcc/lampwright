@@ -300,6 +300,7 @@
 }
 .pin {
   position: absolute;
+  min-width: 36px;
   translate: -50% -50%;
   display: grid;
   justify-items: center;
@@ -317,6 +318,12 @@
     0 0 0 2px #c08a3e,
     0 0 0 3.5px #160a0b,
     0 3px 5px #0009;
+}
+/* on a phone the picture is small: a finger gets more than it sees */
+.pin::before {
+  content: '';
+  position: absolute;
+  inset: -6px -9px -2px;
 }
 .pin b {
   margin-top: 3px;
@@ -647,13 +654,6 @@
 .gatep .btn.big {
   border-image-source: var(--plate-red);
 }
-.over .gain {
-  justify-content: flex-start;
-}
-.over .in {
-  justify-content: center;
-  gap: 20px;
-}
 /* everybody there is, nine to a row */
 .lair .all {
   display: grid;
@@ -663,14 +663,6 @@
   width: auto;
   height: auto;
   aspect-ratio: 1;
-}
-.over .lair span {
-  width: 88px;
-  height: 88px;
-}
-.over footer {
-  justify-content: flex-end;
-  margin-top: 0;
 }
 
 @media (max-width: 900px), (max-height: 620px) {
@@ -813,9 +805,6 @@
   }
 }
 /* low screens: the way in is always in reach, and the end page starts at its top */
-.over .in {
-  justify-content: safe center;
-}
 .gatep .in > * {
   flex-shrink: 0;
 }
@@ -830,17 +819,6 @@
   }
   .lens button {
     padding: 5px 6px;
-  }
-  .over .in {
-    justify-content: flex-start;
-  }
-  .over .lair span {
-    width: 52px;
-    height: 52px;
-  }
-  .over .tiles > div {
-    padding-top: 5px;
-    padding-bottom: 5px;
   }
   .gatep .in {
     gap: 7px;
@@ -944,5 +922,47 @@
   }
   .gatep footer .btn {
     white-space: nowrap;
+  }
+}
+/* no room for everything: the cross in the corner goes back as well as Not yet, and who lives there is left out */
+@media (max-width: 900px), (max-height: 560px) {
+  .gatep footer:has([data-a='vows']) [data-a='close'] {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .gatep {
+    height: auto;
+    max-height: 100%;
+  }
+  .gatep footer:has([data-a='vows']) .btn {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+    padding-inline: 12px;
+    font-size: 20px;
+    text-align: center;
+  }
+}
+@media (max-height: 560px) {
+  .gatep .lair {
+    display: none;
+  }
+}
+@media (max-height: 380px) {
+  .gatep .lens button {
+    min-height: 0;
+  }
+  .gatep .lens .ic {
+    width: 30px;
+    height: 30px;
+  }
+  .gatep header :is(p, .rule) {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .pin::before {
+    inset: -6px -2px -2px;
   }
 }

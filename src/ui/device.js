@@ -30,10 +30,19 @@ export function onScreenChange(f) {
   for (const k of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(k, f);
 }
 
+/** a finger on a window, where nothing under it can move: Safari would drag the whole page along instead */
+function stuck(e) {
+  if (!e.closest?.('.modal') || e.matches('input, select')) return false;
+  for (let q = e; !q.matches('.modal'); q = q.parentElement) {
+    if (q.scrollHeight > q.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(q).overflowY)) return false;
+  }
+  return true;
+}
+
 /** Two thumbs on the glass must never zoom the page. Safari ignores the viewport's user-scalable, so its gestures are
  *  stopped here; a double tap is stopped by touch-action in style.css. The game reads pointers and loses nothing. */
 export function holdStill() {
   const no = (e) => e.cancelable && e.preventDefault();
   for (const k of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(k, no, { passive: false });
-  document.addEventListener('touchmove', (e) => e.touches.length > 1 && no(e), { passive: false });
+  document.addEventListener('touchmove', (e) => (e.touches.length > 1 || stuck(e.target)) && no(e), { passive: false });
 }

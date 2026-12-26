@@ -407,9 +407,10 @@ on('runEnded', (st) => {
 const boards = new Map();
 
 /** a board is asked for at most twice a minute, however often its page is opened */
-export async function board(key, coop) {
+/** fresh: ask, however short ago it was read */
+export async function board(key, coop, fresh = false) {
   const k = key + coop;
-  const had = boards.get(k);
+  const had = !fresh && boards.get(k);
   if (had && Date.now() - had.at < 30e3) return had.data;
   const data = await call('top_scores', { p_board: key, p_coop: coop });
   boards.set(k, { at: Date.now(), data });

@@ -1,10 +1,14 @@
-// How a run ended.
+// How a run ended: what is in the window, and how its lines are told one after another. The window itself is pages/end.js.
 import { G } from '../../core/state.js';
+import { audio } from '../../core/audio.js';
+import { on } from '../../core/events.js';
 import { store } from '../../core/save.js';
-import { img, time, markup } from '../parts.js';
-import { css, pick } from '../../core/utils.js';
-import { DIFF } from '../../game/rules.js';
-import { tr, num, someone } from '../../lang/index.js';
+import { pick } from '../../core/utils.js';
+import { account } from '../../game/tally.js';
+import { num, someone, tr } from '../../lang/index.js';
+import { $ } from '../parts.js';
+import { ALL, LINES, endView, slayer, stair, wayDown } from '../pages/end.js';
+import { tower } from './home.js';
 
 /** what became of the fallen, by the scene that shows it (game/scenes/defeats.js) */
 const FATE = {
@@ -12,56 +16,180 @@ const FATE = {
   undertow: tr('ui.summary.theTideCarriesYou'),
   starfall: tr('ui.summary.theStarsSawThey'),
 };
+const TOGETHER = ['assists', 'downs'];
+const COUNT = 420; // ms a number takes to run up
+
+/** the notes of the lines, in half tones from the string: up to a dawn, down into the dark */
+const UP = [-12, -10, -7, -5, 0, 2, 5, 7, 12];
+const DOWN = [12, 7, 5, 2, 0, -5, -7, -10, -12];
+const note = (l, i) => 2 ** (l[Math.min(i, l.length - 1)] / 12);
+
+/** everything both ways to play have in common */
+const common = (st, me) => ({
+  won: !!st.won,
+  diff: st.diff || 'med',
+  time: me.time,
+  lvl: me.lvl,
+  rooms: st.rooms,
+  floors: st.down,
+  ash: st.ash,
+  shards: st.shards,
+});
+
+/**
+ * Lines come in one after another, each with a note, and its number runs up. The page's own animation is the clock
+ * (--t in pages/end.js), so what is heard is always what is seen. A press on anything but a button shows all of it
+ */
+function tell(m, run, finish) {
+  let i = 0;
+  const l = [...m.e.querySelectorAll('.rv')];
+  m.e.addEventListener('animationstart', (e) => {
+    const row = e.target;
+    if (e.animationName !== 'told' || !row.matches('.rv')) return;
+    if (row.matches('.gain')) audio.play(run.won ? 'clear' : 'snuff', { v: run.won ? 0.42 : 1 });
+    else audio.play(run.won ? 'tally' : 'toll', { p: note(run.won ? UP : DOWN, i++), v: 0.9 });
+    const b = $('b', row);
+    if (row.dataset.k && b) runUp(b, row.dataset.k);
+  });
+  m.e.addEventListener('animationend', (e) => {
+    if (e.animationName === 'told' && e.target === l.at(-1)) finish();
+  });
+}
+
+function runUp(b, k) {
+  const { says } = LINES[k];
+  const end = b.textContent;
+  const to = Number(says ? NaN : end.replace(/\D/g, ''));
+  if (!Number.isFinite(to) || to < 3) return;
+  const t0 = performance.now();
+  const step = (t) => {
+    if (b.closest('.done') || !b.isConnected) return;
+    const x = Math.min(1, (t - t0) / COUNT);
+    b.textContent = x < 1 ? num(Math.round(to * (1 - (1 - x) ** 3))) : end;
+    if (x < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 
 export const SUMMARY = {
+  /** the end of a descent. st: the run's numbers, then: what happens when it has been read */
   summary(st, then) {
-    const s = G.save;
-    const rows = [
-      ['clock', st.best ? tr('ui.summary.newBestTime') : tr('ui.summary.time'), time(st.time)],
-      ['chamber', tr('ui.summary.chambers'), st.rooms],
-      ['skull', tr('ui.summary.foesFelled'), st.kills],
-      ['might', tr('ui.summary.damageDealt'), num(Math.round(st.dmg))],
-      ['claw', tr('ui.summary.damageTaken'), Math.round(st.taken)],
-      ['wick', tr('ui.summary.wicksGained'), st.lvl || 1],
-      ['ember', tr('ui.summary.longestBlaze'), st.streak || 0],
-      ['shield', tr('ui.summary.chambersUnhurt'), st.flawless || 0],
-      ['gold', tr('ui.summary.glintsFound'), st.gold],
+    const me = account(st);
+    const fell = st.by
+      ? tr('ui.summary.youFellTo', { realm: st.realm, room: st.room, by: someone(st.by) })
+      : tr('ui.summary.youFellInChamber', { realm: st.realm, room: st.room });
+    const depth = G.run?.depth || st.rooms;
+    this.end(me, then, {
+      ...common(st, me),
+      title: st.won ? tr('ui.summary.dawn') : tr('ui.summary.theLanternGoesOut'),
+      text: st.won ? tr('ui.summary.youCarryTheSun') : `${fell} ${FATE[G.cine?.id] || pick(Object.values(FATE))}`,
+      by: st.won ? '' : slayer(st.by),
+      way: st.won ? null : (at) => wayDown(depth, at),
+      lead: ['kills', 'dealt', 'time'],
+      rest: ['taken', 'streak', 'flawless', 'rooms', 'lvl', 'gold'],
+      names: st.best ? { time: tr('ui.summary.newBestTime') } : null,
+      go: st.won ? tr('ui.summary.goHome') : tr('ui.summary.wakeInTheLamphouse'),
+    });
+    store();
+    return G.save;
+  },
+
+  /** the end of a climb up the Spire */
+  climbEnd(st, then) {
+    const me = account(st);
+    const of = Number.isFinite(st.of) ? st.of : Math.max(9, st.floor);
+    const won = !!st.won;
+    const fell = st.by
+      ? tr('home.climbEnd.youFellTo', { floor: st.floor, by: st.by })
+      : tr('home.climbEnd.youFellOnFloor', { floor: st.floor });
+    const after = [
+      tr('home.climbEnd.theSpireSetsYou'),
+      tr('home.climbEnd.somethingUpstairsIsLaughing'),
+      tr('home.climbEnd.cressetHasKeptThe'),
     ];
-    this.open(
-      markup`
-        <div class="panel end ${st.won ? 'won' : ''}">
-          <header>
-            <h1>${st.won ? tr('ui.summary.dawn') : tr('ui.summary.theLanternGoesOut')}</h1>
-            <p>
-              ${
-                st.won
-                  ? tr('ui.summary.youCarryTheSun')
-                  : `${st.by ? tr('ui.summary.youFellTo', { realm: st.realm, room: st.room, by: someone(st.by) }) : tr('ui.summary.youFellInChamber', { realm: st.realm, room: st.room })} ${FATE[G.cine?.id] || pick(Object.values(FATE))}`
-              }
-            </p>
-            <p class="night" style="color:${css(DIFF[st.diff || 'med'].c)}">${DIFF[st.diff || 'med'].name}</p>
-          </header>
-          <div class="tiles">
-            ${rows.map((r) => `<div>${img(r[0])}<b>${r[2]}</b><span>${r[1]}</span></div>`).join('')}
-          </div>
-          <div class="gain">
-            <span>${img('ash', '#cbbbe0')}${tr('ui.summary.ash', { ash: st.ash })}</span>
-            <span>${img('shard', '#8affe0')}${tr('ui.summary.starshard', { n: st.shards })}</span>
-          </div>
-          <footer>
-            <button class="btn big" data-a="ok" autofocus>${st.won ? tr('ui.summary.goHome') : tr('ui.summary.wakeInTheLamphouse')}</button>
-          </footer>
-        </div>
-      `,
+    const roof = st.of === 9;
+    this.end(me, then, {
+      ...common(st, me),
+      title: !won
+        ? tr('home.climbEnd.theStairGoesDark')
+        : roof
+          ? tr('home.climbEnd.theRoof')
+          : tr('home.climbEnd.youCameBackOut'),
+      text: !won
+        ? `${fell} ${pick(after)}`
+        : roof
+          ? tr('home.climbEnd.thereIsAHole')
+          : tr('home.climbEnd.threeFloorsAndThe'),
+      by: won ? '' : slayer(st.by),
+      left: won ? '' : tower(of, st.down, st.floor),
+      way: (at) => stair(st.order, st.down, at),
+      lead: ['floors', 'dealt', 'time'],
+      rest: ['kills', 'taken', 'streak', 'flawless', 'lvl'],
+      names: {
+        flawless: tr('home.climbEnd.floorsUnhurt'),
+        ...(st.best ? { time: tr('ui.summary.newBestTime') } : null),
+      },
+      go: won ? tr('home.climbEnd.walkDown') : tr('home.climbEnd.wakeOnTheDoorstep'),
+    });
+  },
+
+  /** me: account() of this hero. then: called once, when the window has been closed */
+  end(me, then, run) {
+    const mine = { ...me, id: 'me', name: tr('online.room.you') };
+    const people = () => [mine, ...G.net.accounts()];
+    if (people().length > 1) run.rest = [...run.rest, ...TOGETHER];
+    const S = { who: mine.id, done: !!G.settings.reduced };
+    const view = () => endView(run, people(), S);
+    const draw = () => this.redraw(view(), { on: m });
+    const finish = () => {
+      if (S.done) return false;
+      S.done = true;
+      draw();
+      if (!document.activeElement?.closest('.fellow')) $('[data-a=ok]', m.e)?.focus({ preventScroll: true });
+      return true;
+    };
+    const look = (who) => {
+      S.done = true;
+      S.who = who;
+      draw();
+      const b = $('.told', m.e);
+      b.scrollTop = 0;
+      if (!G.settings.reduced) b.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 160 });
+    };
+    const signOff = on('accountTold', draw);
+    const m = this.open(
+      view(),
       {
+        who: look,
         ok: () => {
           this.close(true);
           then();
         },
       },
-      { close: false, cls: 'endm' },
+      { close: false, cls: `endm ${run.won ? 'dawn' : 'dusk'}`, onClose: signOff },
     );
-    store();
-    return s;
+    m.turn = (d) => {
+      const l = people();
+      if (l.length < 2) return;
+      const ids = [...l.map((a) => a.id), ALL];
+      audio.play('ui', { v: 0.5 });
+      look(ids[(ids.indexOf(S.who) + d + ids.length) % ids.length]);
+    };
+    const page = $('.end', m.e);
+    page.focus({ preventScroll: true });
+    if (S.done) {
+      audio.play(run.won ? 'clear' : 'toll', { v: 0.42 });
+      return;
+    }
+    tell(m, run, finish);
+    m.e.addEventListener('click', (e) => {
+      if (!e.target.closest('button')) finish();
+    });
+    page.addEventListener('keydown', (e) => {
+      if (e.target === page && (e.code === 'Space' || e.code === 'Enter')) {
+        e.preventDefault();
+        finish();
+      }
+    });
   },
 };

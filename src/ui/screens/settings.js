@@ -1,7 +1,6 @@
 // Settings, and the save file.
 import { G } from '../../core/state.js';
-import { store, wipe, pack, unpack } from '../../core/save.js';
-import { input } from '../../core/input.js';
+import { store, wipe, pack, unpack, defaults } from '../../core/save.js';
 import { audio } from '../../core/audio.js';
 import { R } from '../../render/renderer.js';
 import { enterHub } from '../../game/hub.js';
@@ -9,167 +8,197 @@ import { transition } from '../../game/scene.js';
 import { warm, markup, ART, usePack } from '../parts.js';
 import { tr, lang, LANGS, speakLanguage } from '../../lang/index.js';
 import { screenWay } from '../device.js';
+import { folio, part, sure } from '../frame.js';
+import { slider, toggle, doing, choice, line, touchRows, slides } from '../rows.js';
+
+const TABS = {
+  all: [tr('ui.settings.tabs.all'), 'settings'],
+  audio: [tr('ui.settings.tabs.audio'), 'bell'],
+  display: [tr('ui.settings.tabs.display'), 'eye'],
+  gameplay: [tr('ui.settings.tabs.gameplay'), 'attack'],
+  controls: [tr('ui.settings.tabs.controls'), 'controls'],
+};
+/** what a player made or arranged is not a setting to put back */
+const OWN = ['wheel', 'layout', 'folds'];
+
+const qualities = (l) => l.map((q) => [q, tr(`ui.settings.qualities.${q}`)]);
+
+/** a part of the settings; what: its rows */
+const group = (cls, title, what) =>
+  markup`<section class="well setg ${cls}">${part('', title)}<div class="sets">${what}</div></section>`;
+
+const PARTS = {
+  audio: () =>
+    group(
+      'g-audio',
+      tr('ui.settings.tabs.audio'),
+      slider('master', tr('ui.settings.masterVolume')) +
+        slider('music', tr('ui.settings.music')) +
+        slider('sfx', tr('ui.settings.effects')) +
+        slider('voice', tr('ui.settings.friendsVoices')),
+    ),
+
+  display: () =>
+    group(
+      'g-display',
+      tr('ui.settings.display'),
+      choice(
+        'q',
+        qualities(['auto', 'low', 'medium', 'high']),
+        G.settings.quality,
+        tr('ui.settings.quality'),
+        tr('ui.settings.qualityIs'),
+      ) +
+        choice(
+          'fx',
+          qualities(['minimal', 'low', 'medium', 'high']),
+          G.settings.effects,
+          tr('ui.settings.effectQuality'),
+          tr('ui.settings.effectQualityIs'),
+        ) +
+        choice(
+          'art',
+          ART.map((k) => [k, tr(`ui.settings.art.${k}`)]),
+          G.settings.art,
+          tr('ui.settings.artwork'),
+          tr('ui.settings.artworkIs'),
+        ) +
+        (Object.keys(LANGS).length > 1 ? choice('l', Object.entries(LANGS), lang, tr('ui.settings.language')) : '') +
+        slider('shake', tr('ui.settings.screenShake')) +
+        `<div class="pairs">${
+          screenWay() ? doing('full', screenWay() === 'on', tr('ui.screen.full'), tr('ui.screen.hides')) : ''
+        }${toggle('pixelfx', tr('ui.settings.pixelEffects'), tr('ui.settings.pixelArtBurstsOn'))}${toggle(
+          'numbers',
+          tr('ui.settings.damageNumbers'),
+          tr('ui.settings.showDamageDealt'),
+        )}${toggle('fps', tr('ui.settings.frameRate'), tr('ui.settings.showFpsAndDraw'))}</div>`,
+    ),
+
+  gameplay: () =>
+    group(
+      'g-gameplay',
+      tr('ui.settings.gameplay'),
+      toggle('scenes', tr('ui.settings.scenes'), tr('ui.settings.scenesAre')) +
+        toggle('reduced', tr('ui.settings.reducedMotion'), tr('ui.settings.noShakeFlashesOr')) +
+        toggle('holdOmega', tr('ui.settings.holdToCharge'), tr('ui.settings.holdingAButtonCharges')) +
+        toggle('aimAssist', tr('ui.settings.aimAssist'), tr('ui.settings.nudgesAttacksTowardClose')),
+    ),
+
+  controls: () =>
+    group(
+      'g-controls',
+      tr('ui.settings.tabs.controls'),
+      touchRows() +
+        line([['emotes', tr('ui.settings.choose')]], tr('ui.emotes.title'), tr('ui.settings.emotesAre')) +
+        line([['how', tr('ui.settings.show')]], tr('ui.settings.keys'), tr('ui.settings.keysAre')),
+    ),
+
+  save: (renew) =>
+    G.mode === 'run'
+      ? renew && group('g-save', tr('ui.settings.yourSave'), renew)
+      : group(
+          'g-save',
+          tr('ui.settings.yourSave'),
+          line(
+            [
+              ['out', tr('ui.settings.saveToAFile')],
+              ['in', tr('ui.settings.loadAFile')],
+            ],
+            tr('ui.settings.saveFile'),
+            tr('ui.settings.itLivesInThis'),
+          ) + renew,
+        ),
+
+  danger: () =>
+    G.mode === 'run'
+      ? ''
+      : markup`
+        <section class="danger">
+          ${part('', tr('ui.settings.danger'))}
+          <p>${tr('ui.settings.eraseIs')}</p>
+          <button class="btn sm warn" data-a="wipe">${tr('ui.settings.eraseSave')}</button>
+        </section>
+      `,
+};
+
+/** which parts each tab shows, in columns */
+const SHOWS = {
+  all: [['audio', 'controls', 'danger'], ['display'], ['gameplay', 'save']],
+  audio: [['audio']],
+  display: [['display']],
+  gameplay: [['gameplay', 'save', 'danger']],
+  controls: [['controls']],
+};
+
+const view = (tab, renew) =>
+  folio({
+    cls: 'setf',
+    title: tr('ui.title.settings'),
+    tabs: TABS,
+    on: tab,
+    act: 'tab',
+    body: markup`
+      <div class="pg setp ${tab === 'all' ? 'whole' : ''} scroll">
+        ${SHOWS[tab].map((l) => `<div class="col">${l.map((k) => PARTS[k](renew)).join('')}</div>`).join('')}
+      </div>
+    `,
+    foot: markup`
+      <button class="btn sm" data-a="defaults">${tr('ui.settings.resetDefaults')}</button>
+      <button class="btn sm big" data-a="close">${tr('ui.settings.done')}</button>
+    `,
+  });
+
+/** everything the settings steer is told of them again */
+function apply(ui) {
+  audio.volumes();
+  R.setTier(G.settings.quality);
+  R.programs();
+  usePack(G.settings.art);
+  warm();
+  ui.layOut();
+}
 
 export const SETTINGS = {
-  settings() {
+  settings(tab = 'all') {
     const S = G.settings;
-    const sl = (k, n) =>
-      markup`
-        <label class="set">
-          <span>${n}</span>
-          <input type="range" min="0" max="1" step="0.05" value="${S[k]}" data-k="${k}">
-          <output>${Math.round(S[k] * 100)}%</output>
-        </label>
-      `;
-    const tg = (k, n, d) =>
-      markup`
-        <button class="set tog ${S[k] ? 'on' : ''}" data-a="t" data-v="${k}" role="switch" aria-checked="${!!S[k]}">
-          <span>${n}<small>${d}</small></span>
-          <i></i>
-        </button>
-      `;
-    const view = () =>
-      markup`
-        <div class="panel">
-          <header><h2>${tr('ui.title.settings')}</h2></header>
-          <div class="body scroll sets">
-            ${sl('master', tr('ui.settings.masterVolume'))}${sl('music', tr('ui.settings.music'))}${sl('sfx', tr('ui.settings.effects'))}${sl('voice', tr('ui.settings.friendsVoices'))}${sl('shake', tr('ui.settings.screenShake'))}${input.touch ? sl('pads', tr('ui.settings.touchButtons')) : ''}
-            ${
-              input.touch
-                ? markup`
-                  <div class="set">
-                    <span>${tr('ui.settings.buttonLayout')}<small>${tr('ui.settings.buttonLayoutIs')}</small></span>
-                    <span class="seg"><button data-a="arrange">${tr('ui.settings.arrange')}</button></span>
-                  </div>
-                `
-                : ''
-            }
-            <div class="set">
-              <span>${tr('ui.settings.quality')}</span>
-              <span class="seg">
-                ${['auto', 'low', 'medium', 'high']
-                  .map(
-                    (q) =>
-                      markup`
-                        <button data-a="q" data-v="${q}" class="${S.quality === q ? 'on' : ''}">
-                          ${tr(`ui.settings.qualities.${q}`)}
-                        </button>
-                      `,
-                  )
-                  .join('')}
-              </span>
-            </div>
-            <div class="set">
-              <span>${tr('ui.settings.effectQuality')}<small>${tr('ui.settings.effectQualityIs')}</small></span>
-              <span class="seg">
-                ${['minimal', 'low', 'medium', 'high'].map((q) => `<button data-a="fx" data-v="${q}" class="${S.effects === q ? 'on' : ''}">${tr(`ui.settings.qualities.${q}`)}</button>`).join('')}
-              </span>
-            </div>
-            <div class="set">
-              <span>${tr('ui.settings.artwork')}<small>${tr('ui.settings.artworkIs')}</small></span>
-              <span class="seg">
-                ${ART.map((k) => `<button data-a="art" data-v="${k}" class="${S.art === k ? 'on' : ''}">${tr(`ui.settings.art.${k}`)}</button>`).join('')}
-              </span>
-            </div>
-            ${
-              Object.keys(LANGS).length > 1
-                ? markup`
-                  <div class="set">
-                    <span>${tr('ui.settings.language')}</span>
-                    <span class="seg">
-                      ${Object.entries(LANGS)
-                        .map(
-                          ([k, n]) =>
-                            `<button data-a="l" data-v="${k}" class="${k === lang ? 'on' : ''}">${n}</button>`,
-                        )
-                        .join('')}
-                    </span>
-                  </div>
-                `
-                : ''
-            }
-            ${
-              screenWay()
-                ? markup`
-                  <button class="set tog ${screenWay() === 'on' ? 'on' : ''}" data-a="full" role="switch" aria-checked="${screenWay() === 'on'}">
-                    <span>${tr('ui.screen.full')}<small>${tr('ui.screen.hides')}</small></span>
-                    <i></i>
-                  </button>
-                `
-                : ''
-            }
-            ${tg('scenes', tr('ui.settings.scenes'), tr('ui.settings.scenesAre'))}${tg('reduced', tr('ui.settings.reducedMotion'), tr('ui.settings.noShakeFlashesOr'))}${tg(
-              'holdOmega',
-              tr('ui.settings.holdToCharge'),
-              tr('ui.settings.holdingAButtonCharges'),
-            )}${tg('aimAssist', tr('ui.settings.aimAssist'), tr('ui.settings.nudgesAttacksTowardClose'))}${tg(
-              'pixelfx',
-              tr('ui.settings.pixelEffects'),
-              tr('ui.settings.pixelArtBurstsOn'),
-            )}${tg('numbers', tr('ui.settings.damageNumbers'), tr('ui.settings.showDamageDealt'))}${tg(
-              'fps',
-              tr('ui.settings.frameRate'),
-              tr('ui.settings.showFpsAndDraw'),
-            )}
-            ${this.renewRow()}
-            ${
-              G.mode !== 'run'
-                ? markup`
-                  <div class="set">
-                    <span>
-                      ${tr('ui.settings.yourSave')}
-                      <small>${tr('ui.settings.itLivesInThis')}</small>
-                    </span>
-                    <span class="seg">
-                      <button data-a="out">${tr('ui.settings.saveToAFile')}</button>
-                      <button data-a="in">${tr('ui.settings.loadAFile')}</button>
-                    </span>
-                  </div>
-                `
-                : ''
-            }
-          </div>
-          <footer>
-            ${G.mode !== 'run' ? `<button class="btn sm warn" data-a="wipe">${tr('ui.settings.eraseSave')}</button>` : ''}
-            <button class="btn sm" data-a="close">${tr('ui.settings.done')}</button>
-          </footer>
-        </div>
-      `;
-    const m = this.open(
-      view(),
+    let m;
+    const draw = () => m.e.isConnected && this.redraw(view(tab, this.renewRow()), { on: m });
+    const set = (k, f) => (v) => {
+      S[k] = v;
+      f?.(v);
+      store();
+      draw();
+    };
+    const show = (k) => {
+      tab = k;
+      draw();
+      m.e.querySelector('.setp').scrollTop = 0;
+    };
+    m = this.open(
+      view(tab, this.renewRow()),
       {
-        t: (k) => {
-          S[k] = !S[k];
-          store();
-          this.redraw(view());
-        },
-
-        q: (q) => {
-          S.quality = q;
-          R.setTier(q);
-          store();
-          this.redraw(view());
-        },
-
-        fx: (q) => {
-          S.effects = q;
-          R.programs();
-          store();
-          this.redraw(view());
-        },
-
-        art: (k) => {
-          S.art = k;
+        tab: show,
+        t: (k) => set(k)(!S[k]),
+        q: set('quality', (q) => R.setTier(q)),
+        fx: set('effects', () => R.programs()),
+        art: set('art', (k) => {
           usePack(k);
           warm();
-          store();
-          this.redraw(view());
-        },
-
+        }),
         l: speakLanguage,
         arrange: () => this.arrange(),
+        emotes: () => this.emotes(),
+        how: () => this.controls(),
         renew: (v, b) => this.renew(v, b),
         full: () => this.fullScreen(),
+
+        defaults: (v, b) => {
+          if (!sure(b, tr('ui.settings.resetSure'))) return;
+          for (const [k, was] of Object.entries(defaults())) if (!OWN.includes(k)) S[k] = was;
+          apply(this);
+          store();
+          draw();
+        },
 
         out: () => {
           const a = document.createElement('a');
@@ -180,11 +209,7 @@ export const SETTINGS = {
         },
 
         in: (v, b) => {
-          if (!b.dataset.sure) {
-            b.dataset.sure = 1;
-            b.textContent = tr('ui.settings.replaceThisSave');
-            return;
-          }
+          if (!sure(b, tr('ui.settings.replaceThisSave'))) return;
           const f = document.createElement('input');
           f.type = 'file';
           f.accept = '.json,application/json';
@@ -204,25 +229,19 @@ export const SETTINGS = {
         },
 
         wipe: (v, b) => {
-          if (!b.dataset.sure) {
-            b.dataset.sure = 1;
-            b.textContent = tr('ui.settings.eraseEverything');
-            return;
-          }
+          if (!sure(b, tr('ui.settings.eraseEverything'))) return;
           wipe();
           this.close(true);
           transition(() => enterHub(true));
         },
       },
-      { onClose: store },
+      { cls: 'setm', onClose: store },
     );
-    this.sets = () => m.e.isConnected && this.redraw(view(), { on: m });
-    m.e.addEventListener('input', (e) => {
-      const k = e.target.dataset.k;
-      if (!k) return;
-      S[k] = +e.target.value;
-      e.target.nextElementSibling.textContent = Math.round(S[k] * 100) + '%';
-      audio.volumes();
-    });
+    m.turn = (d) => {
+      const l = Object.keys(TABS);
+      show(l[(l.indexOf(tab) + d + l.length) % l.length]);
+    };
+    this.sets = draw;
+    slides(m.e, () => audio.volumes());
   },
 };

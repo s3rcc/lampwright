@@ -32,7 +32,9 @@ export default async (p) => {
       'armoury2',
       `u.station('armoury'); document.querySelector('[data-d="@coil"]').dispatchEvent(new Event('pointerover', { bubbles: true }))`,
     );
-    for (const k of ['armoury', 'cards', 'vows', 'novas', 'ledger', 'errands']) await shot(k, `u.station('${k}')`);
+    for (const k of ['armoury', 'cards', 'novas', 'ledger', 'errands']) await shot(k, `u.station('${k}')`);
+    await shot('vows', `u.vows()`);
+    await shot('emotes', `u.emotes()`);
     await shot('folk', `u.folk(G.folk.find((n) => n.id === 'tamsin'))`);
     await shot('descend', `u.descend(() => {}, 1)`);
     await shot('spire', `u.climb(() => {}, 1)`);

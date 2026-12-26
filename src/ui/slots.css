@@ -9,22 +9,24 @@
 }
 :is(
   .ribbon button,
+  .fellow,
   .cast6 button,
   .mv,
   .fcard,
-  .sale,
-  .rel:not(.lk),
+  .stone,
+  .do,
+  .nv,
+  .rel,
   .heat,
   .vow,
   .stp,
+  .emt,
   .nd,
   .deed,
   .tiles > div,
   .nights > div,
-  .carry,
   .qrow,
   .seg button,
-  .net .tabs button,
   .lens button,
   .dark button
 ) {
@@ -33,7 +35,7 @@
   border-radius: 0;
   border-image: var(--box, var(--slot)) 28 fill / var(--box-w) stretch;
 }
-:is(.ncard, .ccard, .cell, .rel.lk, .plinth, .calls > div) {
+:is(.ncard, .cell, .plinth, .calls > div) {
   border-color: transparent;
   border-radius: 0;
   border-image: var(--bezel) 28 / var(--box-w) stretch;
@@ -46,16 +48,26 @@
   border: 2px solid transparent;
   border-image: var(--bezel) 28 / var(--box-w) stretch;
 }
-.rel.lk {
-  background: linear-gradient(#6b4a2e, #3d2517);
-}
 
 /* chosen, worn, owned */
-:is(.cast6 .on, .mv.on, .fcard.on, .rel.on, .vow.on, .deed.on, .nd.s-have, .qrow.on, .lens .on) {
+:is(
+  .cast6 .on,
+  .mv.on,
+  .fcard.on,
+  .rel.on,
+  .vow.on,
+  .emt.on,
+  .deed.on,
+  .nd.s-have,
+  .nv.on,
+  .stone.on,
+  .qrow.on,
+  .lens .on
+) {
   --box: var(--slot-red);
 }
 /* the one that is open now */
-:is(.ribbon .on, .seg .on, .net .tabs .on, .dark .on) {
+:is(.ribbon .on, .fellow.on, .seg .on, .dark .on) {
   --box: var(--slot-gilt);
   color: #2a1006;
 }
@@ -63,19 +75,21 @@
 /* under the pointer or the keys: one gold line, the same everywhere */
 :is(
     .ribbon button,
+    .fellow,
     .cast6 button,
     .mv,
     .fcard,
+    .do,
+    .nv,
     .rel,
     .stp,
+    .emt,
     .nd,
     .qrow:is(button),
     .seg button,
-    .net .tabs button,
     .lens button,
     .dark button,
     .ncard,
-    .ccard,
     .cell
   ):is(:hover, :focus-visible):not(:disabled) {
   box-shadow:
@@ -83,7 +97,7 @@
     0 0 14px #ffb84a66;
   outline: none;
 }
-:is(.ccard.s-set, .cell.on, .ncard.on) {
+:is(.cell.on, .ncard.on) {
   box-shadow: 0 0 0 2px #ffc65a;
 }
 .qrow.ready {
@@ -102,16 +116,6 @@
 @media (max-width: 900px), (max-height: 560px) {
   :root {
     --box-w: 11px;
-  }
-}
-/* six narrow tabs across a phone held upright */
-@media (max-width: 700px) {
-  .ribbon button {
-    --box-w: 8px;
-    flex: 1 1 auto;
-    padding: 5px 5px;
-    font-size: 12.5px;
-    white-space: nowrap;
   }
 }
 /* phone on its side: words stay off the border of the card */

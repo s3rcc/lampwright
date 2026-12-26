@@ -8,6 +8,7 @@
 // ping.js      pointing at something       comeback.js  after a lost line
 // thralls.js   the dead who follow a friend  captive.js   being held by a foe until a friend frees you
 // lamps.js     the lamps of Two Roads    emoji.js     a picture over a player's head
+// account.js   what everybody did, once the run is over
 //
 // This file answers what the game asks (SOLO in src/game/party.js) and keeps the beat.
 import { G } from '../../core/state.js';
@@ -26,6 +27,7 @@ import * as lamps from './lamps.js';
 import * as journey from './journey.js';
 import * as pings from './ping.js';
 import { emoji } from './emoji.js';
+import { accounts } from './account.js';
 import * as comeback from './comeback.js';
 import { packThralls, readThralls, showThralls, forgetThralls } from './thralls.js';
 
@@ -55,6 +57,7 @@ export const net = {
   target: foes.target,
   near: foes.near,
   crew,
+  accounts,
   foes: foes.puppets,
   hurt: foes.hurt,
   afflict: foes.afflictFriend,

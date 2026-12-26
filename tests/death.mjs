@@ -31,10 +31,10 @@ export default async (p) => {
     `,
   );
   out.death = await p.eval(
-    `return (document.querySelector('.over')?.innerText||'none').replace(/\\n+/g,' | ').slice(0,220)`,
+    `return (document.querySelector('.end')?.innerText||'none').replace(/\\n+/g,' | ').slice(0,220)`,
   );
   await p.shot('d-death');
-  await p.eval(`document.querySelector('.over [data-a=ok]')?.click()`);
+  await p.eval(`document.querySelector('.end [data-a=ok]')?.click()`);
   await p.wait(2200);
   out.home = await p.eval(
     `${H} return [G.mode,!!G.run,G.arena.opt.realm,Math.round(G.player.x),Math.round(G.player.z),G.save.rush]`,

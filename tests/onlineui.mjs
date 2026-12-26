@@ -59,7 +59,7 @@ export default async (p) => {
   check(
     'and can be seen',
     await e(
-      "const n=$('.net .note2').getBoundingClientRect(), b=$('.net .body').getBoundingClientRect(); return n.top >= b.top && n.bottom <= b.bottom",
+      "const n=$('.net .note2').getBoundingClientRect(), b=$('.net .pg').getBoundingClientRect(); return n.top >= b.top && n.bottom <= b.bottom",
     ),
   );
   const kept = await e("return [$('.net')===window.P, $('.net [name=login]')===window.I, window.I.value]");

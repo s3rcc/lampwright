@@ -23,6 +23,7 @@ import { TITLE } from './screens/title.js';
 import { STATION } from './screens/station.js';
 import { PAUSE } from './screens/pause.js';
 import { SETTINGS } from './screens/settings.js';
+import { CONTROLS_SCREEN } from './screens/controls.js';
 import { ARRANGE } from './screens/arrange.js';
 import { EMOTE_SCREEN } from './screens/emotes.js';
 import { SUMMARY } from './screens/summary.js';
@@ -68,6 +69,7 @@ export const ui = (G.ui = combine(
   STATION,
   PAUSE,
   SETTINGS,
+  CONTROLS_SCREEN,
   ARRANGE,
   EMOTE_SCREEN,
   SUMMARY,

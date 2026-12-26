@@ -107,13 +107,16 @@ They strike with `damageEnemy()` and the source `thrall`. A hero hears of them t
 
 | Where | What |
 |---|---|
+| `ui/frame.js`, `ui/frame.css` | `folio()`, the frame of every large window: tabs, head, cross, page, foot, and where each of them goes on a phone |
+| `ui/pages/` | what stands in that frame, one file for each page with a stylesheet of the same name; `ui/menus.js` opens them |
 | `ui/screens/` | windows, one file for each kind |
 | `ui/hud/` | what stays on screen in a fight; `hud.js` has one function for each part of it |
 | `ui/windows.js`, `ui/listen.js` | opening and closing; clicks, keys, gamepad |
 | `ui/touch.js`, `ui/controls.js` | the stick and buttons of a phone; where a player has put them |
 | `ui/wheel.js` | the emote wheel; `ui/screens/emotes.js` fills it, `ui/hud/emoji.js` draws the picture over a head |
 | `ui/version.js` | asks the server for a newer version when the page opens or wakes, and loads it where nobody loses anything |
-| `ui/parts.js`, `ui/panel.js`, `ui/page.js` | the reusable pieces: icons, cards, prices; folding panels; what several files share |
+| `ui/parts.js`, `ui/rows.js`, `ui/panel.js`, `ui/page.js` | the reusable pieces: icons, cards, prices; rows of settings; folding panels; what several files share |
+| `ui/online/panel.js`, `ui/online/board.js` | the Online window; its leaderboards |
 
 The rules open a window through `G.ui` and hand over what happens next as a function, so they never know what it looks like.
 
@@ -143,7 +146,7 @@ The rules open a window through `G.ui` and hand over what happens next as a func
 
 **…a bonus to damage.** A number in `S0()` in `src/game/player.js`, one line at the end of a list in `src/game/combat/damage.js`, and a test beside the others in `tests/unit/damage.test.js`.
 
-**…a screen.** A file in `src/ui/screens/` that exports an object with one method calling `this.open(html, { button: action })`, and its name in the list in `src/ui/ui.js`. Two parts with the same method name are refused at the start.
+**…a screen.** A file in `src/ui/screens/` that exports an object with one method calling `this.open(html, { button: action })`, and its name in the list in `src/ui/ui.js`. A large one builds its html with `folio()` from `src/ui/frame.js`, and whatever can be too long for a phone stands in a `.scroll`: nothing else in a window follows a finger. Look at it with `tests/uisizes.mjs` at every size and add it to the list there and in `tests/touchui.mjs`. Two parts with the same method name are refused at the start.
 
 **…something on the display.** A function in `src/ui/hud/hud.js`, called from `tick()`. Write to the page only inside `set(name, value, …)`, which runs when the value has changed.
 
@@ -208,4 +211,4 @@ Every push to `main` is published, so work on a branch.
 ## Known limits
 
 - **One stream of random numbers** serves the rules and the effects. A new effect that uses `rnd()` therefore changes what comes after it in a seeded run. Separating them would change every saved seed and the recordings, so it needs a decision of its own.
-- **`ui/menus.js`, `ui/heroes.js`, `game/foes/ordinary.js` and the bosses** are long, but they are lists of separate pieces. Take one out when you work on it.
+- **`ui/pages/heroes.js`, `game/foes/ordinary.js` and the bosses** are long, but they are lists of separate pieces. Take one out when you work on it.

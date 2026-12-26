@@ -82,6 +82,9 @@ const fresh = () => ({
   },
 });
 
+/** the settings of a new save */
+export const defaults = () => fresh().settings;
+
 const kind = (v) => (Array.isArray(v) ? 'list' : v === null ? 'none' : typeof v);
 
 /**

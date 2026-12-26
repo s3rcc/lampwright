@@ -152,9 +152,17 @@ export const input = {
   },
 };
 
+/** ms after a finger has left in which a mouse is only the browser repeating it */
+const ECHO = 900;
+
 export function initInput(el) {
+  let touched = -ECHO;
+  for (const k of ['touchstart', 'touchend', 'touchcancel']) {
+    addEventListener(k, () => (touched = performance.now()), { capture: true, passive: true });
+  }
   addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
+    if (e.target.tagName === 'SELECT' && e.code !== 'Escape') return; // a list is steered by the browser
     if (['Tab', 'Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
     if (e.repeat) return;
     input.pad = false;
@@ -177,6 +185,7 @@ export function initInput(el) {
     if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) input.pad = false;
   });
   el.addEventListener('mousedown', (e) => {
+    if (performance.now() - touched < ECHO) return;
     input.pad = false;
     input.sx = e.clientX;
     input.sy = e.clientY;
