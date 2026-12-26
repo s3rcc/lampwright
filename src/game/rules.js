@@ -97,7 +97,7 @@ export const DIFF = {
     ash: 0.8,
     gold: 1,
     restless: 0,
-    burn: 0.75,
+    burn: 0.9,
   },
   med: {
     name: tr('rules.diff.med.name'),
@@ -133,7 +133,7 @@ export const DIFF = {
     ash: 1.35,
     gold: 1.15,
     restless: 0.45,
-    burn: 1.1,
+    burn: 1.05,
   },
   hell: {
     name: tr('rules.diff.hell.name'),
@@ -151,7 +151,7 @@ export const DIFF = {
     ash: 1.8,
     gold: 1.3,
     restless: 0.7,
-    burn: 1.2,
+    burn: 1.1,
   },
 };
 

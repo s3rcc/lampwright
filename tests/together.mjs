@@ -1019,10 +1019,17 @@ try {
         await wait(250);
       }
     };
-    await host.eval("g.later(0,()=>{ const e=G.enemies.find(e=>!e.dead); e.armor=0; g.hit(e,1e6,'attack') })");
+    await host.eval(
+      "g.later(0,()=>{ const e=G.enemies.find(e=>!e.dead && e.oil), had=G.run.lamp.oil; e.armor=0; g.hit(e,1e6,'attack'); window.__fed=G.run.lamp.oil-had })",
+    );
     await wait(900);
     const oils = await Promise.all(P.map((p) => p.eval('return G.run.lamp.oil')));
-    check('a fallen foe feeds the lamp for all', oils[0] > 40 && oils.every((o) => Math.abs(o - oils[0]) < 2.5), oils);
+    const more = await host.eval('return window.__fed');
+    check(
+      'a fallen foe feeds the lamp for all',
+      more > 0.5 && oils.every((o) => Math.abs(o - oils[0]) < 0.5 + more / 3),
+      [more, ...oils],
+    );
     await guests[0].shot('t-vigil-fight');
     // the dark goes only for the one who walks into it
     await guests[0].eval(

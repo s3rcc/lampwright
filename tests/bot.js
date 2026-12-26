@@ -23,6 +23,7 @@ export async function play({
   boss: who,
   restless,
   stopBoss,
+  vigil = false, // a night at the lamp in place of a descent; what became of each watch is in the answer
 } = {}) {
   const t = T();
   const { G, input, ui } = t;
@@ -44,12 +45,32 @@ export async function play({
   let roomT = 0;
   let dmgAt = 0;
   let bt = 0;
+  let home = false; // on the way back to the lamp of a Vigil
   let hit0 = 0;
   let taken0 = 0;
   let boss = null;
   let rose = null; // when a Restless boss got up again
   let first = null;
   let worst = 0;
+  const watches = [];
+  let watch = null;
+  /** a night: how the oil, the dark and the foes went in each watch */
+  const note = (r, p) => {
+    const L = r.lamp;
+    if (!L?.lit) return;
+    if (watch?.n !== r.watch) {
+      watch = { n: r.watch, low: 100, atGuardian: null, dark: 0, taken0: G.runStats.taken, refills0: hits, lvl: r.lvl };
+      watches.push(watch);
+    }
+    if (r.state !== 'fight') return;
+    watch.low = Math.round(L.low);
+    watch.t = Math.round(r.fightT);
+    if (L.guardian) watch.atGuardian ??= [Math.round(r.fightT), Math.round(L.oil)];
+    if (L.gloom) watch.dark += 0.05;
+    watch.taken = Math.round(G.runStats.taken - watch.taken0);
+    watch.refills = hits - watch.refills0;
+    watch.hp = Math.round(p.hp);
+  };
   const step = (n = 1) => {
     for (let i = 0; i < n; i++) {
       const a = performance.now();
@@ -95,7 +116,8 @@ export async function play({
   }
   if (vows) G.save.vows = vows;
   input.touch = true;
-  t.start(diff);
+  if (vigil) t.vigil({ level: diff });
+  else t.start(diff);
   step(60);
   if (start) {
     t.room(start[0], start[1], start[2] || 'combat', undefined, theme ? { theme, boss: who, restless } : {});
@@ -117,6 +139,7 @@ export async function play({
     const p = G.player;
     const r = G.run;
     for (const k in p.aff || {}) affs.add(k);
+    if (r) note(r, p);
     if (!r) {
       log.push('back in hub');
       break;
@@ -170,6 +193,12 @@ export async function play({
     }
     if (ui.busy) {
       const m = document.querySelector('#modals .modal:last-child');
+      // a window that has its answer closes by the real clock
+      if (m.matches('.chosen, .out')) {
+        await wait(30);
+        if (performance.now() - t0 > budgetMs) break;
+        continue;
+      }
       if (m.classList.contains('endm')) {
         log.push({
           end: m.querySelector('h1').textContent,
@@ -206,7 +235,8 @@ export async function play({
           tgt = e;
         }
       }
-      const want = hero === 'ilse' ? 6 : hero === 'nerys' ? 3.3 : hero === 'ligeia' ? 4.5 : hero === 'morrow' ? 2.4 : 1.9;
+      const want =
+        hero === 'ilse' ? 6 : hero === 'nerys' ? 3.3 : hero === 'ligeia' ? 4.5 : hero === 'morrow' ? 2.4 : 1.9;
       const see = G.arena.sees(p.x, p.z, tgt.x, tgt.z, p.gy);
       const s = b > want + (tgt.r || 0) || !see ? 1 : b < want * 0.5 ? -1 : 0;
       gx = ((tgt.x - p.x) / b) * s;
@@ -236,6 +266,14 @@ export async function play({
         gx = (tgt.x - p.x) * 0.1;
         gz = (tgt.z - p.z) * 0.1;
       }
+      // out of the light only for a moment, then back to the lamp
+      const L = r.lamp;
+      if (L?.lit) {
+        const [x, z] = G.arena.spots.lamp;
+        const d = Math.hypot(x - p.x, z - p.z) || 1;
+        home = L.strayed > 0.9 || (home && d > L.reach * 0.7);
+        if (home) [gx, gz] = [(x - p.x) / d, (z - p.z) / d];
+      }
     } else {
       for (const a of ['attack', 'special', 'cast', 'dash', 'nova']) input.up(a);
       const it = G.interactables[Math.floor(secs / 9) % Math.max(1, G.interactables.length)];
@@ -243,7 +281,8 @@ export async function play({
         const d = Math.hypot(it.x - p.x, it.z - p.z) || 1;
         gx = (it.x - p.x) / d;
         gz = (it.z - p.z) / d;
-        if (G.interact && (G.interact === it || Math.random() < 0.02)) {
+        // let go now and then: a press that came too early counts only when it is pressed again
+        if (G.interact && Math.random() > 0.1 && (G.interact === it || Math.random() < 0.02)) {
           input.down('interact');
         } else {
           input.up('interact');
@@ -310,6 +349,7 @@ export async function play({
     realMs: Math.round(performance.now() - t0),
     godRefills: hits,
     maxFoes,
+    watches,
     affs: [...affs].join(),
     path: G.player?.path,
     steps: G.player?.steps?.join(),

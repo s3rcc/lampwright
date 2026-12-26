@@ -15,6 +15,7 @@ A fast action roguelike for the browser. Carry a lantern down through three drow
 - Generated maps in 9 themes, 4 difficulty levels
 - A home island to explore on several levels, with 9 people and 23 errands
 - The Ninefold Spire: a boss rush in random order, over 3 floors, 9 floors, or with no end
+- The Vigil: keep one lamp burning until dawn, through three watches of waves. Kills feed it, and the dark outside its light bites
 - Progress is saved in your browser, runs included: leave in the middle and continue later, or take your save along as a file
 - 12 pieces: dark folk for the road, orchestra and metal for the fights ([listening room](https://s3rcc.github.io/lampwright/listen.html))
 - Mouse and keyboard, touch, or gamepad
@@ -73,6 +74,8 @@ The others drive the installed Edge or Chrome and need the dev server on port 51
 PLAYERS=3 PART=gate node tests/together.mjs
 node tests/cdp.mjs tests/resume.mjs --url "http://localhost:5199/?debug"
 ```
+
+`tests/balance.mjs` and `tests/vigilbalance.mjs` let a clumsy bot play a descent and a Vigil, and say how far it came. They judge nothing: compare them before and after a change of numbers.
 
 `node tests/live.mjs` checks the real server in `.env`: two guests sign in, one takes a username, they meet by code and play, and their accounts are deleted again. `tests/progress.mjs` plays a run on one account and picks it up in a second browser. `tests/comeback.mjs` breaks the line between two players in every way and looks whether they find each other again. `tests/relay.mjs` lets two players meet who are forbidden any direct line, as on a phone network. `tests/site.mjs` checks the published site through its own pages. All of them take a url.
 

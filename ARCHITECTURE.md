@@ -60,7 +60,7 @@ isle (hub.js)
   playScene(moment)      scenes/play.js      what is watched before the first room, after the last one and on the way home
 ```
 
-`run/descent.js` holds the normal run, `run/spire.js` the Ninefold Spire.
+`run/descent.js` holds the normal run, `run/spire.js` the Ninefold Spire, `run/vigil.js` the Vigil (one watch of it is `run/watch.js`).
 
 ## A blow, step by step
 

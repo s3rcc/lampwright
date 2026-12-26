@@ -8,9 +8,9 @@ export const LOW = 30;
 /** metres the light reaches with no oil at all, and with all of it. It never goes out */
 export const REACH = [3.5, 12];
 /** oil a second, watch by watch */
-export const BURN = [1.2, 1.45, 1.7];
+export const BURN = [1.65, 1.75, 1.85];
 /** oil in one wave, however many foes it has, and in every quarter of a guardian's life */
-export const WAVE = 40;
+export const WAVE = 20;
 export const QUARTER = 15;
 /** seconds somebody may stay in the dark, and how much faster they catch their breath in the light */
 export const GRACE = 1.5;

@@ -490,7 +490,7 @@ Drawn by hand in `src/world/isle.js`, one walkable island in eight named places.
 | Library, Smithy | upper, left and right | the Ledger and Quill; the heroes' house and Hobb |
 | Observatory | top | the Orrery and Selka |
 | Quiet Garden, Yard | lower, left and right | the Vow Altar (also reached from the choice of a night, see 9) and Fen; the Mastery brazier, straw partners and Tamsin |
-| Harbour | lowest, front | the ferry and Old Wherry |
+| Harbour | lowest, front | the ferry to the Vigil (8f) and Old Wherry |
 | Ninefold Spire | across a chained bridge, two terraces up | Cresset and the door |
 
 - **Errands** (`src/game/quests.js`): 23, in a chain of two or three per person. An errand pays Ash and Shards; finishing a chain earns a gift that lasts, such as +20 max life. Up to four you have taken show on screen; all are on the Errand Board.
@@ -654,6 +654,28 @@ Every way into a run and out of it is a short scene, and most have several, so t
 - The rules know nothing of it. The heroes in a scene are stand-ins; the real one is hidden and has not moved.
 - **On** for every player until they turn **Scenes** off in the settings. A scene keeps its own time on a slow machine, where a fight slows down: in a shared run everybody waits for the host's.
 - Code: `src/game/scenes/`; words in `src/lang/en/scenes.json`; captions in `src/ui/hud/captions.js`.
+
+---
+
+## 8f. The Vigil (one lamp until dawn)
+Kills feed the lamp, and everything outside its light belongs to the dark. Old Wherry's ferry in the Harbour goes there.
+
+| Watch | Foes | Guardian | Their life, damage | Oil a second |
+|---|---|---|---|---|
+| The First | Sunken Wood | Rootmother | ×1.05, ×1 | 1.65 |
+| The Second | Brass Necropolis | Bell Colossus | ×1.45, ×1.2 | 1.75 |
+| The Last | Tidal Abyss | the Maw | ×2, ×1.4 | 1.85 |
+
+- **The ground** is one of the nine themes, with the lamp in the middle and two terraces that the light never reaches. All three watches are fought on the same ground, built again from the same seed.
+- **Before it begins**: three gifts, and nobody hurries. The fight starts when the lamp is lit; gifts still standing then are opened after the watch. The second and third watch begin with one gift of three.
+- **The light** reaches 12 m with full oil and 3.5 m with none, and never goes out. A watch begins with 100 oil. Every wave holds 20, shared out by what its foes cost, however many heroes there are; a guardian gives 15 for each quarter of its life. The night decides how fast the lamp drinks (`burn` in `DIFF`): ×0.9, 1, 1.05 and 1.1. A wave that takes 12 s gives back what was burnt; slower ones cost light.
+- **The dark** waits 1.5 s, then takes 4 life a second and shrinks sight. Like Scalded and Bleeding it cannot kill.
+- **Five waves** (those of chambers 3 and 6). The next one comes when two foes are left or after 30 s, but never more than 18 foes at once. Foes rise outside the light. When the guardian falls, the lamp flares up and whatever is left burns with it.
+- **Between two watches** there are two doors: the ferry stall, and the One-Armed Saint (4a). The gift of a kept watch is a blessing with better odds.
+- **It pays** 20, 30 and 40 Ash and 1, 1 and 2 Starshards for the guardians, and 40 Ash and a Starshard for the dawn. Best time and most watches are kept for each night. It has no leaderboard.
+- **Together** the lamp is lit when everybody is ready, like a door. The host says how much oil there is; what the dark does to a hero is worked out by whoever plays them.
+- Red on the floor stays with the blows of foes: the edge of the light is gold even when the oil is low, only the flame turns.
+- Code: `src/game/run/vigil.js` (the night), `watch.js` (one watch), `vigil-light.js` (the sums), `watch-light.js` (what is seen), `src/world/vigil.js` (the ground), `src/ui/hud/oil.js` (the display).
 
 ---
 
