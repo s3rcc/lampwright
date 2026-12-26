@@ -40,6 +40,7 @@ export function updateRun(dt) {
   r.t += dt;
   if (r.state === ROOM_STATE.FIGHT && !G.cutscene) r.fightT += dt;
   tickGrowth(dt);
+  ROOM_TYPES[r.type]?.tick?.(r, dt);
   ROOM_STATES[r.state]?.(r);
   G.dark += ((G.darkT || 0) - G.dark) * Math.min(1, dt * 1.5);
 }
@@ -64,6 +65,7 @@ export function clearRoom() {
   emit('fightWon');
   grade();
   ROOM_TYPES[r.type].pay?.(r);
+  if (r.done) return; // that was the last fight: the mode has planned what comes now
   const q = (r.due = r.reward);
   later(r.owed.length || r.carry.length ? 1 : 0.65, () =>
     spendOwed(() => {

@@ -6,13 +6,14 @@ import { REALM_ORDER, ROOM_STATE, ROOM_TYPE } from '../../constants/rooms.js';
 import { CALLS, MINIS, RELIT, parts } from '../bosses.js';
 import { buildEncounter } from '../encounters.js';
 import { spawnFoe } from '../foes/spawn.js';
-import { bossOf } from '../modes.js';
+import { bossOf, modeOf } from '../modes.js';
 import { addAsh, addShard } from '../purse.js';
 import { buildSaint } from '../saint/saint.js';
 import { buildShop } from '../shop.js';
 import { bossDown, bossIntro } from './bossfight.js';
 import { openDoors } from './doors.js';
 import { buildRoads, fightRoads } from './two-roads.js';
+import { buildWatch, endWatch, fightWatch, tickWatch } from './watch.js';
 import { planWaves, spawnWave } from './waves.js';
 import { tr } from '../../lang/index.js';
 
@@ -60,6 +61,7 @@ const waves = {
  * foes(r): whose models are made ready          begin(r): the hero has arrived
  * fight(r, live): every frame of the fight, with the number of living foes; true when it is won
  * won(r): then happens this, in place of clearRoom()      pay(r): what it is worth on top
+ * tick(r, dt): every frame, whatever the state and on every machine
  */
 export const ROOM_TYPES = {
   [ROOM_TYPE.COMBAT]: waves,
@@ -124,6 +126,26 @@ export const ROOM_TYPES = {
     begin: bossIntro,
     fight: () => G.bosses.every((b) => b.dead),
     won: bossDown,
+  },
+
+  // quiet until somebody lights the lamp
+  [ROOM_TYPE.VIGIL]: {
+    arena: 'vigil',
+    quiet: true,
+    build: buildWatch,
+    foes: (r) => [...r.plan.flat().map((q) => q.id), MINIS[REALM_ORDER[r.realm]]],
+    tick: tickWatch,
+    fight: fightWatch,
+
+    begin(r) {
+      r.state = ROOM_STATE.QUIET;
+    },
+
+    pay(r) {
+      endWatch(r);
+      modeOf(r).payForBoss(r);
+      modeOf(r).afterBoss(r);
+    },
   },
 
   [ROOM_TYPE.SHOP]: { ...quiet, build: buildShop },

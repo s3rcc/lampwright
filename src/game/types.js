@@ -141,6 +141,7 @@
  * @property {boolean} boss
  * @property {boolean} mini
  * @property {number} [minion] uid of whoever called it
+ * @property {number} [oil] what it gives the lamp of a Vigil when it falls (run/watch.js)
  * @property {number} dt seconds of its own time that passed in this frame; slowed by cold. Count with this in ai
  * @property {number} mvx where it wants to go; set by move()
  * @property {number} mvz
@@ -258,6 +259,10 @@
  * @property {object} [omenD] the omen over this place
  * @property {object[]|null} [roads] the two roads of a place that has them (run/two-roads.js)
  * @property {boolean} [court] and whether its last wave has come
+ * @property {number} [watch] of a Vigil: which one it is, from 1
+ * @property {number} [soil] and the realm its lamp stands in, 0 to 2
+ * @property {number} [ground] and the seed of the place, the same all night
+ * @property {object} [lamp] and its lamp (run/watch.js)
  * @property {string[][]} themes the halls of each realm, in the order they come
  * @property {boolean} [restless] the boss behind the last door gets up again (run/restless.js)
  * @property {string[]} [lairs] who waits at the end of each realm (run/lairs.js)

@@ -6,18 +6,14 @@ import { G, later } from '../../core/state.js';
 import { audio, music } from '../../core/audio.js';
 import { ROOM_STATE } from '../../constants/rooms.js';
 import { within } from '../../world/field.js';
-import { DEF } from '../foes/registry.js';
 import { addInteractable } from '../interactables.js';
 import { drawGate, drawLamp, showGateFall, showLampLit } from './road-lights.js';
-import { planWaves, spawnGroup } from './waves.js';
+import { planWaves, spawnGroup, worth } from './waves.js';
 import { tr } from '../../lang/index.js';
 
 /** seconds after which the foes of the second road come looking, if nobody has walked it */
 export const HUNT = 12;
-const CROWN = 1.8; // a crowned foe counts for this many
 const AWAY = 7; // metres between a new foe and every hero
-
-const worth = (f) => DEF[f.id].cost * (f.elite ? CROWN : 1);
 
 /** a wave in two halves that are worth about the same */
 export function shareOut(wave, value = worth) {

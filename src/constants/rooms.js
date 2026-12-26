@@ -12,6 +12,7 @@ export const ROOM_TYPE = Object.freeze({
   REST: 'rest', // a landing of the Spire
   ROADS: 'roads', // two roads into one fight, for two heroes or more
   FORTUNE: 'fortune', // the One-Armed Saint, halfway through a realm
+  VIGIL: 'vigil', // one lamp in the dark, kept alight through wave after wave
   REALM: 'realm', // only on doors: the way into the next realm
 });
 

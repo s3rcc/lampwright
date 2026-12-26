@@ -96,7 +96,7 @@ export function cure(id) {
 }
 
 /** damage that ignores guard, armour and mercy frames but can never be the killing blow */
-function drain(p, v, c) {
+export function drain(p, v, c) {
   if (p.god) return;
   v = Math.min(v, p.hp - 1);
   if (v < 0.5) return;
@@ -166,7 +166,8 @@ export function tickAff(dt) {
   }
   const om = G.run?.omenD?.dark && G.run.state === ROOM_STATE.FIGHT ? G.run.omenD.dark : 0;
   const rd = G.settings.reduced;
-  S.dark = damp(S.dark, Math.max(A.gloom ? 1 : 0, om), 4, dt);
+  const strayed = G.run?.lamp?.gloom || 0; // out of the light of a Vigil
+  S.dark = damp(S.dark, Math.max(A.gloom ? 1 : 0, om, strayed), 4, dt);
   R.gloom = S.dark;
   R.blur = damp(R.blur, A.blur ? (rd ? 0.45 : 1) : 0, 5, dt);
   R.dizzy = damp(R.dizzy, A.dizzy && !rd ? 1 : 0, 4, dt);

@@ -1021,6 +1021,11 @@ export const fx = {
     this.addL(x, y, z, c, r, pow);
   },
 
+  /** while it is dark the light stays in this circle. Holds until it is told otherwise or the place is cleared */
+  haven(x, z, r) {
+    U.uHaven.value.set(x, z, r);
+  },
+
   addL(x, y, z, c, r, p) {
     if (this.Ln >= this.L.length) return;
     const l = this.L[this.Ln++];
@@ -1342,6 +1347,7 @@ export const fx = {
     for (const a of [this.decals, this.rings, this.bolts, this.nums]) for (const l of a) l.t = 99;
     for (const l of this.lights) l.t = 0;
     for (const m of this.slashes) m.visible = false;
+    this.haven(0, 0, -99);
   },
 
   glyph: () => null,

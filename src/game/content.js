@@ -10,6 +10,7 @@ import './foes/affixes.js';
 import './foes/dummy.js';
 import './run/descent.js';
 import './run/spire.js';
+import './run/vigil.js';
 import './scenes/prologue.js';
 import './scenes/departures.js';
 import './scenes/entrances.js';

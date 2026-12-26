@@ -45,7 +45,10 @@ test('every crown says what it does, and does something', () => {
   }
 });
 
-test('both modes are signed up, and old saved runs find theirs', () => {
+test('every mode is signed up, and old saved runs find theirs', () => {
+  for (const id of Object.values(GAME_MODE)) expect(modeNamed(id), id).toBeDefined();
+  expect(modeOf({ mode: GAME_MODE.VIGIL })).toBe(modeNamed(GAME_MODE.VIGIL));
+  expect(modeNamed(GAME_MODE.VIGIL)).not.toBe(modeNamed(GAME_MODE.DESCENT));
   expect(modeOf({ rush: { id: 'full', n: 9 } })).toBe(modeNamed(GAME_MODE.SPIRE));
   expect(modeOf({ realm: 1 })).toBe(modeNamed(GAME_MODE.DESCENT));
   expect(modeOf(null)).toBe(modeNamed(GAME_MODE.DESCENT));
@@ -53,7 +56,7 @@ test('both modes are signed up, and old saved runs find theirs', () => {
 });
 
 test('places that saved runs may stand in can be entered', () => {
-  expect(Object.keys(ENTER).sort()).toEqual(['floor', 'gatehall', 'landing', 'room']);
+  expect(Object.keys(ENTER).sort()).toEqual(['floor', 'gatehall', 'landing', 'room', 'vigil']);
 });
 
 test('the straw dummy and the guardians are there', () => {

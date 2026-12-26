@@ -2,6 +2,7 @@
 import { G, later } from '../../core/state.js';
 import { chance } from '../../core/utils.js';
 import { REALM_ORDER } from '../../constants/rooms.js';
+import { DEF } from '../foes/registry.js';
 import { spawnFoe } from '../foes/spawn.js';
 import { plan } from '../rules.js';
 
@@ -21,8 +22,13 @@ export function planWaves() {
   r.waves = r.plan.length;
 }
 
+const CROWN = 1.8; // a crowned foe counts for this many
+
+/** how much of a wave this one is */
+export const worth = (f) => (DEF[f.id].cost || 0) * (f.elite ? CROWN : 1);
+
 /** they like to stand on high ground */
-const PERCH = [
+export const PERCH = [
   'bombard',
   'scalder',
   'sootpriest',

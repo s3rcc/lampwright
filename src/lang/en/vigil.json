@@ -1,0 +1,32 @@
+{
+  "vigil": {
+    "lamp": "The lamp",
+    "lightIt": "Light it when you are ready. The dark will notice",
+    "lit": "Keep it burning",
+    "back": "Back to the lamp",
+    "dark": {
+      "name": "The dark bites",
+      "d": "Go back into the light of the lamp. Foes that fall feed it, and its light reaches further"
+    },
+    "watch": {
+      "1": { "name": "The First Watch", "d": "Things from the Wood have seen the light" },
+      "2": { "name": "The Second Watch", "d": "Something of Brass is coming up the road" },
+      "3": { "name": "The Last Watch", "d": "The Abyss has come for the lamp itself" }
+    },
+    "end": {
+      "dawn": "Dawn",
+      "dark": "The Lamp Goes Out",
+      "won": "The lamp is still burning, and nobody needs it any more.",
+      "fell": "You fell in {watch}.",
+      "fellTo": "You fell to {by} in {watch}.",
+      "after": {
+        "0": "The dark was patient.",
+        "1": "Somebody will have to light it again.",
+        "2": "The moths went home."
+      },
+      "watches": "Watches kept",
+      "unhurt": "Watches unhurt",
+      "home": "Wherry is waiting"
+    }
+  }
+}

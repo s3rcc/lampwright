@@ -133,6 +133,29 @@ export const SUMMARY = {
     });
   },
 
+  /** the end of a night at the lamp */
+  vigilEnd(st, then) {
+    const me = account(st);
+    const won = !!st.won;
+    const watch = tr(`vigil.watch.${st.watch}.name`);
+    const fell = st.by ? tr('vigil.end.fellTo', { by: someone(st.by), watch }) : tr('vigil.end.fell', { watch });
+    const after = [tr('vigil.end.after.0'), tr('vigil.end.after.1'), tr('vigil.end.after.2')];
+    this.end(me, then, {
+      ...common(st, me),
+      watches: st.kept,
+      title: won ? tr('vigil.end.dawn') : tr('vigil.end.dark'),
+      text: won ? tr('vigil.end.won') : `${fell} ${pick(after)}`,
+      by: won ? '' : slayer(st.by),
+      lead: ['watches', 'dealt', 'time'],
+      rest: ['kills', 'taken', 'streak', 'flawless', 'lvl', 'gold'],
+      names: {
+        flawless: tr('vigil.end.unhurt'),
+        ...(st.best ? { time: tr('ui.summary.newBestTime') } : null),
+      },
+      go: won ? tr('vigil.end.home') : tr('ui.summary.wakeInTheLamphouse'),
+    });
+  },
+
   /** me: account() of this hero. then: called once, when the window has been closed */
   end(me, then, run) {
     const mine = { ...me, id: 'me', name: tr('online.room.you') };

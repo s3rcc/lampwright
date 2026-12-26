@@ -7,6 +7,7 @@ import { THEMES } from './themes.js';
 import { isle } from './isle.js';
 import { LANDINGS, spireHall } from './spire.js';
 import { twoRoads } from './roads.js';
+import { lampGround } from './vigil.js';
 import { rng, hypot, TAU, lerp } from '../core/utils.js';
 
 // Metrics, from the hero: dash 5.1 units, run 6.9 units a second, melee reach about 2.6.
@@ -783,6 +784,7 @@ const NEUTRAL = {
   quiet: (p) => p.floor(0, 0, 9.4, 7.9).center(0, 0),
 
   roads: twoRoads,
+  vigil: lampGround,
 
   mini: (p) => {
     p.floor(0, 0, 13.6, 12.6);
@@ -809,7 +811,7 @@ export function attempt(seed, o, pat) {
   return p;
 }
 
-/** o: {realm, theme, seed, kind: combat|mini|boss|quiet|roads, doors, level 0-24, not: pattern to avoid, pattern} */
+/** o: {realm, theme, seed, kind: combat|mini|boss|quiet|roads|vigil, doors, level 0-24, not: pattern to avoid, pattern} */
 export function generate(o) {
   const r = rng(o.seed);
   const th = THEMES[o.realm]?.[o.theme] || HUB;

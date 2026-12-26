@@ -60,7 +60,7 @@ import { jumpTo } from './game/run/spire.js';
 import { tickCutscene } from './game/run/bossfight.js';
 import { updateRun } from './game/run/room-states.js';
 import { resumeRun, leaveRun } from './game/run/leaving.js';
-import { startMode } from './game/modes.js';
+import { modeOf, startMode } from './game/modes.js';
 import { tickSwap, transition } from './game/scene.js';
 import { playScene } from './game/scenes/play.js';
 import { SCENES } from './game/scenes/registry.js';
@@ -296,6 +296,8 @@ window.__THREE_GAME_DIAGNOSTICS__ = {
       enemies: G.enemies.filter((e) => !e.dead).length,
       score: G.runStats?.kills || 0,
       realm: r && (r.rush ? 'spire' : REALM_ORDER[r.realm]),
+      watch: r?.watch,
+      oil: r?.lamp && +r.lamp.oil.toFixed(1),
       floor: r?.floor,
       room: r?.room,
       roomState: r?.state,
@@ -370,6 +372,8 @@ if (import.meta.env.DEV || /[?&]debug\b/.test(location.search)) {
     start,
     climb: (options) => startMode(GAME_MODE.SPIRE, options),
     climbTo: jumpTo,
+    modes: { enter: (d) => modeOf(G.run).enter(d) },
+    vigil: (options) => startMode(GAME_MODE.VIGIL, options),
     emit,
     hit: damageEnemy,
     later,

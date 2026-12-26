@@ -18,18 +18,17 @@ import { cure } from '../afflict.js';
 import { STARS } from '../boons.js';
 import { BOSSES, bossInfo } from '../bosses.js';
 import { ENTER, checkpoint, forget } from '../checkpoint.js';
-import { loseChest } from '../chests.js';
 import { C } from '../combat/colors.js';
 import { heal } from '../combat/blows.js';
 import { addFolk, meet, react } from '../folk.js';
 import { check } from '../growth.js';
 import { enterHub } from '../hub.js';
-import { addInteractable, removeInteractable } from '../interactables.js';
+import { addInteractable } from '../interactables.js';
 import { registerMode } from '../modes.js';
 import { party } from '../party.js';
 import { addAsh, addShard } from '../purse.js';
 import { track } from '../quests.js';
-import { placeGift } from '../rewards/gifts.js';
+import { placeChoice, placeGift } from '../rewards/gifts.js';
 import { canRaise } from '../rewards/registry.js';
 import { rollBoonStar } from '../rewards/roll.js';
 import { diff } from '../rules.js';
@@ -217,26 +216,7 @@ function landing(want) {
   if (r.tempers >= 3 && l[1].kind === 'temper') l[1] = { kind: 'heart' };
   do l[2].star = pick(Object.keys(STARS));
   while (l[2].star === l[0].star);
-  const its = [];
-  S.gifts.forEach(([x, z], i) =>
-    its.push(
-      placeGift(
-        x,
-        z,
-        l[i],
-        () => {
-          for (const o of its) {
-            if (G.interactables.includes(o)) {
-              loseChest(o.box);
-              removeInteractable(o);
-            }
-          }
-        },
-        { set: 'landing' },
-      ),
-    ),
-  );
-  for (const it of its) it.sub = tr('rush.landing.takeOneOfThe', { sub: it.sub });
+  placeChoice(S.gifts, l, 'landing');
   a.prop('spring', S.well[0], S.well[1], 0, 1, 1.6);
   addWell(...S.well);
   if (r.floor % 2 || r.gold > 260) {

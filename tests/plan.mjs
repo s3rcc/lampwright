@@ -94,6 +94,34 @@ for (const kind of ['gatehall', 'loft', 'stair', 'eye']) {
   if (p.fell) bad++;
 }
 
+// the ground of a Vigil: the lamp and the gifts can be reached, the middle is open, and there is room beyond the light
+for (const realm in THEMES) {
+  for (const theme in THEMES[realm]) {
+    let wrong = 0;
+    for (let s = 1; s < 26; s++) {
+      const p = generate({ realm, theme, kind: 'vigil', seed: s * 977, doors: 2, level: 6 });
+      const why = [];
+      if (p.fell) {
+        why.push('fell back');
+      } else {
+        const near = (x, z, r) => p.cells.filter((k) => Math.hypot(p.X(k) - x, p.Z(k) - z) < r);
+        for (const [x, z] of [p.spots.lamp, ...p.spots.gifts])
+          if (!near(x, z, 1.6).length) why.push(`no way to ${x} ${z}`);
+        if (near(...p.spots.lamp, 3.5).length < 45) why.push('something stands beside the lamp');
+        if (p.cells.length - near(...p.spots.lamp, 13).length < 60) why.push('no room outside the light');
+        if (p.doors.length !== 2) why.push('a door is missing');
+      }
+      if (why.length) {
+        wrong++;
+        console.log('vigil', realm, theme, s, why.join(', '));
+      }
+      if (s === 1 && process.argv[2] === 'map') console.log(show(p));
+    }
+    console.log('vigil', realm, theme, wrong ? wrong + ' WRONG' : 'ok');
+    bad += wrong;
+  }
+}
+
 // two roads: each lamp can be reached and nothing leads into the court until the gates are gone
 for (const realm in THEMES) {
   for (const theme in THEMES[realm]) {

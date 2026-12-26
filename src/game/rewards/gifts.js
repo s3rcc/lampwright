@@ -2,9 +2,10 @@
 import { G, later } from '../../core/state.js';
 import { audio } from '../../core/audio.js';
 import { hypot } from '../../core/utils.js';
-import { addChest, openChest, OPENING } from '../chests.js';
+import { addChest, loseChest, openChest, OPENING } from '../chests.js';
 import { addInteractable, removeInteractable } from '../interactables.js';
 import { dropGold } from '../setpieces.js';
+import { tr } from '../../lang/index.js';
 import { REWARDS, rewardColor, rewardIcon, rewardLine, rewardName, starOf } from './registry.js';
 
 /** somewhere open, near the middle of the room but close to the hero */
@@ -70,19 +71,54 @@ export function placeGift(x, z, rw, then, o = {}) {
   return addInteractable(it);
 }
 
-/** whatever is still waiting to be taken here goes along to the next place. May be asked twice: nothing counts double */
-export function keepGifts() {
-  const r = G.run;
-  if (!r) return;
+/**
+ * gifts of which only one may be taken; the chests of the others are lost with it
+ * @param {[number, number][]} spots
+ * @param {object[]} rewards as many
+ * @param {string} set its name
+ */
+export function placeChoice(spots, rewards, set) {
+  const its = [];
+  const lose = () => {
+    for (const o of its) {
+      if (G.interactables.includes(o)) {
+        loseChest(o.box);
+        removeInteractable(o);
+      }
+    }
+  };
+  spots.forEach(([x, z], i) => its.push(placeGift(x, z, rewards[i], lose, { set })));
+  for (const it of its) it.sub = tr('rush.landing.takeOneOfThe', { sub: it.sub });
+}
+
+/** the gifts nobody has opened here; of those that belong together only the first */
+function unopened() {
   const sets = new Set();
-  const left = [r.taking, r.due];
+  const left = [];
   for (const it of G.interactables) {
     if (it.gift && !sets.has(it.set)) left.push(it.gift);
     if (it.set) sets.add(it.set);
     it.gift = null;
   }
-  r.carry.push(...left.filter(Boolean));
+  return left;
+}
+
+/** whatever is still waiting to be taken here goes along to the next place. May be asked twice: nothing counts double */
+export function keepGifts() {
+  const r = G.run;
+  if (!r) return;
+  r.carry.push(...[r.taking, r.due, ...unopened()].filter(Boolean));
   r.taking = r.due = null;
+}
+
+/** a fight begins where gifts still stand: they are out of the way, and opened when it is won */
+export function packGifts() {
+  const its = G.interactables.filter((it) => it.gift);
+  G.run.carry.push(...unopened());
+  for (const it of its) {
+    loseChest(it.box);
+    removeInteractable(it);
+  }
 }
 
 /** hands a reward over, whatever it is. o.bonus: better odds on top of its own */

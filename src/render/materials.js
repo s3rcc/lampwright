@@ -30,6 +30,7 @@ export const U = {
   uLC: { value: Array.from({ length: NL }, () => new THREE.Vector3()) },
   uDark: { value: 0 },
   uHero: { value: new THREE.Vector3() },
+  uHaven: { value: new THREE.Vector3(0, 0, -99) }, // x, z and radius of a place the dark does not reach
   uNoise: { value: null },
   uTopY: { value: 0 },
 };
@@ -76,7 +77,7 @@ export const U = {
 const LIGHT =
   SAFE +
   /* glsl */ `
-    uniform vec3 uSunDir, uSunCol, uShadeCol, uSkyCol, uRimCol, uFogCol, uHero;
+    uniform vec3 uSunDir, uSunCol, uShadeCol, uSkyCol, uRimCol, uFogCol, uHero, uHaven;
     uniform vec4 uLP[${NL}];
     uniform vec3 uLC[${NL}];
     uniform float uTime, uDark;
@@ -84,7 +85,8 @@ const LIGHT =
       float d = dot(N, uSunDir);
       float l = mix(ss(-.06, .10, d)*.7+ss(.46, .6, d)*.3, clamp(d, 0., 1.), soft);
       vec3 L = mix(uShadeCol, uSunCol, l)+uSkyCol*(N.y*.5+.5)*.35;
-      L *= mix(1., ss(8., 2.6, distance(W.xz, uHero.xz))*.88+.015, uDark);
+      float haven = ss(uHaven.z+.5, uHaven.z-1.3, distance(W.xz, uHaven.xy));
+      L *= mix(1., max(haven, ss(8., 2.6, distance(W.xz, uHero.xz))*.88+.015), uDark);
       for (int i = 0; i<${NL}; i++) {
         vec3 v = uLP[i].xyz-W;
         float r = uLP[i].w;
@@ -114,6 +116,7 @@ const shared = (extra = {}) => ({
   uLC: U.uLC,
   uDark: U.uDark,
   uHero: U.uHero,
+  uHaven: U.uHaven,
   uNoise: U.uNoise,
   ...extra,
 });
