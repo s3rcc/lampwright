@@ -1359,4 +1359,6 @@ export const fx = {
   ripple: () => {},
   flare: () => {},
   roller: () => {}, // replaced by render/roller.js
+  prow: () => {}, // replaced by render/prow.js
+  choir: () => {}, // replaced by render/choir.js
 };

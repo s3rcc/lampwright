@@ -27,6 +27,8 @@ PixelFX is the look of every effect. **First read its own skill, `node_modules/p
 | a slash, stab, pool or boss attack of its own | `fx.art` once, `fx.show` this frame, `fx.row` along a line | `tools/art`, then `npm run bake:art` |
 | rings, beams, breath that change size | `fx.band`, `fx.ray`, `fx.gout`, `fx.ripple`, `fx.flare` | worked out per pixel in `src/render/flow.js` |
 | a wave that rolls through the room | `fx.roller`; for a hero's move `breaker()` in `src/game/heroes/forms/ink.js`, with fish | `src/render/roller.js` |
+| the bow wave of Nerys's ferry | `fx.prow`; for a hero's move `roll()` in `src/game/heroes/nerys.js` | `src/render/prow.js` |
+| the wave that took Odo's choir, or the burning wreck | `fx.choir` | `src/render/choir.js` |
 | a light that marks a place | `fx.shaft`, `gateLight` in `src/game/lights.js` | |
 | sparks, dust, glow, floor marks, numbers | `fx.burst`, `fx.glow`, `fx.pool`, `fx.wave`, `fx.number` | `src/render/fx.js` |
 

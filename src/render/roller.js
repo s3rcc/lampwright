@@ -7,9 +7,8 @@ import * as THREE from 'three';
 import { fx, PREMUL } from './fx.js';
 import { TONE } from './tone.js';
 import { deepOf } from './art.js';
+import { herd, swell } from './herd.js';
 
-const MAX = 24;
-const FL = 16;
 const ACROSS = 18;
 
 /** from behind to the front: how far forward, how high, and which part of the water it is: -1 to 0 the back, to 1 the
@@ -108,72 +107,33 @@ const mat = new THREE.ShaderMaterial({
   `,
 });
 
-const arr = new Float32Array(MAX * FL);
-let n = 0;
-let mesh = null;
-let buf = null;
-
-function shape() {
-  const pos = [];
-  const s = [];
-  const ix = [];
-  const N = SHAPE.length;
-  for (let i = 0; i <= ACROSS; i++) {
-    let l = 0;
-    SHAPE.forEach(([d, h, k], j) => {
-      if (j) l += Math.hypot(d - SHAPE[j - 1][0], h - SHAPE[j - 1][1]);
-      pos.push((i / ACROSS) * 2 - 1, d, h);
-      s.push(l, k);
-      if (!i || !j) return;
-      const q = i * N + j;
-      ix.push(q - N - 1, q - 1, q, q - N - 1, q, q - N);
-    });
-  }
-  const geo = new THREE.InstancedBufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('aS', new THREE.Float32BufferAttribute(s, 2));
-  geo.setIndex(ix);
-  return geo;
-}
+let all = null;
 
 export const roller = {
   init(scene) {
-    const geo = shape();
-    buf = new THREE.InstancedInterleavedBuffer(arr, FL, 1);
-    buf.setUsage(THREE.DynamicDrawUsage);
-    ['iA', 'iB', 'iC', 'iD'].forEach((a, i) =>
-      geo.setAttribute(a, new THREE.InterleavedBufferAttribute(buf, 4, i * 4)),
-    );
-    geo.instanceCount = 0;
-    mesh = new THREE.Mesh(geo, mat);
-    mesh.frustumCulled = false;
-    mesh.renderOrder = 5.1;
-    mesh.visible = false;
-    scene.add(mesh);
+    all = herd(swell(SHAPE, ACROSS), mat, 24);
+    scene.add(all.mesh);
     fx.roller = (x, z, ang, half, high, c, deep, a = 1, t = 0) => {
-      if (n >= MAX || !c || !(a > 0.02) || !(high > 0.03)) return;
+      if (!c || !(a > 0.02) || !(high > 0.03)) return;
       const D = deep || deepOf(c);
-      arr.set(
-        [
-          x,
-          fx.H(x, z) + 0.05,
-          z,
-          ang,
-          half,
-          high,
-          t,
-          0,
-          c[0],
-          c[1],
-          c[2],
-          Math.min(1, a) * fx.veil,
-          D[0],
-          D[1],
-          D[2],
-          0,
-        ],
-        n++ * FL,
-      );
+      all.put([
+        x,
+        fx.H(x, z) + 0.05,
+        z,
+        ang,
+        half,
+        high,
+        t,
+        0,
+        c[0],
+        c[1],
+        c[2],
+        Math.min(1, a) * fx.veil,
+        D[0],
+        D[1],
+        D[2],
+        0,
+      ]);
     };
   },
 
@@ -182,19 +142,6 @@ export const roller = {
     fx.roller(x, z, 0, 1, 0.5, c, c);
   },
 
-  update() {
-    if (!mesh) return;
-    mesh.geometry.instanceCount = n;
-    mesh.visible = n > 0;
-    if (n) {
-      buf.clearUpdateRanges();
-      buf.addUpdateRange(0, n * FL);
-      buf.needsUpdate = true;
-    }
-    n = 0;
-  },
-
-  clear() {
-    n = 0;
-  },
+  update: () => all?.update(),
+  clear: () => all?.clear(),
 };

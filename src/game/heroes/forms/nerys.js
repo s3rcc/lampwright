@@ -29,23 +29,8 @@ const splash = (x, z, c, k = 1) => {
   fx.art('toll', x, 0, z, c, 1.7 * k, 0, SEA);
 };
 
-/** a wave with a face and a crown of foam. o: as roll() takes it */
-const wave = (x, z, o) =>
-  roll(x, z, {
-    ...o,
-
-    draw: (q, t) => {
-      const a = Math.min(1, t * 8) * Math.min(1, (1 - t) * 5);
-      // it is long, not tall: more of them side by side rather than one bigger
-      const n = Math.max(1, Math.round(o.half / 1.5));
-      const w = o.half / n;
-      for (let i = 0; i < n; i++) {
-        const l = (i * 2 - n + 1) * w;
-        fx.show('crest', q.x + K(o.a) * l, 0, q.z - S(o.a) * l, o.c, w * 1.18, o.a, q.t + i * 0.17, a, SEA, i & 1);
-      }
-      fx.lamp(q.x, 1.4, q.z, o.c, 5, a);
-    },
-  });
+/** the wave of these two, without spray. o: as roll() takes it */
+const wave = (x, z, o) => roll(x, z, { ...o, calm: true });
 const THROWN = (r) => {
   r.set('torso', 0.45, 0.55, 0);
   r.set('armR', -1.5, 0, 0.2);
@@ -75,7 +60,17 @@ const foam = (p) => {
 
 /** the last and largest wave of a Spring Tide, for those who go Right Through */
 const breaksOn = (p, c) =>
-  wave(p.x + S(p.yaw), p.z + K(p.yaw), { a: p.yaw, half: 3.4, L: 9, v: 20, dmg: 60, src: 'attack', om: 1, c });
+  wave(p.x + S(p.yaw), p.z + K(p.yaw), {
+    a: p.yaw,
+    half: 3.4,
+    high: 1.9,
+    L: 9,
+    v: 20,
+    dmg: 60,
+    src: 'attack',
+    om: 1,
+    c,
+  });
 
 const cable = (p, q) => cord('rope', p, q, HEMP, TAR);
 const line = (x, z, X, Z) => cord('rope', { x, z }, { x: X, z: Z }, HEMP, TAR);
@@ -439,6 +434,7 @@ const moon = {
       wave(p.x + S(p.yaw) * 0.6, p.z + K(p.yaw) * 0.6, {
         a: p.yaw,
         half: 1.5 + i * 0.7,
+        high: 1 + i * 0.3,
         L: 7 + i,
         v: 20,
         dmg: (36 + i * 10) * m,

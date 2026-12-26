@@ -31,6 +31,7 @@ import {
   aspect,
   node,
 } from '../kit.js';
+import { DEEP } from './forms/ink.js';
 import { tr } from '../../lang/index.js';
 
 const S = Math.sin;
@@ -74,7 +75,16 @@ export function thrust(p, o) {
   });
 }
 
-/** a wall of water that walks away from her. o: a, half (width), L (length), v (speed), dmg, src, seen(e), draw */
+/** the bow wave of her ferry, over all of o.half. high: how high, boat: how large the ferry in it is, 0 for none */
+function bow(q, o) {
+  const up = Math.min(1, 0.3 + q.t * 7) * Math.min(1, (q.dur - q.t) * 6 + 0.1);
+  fx.prow(q.x, q.z, o.a, o.half + 0.3, (o.high || 1.15) * up, o.c, DEEP.river, o.boat || 0, 1, q.t);
+  fx.lamp(q.x, 1.4, q.z, o.c, 5, 0.8 * up);
+  if (o.boat) fx.lamp(q.x + S(o.a) * 1.5 * o.boat, 1.7, q.z + K(o.a) * 1.5 * o.boat, C.gold, 7, 1.5 * up);
+}
+
+/** a wave that goes out from her. o: a, half (width), L (length), v (speed), dmg, src, seen(e), and as bow() takes it.
+ *  calm: without the spray */
 export function roll(x, z, o) {
   const s = S(o.a);
   const k = K(o.a);
@@ -82,49 +92,28 @@ export function roll(x, z, o) {
   front(x, z, {
     ...o,
 
-    draw:
-      o.draw ||
-      ((q, t) => {
-        const a = Math.min(1, t * 6) * Math.min(1, (1 - t) * 4);
-        const f = o.half;
-        for (const [y, b, wd, c] of [
-          [0.35, 0.5, 1.1, o.c],
-          [0.95, 0.15, 0.8, o.c],
-          [1.45, -0.15, 0.34, C.white],
-        ]) {
-          fx.streak(
-            q.x - s * b,
-            y,
-            q.z - k * b,
-            k * f,
-            0,
-            -s * f,
-            wd * (f > 4 ? 0.7 : 1),
-            c,
-            (f > 4 ? 0.42 : 0.85) * a,
-            3,
-          );
-        }
-        fx.line(q.x - s * 1.6, q.z - k * 1.6, o.a, 1.8, f, o.c, 0.5 * a, 1);
-        fx.lamp(q.x, 1.4, q.z, o.c, 6, 1.3 * a);
-        for (let i = 0; i < 2; i++) {
-          const l = rand(-f, f);
-          fx.burst({
-            n: 1,
-            x: q.x + k * l,
-            z: q.z - s * l,
-            y: 1.3,
-            ang: o.a,
-            spread: 0.7,
-            c: i ? C.white : o.c,
-            sp: 5,
-            up: 4,
-            grav: 14,
-            life: 0.45,
-            size: 0.13,
-          });
-        }
-      }),
+    draw(q) {
+      bow(q, o);
+      if (o.calm) return;
+      const f = o.half;
+      for (let i = 0; i < 2; i++) {
+        const l = rand(-f, f);
+        fx.burst({
+          n: 1,
+          x: q.x + k * l,
+          z: q.z - s * l,
+          y: 1.3,
+          ang: o.a,
+          spread: 0.7,
+          c: i ? C.white : o.c,
+          sp: 5,
+          up: 4,
+          grav: 14,
+          life: 0.45,
+          size: 0.13,
+        });
+      }
+    },
   });
 }
 
@@ -142,6 +131,8 @@ export function breaks(p) {
       v: 21,
       dmg: b ? 176 : 110,
       c,
+      high: b ? 2.1 : 1.8,
+      boat: b ? 1.25 : 1,
 
       seen: (e) => {
         if (p.st.f_cold || T(p).has('cold')) p.chillHit(e, 3);
@@ -867,6 +858,8 @@ export default {
             kb: 10,
             src: 'nova',
             c: C.tide,
+            high: 1.4 + i * 0.3,
+            boat: i === 2 ? 1.5 : 0,
             p: 0.8 - i * 0.08,
           });
           fx.shake(0.5);

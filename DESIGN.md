@@ -221,7 +221,17 @@ Every hero also owns three Ω moves, a dash attack and two Novas. Maren and Sorr
 
 **Ligeia on dry land.** She has a tail and no legs, and she does not hop. A swell of her own sea carries her: it goes with her over the floor, turns slowly under her, and is gone while she leaps or lies down. Standing, she is upright with the flukes behind her on the water; the faster she goes, the more she leans into it and the stroke runs through hips, chest and tail one after the other. Her step is the sound of water. Terraces, stairs and pits are the same for her as for the others. The tail hangs on the bones that are the left leg on everybody else and is moved last (`src/models/swim.js`), so every emote and scene fits her.
 
-**All three of her instruments reach across a room.** What the harp's Special, the conch and the Ω waves send is `breaker()` in `src/game/heroes/forms/ink.js`: a wave with a body (`fx.roller`, `src/render/roller.js`) that comes out of the floor, rolls and sinks again, with small fish leaping over its lip. It hits across its whole width, each foe once, and can open as it goes (`spread`). The violin lies under her chin all the time. Where it lies and where the bow crosses it are places, and the angles of both arms follow from them (`src/models/fiddler.js`), so the bow stays on the strings through every stroke.
+**Three heroes send waves, and nobody may take one for another.** They differ in outline, colour and in who rides them, and each belongs to its hero's story:
+
+| Hero | The wave | Outline | Who is in it |
+|---|---|---|---|
+| Ligeia | her own sea, bright aqua (`fx.roller`) | round, its lip curls over, its ends hang back | small fish that leap over the lip |
+| Nerys | the bow wave of her ferry, dark blue river water (`fx.prow`) | a wedge, pointed like her pike, with a torn white crest | the ferry itself, when a full Tide breaks and with the last wave of Spring Tide: two who have paid, and a lit lantern |
+| Odo | the wave that took the choir, dark green (`fx.choir`) | an upright wall, fluted like the pipes of an organ, its ends closing in | the drowned, singing on its crest. In *The Wreck Comes In* it burns, and the broken ship is in the middle |
+
+A gift that colours the move colours the water; the shadows, the riders and the outline stay.
+
+**All three of Ligeia's instruments reach across a room.** What the harp's Special, the conch and the Ω waves send is `breaker()` in `src/game/heroes/forms/ink.js`: a wave with a body (`fx.roller`, `src/render/roller.js`) that comes out of the floor, rolls and sinks again, with small fish leaping over its lip. It hits across its whole width, each foe once, and can open as it goes (`spread`). The violin lies under her chin all the time. Where it lies and where the bow crosses it are places, and the angles of both arms follow from them (`src/models/fiddler.js`), so the bow stays on the strings through every stroke.
 
 **Odo and Morrow were made again** because blow for blow they were the weakest: an Attack chain dealt 38 to 114 to one foe where the others deal about 120, and a Special 14 to 58 where the others deal about 65. Only the bot, which never forgets the trait, made up for it against a boss. Morrow's dead came by chance. Both now have a trait that answers to every hit, moves that leave something behind, and for Morrow a call of their own.
 
@@ -782,7 +792,7 @@ A light that marks a place (a gate, a gift, a spire, a friend's ping) is `fx.sha
 
 Weapon moves and boss attacks have pixel art of their own, drawn in `tools/art` with PixelFX's painter and baked by `npm run bake:art` into one sheet (`src/assets/art.webp`, about 1 MB; `tools/squeeze.py` packs it without changing a pixel). Each channel is a layer: red is brightness (upper half takes the effect's colour, lower half is smoke, stone or bone), green is how solid it is, blue is the light around it. `src/render/art.js` sets it into the world in one draw call: `fx.art` plays a picture once, `fx.show` draws it this frame, `fx.row` plays several along a line. How it stands belongs to the drawing: `lay` is flat (slashes at blade height, pools on the floor), `along` runs from hand to point (stabs, arrows, ropes), `stand` faces the camera from its floor spot, `wall` stands across the aim.
 
-Rings, beams and breaths that change size are worked out per pixel in `src/render/flow.js` (`fx.band`, `fx.ray`, `fx.gout`; `fx.ripple` and `fx.flare` play by themselves). A wave is a thing in the room, not a card: `fx.roller` in `src/render/roller.js` has a back, a lip and a hollow under it. Everything, base weapons included, shares the pixel size, colour ramp, dither and glow steps of `src/render/tone.js`: change the look there.
+Rings, beams and breaths that change size are worked out per pixel in `src/render/flow.js` (`fx.band`, `fx.ray`, `fx.gout`; `fx.ripple` and `fx.flare` play by themselves). A wave is a thing in the room, not a card: `fx.roller` in `src/render/roller.js` has a back, a lip and a hollow under it, `fx.prow` (`prow.js`) is a wedge with a ferry in it, `fx.choir` (`choir.js`) a wall with a choir on it. What they share, the mesh, the light on what rides in them and the one call for all, is in `src/render/herd.js`. Everything, base weapons included, shares the pixel size, colour ramp, dither and glow steps of `src/render/tone.js`: change the look there.
 
 Rules for an effect:
 - **Layers**: a small white-hot core, the full colour, a deeper neighbour of it (never black), a stepped glow, light on the floor, sparks, then thin smoke.

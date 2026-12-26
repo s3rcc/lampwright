@@ -23,6 +23,8 @@ export const DEEP = {
   earth: [0.11, 0.055, 0.03],
   lagoon: [0.01, 0.09, 0.16],
   reef: [0.005, 0.17, 0.32],
+  river: [0.008, 0.035, 0.16],
+  crypt: [0.004, 0.055, 0.035],
 };
 
 /** what a shot looks like on its way. o: deep, spin (turns by itself), at (one moment of the art only), also(q, dt) */
@@ -92,22 +94,6 @@ export const hands = (x, z, r, c, deep) => {
     );
   }
 };
-
-/** a wave with a face and a crown of foam. o: as front() takes it, and c */
-export const surf = (x, z, o) =>
-  front(x, z, {
-    ...o,
-
-    draw: (q, t, a) => {
-      const n = Math.max(1, Math.round(o.half / 1.4));
-      const w = o.half / n;
-      for (let i = 0; i < n; i++) {
-        const l = (i * 2 - n + 1) * w;
-        fx.show('crest', q.x + K(o.a) * l, 0, q.z - S(o.a) * l, o.c, w * 1.2, o.a, q.t + i * 0.17, a, DEEP.sea, i & 1);
-      }
-      fx.lamp(q.x, 1.4, q.z, o.c, 5, a);
-    },
-  });
 
 // ------------------------------------------------------------ a wave with a body, and who lives in it
 const SCALES = [

@@ -8,9 +8,9 @@ import { hazard, zone } from '../../combat/hazards.js';
 import { eachIn, alive, gap } from '../../combat/space.js';
 import { status } from '../../combat/status.js';
 import { shoot } from '../../combat/projectiles.js';
-import { T, w, col, face, swing, pose, duo, draw, stun } from '../../kit.js';
+import { T, w, col, face, front, swing, pose, duo, draw, stun } from '../../kit.js';
 import { spill } from '../odo.js';
-import { DEEP, flash, shot, surf } from './ink.js';
+import { DEEP, flash, shot } from './ink.js';
 
 const S = Math.sin;
 const K = Math.cos;
@@ -18,6 +18,7 @@ const { plum: PLUM, sea: SEA } = DEEP;
 const BRONZE = [0.62, 0.38, 0.12];
 const DUSK = [0.14, 0.05, 0.02];
 const STONE = [0.26, 0.36, 0.48];
+const VERDIGRIS = [0.16, 0.72, 0.36];
 
 /** a cloud that lies where it was left. o: r, dur, dmg, src, om, move, every, dense, seen(z) */
 const cloud = (p, x, z, o) => {
@@ -371,7 +372,7 @@ const drown = {
   /** three waves, each as high as the one that took the choir. He conducts */
   *omAttack(p) {
     const n = T(p).has('orbit') ? 5 : 3;
-    const c = col(p, 'attack');
+    const c = p.slotCol.attack || VERDIGRIS;
     for (let i = 0; i < n; i++) {
       face(p);
       const s = i % 2 ? 1 : -1;
@@ -382,7 +383,22 @@ const drown = {
       audio.play('water', { v: 0.7, p: 0.8 + i * 0.05 });
       audio.play('bell', { v: 0.3, p: 0.9 });
       fx.shake(0.3);
-      surf(p.x + S(a) * 0.4, p.z + K(a) * 0.4, { a, half: 2.6, L: 9, v: 17, dmg: 88, om: 1, src: 'attack', kb: 10, c });
+      front(p.x + S(a) * 0.4, p.z + K(a) * 0.4, {
+        a,
+        half: 2.6,
+        L: 9,
+        v: 17,
+        dmg: 88,
+        om: 1,
+        src: 'attack',
+        kb: 10,
+
+        draw(q) {
+          const up = Math.min(1, 0.3 + q.t * 7) * Math.min(1, (q.dur - q.t) * 6 + 0.1);
+          fx.choir(q.x, q.z, a, 2.8, 2.1 * up, c, DEEP.crypt, 0, 1, q.t);
+          fx.lamp(q.x, 1.8, q.z, c, 6, 0.9 * up);
+        },
+      });
       yield* w(p, 0.15);
     }
     yield* w(p, 0.1);

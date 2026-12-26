@@ -927,7 +927,7 @@
       "blurb": "Fights at the far end of a long pole. Keep them on the point, and the tide does the rest.",
       "trait": {
         "name": "Tide",
-        "d": "Attacks that strike with the point, more than 2 paces away, add Tide. At 8, your next Attack breaks as a wave: 110 damage to everything it rolls over.",
+        "d": "Attacks that strike with the point, more than 2 paces away, add Tide. At 8, your next Attack brings up the old ferry on a wave: 110 damage to everything it rolls over.",
         "highTide": "HIGH TIDE"
       },
       "sk": {
@@ -1505,7 +1505,7 @@
           },
           "omA": {
             "0": "Three Waves",
-            "3": "Three high waves, one after the other, 88 damage each."
+            "3": "Three high waves, the drowned choir singing on each, 88 damage apiece."
           },
           "omS": {
             "0": "The Great Bell",

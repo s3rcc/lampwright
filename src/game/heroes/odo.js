@@ -29,6 +29,7 @@ import {
   aspect,
   node,
 } from '../kit.js';
+import { DEEP } from './forms/ink.js';
 import { tr } from '../../lang/index.js';
 import { ROOM_STATE } from '../../constants/rooms.js';
 
@@ -120,8 +121,6 @@ const censer = (p, x, y, z, c, size = 0.7) => {
 };
 
 const BRONZE = [0.62, 0.38, 0.12];
-const HULL = [0.5, 0.26, 0.1];
-const WATER2 = [0.02, 0.06, 0.2];
 
 /** the way back of the Comet: along the chain to his hand, with everybody it meets */
 const haul = (p, h, c) => {
@@ -731,10 +730,9 @@ export default {
           draw: (q) => {
             const [s, k] = [Math.sin(a), Math.cos(a)];
             const up = Math.min(1, q.t * 5) * Math.min(1, (q.dur - q.t) * 4);
-            fx.show('mast', q.x - s * 1.6, 0, q.z - k * 1.6, HULL, 3.1, 0, q.t, up, [0.05, 0.02, 0.02]);
+            fx.choir(q.x, q.z, a, HALF + 0.2, 2.3 * up, c, DEEP.crypt, 1.35, 1, q.t);
             for (const l of [-1, 0, 1]) {
               const [x, z] = [q.x + k * l * HALF * 0.62, q.z - s * l * HALF * 0.62];
-              fx.show('crest', x, 0, z, c, 1.7, a, q.t + l * 0.2, up, WATER2, l > 0);
               fx.lamp(x, 1.6, z, c, 7, up);
               fx.burst({ n: 1, x, z, y: 1, rad: 0.8, c, sp: 1, up: 3, grav: -2, kind: 0, size: 0.34, life: 0.5 });
             }
