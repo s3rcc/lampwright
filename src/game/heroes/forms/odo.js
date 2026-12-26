@@ -9,7 +9,7 @@ import { eachIn, alive, gap } from '../../combat/space.js';
 import { status } from '../../combat/status.js';
 import { shoot } from '../../combat/projectiles.js';
 import { T, w, col, face, front, swing, pose, duo, draw, stun } from '../../kit.js';
-import { spill } from '../odo.js';
+import { VERDIGRIS, organ, spill } from '../odo.js';
 import { DEEP, flash, shot } from './ink.js';
 
 const S = Math.sin;
@@ -18,7 +18,6 @@ const { plum: PLUM, sea: SEA } = DEEP;
 const BRONZE = [0.62, 0.38, 0.12];
 const DUSK = [0.14, 0.05, 0.02];
 const STONE = [0.26, 0.36, 0.48];
-const VERDIGRIS = [0.16, 0.72, 0.36];
 
 /** a cloud that lies where it was left. o: r, dur, dmg, src, om, move, every, dense, seen(z) */
 const cloud = (p, x, z, o) => {
@@ -395,7 +394,7 @@ const drown = {
 
         draw(q) {
           const up = Math.min(1, 0.3 + q.t * 7) * Math.min(1, (q.dur - q.t) * 6 + 0.1);
-          fx.choir(q.x, q.z, a, 2.8, 2.1 * up, c, DEEP.crypt, 0, 1, q.t);
+          organ(q, a, 2.8, 2.1 * up, c);
           fx.lamp(q.x, 1.8, q.z, c, 6, 0.9 * up);
         },
       });

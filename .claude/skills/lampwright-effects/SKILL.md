@@ -18,6 +18,7 @@ PixelFX is the look of every effect. **First read its own skill, `node_modules/p
 7. **The camera looks down.** What spreads over the floor lies flat; what flies up is foreshortened.
 8. Pixel size, colour ramp, dither and glow steps are shared in `src/render/tone.js`. Change the look there or not at all.
 9. An effect decides nothing. The rules must give the same result without it.
+10. **No 3D models in an effect.** Whoever rides in a wave or flies out of a blast is pixel art from `tools/art`, made of light, smoke and noise like the rest. The ferry of Nerys in `prow.js` is older than this rule: do not copy it.
 
 ## Which tool
 
@@ -28,7 +29,7 @@ PixelFX is the look of every effect. **First read its own skill, `node_modules/p
 | rings, beams, breath that change size | `fx.band`, `fx.ray`, `fx.gout`, `fx.ripple`, `fx.flare` | worked out per pixel in `src/render/flow.js` |
 | a wave that rolls through the room | `fx.roller`; for a hero's move `breaker()` in `src/game/heroes/forms/ink.js`, with fish | `src/render/roller.js` |
 | the bow wave of Nerys's ferry | `fx.prow`; for a hero's move `roll()` in `src/game/heroes/nerys.js` | `src/render/prow.js` |
-| the wave that took Odo's choir, or the burning wreck | `fx.choir` | `src/render/choir.js` |
+| the wave that took Odo's choir | `fx.choir`; for a hero's move `organ()` in `src/game/heroes/odo.js`, with the souls and the burning wreck | `src/render/choir.js` |
 | a light that marks a place | `fx.shaft`, `gateLight` in `src/game/lights.js` | |
 | sparks, dust, glow, floor marks, numbers | `fx.burst`, `fx.glow`, `fx.pool`, `fx.wave`, `fx.number` | `src/render/fx.js` |
 

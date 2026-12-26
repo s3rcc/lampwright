@@ -1,5 +1,5 @@
 // What a siren's music looks like, and who comes to hear it: notes, the staff they stand on, strings that ring, and a bubble with a breath in it.
-import { tone, clamp, smooth, rand, spark, glint, LUX, S, K, TAU } from './kit.mjs';
+import { tone, smoke, clamp, smooth, rand, noise2, fbm, weave, mix, spark, glint, LUX, S, K, TAU } from './kit.mjs';
 
 /** the head of a note: an egg that leans, lit from the upper left */
 const head = (p, x, y, r) => {
@@ -275,6 +275,178 @@ export const SONG = {
       }
       p.glow(-8, 0, 18, LUX, 0.24);
       p.glow(-26, 0, 14, LUX, 0.1);
+    },
+  },
+  // one of the drowned choir: cold light in the shape of somebody who sings, and below the waist only wisps
+  soul: {
+    at: 'stand',
+    ref: 24,
+    size: [72, 82],
+    origin: [36, 66],
+    d: 0.9,
+    n: 12,
+    loop: 1,
+    draw(p, t) {
+      const f = t / 0.9;
+      const h = f * TAU;
+      const sing = 0.5 + 0.5 * S(h); // how wide the mouth is, and how high the arms
+      const drift = (y) => S(h - y * 0.13) * 2.6 * clamp((y + 34) / 34) ** 1.4;
+      const seg = (x, y, a, b, w, v) => {
+        const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+        const u = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy));
+        return 1 - Math.hypot(x - a[0] - dx * u, y - a[1] - dy * u) / mix(w, v, u);
+      };
+      const hy = -37 - sing;
+      p.shade(-32, -62, 32, 12, (x, y, o) => {
+        const m = x - drift(y);
+        // the threads it is made of climb for ever
+        const at = (k) => fbm((m + 90) * 0.17, (y + 200 + k * 26) * 0.075, 3);
+        const n = at(f) * (1 - f) + at(f - 1) * f;
+        let v = 1 - Math.hypot(m / 8.6, (y - hy) / 9.8); // the head, and the hood that ends in a wisp
+        const tip = (hy - 5 - y) / 13;
+        if (tip > 0 && tip < 1)
+          v = Math.max(v, 0.6 * (1 - Math.abs(x - S(h + 1) * 3 * tip * tip) / (6.4 * (1 - tip) ** 0.8 + 0.5)));
+        const down = (y + 30) / 38; // 0 at the shoulders, 1 where nothing is left
+        if (down > -0.06) v = Math.max(v, (1 - Math.abs(m) / (8.6 + S(clamp(down) * 2.6) * 4)) * (1 - down * 0.55));
+        for (const s of [-1, 1]) {
+          const el = [s * 14, -29 - sing * 2.5];
+          const ha = [s * (23 - sing * 1.5), -43 - sing * 5];
+          v = Math.max(v, seg(x, y, [s * 5, -27], el, 4.4, 3.4), seg(x, y, el, ha, 3, 1.5));
+          // the sleeve hangs from it, torn at the hem
+          const u = (x * s - 5) / 14;
+          const under = y - (-29 - sing * 2.5 - Math.max(0, u - 0.6) * 22);
+          const hang = 15 - Math.abs(u - 0.62) * 15 + S(h - u * 3) * 2;
+          if (u > 0 && u < 1.12 && under > 0 && under < hang) v = Math.max(v, 0.62 * (1 - under / hang));
+        }
+        const rag = 0.18 + clamp(down) * 0.95;
+        const w = v + (n - 0.55) * rag * 1.5 - clamp(down - 0.55) * 0.9;
+        if (w < 0.04 + weave(x, y) * 0.16 * (1 + clamp(down) * 2)) return;
+        // hollow: the light sits at the rim, the inside is deep; the face is what one sees
+        const rim = clamp(1 - w * 2.3);
+        let c = 2.1 + rim * 2.8 + (n - 0.5) * 4.4 + clamp((-x - y - 26) / 50) * 0.9;
+        const e = Math.hypot(m / 5.4, (y - hy - 1) / 6.8);
+        if (e < 1) {
+          c = 6.5 - e * 1.5;
+          const eye = Math.hypot((Math.abs(m) - 2.7) / 1.5, (y - hy + 1.4 + Math.abs(m) * 0.25) / 1.9);
+          const mouth = Math.hypot(m / 1.9, (y - hy - 4) / (1.2 + sing * 1.9));
+          if (eye < 1 || mouth < 1) c = 0.9;
+        }
+        // the open hands hold a little of the light
+        const palm = Math.hypot(Math.abs(x) - 23 + sing * 1.5, y + 43 + sing * 5);
+        if (palm < 4) c = Math.max(c, 6.6 - palm * 0.6);
+        o.c = tone(c);
+      });
+      // what comes off it, upward
+      for (let i = 0; i < 9; i++) {
+        const u = (f + rand(i, 1)) % 1;
+        const x = (rand(i, 2) - 0.5) * 34 + S(u * 6 + i) * 3;
+        p.px(x, 4 - u * (24 + rand(i, 3) * 26), tone(6.4 - u * 4));
+      }
+      p.glow(0, hy, 13, LUX, 0.34);
+      p.glow(0, -16, 22, LUX, 0.12);
+    },
+  },
+  // the ship they went down with: black timber that lies over, and everything on it burns
+  wreck: {
+    at: 'stand',
+    ref: 56,
+    size: [148, 142],
+    origin: [70, 122],
+    d: 0.96,
+    n: 12,
+    loop: 1,
+    glow: 0.4,
+    draw(p, t) {
+      const f = t / 0.96;
+      const h = f * TAU;
+      const lie = -0.13 + S(h) * 0.025; // bow up
+      const [c, s] = [K(lie), S(lie)];
+      const deck = (x) => -21 - (x / 50) ** 2 * (x > 0 ? 17 : 11);
+      // fire that climbs for ever
+      const rise = (x, y, z) => {
+        const at = (k) => noise2((x + 300) * z, (y + 400 + k * 58) * z * 0.5, 5);
+        return at(f) * (1 - f) + at(f - 1) * f;
+      };
+      const fire = (x, y) => {
+        let v = 0;
+        for (const [m, tall, half, leap] of [
+          [-42, 30, 8, 1],
+          [-25, 52, 11, 2],
+          [-9, 38, 9, 1],
+          [13, 62, 13, 1],
+          [30, 40, 9, 2],
+          [45, 25, 7, 1],
+        ]) {
+          const up = deck(m) + 9 - y;
+          const H = tall * (0.9 + 0.2 * S(h * leap + m));
+          const q = up / H;
+          if (q > 1 || q < -0.12) continue;
+          const lean = -14 * clamp(q) ** 1.5 + S(h + m - up * 0.09) * 5 * clamp(q);
+          const w = half * (1 - q) ** 0.8 * (1 + 0.5 * S(clamp(q * 1.5) * Math.PI));
+          v = Math.max(v, (1.12 - (Math.abs(x - m - lean) / Math.max(w, 0.6)) ** 1.6) * (1.1 - q * 0.75));
+        }
+        if (v <= 0) return 0;
+        return v + (rise(x, y, 0.13) - 0.5) * 1.7 + (rise(x + 40, y, 0.31) - 0.5) * 0.9;
+      };
+      const box = (f_) => p.shade(-70, -114, 74, 8, (X, Y, o) => f_(X * c + Y * s, -X * s + Y * c, X, Y, o));
+      const flame = (low, high) =>
+        box((x, y, X, Y, o) => {
+          const v = fire(x, y);
+          if (v < 0.26 + weave(X, Y) * 0.2) return;
+          o.c = tone(low + clamp(v * 0.7) * high);
+        });
+      flame(1.4, 4.4); // behind the timber, deeper
+      // masts, a yard, and rags of a sail with fire along the edge
+      box((x, y, X, Y, o) => {
+        const mast = (m, top_, lean) => {
+          const u = (deck(m) - y) / top_;
+          return u > 0 && u < 1 && Math.abs(x - m - u * lean) < 2.3 - u * 1.1;
+        };
+        let wood = mast(4, 72, -9) || mast(-31, 34 + noise2(x, 2) * 6, 7);
+        const yd = y + 76 + (x + 4) * 0.22;
+        if (Math.abs(yd) < 1.3 && x > -30 && x < 24) wood = true;
+        const n = fbm(x * 0.11 + 4, y * 0.11, 3);
+        const hem = 30 * n + 7 + S(x * 0.23 + h) * 2.4;
+        if (!wood && yd > 0 && yd < hem && x > -27 && x < 21) {
+          const e = hem - yd;
+          if (e < 3.2) o.c = tone(6.2 - e * 0.9);
+          else if (n > 0.38 + weave(X, Y) * 0.05) o.c = smoke(46 + n * 46 - yd * 0.7);
+          return;
+        }
+        if (wood) o.c = smoke(34 + noise2(x * 0.7, y * 0.14, 2) * 46);
+      });
+      // the hull: strakes, gaps where they are gone, and the fire that shows through
+      box((x, y, X, Y, o) => {
+        const top_ = deck(x);
+        const keel = 5 - Math.max(0, x / 50) ** 3 * 27 - Math.max(0, -x / 50) ** 4 * 15;
+        const u = (y - top_) / Math.max(1, keel - top_);
+        if (u < 0 || u > 1 || x < -52 || x > 56) return;
+        const row = Math.floor(u * 5);
+        const hole = noise2(x * 0.1 + row * 3.1, row * 1.7 + 8, 3);
+        const rib = Math.abs(((((x + 60) % 11) + 11) % 11) - 5.5) < 1.3;
+        const torn = clamp((-x - 14) / 34) * 0.34; // the stern half is broken open
+        if (!rib && hole < 0.34 + torn) {
+          const v = rise(x, y, 0.16);
+          if (v > 0.34) o.c = tone(2 + (v - 0.34) * 6 + (1 - u) * 0.7);
+          return;
+        }
+        const seam = (u * 5) % 1 < 0.17;
+        const g = 78 - u * 44 + noise2(x * 0.09, row * 5, 4) * 34 + (seam ? -30 : 0);
+        o.c = u < 0.06 ? tone(4.8 + noise2(x * 0.4, f * 6) * 1.6) : smoke(clamp(g, 16, 118));
+      });
+      // before the timber only the hottest tongues, low on the deck
+      box((x, y, X, Y, o) => {
+        const v = fire(x, y) - 0.62 - clamp((deck(x) - y - 8) / 26) * 0.7;
+        if (y > deck(x) + 5 || v < 0.1 + weave(X, Y) * 0.2) return;
+        o.c = tone(3.4 + clamp(v * 1.2) * 3.2);
+      });
+      for (let i = 0; i < 16; i++) {
+        const u = (f + rand(i, 2)) % 1;
+        const x = (rand(i, 3) - 0.5) * 84 - u * 16 + S(u * 7 + i) * 4;
+        p.px(x, -24 - u * (46 + rand(i, 4) * 36), tone(6.8 - u * 4.2));
+      }
+      p.glow(8, -34, 40, LUX, 0.16);
+      p.glow(-26, -30, 26, LUX, 0.1);
     },
   },
 };
