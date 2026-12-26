@@ -3,6 +3,8 @@
 import { clamp, lerp } from '../../core/utils.js';
 
 export const FULL = 100;
+/** from here on the lamp warns: its flame turns red, and so does its display */
+export const LOW = 30;
 /** metres the light reaches with no oil at all, and with all of it. It never goes out */
 export const REACH = [3.5, 12];
 /** oil a second, watch by watch */

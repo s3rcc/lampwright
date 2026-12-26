@@ -300,6 +300,18 @@ export const DEEDS = {
     ash: 250,
     t: (s) => s.rush?.best?.endless >= 15,
   },
+  night: {
+    name: tr('vigil.deeds.night.name'),
+    d: tr('vigil.deeds.night.d'),
+    ash: 80,
+    t: (s) => Object.keys(s.vigil?.clears || {}).length >= 1,
+  },
+  steady: {
+    name: tr('vigil.deeds.steady.name'),
+    d: tr('vigil.deeds.steady.d'),
+    ash: 40,
+    t: (s, r) => !!r?.cleared && r.lamp?.low >= 50,
+  },
   helper: {
     name: tr('growth.deeds.helper.name'),
     d: tr('growth.deeds.helper.d'),

@@ -6,7 +6,7 @@ import { R } from '../../render/renderer.js';
 import { $ } from '../parts.js';
 import { HUB, PAGES, frame } from '../menus.js';
 import { altarPage } from '../pages/altar.js';
-import { nightView } from '../pages/night.js';
+import { VIGIL, nightView } from '../pages/night.js';
 import { DIFF } from '../../game/rules.js';
 import { pick } from '../../core/utils.js';
 import { tr } from '../../lang/index.js';
@@ -71,22 +71,33 @@ export const STATION = {
 
   descend(go, sure) {
     if (!sure && this.still(() => this.descend(go, 1))) return;
+    this.night(go);
+  },
+
+  /** the same window for a night at the lamp */
+  vigil(go, sure) {
+    if (!sure && this.still(() => this.vigil(go, 1))) return;
+    this.night(go, VIGIL);
+  },
+
+  /** way: the words that go with it (pages/night.js) */
+  night(go, way) {
     let level = DIFF[G.save.difficulty] ? G.save.difficulty : 'med';
     let m;
-    const draw = () => this.redraw(nightView(level), { on: m });
+    const draw = () => this.redraw(nightView(level, way), { on: m });
     const leave = () => {
       this.close();
       audio.play('door');
       go(level);
     };
     m = this.open(
-      nightView(level),
+      nightView(level, way),
       {
         lvl: (k) => {
           level = k;
           draw();
         },
-        vows: () => this.vows({ label: tr('menus.nightView.embark'), go: leave, back: draw }),
+        vows: () => this.vows({ label: way?.go || tr('menus.nightView.embark'), go: leave, back: draw }),
         go: leave,
       },
       { cls: 'descm' },

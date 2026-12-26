@@ -92,6 +92,7 @@ export default async (p) => {
   await look('errands', `u.errands()`);
   await look('night', `u.descend(() => {}, 1)`);
   await look('altar', `u.descend(() => {}, 1)`, press('[data-a=vows]'));
+  await look('vigil', `G.save.vigil.best.med = 2; u.vigil(() => {}, 1)`);
   await look('spire', `u.climb(() => {}, 1)`);
   await look('settings', `u.settings()`);
   await look('controls', `u.controls()`);
@@ -111,6 +112,10 @@ export default async (p) => {
   await look('end-won', `${alone} u.summary({ ...${END}, won: true, best: true, rooms: 24 }, () => {})`);
   await look('end-climb-lost', `${alone} u.climbEnd(${climb(false)}, () => {})`);
   await look('end-climb-won', `${alone} u.climbEnd(${climb(true)}, () => {})`);
+  const vigil = (won) =>
+    `{ ...${END}, won: ${won}, vigil: true, watch: ${won ? 3 : 2}, kept: ${won ? 3 : 1}, by: 'Vharok' }`;
+  await look('end-vigil-lost', `${alone} u.vigilEnd(${vigil(false)}, () => {})`);
+  await look('end-vigil-won', `${alone} u.vigilEnd(${vigil(true)}, () => {})`);
   await look('end-lost-party', `${PARTY} u.summary(${END}, () => {})`, press('[data-v=b]'));
   await look('end-won-party', `${PARTY} u.summary({ ...${END}, won: true, rooms: 24 }, () => {})`);
   await look('end-won-all', `${PARTY} u.summary({ ...${END}, won: true, rooms: 24 }, () => {})`, press('[data-v=all]'));

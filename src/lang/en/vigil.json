@@ -9,9 +9,18 @@
       "d": "Go back into the light of the lamp. Foes that fall feed it, and its light reaches further"
     },
     "watch": {
-      "1": { "name": "The First Watch", "d": "Things from the Wood have seen the light" },
-      "2": { "name": "The Second Watch", "d": "Something of Brass is coming up the road" },
-      "3": { "name": "The Last Watch", "d": "The Abyss has come for the lamp itself" }
+      "1": {
+        "name": "The First Watch",
+        "d": "Things from the Wood have seen the light"
+      },
+      "2": {
+        "name": "The Second Watch",
+        "d": "Something of Brass is coming up the road"
+      },
+      "3": {
+        "name": "The Last Watch",
+        "d": "The Abyss has come for the lamp itself"
+      }
     },
     "end": {
       "dawn": "Dawn",
@@ -27,6 +36,46 @@
       "watches": "Watches kept",
       "unhurt": "Watches unhurt",
       "home": "Wherry is waiting"
+    },
+    "station": {
+      "name": "The Vigil",
+      "d": "Keep one lamp burning until dawn"
+    },
+    "start": {
+      "d": "One lamp, three watches. Foes that fall feed its light, and the dark bites whoever leaves it.",
+      "go": "Take the ferry",
+      "kept": {
+        "one": "{n} watch of 3 kept",
+        "other": "{n} watches of 3 kept"
+      },
+      "night": {
+        "easy": "A still night. The oil lasts longer.",
+        "med": "The Vigil as it was meant to be.",
+        "hard": "The lamp is thirsty tonight.",
+        "hell": "The oil will not last. Neither do most."
+      }
+    },
+    "where": {
+      "watch": "The Vigil, {watch}",
+      "stop": "The Vigil, after {watch}"
+    },
+    "saved": "Saved when you came here. You can leave and come back to it.",
+    "oil": {
+      "name": "Oil in the lamp",
+      "wave": "Wave {n} of {of}",
+      "guardian": "The guardian",
+      "unlit": "Not lit yet",
+      "kept": "Kept"
+    },
+    "deeds": {
+      "night": {
+        "name": "Until Morning",
+        "d": "Keep the lamp of the Vigil burning until dawn."
+      },
+      "steady": {
+        "name": "Steady Flame",
+        "d": "Finish a watch of the Vigil with the lamp never below half its oil."
+      }
     }
   }
 }

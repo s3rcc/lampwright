@@ -4,12 +4,11 @@ import { audio } from '../../core/audio.js';
 import { TAU, clamp, rgb } from '../../core/utils.js';
 import { fx } from '../../render/fx.js';
 import { C } from '../combat/colors.js';
-import { FULL } from './vigil-light.js';
+import { FULL, LOW } from './vigil-light.js';
 
 const FLAME = 3.8; // how high the lantern hangs
 const NIGHT = rgb(0x8a6ae0);
 const ALARM = rgb(0xff6a3a);
-const LOW = 0.3; // from this share of the oil on the edge of the light is a warning
 
 /** how dark a place is before the lamp burns, during each watch, and after it; gloom: for eyes that have left the light */
 export const DARK = { before: 0.35, watch: [0.82, 0.88, 0.94], after: 0.2, gloom: 0.7 };
@@ -32,7 +31,7 @@ export function drawLamp(x, z, L) {
     return;
   }
   const k = L.oil / FULL;
-  const low = k < LOW;
+  const low = L.oil < LOW;
   // a starved flame is smaller, redder and restless
   const flicker = 0.9 + Math.sin(G.time * 11) * 0.05 + Math.sin(G.time * (low ? 23 : 7.3)) * (low ? 0.16 : 0.05);
   const c = low ? ALARM : C.gold;
@@ -40,13 +39,14 @@ export function drawLamp(x, z, L) {
   fx.orb(x, FLAME, z, 0.3 + k * 0.16, c, 1);
   fx.pool(x, z, L.reach * 0.8, C.gold, 0.3 * flicker);
   fx.lamp(x, FLAME, z, C.gold, L.reach + 2, 1.05 * flicker);
-  fx.ring(x, z, L.reach, c, (low ? 0.75 : 0.4) * flicker, 0.06);
+  // the edge stays gold: red on the floor belongs to the blows of foes
+  fx.ring(x, z, L.reach, C.gold, (low ? 0.75 : 0.4) * flicker, 0.06);
   // the dark gnaws at the edge
   if (Math.random() < 0.6) {
     const a = Math.random() * TAU;
     const X = x + Math.sin(a) * L.reach;
     const Z = z + Math.cos(a) * L.reach;
-    if (G.arena.sdf(X, Z) < 0) fx.mote(X, 0.1, Z, low ? ALARM : NIGHT, 0.09, 1.1, 1.1);
+    if (G.arena.sdf(X, Z) < 0) fx.mote(X, 0.1, Z, NIGHT, 0.09, 1.1, 1.1);
   }
 }
 

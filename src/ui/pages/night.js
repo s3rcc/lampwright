@@ -9,8 +9,39 @@ import { img, markup, time } from '../parts.js';
 import { vowsInShort } from './altar.js';
 import { whoami } from './heroes.js';
 
-/** level: the night that is chosen */
-export function nightView(level) {
+/** how far somebody came in a night of the descent, in words */
+const descents = (k) => {
+  const s = G.save;
+  if (s.clears?.[k]) return dawns(s.clears[k], s.times?.[k]);
+  return s.reach?.[k] ? `${img('gate')}${tr('menus.nightView.chamberOf24', { reach: s.reach[k] })}` : '';
+};
+
+const dawns = (n, best) =>
+  `${img('dawn')}${best ? tr('menus.nightView.dawnBest', { n, time: time(best) }) : tr('menus.nightView.dawn', { n })}`;
+
+const DESCENT = {
+  title: tr('menus.nightView.howDarkIsThe'),
+  go: tr('menus.nightView.embark'),
+  says: (k) => DIFF[k].sub,
+  record: descents,
+};
+
+/** the same choice for a night at the lamp */
+export const VIGIL = {
+  title: tr('vigil.station.name'),
+  sub: tr('vigil.start.d'),
+  go: tr('vigil.start.go'),
+  says: (k) => tr(`vigil.start.night.${k}`),
+
+  record: (k) => {
+    const v = G.save.vigil;
+    if (v.clears[k]) return dawns(v.clears[k], v.times[k]);
+    return v.best[k] ? `${img('lantern')}${tr('vigil.start.kept', { n: v.best[k] })}` : '';
+  },
+};
+
+/** level: the night that is chosen. way: the words that go with it */
+export function nightView(level, way = DESCENT) {
   const s = G.save;
   const W = whoami();
   const pct = (v) =>
@@ -37,12 +68,6 @@ export function nightView(level) {
   };
   const kit = (ic, a, b) => `<span class="kit">${ic}<span><small>${a}</small>${b}</span></span>`;
   const rel = s.relic && RELICS[s.relic];
-  const record = (k) =>
-    s.clears?.[k]
-      ? `${img('dawn')}${s.times?.[k] ? tr('menus.nightView.dawnBest', { n: s.clears[k], time: time(s.times[k]) }) : tr('menus.nightView.dawn', { n: s.clears[k] })}`
-      : s.reach?.[k]
-        ? `${img('gate')}${tr('menus.nightView.chamberOf24', { reach: s.reach[k] })}`
-        : tr('menus.ledger.notYetTried');
   const stats = (D) => markup`
     <div class="st">
       <h5>${tr('menus.ledger.foes')}</h5>
@@ -59,16 +84,17 @@ export function nightView(level) {
       <button class="dcard ${on ? 'on' : ''}" data-a="lvl" data-v="${k}" data-key="${i + 1}" data-snd="ui" aria-pressed="${on}" style="--c:${css(D.c)};--i:${i}">
         <span class="flames">${img('ember').repeat(i + 1)}</span>
         <h3>${D.name}</h3>
-        <p>${D.sub}</p>
+        <p>${way.says(k)}</p>
         ${stats(D)}
-        <em>${record(k)}</em>
+        <em>${way.record(k) || tr('menus.ledger.notYetTried')}</em>
         <span class="pickd">${on ? `${img('check')}${tr('menus.nightView.selected')}` : tr('menus.nightView.select')}</span>
       </button>
     `;
   };
   return folio({
     cls: 'desc',
-    title: tr('menus.nightView.howDarkIsThe'),
+    title: way.title,
+    sub: way.sub,
     body: markup`
       <div class="pg nightp">
         <div class="diffs scroll">${Object.entries(DIFF).map(night).join('')}</div>
@@ -89,7 +115,7 @@ export function nightView(level) {
         )}${kit(img(W.nova.icon), tr('menus.nightView.nova'), W.nova.name)}
       </div>
       <button class="btn sm" data-a="close">${tr('menus.nightView.notYet')}</button>
-      <button class="btn big" data-a="go" autofocus>${tr('menus.nightView.embark')}</button>
+      <button class="btn big" data-a="go" autofocus>${way.go}</button>
     `,
   });
 }

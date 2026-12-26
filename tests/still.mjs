@@ -21,6 +21,7 @@ export default async (p) => {
     errands: 'u.errands()',
     night: 'u.descend(() => {}, 1)',
     altar: 'u.vows()',
+    vigil: 'u.vigil(() => {}, 1)',
     spire: 'u.climb(() => {}, 1)',
     settings: 'u.settings()',
     controls: 'u.controls()',

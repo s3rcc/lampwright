@@ -12,6 +12,21 @@ import { gainText, wickGain } from '../../game/growth.js';
 import { tr } from '../../lang/index.js';
 import { ROOM_STATE, ROOM_TYPE } from '../../constants/rooms.js';
 
+/** how far this run has come, in words */
+const whereIn = (r) => {
+  if (r.watch) return tr(`vigil.watch.${r.watch}.name`);
+  if (!r.rush) return tr('ui.pause.chamberOf24', { depth: r.depth });
+  const { n } = r.rush;
+  return n > 9 ? tr('ui.pause.floor', { floor: r.floor }) : tr('ui.pause.floorOf', { floor: r.floor, n });
+};
+
+/** and what is kept if somebody leaves now */
+const savedAt = (r) => {
+  if (r.watch) return tr('vigil.saved');
+  const place = r.rush ? (r.type === ROOM_TYPE.BOSS ? 'floor' : 'landing') : 'chamber';
+  return tr(`ui.pause.savedAt.${place}`);
+};
+
 export const PAUSE = {
   pause() {
     const p = G.player;
@@ -72,7 +87,7 @@ export const PAUSE = {
           cls: 'restf',
           title: r ? tr('ui.pause.theLanternGutters') : tr('ui.hubEnter.theLamphouse'),
           sub: r
-            ? `${tr('ui.pause.wick', { time: time(G.runStats.time), what: r.rush ? (r.rush.n > 9 ? tr('ui.pause.floor', { floor: r.floor }) : tr('ui.pause.floorOf', { floor: r.floor, n: r.rush.n })) : tr('ui.pause.chamberOf24', { depth: r.depth }), lvl: r.lvl })} <b class="dusk" style="--c:${css(DIFF[r.diff].c)}">${DIFF[r.diff].name}</b>`
+            ? `${tr('ui.pause.wick', { time: time(G.runStats.time), what: whereIn(r), lvl: r.lvl })} <b class="dusk" style="--c:${css(DIFF[r.diff].c)}">${DIFF[r.diff].name}</b>`
             : '',
           money: !r,
           body: markup`
@@ -98,7 +113,7 @@ export const PAUSE = {
                 r && G.save.run && !G.net.live
                   ? markup`
                     <p class="d note">
-                      ${tr(`ui.pause.savedAt.${r.rush ? (r.type === ROOM_TYPE.BOSS ? 'floor' : 'landing') : 'chamber'}`)}
+                      ${savedAt(r)}
                     </p>
                   `
                   : ''

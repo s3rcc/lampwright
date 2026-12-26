@@ -49,6 +49,13 @@ const WORK = {
   novas: ['brazier', tr('home.work.novas.1'), tr('home.work.novas.2')],
   ledger: ['ledger', tr('home.work.ledger.1'), tr('home.work.ledger.2')],
   spire: ['spire', tr('home.work.spire.1'), tr('home.work.spire.2')],
+  vigil: ['lantern', tr('vigil.station.name'), tr('vigil.station.d')],
+};
+
+/** work that is a way out: its window, and what happens when somebody goes */
+const AWAY = {
+  spire: (ui) => ui.climb((options) => startMode(GAME_MODE.SPIRE, options)),
+  vigil: (ui) => ui.vigil((level) => startMode(GAME_MODE.VIGIL, { level })),
 };
 
 // ------------------------------------------------------------ talking
@@ -161,7 +168,8 @@ export const HOME_UI = {
 
         work: () => {
           this.close();
-          c.does === 'spire' ? this.climb((options) => startMode(GAME_MODE.SPIRE, options)) : this[c.does]();
+          if (AWAY[c.does]) AWAY[c.does](this);
+          else this[c.does]();
         },
       },
       {

@@ -1,0 +1,70 @@
+/* The oil in the lamp of a Vigil (oil.js) */
+.oil {
+  display: grid;
+  grid-template-columns: 26px 168px auto;
+  align-items: center;
+  gap: 7px;
+  width: max-content;
+  margin-top: 6px;
+}
+.oil[hidden] {
+  display: none;
+}
+.oil .ic {
+  width: 26px;
+  height: 26px;
+}
+.oil span {
+  height: 11px;
+  background: #160a0b;
+  border: 1.5px solid #b27f36;
+  box-shadow: 0 0 0 1.5px #160a08;
+  overflow: hidden;
+}
+.oil i {
+  display: block;
+  height: 100%;
+  background: #ffc65a;
+  transform-origin: left;
+}
+.oil small {
+  font:
+    700 15px/1.2 'Alegreya Sans',
+    sans-serif;
+  color: #ead9bd;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 4px #000;
+}
+.oil.low i {
+  background: #ff6a3a;
+}
+.oil.low .ic {
+  animation: oillow 0.7s infinite alternate;
+}
+@keyframes oillow {
+  to {
+    opacity: 0.35;
+  }
+}
+.calm .oil .ic {
+  animation: none;
+}
+@media (max-width: 900px), (max-height: 560px) {
+  .oil {
+    grid-template-columns: 20px 104px auto;
+    gap: 5px;
+    margin-top: 3px;
+  }
+  .oil .ic {
+    width: 20px;
+    height: 20px;
+  }
+  .oil span {
+    height: 9px;
+  }
+  .oil small {
+    font-size: 13px;
+  }
+}

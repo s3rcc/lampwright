@@ -57,7 +57,20 @@ const DO = {
     6,
     () => G.ui.climb((options) => setOff(GAME_MODE.SPIRE, options)),
   ],
+  vigil: [
+    tr('vigil.station.name'),
+    tr('vigil.station.d'),
+    0xffd060,
+    'cast',
+    'lantern',
+    4.4,
+    5,
+    () => G.ui.vigil((level) => startMode(GAME_MODE.VIGIL, { level })),
+  ],
 };
+
+/** who comes home from here stands beside it: steps from the station. Everybody else wakes in the court */
+const DOORSTEP = { spire: [2.6, 2.6], vigil: [-1.8, 1.8] };
 
 /** a few steps for the camera, then the run. With friends in the room nobody waits for them */
 const setOff = (mode, options) => {
@@ -103,11 +116,10 @@ export function enterHub(title) {
   crates(a);
   for (const [x, z] of DUMMY) spawnFoe('dummy', x, z, { quick: true }).yaw = 0.8;
   settleFolk();
-  const step = title === 'spire';
-  const sp = STATION.spire;
+  const step = DOORSTEP[title];
   G.ui.hush();
   if (step) {
-    placeHero(p, sp[1] + 2.6, sp[2] + 2.6);
+    placeHero(p, STATION[title][1] + step[0], STATION[title][2] + step[1]);
   } else {
     placeHero(p, ...SPAWN);
   }
@@ -185,6 +197,7 @@ function station(k, x, z) {
       fx.lamp(x, 2.6, z, BLUE, 6, 0.9);
       if (chance(0.2)) fx.mote(x + rand(-2, 2), rand(0.3, 3), z + rand(-2, 2), BLUE, 0.05, 2, 0.4);
     }
+    if (k === 'vigil') fx.lamp(x, 2.4, z, C.gold, 7, 1 + Math.sin(t * 7.3) * 0.08);
     if (k === 'spire') {
       fx.lamp(x + 0.8, 1.6, z + 0.8, HOT, 9, 1.7 + Math.sin(t * 5) * 0.2);
       gateLight(x - 0.4, z - 0.4, HOT, 1, 1, on ? 1.3 : 1);

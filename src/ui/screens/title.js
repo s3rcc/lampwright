@@ -10,11 +10,18 @@ import { pic, time, markup } from '../parts.js';
 import { HEROES } from '../../game/heroes.js';
 import { tr } from '../../lang/index.js';
 import { screenWay, toggleScreen } from '../device.js';
-import { REALM_ORDER } from '../../constants/rooms.js';
+import { REALM_ORDER, ROOM_TYPE } from '../../constants/rooms.js';
+
+/** at the lamp, or at a stop after a watch. The next watch is counted as somebody comes in */
+const whereVigil = ({ run, d }) =>
+  d.type === ROOM_TYPE.VIGIL
+    ? tr('vigil.where.watch', { watch: tr(`vigil.watch.${run.watch + 1}.name`) })
+    : tr('vigil.where.stop', { watch: tr(`vigil.watch.${run.watch}.name`) });
 
 /** where a run that was left is waiting, in words */
 const WHERE = (q) => {
   const r = q.run;
+  if (q.place === 'vigil') return whereVigil(q);
   const on = q.d?.type === 'realm';
   const k = r.realm + (on ? 1 : 0);
   return q.place === 'room'

@@ -30,6 +30,7 @@ export const CAST = {
     p: 0.55,
     here: true,
     at: 'harbour',
+    does: 'vigil',
     story: [
       tr('folk.wherry.story.0'),
       tr('folk.wherry.story.1'),

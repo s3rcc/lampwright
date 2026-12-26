@@ -133,7 +133,7 @@ const stopDoor = (i) =>
 const watchDoor = (n) => ({
   type: ROOM_TYPE.VIGIL,
   reward: null,
-  icon: 'lantern',
+  icon: 'cast',
   c: 0xffd060,
   label: tr(`vigil.watch.${n}.name`),
   sub: tr('vigil.back'),
@@ -191,7 +191,7 @@ function over(won) {
   emit('runEnded', st);
   const home = () => {
     R.satT = 1;
-    transition(() => enterHub());
+    transition(() => enterHub('vigil'));
   };
   if (won) {
     G.ui.vigilEnd(st, home);
@@ -204,7 +204,7 @@ function over(won) {
 ENTER.vigil = enter;
 
 registerMode(GAME_MODE.VIGIL, {
-  home: 0,
+  home: 'vigil',
   start,
   setUp,
   enter,

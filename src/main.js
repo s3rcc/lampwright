@@ -12,6 +12,7 @@ import './ui/growth.css';
 import './ui/spire.css';
 import './ui/hud/trait.css';
 import './ui/hud/gauge.css';
+import './ui/hud/oil.css';
 import './ui/touch.css';
 import './ui/film.css';
 import './ui/online.css';
