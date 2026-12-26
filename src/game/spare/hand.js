@@ -10,7 +10,7 @@ import { LOOK } from '../combat/aiming.js';
 import { hitCircle } from '../combat/blows.js';
 import { showDrawn, showHull, showSmoke, showSpent, showWreck } from '../combat/feedback.js';
 import { climbInto, leaveHull, leaveWreck, tickDon } from './engines.js';
-import { SPARES, after, fresh, isUsedUp, isWorn } from './spares.js';
+import { SPARES, after, fresh, isUsedUp, isWorn, kept, toKeep } from './spares.js';
 import { might } from './votives.js';
 
 const AGAIN = 0.35; // seconds until it can be changed once more
@@ -21,7 +21,7 @@ const JOLT = 0.25; // seconds that a blow on the hull is felt
 export const drawn = (p) => (p.spare?.out ? p.spare.def : null);
 
 /** nothing is used up where nobody fights: a swing at a jar is free */
-const fighting = () => G.run?.state === ROOM_STATE.FIGHT;
+export const fighting = () => G.run?.state === ROOM_STATE.FIGHT;
 
 /** the model that goes with what they hold. It takes the pose over, so the change is one movement. Returns the one
  *  they had until now, for whoever still wants to show it */
@@ -40,11 +40,12 @@ function dress(p) {
   return was;
 }
 
-/** gives them one, in place of what they had. Its model is built now, not in the middle of a fight */
-export function giveSpare(p, id) {
+/** gives them one, in place of what they had. used: how much of it is left, if it is not new. Its model is built now,
+ *  not in the middle of a fight */
+export function giveSpare(p, id, used) {
   if (p.spare?.out) p.stop();
   stow(p);
-  p.spare = fresh(SPARES[id]);
+  p.spare = kept(toKeep(used)) || fresh(SPARES[id]);
   heroRig(p.hid, p.aspect, id).free();
   emit('spareTaken', p.spare);
 }

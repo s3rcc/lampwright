@@ -77,6 +77,11 @@ export const SOLO = {
   /** a lamp is used. true: the host has been asked to light it */
   light: () => false,
 
+  // what stands before the One-Armed Saint (saint/floor.js)
+  laid: nothing, // (thing): something of this player's stands there
+  took: nothing, // (thing, id of the friend who has it now, or null)
+  wants: nothing, // (thing): this player would like what belongs to a friend
+
   emoji: nothing, // (id): this player shows one over their head
 };
 

@@ -7,14 +7,16 @@ import { $, el, img, key, markup, usePack } from '../parts.js';
 import { css, clamp } from '../../core/utils.js';
 import { DIFF } from '../../game/rules.js';
 import { drawn } from '../../game/spare/hand.js';
-import { isWorn, shareOf } from '../../game/spare/spares.js';
+import { countOf, isWorn, shareOf } from '../../game/spare/spares.js';
 import { AFF } from '../../game/afflict.js';
 import { DOOMS } from '../../game/saint/dooms.js';
 import { TIER, tier, blazeT, goldMul, need } from '../../game/growth.js';
 import { tr } from '../../lang/index.js';
 import { ROOM_TYPE } from '../../constants/rooms.js';
 import { page, H, last, set, pop } from '../page.js';
+import { findGauge, gauge, gaugeHtml } from './gauge.js';
 
+const LONG = 110; // letters: from here on a prompt needs more than two lines
 /** what waits further along a realm: a wanderer or a guardian, the stall, the boss */
 const WAY = { 3: 'event', 6: 'shop', 7: 'boss' };
 
@@ -67,6 +69,7 @@ export function buildHud() {
         </div>
         <div class="blaze" hidden><b></b><span><em></em><small></small></span><div><i></i></div></div>
         <div class="affs"></div>
+        ${gaugeHtml()}
         <div class="vitals">
           <div class="nova">
             <svg viewBox="0 0 100 100">
@@ -146,6 +149,7 @@ export function buildHud() {
     H[k] = $(s, hud);
   }
 
+  findGauge(hud);
   page.hud = hud;
   page.root.append(hud);
 }
@@ -222,8 +226,8 @@ function spare(p) {
     H.tb.swap.classList.toggle('out', v);
   });
   if (!s) return;
-  set('spareleft', Math.ceil(s.left), (v) => {
-    H.spareN.textContent = H.tb.swap.querySelector('.left').textContent = v;
+  set('spareleft', s.id + Math.ceil(s.left), () => {
+    H.spareN.textContent = H.tb.swap.querySelector('.left').textContent = countOf(s);
     H.spare.classList.toggle('low', shareOf(s) < 0.25);
     H.spare.style.setProperty('--left', `${shareOf(s) * 100}%`);
   });
@@ -359,6 +363,7 @@ function prompt() {
     H.prompt.hidden = !v;
     document.body.classList.toggle('canuse', !!v);
     if (v) {
+      H.prompt.classList.toggle('long', (it.sub || '').length > LONG);
       H.pB.textContent = it.label;
       H.pS.textContent = (it.cost ? `${tr('ui.tick.glints', { cost: it.cost })} ` : '') + (it.sub || '');
       if (it.omen) {
@@ -513,6 +518,7 @@ export const HUD = {
     life(p);
     abilities(p);
     spare(p);
+    gauge(p);
     trait(p);
     purses(p, r, s);
     place(r);

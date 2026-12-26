@@ -660,6 +660,35 @@ try {
       check('the arm is pulled', await one.until(`!G.interactables.some(i=>i.mark==='saint')`, 2000));
       check('the host may pull as well', await host.eval(`return ${both}`));
       check('it can be pulled again', await one.until(`G.interactables.some(i=>i.mark==='saint')`, 9000));
+      // what falls out for one of them is seen by all. It is theirs alone for five seconds, and goes into one hand only
+      const lies = (p, more = '') => p.until(`G.interactables.some(i=>i.key${more})`, 4000);
+      await one.eval(`g.P0 = [G.player.x, G.player.z]; const { lay } = await import('/src/game/saint/floor.js');
+        const { SPARES, fresh } = await import('/src/game/spare/spares.js'); const i = G.interactables.find(i=>i.mark==='saint');
+        const at = { x: i.x + 2.5, z: i.z + 3 }; lay({ ...fresh(SPARES.maul), left: 7 }, { x: i.x, y: 1, z: i.z, yaw: 0 }, at.x, at.z)`);
+      check('their own has no owner but them', await lies(one, `&&!i.who&&i.mark`));
+      const others = P.filter((p) => p !== one);
+      check(
+        'friends see it',
+        (await Promise.all(others.map((p) => lies(p, `&&i.who&&i.id==='maul'&&!i.mark`)))).every(Boolean),
+      );
+      const grab = `const i=G.interactables.find(i=>i.key); G.player.x=i.x; G.player.z=i.z; i.act(); return i.sub`;
+      const early = await host.eval(grab);
+      await wait(700);
+      check('it is not theirs yet', !(await host.eval('return G.player.spare')) && /5|4/.test(early), early);
+      await host.shot('t-saint-theirs');
+      await one.shot('t-saint-mine');
+      check(
+        'after five seconds it says so',
+        await host.until(`!/\\d s$/.test(G.interactables.find(i=>i.key).sub)`, 7000),
+      );
+      await Promise.all(others.map((p) => p.eval(grab)));
+      const gone = await Promise.all(P.map((p) => p.until(`!G.interactables.some(i=>i.key)`, 4000)));
+      check('it is gone for everybody', gone.every(Boolean), gone);
+      const hands = await Promise.all(
+        P.map((p) => p.eval('return G.player.spare && [G.player.spare.id, G.player.spare.left]')),
+      );
+      check('and in one hand, as it was', hands.filter(Boolean).join() === 'maul,7' && !hands[P.indexOf(one)], hands);
+      await Promise.all(P.map((p) => p.eval('G.player.spare = null')));
       // a guest in the engine: the host sees the same body, sees it jump and sees it taken off
       await one.eval(`g.giveSpare(G.player,'pilgrim'); g.input.down('swap'); setTimeout(()=>g.input.up('swap'),60)`);
       const him = `[...net.friends.values()].find(f=>f.held==='pilgrim')`;

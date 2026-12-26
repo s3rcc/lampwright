@@ -39,5 +39,11 @@ export const isUsedUp = (spare) => spare.left <= 0 || (isWorn(spare.def) && spar
 /** how much is left, 0 to 1 */
 export const shareOf = (spare) => Math.max(0, spare.left / spare.def.most);
 
+/** how much is left, to be read: a clock for what burns, else how many blows. A second or blow that has begun counts */
+export function countOf(spare) {
+  const n = Math.max(0, Math.ceil(spare.left));
+  return spare.def.burns ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : `${n}`;
+}
+
 /** after a blow that cost so much */
 export const after = (left, cost) => Math.max(0, left - cost);

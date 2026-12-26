@@ -1,0 +1,157 @@
+/* What is left of the thing in the second hand (gauge.js) */
+.gauge {
+  --d: 60px;
+  position: absolute;
+  left: 50%;
+  bottom: calc(16px + var(--sb));
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+}
+.gauge[hidden],
+.gauge:not(.worn) g {
+  display: none;
+}
+.gauge > div {
+  position: relative;
+  width: var(--d);
+  height: var(--d);
+}
+.gauge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+.gauge circle {
+  fill: none;
+  stroke-width: 5;
+}
+.gauge .bed {
+  stroke: #160a0b;
+  stroke-width: 8;
+  fill: #160a0bb0;
+}
+.gauge .inner {
+  stroke: #160a0b;
+  stroke-width: 6;
+}
+.gauge .lasts {
+  stroke: #ffc65a;
+}
+.gauge .notch {
+  stroke: #160a0b;
+}
+.gauge .hulls {
+  stroke: #4fb4c2;
+  stroke-width: 3.5;
+}
+.gauge i {
+  position: absolute;
+  inset: 24%;
+}
+.gauge.worn i {
+  inset: 29%;
+}
+.gauge .ic {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gauge strong {
+  font:
+    800 19px/1 'Alegreya Sans',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #fff0cc;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #000,
+    0 1px 4px #000;
+}
+/* nobody fights: nothing is used up. The sign for a pause stands before the number */
+.gauge.rests .lasts {
+  opacity: 0.5;
+}
+.gauge.rests strong::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 11px;
+  margin-right: 5px;
+  border: solid #fff0cc;
+  border-width: 0 3px;
+}
+.gauge.low .lasts,
+.gauge.worn.frail .hulls {
+  stroke: #ff5a3a;
+}
+.gauge.low strong {
+  color: #ff9a7c;
+}
+.gauge:is(.low, .worn.frail):not(.rests) svg {
+  animation: warns 0.7s ease-in-out infinite alternate;
+}
+@keyframes warns {
+  to {
+    filter: drop-shadow(0 0 6px #ff5a3a);
+  }
+}
+.calm .gauge svg {
+  animation: none !important;
+}
+/* it stands where afflictions would, so they go up, and an offer goes over them */
+body:not(.touch) .gauged .affs {
+  bottom: calc(106px + var(--sb));
+}
+body:not(.touch) .gauged .affs:not(:empty) ~ .prompt {
+  bottom: calc(206px + var(--sb));
+}
+/* no room between life and the buttons: over the buttons */
+@media (max-width: 1000px) {
+  body:not(.touch) .gauge {
+    left: auto;
+    right: calc(24px + var(--sr));
+    bottom: calc(112px + var(--sb));
+    transform: none;
+  }
+  body:not(.touch) .gauged .affs {
+    bottom: calc(24px + var(--sb));
+  }
+  body:not(.touch) .gauged .affs:not(:empty) ~ .prompt {
+    bottom: calc(17% + var(--sb));
+  }
+}
+@media (max-width: 560px) {
+  body:not(.touch) .gauge {
+    bottom: calc(222px + var(--sb));
+  }
+  body:not(.touch) .gauged .affs ~ .prompt {
+    bottom: calc(312px + var(--sb));
+  }
+}
+/* thumbs lie over the lower half of a phone: under the bar of the boss */
+.touch .gauge {
+  --d: 46px;
+  top: calc(44px + var(--st));
+  bottom: auto;
+}
+.touch .gauge strong {
+  font-size: 17px;
+}
+.touch:has(.gauged) .bark {
+  top: calc(116px + var(--st));
+}
+@media (max-width: 560px) {
+  .touch .gauge {
+    top: calc(92px + var(--st));
+    left: auto;
+    right: calc(16px + var(--sr));
+    transform: none;
+  }
+  .touch:has(.gauged) .bark {
+    top: calc(164px + var(--st));
+  }
+}

@@ -41,7 +41,7 @@ const one = (l, at) => l[Math.min(l.length - 1, Math.floor(at * l.length))];
 /**
  * one pull
  * @param {number} dry pulls in a row that brought no arms
- * @param {string} held what the hero already carries: the Saint does not give the same again
+ * @param {(string|undefined)[]} held what the hero already has: the Saint does not give the same again, while it has others
  * @param {number[]} dice three numbers, 0 to 1
  * @returns {{ pay: string, id: string | null, doom?: string, faces: string[] }} what is won, which arms or which doom,
  *   and what the drums show
@@ -57,8 +57,9 @@ export function pull(dry, held, [a, b, c]) {
   }
   if (pay === 'doom') return { pay, id: null, doom: one(Object.keys(DOOMS), b), faces: [DUD, DUD, DUD] };
   const worn = pay === 'engine';
-  const others = Object.values(SPARES).filter((s) => s.id !== held && isWorn(s) === worn);
-  const id = worn || pay === 'arms' ? one(others, b).id : null;
+  const kind = Object.values(SPARES).filter((s) => isWorn(s) === worn);
+  const others = kind.filter((s) => !held.includes(s.id));
+  const id = worn || pay === 'arms' ? one(others.length ? others : kind, b).id : null;
   const face = id ? SPARES[id].icon : pay;
   return { pay, id, faces: [face, face, face] };
 }

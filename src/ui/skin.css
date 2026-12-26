@@ -406,6 +406,11 @@ h4 {
   border-width: 0 38px;
   border-image: var(--scroll) 0 80 fill / 0 40px stretch;
 }
+/* the more it says, the more of the scroll is its rolled ends */
+body:not(.touch) .prompt.long {
+  max-width: min(90vw, 640px);
+  padding-block: 25px;
+}
 .prompt b {
   font:
     600 25px/1.05 'Grenze Gotisch',

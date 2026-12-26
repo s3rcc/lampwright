@@ -800,14 +800,14 @@ const votive = (id, icon, c, most, moves) => ({
 });
 
 export const VOTIVES = [
-  votive('lance', 'noon', 0xffd66a, 16, lance),
-  votive('maul', 'passing', 0xffa850, 14, maul),
-  votive('spindle', 'distaff', 0xffe14a, 18, spindle),
-  votive('anchor', 'anchor', 0x5fc8ff, 14, anchor),
-  votive('scythe', 'winter', 0x9aecff, 16, scythe),
-  votive('mortar', 'mortar', 0xff8a3a, 12, mortar),
-  votive('wheel', 'wheel', 0xff7a22, 16, wheel),
-  votive('organ', 'organ', 0xb98aff, 14, organ),
-  votive('censer', 'censer', 0x9ae06a, 16, censer),
-  votive('gospel', 'gospel', 0xf0dca0, 18, gospel),
+  votive('lance', 'noon', 0xffd66a, 28, lance),
+  votive('maul', 'passing', 0xffa850, 24, maul),
+  votive('spindle', 'distaff', 0xffe14a, 32, spindle),
+  votive('anchor', 'anchor', 0x5fc8ff, 24, anchor),
+  votive('scythe', 'winter', 0x9aecff, 28, scythe),
+  votive('mortar', 'mortar', 0xff8a3a, 21, mortar),
+  votive('wheel', 'wheel', 0xff7a22, 28, wheel),
+  votive('organ', 'organ', 0xb98aff, 24, organ),
+  votive('censer', 'censer', 0x9ae06a, 28, censer),
+  votive('gospel', 'gospel', 0xf0dca0, 32, gospel),
 ];

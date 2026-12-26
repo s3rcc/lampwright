@@ -13,11 +13,11 @@ import { addInteractable, removeInteractable } from '../interactables.js';
 import { addGold } from '../purse.js';
 import { track } from '../quests.js';
 import { priced } from '../shop.js';
-import { giveSpare } from '../spare/hand.js';
-import { SPARES, isWorn } from '../spare/spares.js';
+import { SPARES, fresh } from '../spare/spares.js';
 import { tr } from '../../lang/index.js';
 import { lift, strike } from './curse.js';
-import { beacon, clearPrizes, sendCoins, sendDoom, sendHeart, sink, standing, tickPrizes } from './prizes.js';
+import { clearFloor, giveWay, held, isClear, lay, layTheirs, ownIds, widthOf } from './floor.js';
+import { clearPrizes, sendCoins, sendDoom, sendHeart, tickPrizes } from './prizes.js';
 import { FACES, dryAfter, priceOf, pull } from './rolls.js';
 
 const STOPS = [0.95, 1.45, 2.1]; // when each drum stands still; the last one takes its time
@@ -35,7 +35,7 @@ let saint = null;
 
 export function clearSaint() {
   clearPrizes();
-  saint?.prize?.model.rig.free();
+  clearFloor();
   saint?.rig.free();
   saint = null;
 }
@@ -70,7 +70,6 @@ export function addSaint(x, z, yaw) {
     dry: 0,
     t: 0,
     spin: null,
-    prize: null,
     faces: ['gold', 'heart', 'skull'],
     win: 0,
   };
@@ -114,6 +113,24 @@ const roomFor = (s, l, r) =>
     .map(([x, z]) => from(s, x, z))
     .find((q) => G.arena.free(q.x, q.z, r) && Math.abs(G.arena.hAt(q.x, q.z) - s.rig.base) < 0.1);
 
+/** further places, once those are taken: nearest first, and none that hides the drums from who stands before them */
+const FURTHER = [];
+for (let x = -7; x <= 7; x += 0.7) {
+  for (let z = 0.4; z <= 8.2; z += 0.7) if (Math.abs(x) > 2.8 || z > 3.8) FURTHER.push([x, z]);
+}
+FURTHER.sort((a, b) => hypot(a[0], a[1] - 3) - hypot(b[0], b[1] - 3));
+const ASIDE = 1.9; // metres from the arm, the keeper, a door
+
+/** where one more prize can stand: free floor, and nothing beside it that somebody might want to use */
+function placeFor(s, def) {
+  const others = [s.it, ...G.interactables.filter((i) => !i.def)];
+  const free = [...BEFORE, ...FURTHER].filter(([x, z]) => {
+    const q = from(s, x, z);
+    return isClear(q.x, q.z, def) && others.every((i) => hypot(i.x - q.x, i.z - q.z) >= ASIDE);
+  });
+  return roomFor(s, free, widthOf(def) * 0.8);
+}
+
 /** Fat-Belly Brian, who fished it out of the sea and has not won since */
 function addKeeper(s) {
   const at = roomFor(s, BESIDE, 1.2);
@@ -150,7 +167,7 @@ function pay(s) {
 
 function pullArm(s) {
   if (s.spin || !pay(s)) return;
-  const won = pull(s.dry, s.prize?.id || G.player.spare?.id, [rnd(), rnd(), rnd()]);
+  const won = pull(s.dry, [G.player.spare?.id, ...ownIds()], [rnd(), rnd(), rnd()]);
   s.pulls++;
   s.dry = dryAfter(s.dry, won);
   s.spin = { t: 0, won, still: 0, last: 0 };
@@ -246,50 +263,17 @@ function settle(s, won) {
   PRIZES[won.pay](s, won);
 }
 
-const amount = (def) =>
-  isWorn(def) ? tr('spare.fuel', { n: def.most, hull: def.hull }) : tr('spare.blows', { n: def.most });
-
-/** arms fall from the hem of the Saint and stand there. A better one? The one before it goes back into the dark */
+/** arms fall from the hem of the Saint and stand there, beside whatever is there already */
 function setOut(s, def) {
-  if (s.prize) {
-    removeInteractable(s.prize);
-    sink(s.prize.model);
-  }
-  const { x, z } = s.tray;
-  const c = rgb(def.c);
-  const had = G.player.spare?.def;
-  const model = standing(def, hem(s), s.tray, s.rig.base);
-  const it = {
-    id: def.id,
-    x,
-    z,
-    r: isWorn(def) ? 2.3 : 1.9,
-    label: def.name,
-    sub: `${def.d}. ${amount(def)}${had ? `. ${tr('saint.instead', { name: had.name })}` : ''}`,
-    mark: def.icon,
-    own: 1,
-    t: 0,
-    model,
+  const at = placeFor(s, def) || giveWay() || s.tray;
+  lay(fresh(def), hem(s), at.x, at.z);
+}
 
-    draw(dt) {
-      it.t += dt;
-      const near = G.interact === it;
-      model.draw(it.t, dt, near);
-      beacon(x, z, c, near, isWorn(def));
-    },
-
-    act() {
-      removeInteractable(it);
-      model.rig.free();
-      s.prize = null;
-      giveSpare(G.player, def.id);
-      audio.play('boon', { v: 0.6 });
-      fx.wave(x, z, 3, c, 0.4);
-      fx.burst({ n: 16, x, z, y: 1.2, c, sp: 4, up: 5, grav: 8, life: 0.6, size: 0.14 });
-      G.ui.toast(def.name, tr('saint.taken'));
-    },
-  };
-  s.prize = addInteractable(it);
+/** what a friend has won, or put down. If both were given the same place in the same moment, theirs stands elsewhere here */
+export function friendLays(who, key, spare, x, z, falls) {
+  if (!saint) return;
+  const at = (!isClear(x, z, spare.def) && placeFor(saint, spare.def)) || { x, z };
+  layTheirs(who, key, spare, falls ? hem(saint) : held(at, saint.yaw), at.x, at.z, falls);
 }
 
 /** three pictures behind the pane. While a drum runs they slide past, two at a time */

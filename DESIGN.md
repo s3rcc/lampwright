@@ -99,18 +99,19 @@ A hero has a second hand. What is in it is very strong and does not last. One bu
 
 | Votive arm | Attack | Special | Blows |
 |---|---|---|---|
-| Noon Lance | a beam through everyone in its way | noon stands still, and you turn it | 16 |
-| Passing Bell | slams the floor | tolls: everyone near is stunned | 14 |
-| Storm Distaff | lightning from foe to foe | a storm where you aim | 18 |
-| Drowned Anchor | flies out on its chain and drags foes back | round and round | 14 |
-| Midwinter | mows wide and freezes | three rings of ice | 16 |
-| The Undertaker | a shell that buries whoever stands together | seven of them | 12 |
-| The Broken Wheel | a burning wheel that rolls from foe to foe | three of them round you | 16 |
-| The Little Organ | five pipes, five bolts | a chord that sweeps the room in three waves | 14 |
-| The Green Censer | swings wide and leaves smoke that blinds and curses | takes the lid off where you aim | 16 |
-| The Black Gospel | three pages that find their reader | reads out six names, and the ground buries them | 18 |
+| Noon Lance | a beam through everyone in its way | noon stands still, and you turn it | 28 |
+| Passing Bell | slams the floor | tolls: everyone near is stunned | 24 |
+| Storm Distaff | lightning from foe to foe | a storm where you aim | 32 |
+| Drowned Anchor | flies out on its chain and drags foes back | round and round | 24 |
+| Midwinter | mows wide and freezes | three rings of ice | 28 |
+| The Undertaker | a shell that buries whoever stands together | seven of them | 21 |
+| The Broken Wheel | a burning wheel that rolls from foe to foe | three of them round you | 28 |
+| The Little Organ | five pipes, five bolts | a chord that sweeps the room in three waves | 24 |
+| The Green Censer | swings wide and leaves smoke that blinds and curses | takes the lid off where you aim | 28 |
+| The Black Gospel | three pages that find their reader | reads out six names, and the ground buries them | 32 |
 
-- A blow costs one use, a Special three, and only in a fight. After the last one it breaks, and the hero's own weapon is back. Taking another one gives up the one before.
+- A blow costs one use, a Special three, and only in a fight. After the last one it breaks, and the hero's own weapon is back. Taking another one puts the one before down in its place, with whatever is left of it.
+- While it is out, a **small ring** near the hero says how long it lasts (`src/ui/hud/gauge.js`): its picture in the middle, round it the seconds of a war machine or one piece per blow for an arm, and only the number underneath. A war machine has a second, blue ring inside for its hull. The last quarter is red and pulses, the last five count out loud, and the sign for a pause stands before the number where nobody fights and nothing is used up. On a phone it stands at the top, out of the way of the thumbs. Put away, only the number on its button is left.
 - They count as Attack and Special for every blessing, and take the colour of the star on that slot.
 
 **War machines** are worn. They fall out of the dark, kneel and open; the hero is inside when the last lock shuts, which takes 0.85 seconds in which nothing can hurt them. Putting one away opens it again: the hero jumps out ahead and the empty shell folds up behind them.
@@ -124,7 +125,7 @@ A hero has a second hand. What is in it is very strong and does not last. One bu
 | Dash | a jump on two flames, over everybody. The landing shakes the floor and ends on one knee |
 | Attack out of the jump, or asked for in the air | a long low flight behind one fist |
 
-- It has 42 seconds of fuel, which burn only in a fight; a Special costs 3 more. Its hull takes 260 damage in place of the hero's life. The emptier it is, the blacker the smoke. When fuel or hull is gone it bursts, hurts everybody near, and throws the hero out safely.
+- It has 75 seconds of fuel, which burn only in a fight; a Special costs 3 more. Its hull takes 420 damage in place of the hero's life. The emptier it is, the blacker the smoke. When fuel or hull is gone it bursts, hurts everybody near, and throws the hero out safely.
 
 **The Iron Stylite** fights from far away: one gun for an arm, a keg on its back, and a stance as wide as a tower.
 
@@ -135,14 +136,14 @@ A hero has a second hand. What is in it is very strong and does not last. One bu
 | Dash | a leap away from a powder keg, which stays where it stood |
 | Attack out of the leap | a shot from very near that throws foes back |
 
-- 48 seconds of fuel, but only 170 hull: it does not like company.
+- 85 seconds of fuel, but only 280 hull: it does not like company.
 
 **The One-Armed Saint** is a drowned reliquary, taller than the Pilgrim. Three drums turn in its chest, and the arm it has left is the lever.
 
 - It stands in a quiet chamber of its own, in the middle of each realm (chamber 4, a third door), and once in every nine floors of the Spire on the middle landing (the Loft or the Broken Stair; the Eye has no room for it).
 - The first pull is free, the second costs 40 Glints before the markup, and each one after it 1.4 times as much.
-- It pays arms, a war machine, Glints, life, a doom or nothing. Each pull without arms makes them likelier, and after four such pulls the next one is sure (`PAYS`, `SURE` in `src/game/saint/rolls.js`). It never gives what you already carry.
-- The drums show pictures, but what falls out is a thing: arms tumble from its hem, bounce and stand up to be looked at; an engine comes down from above and kneels; coins roll and then fly to the purse one by one; a heart beats twice and comes to you. When something better comes, what stood there sinks into the floor.
+- It pays arms, a war machine, Glints, life, a doom or nothing. Each pull without arms makes them likelier, and after four such pulls the next one is sure (`PAYS`, `SURE` in `src/game/saint/rolls.js`). It does not give what you already carry or have standing there, unless you have all of that kind.
+- The drums show pictures, but what falls out is a thing: arms tumble from its hem, bounce and stand up to be looked at; an engine comes down from above and kneels; coins roll and then fly to the purse one by one; a heart beats twice and comes to you. What stands there stays when something else falls, each in a place of its own, five at most: the sixth sends the oldest into the floor. Your own glows softly over a green circle (`src/game/saint/floor.js`).
 - **Dooms** (`src/game/saint/dooms.js`) come with three skulls. The thing lands like a stone, turns its face to you and goes through you; no hull and no guard helps. The same one again only starts over, different ones add up, and a heart lifts them all. Those that last show as a ring beside the afflictions, with the number of fights left in it. None of them can kill.
 
 | Doom | What it does | How long |
@@ -532,7 +533,7 @@ Bosses gain more than others because four heroes can all strike one body, and th
 | Everybody has voted | The party moves. Most votes win; the host's breaks a tie. |
 | Somebody is not ready | Once half have voted, the rest have 30 seconds. The count runs at a third of the speed while one of them has a choice open. |
 | Moved on with a gift untaken | Nothing is lost: the gift comes along and is opened after the next fight. Of three landing gifts where one may be taken, one comes along. |
-| The One-Armed Saint | Everybody pulls for themselves, at their own price, and only sees their own prize. A doom lies only on whoever pulled it. What a friend has out of the second hand is sent with their aspect, as `aspect+id`; a game that does not know the id shows their own weapon. |
+| The One-Armed Saint | Everybody pulls for themselves, at their own price. What falls out stands there for all to see. For five seconds only its owner may take it, then anybody; whoever it belongs to hands it over, so it never ends up in two hands. Your own glows softly over a green circle, a friend's has none. Everybody may have five there. When a friend leaves the room, what was theirs goes too. A doom lies only on whoever pulled it. What a friend has out of the second hand is sent with their aspect, as `aspect+id`; a game that does not know the id shows their own weapon. |
 | The next place loads slowly for one | The fight waits for them, 6 seconds at most. |
 | A hero falls | They are down, not out. Foes leave them alone. |
 | A foe seizes a hero | They can do nothing; the foe squeezes them once a second for 35% of its blow. Any friend's own blow frees them, also from afar. Fires that still burn and thralls do not count. Everybody else sees a light over that foe and a line that says what to strike. |
@@ -591,6 +592,7 @@ What was taken from where: striking a fallen friend to raise them, and each fall
 | `coop/captive.js` | Being held by a foe, and freeing a friend; the rule itself is `src/game/foes/seize.js` |
 | `coop/account.js` | What everybody did, for the windows at the end |
 | `coop/lamps.js` | The lamps of Two Roads; the rule itself is `src/game/run/two-roads.js` |
+| `coop/prizes.js` | What stands before the One-Armed Saint, and who gets it; the rule itself is `src/game/saint/floor.js` |
 | `coop/journey.js` | Starting, places, winning, losing, coming back |
 | `coop/comeback.js` | What happens after a lost line, and which room this tab belongs to |
 | `coop/gates.js`, `coop/rescue.js`, `coop/ping.js`, `coop/emoji.js` | One rule each |

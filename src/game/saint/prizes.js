@@ -92,15 +92,14 @@ const HIGH = 13;
 const DOWN = 0.5;
 
 /** an engine comes from much further up, and kneels where it has landed */
-function engineStand(def, from, to, base) {
-  const p = G.player;
-  const rig = heroRig(p.hid, p.aspect, def.id);
+function engineStand(def, from, to, base, { falls, wearer }) {
+  const rig = heroRig(wearer.hid, wearer.aspect, def.id);
   Object.assign(rig, { base, rate: 30, yaw: from.yaw, scale: SMALL });
-  let hit = false;
+  let hit = !falls; // somebody has only climbed out of it: it stands there already
   return {
     rig,
     draw(t, dt, near) {
-      const k = clamp01(t / DOWN);
+      const k = falls ? clamp01(t / DOWN) : 1;
       ENGINES[def.id].wait(rig, t);
       put(rig, { ...to, y: HIGH * (1 - k * k) });
       rig.u.uGlow.value = 0.55 + clamp01(t - 0.8) * (near ? 0.7 : 0.3);
@@ -136,10 +135,13 @@ function engineStand(def, from, to, base) {
   };
 }
 
-/** def: its entry in SPARES; from, to: the hem and the floor { x, y, z, yaw }. draw(t, dt, near) every frame */
-export const standing = (def, from, to, base) => (isWorn(def) ? engineStand : armsStand)(def, from, to, base);
+/**
+ * def: its entry in SPARES; from, to: the hem and the floor { x, y, z, yaw }; o: falls (out of the Saint, or only put
+ * down), wearer (whose engine it is: hid, aspect). draw(t, dt, near) every frame
+ */
+export const standing = (def, from, to, base, o) => (isWorn(def) ? engineStand : armsStand)(def, from, to, base, o);
 
-/** something better has come: what stood there sinks back into the dark it came from */
+/** what stood there sinks back into the dark it came from */
 export function sink({ rig }) {
   const { y } = rig;
   addShell(rig, 0.6, (r, k) => {
@@ -305,11 +307,22 @@ export function clearPrizes() {
   for (const q of coming.splice(0)) arrive(q);
 }
 
-/** the light over a place where something waits to be taken */
-export function beacon(x, z, c, near, big) {
+const YOURS = [0.04, 0.85, 0.16];
+
+/**
+ * the light round something that waits to be taken. o: near, big, t, and mine: it glows softly over a green circle.
+ * What belongs to a friend has no circle, only enough light to be seen
+ */
+export function beacon(x, z, c, { near, big, mine, t }) {
   const r = big ? 1.9 : 1.15;
-  fx.rune(x, z, r, c, 0.9, 1, near ? 0.9 : 0.5);
-  if (!big) fx.shaft(x, 0.1, z, r, 6, c, near ? 0.4 : 0.2);
-  fx.pool(x, z, r * 2.4, c, near ? 0.5 : 0.3);
-  fx.lamp(x, 1.6, z, c, big ? 8 : 6, 1.2);
+  if (!mine) {
+    fx.lamp(x, 1.6, z, c, big ? 8 : 6, 0.7);
+    fx.pool(x, z, r * 2, c, near ? 0.3 : 0.14);
+    return;
+  }
+  const breath = 0.5 + S(t * 2.4) * 0.5;
+  fx.lamp(x, 1.6, z, YOURS, big ? 7 : 5, 0.5);
+  fx.ring(x, z, r, YOURS, near ? 1.3 : 1, 0.12);
+  fx.pool(x, z, r * 2.2, YOURS, (near ? 0.4 : 0.22) + breath * 0.1);
+  fx.glow(x, big ? 1.7 : HOVER, z, big ? 3 : 1.8, YOURS, 0.13 + breath * 0.1 + (near ? 0.08 : 0));
 }

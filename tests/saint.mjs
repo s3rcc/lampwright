@@ -9,6 +9,7 @@ export default async (p) => {
       const find = (label) => G.interactables.find((i) => i.label === label);
       const stand = (it) => { G.player.x = it.x + 0.6; G.player.z = it.z + 0.6; G.player.gy = G.arena.hAt(it.x, it.z); step(2); };
       const press = (k) => { I.down(k); step(); I.up(k); };
+      const mine = () => G.interactables.filter((i) => i.key && !i.who), newest = () => mine().at(-1);
       const saint = () => G.interactables.find((i) => i.mark === 'saint' && i.act.toString().includes('pullArm')); ${s}`);
   const out = { bad: [] };
   const check = (what, ok, more) => {
@@ -60,13 +61,29 @@ export default async (p) => {
   out.pulls = await run(`const l = []; G.run.gold = 1e6;
     for (let k = 0; k < 24; k++) {
       const s = saint(), cost = s.cost, gold = G.run.gold; G.player.hp = 20; G.run.dooms = [];
-      const had = G.interactables.find((i) => i.id)?.id || '';
+      const had = newest()?.key;
       stand(s); press('interact'); step(265);
-      const arms = G.interactables.find((i) => i.id)?.id || '', { hp } = G.player, left = gold - cost;
+      const arms = newest()?.key !== had && newest()?.id, { hp } = G.player, left = gold - cost;
       const doom = G.run.dooms[0]?.id || (hp < 20 ? 'blood' : G.run.gold < left ? 'purse' : '');
-      l.push([cost, arms !== had ? arms : doom ? 'doom ' + doom : hp > 20 ? 'heart' : G.run.gold > left ? 'gold' : 'none']);
+      l.push([cost, arms ? arms : doom ? 'doom ' + doom : hp > 20 ? 'heart' : G.run.gold > left ? 'gold' : 'none']);
     }
     return l;`);
+  // what has fallen stays there: five at most, no arm twice, each with room round it and none in the way
+  const floor =
+    await run(`const l = mine(); return { n: l.length, twice: l.filter((i, n) => !i.def.burns && l.findIndex((q) => q.id === i.id) !== n).length,
+    keys: l.map((i) => i.key), free: l.every((i) => G.arena.free(i.x, i.z, 0.6)),
+    apart: Math.min(...l.flatMap((a, i) => l.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.z - b.z)))),
+    arm: Math.min(...l.map((i) => Math.hypot(i.x - saint().x, i.z - saint().z))) };`);
+  check('five stand there', floor.n === 5 && !floor.twice && floor.free, floor);
+  check('with room between them', floor.apart > 1.6 && floor.arm > 1.8, floor);
+  check(
+    'and the oldest went first',
+    floor.keys.every((k, i) => !i || k === floor.keys[i - 1] + 1),
+    floor,
+  );
+  out.floor = floor;
+  await run(`const l = mine(); G.player.x = l[0].x + 1.5; G.player.z = l[0].z + 1.5; step(40);`);
+  await see('5-floor');
   const costs = out.pulls.map((q) => q[0]);
   check(
     'the price rises',
@@ -100,11 +117,16 @@ export default async (p) => {
 
   // what stands there is taken, drawn with one button and put away with it
   await see('6-prize');
-  const taken =
-    await run(`const it = G.interactables.find((i) => i.id); stand(it); g.ui.tick(); const say = [it.label, it.sub];
+  const taken = await run(`const it = newest(); stand(it); g.ui.tick(); const say = [it.label, it.sub];
     press('interact'); step(5); return { say, id: it.id, has: G.player.spare?.id, gone: !G.interactables.includes(it) };`);
   check('it is theirs', taken.id === taken.has && taken.gone, taken);
   out.taken = taken.say;
+  // with a full hand: what was in there is put down as it is, and can be had again
+  const swapped =
+    await run(`const pl = G.player; pl.spare.left -= 1.5; const { id, left } = pl.spare, n = mine().length, it = mine()[0];
+    stand(it); press('interact'); step(5); const down = newest(); const a = [pl.spare.id === it.id, down?.id === id, mine().length === n];
+    stand(down); press('interact'); step(5); return [...a, pl.spare.id === id, pl.spare.left === left, mine().length === n];`);
+  check('one is put down for another', swapped.every(Boolean), swapped);
   await see('7-taken');
   const drawn = await run(`press('swap'); step(70); const a = G.player.spare.out; g.ui.tick(); return a;`);
   check('it is out', drawn);
@@ -138,7 +160,7 @@ export default async (p) => {
       if (!middle) continue;
       // what it gives stands where a hero can get at it
       const prize = await run(`const p = G.player; let it = null;
-        for (let k = 0; k < 6 && !it; k++) { G.run.gold = 1e6; saint().act(); step(170); it = G.interactables.find((i) => i.id); }
+        for (let k = 0; k < 6 && !it; k++) { G.run.gold = 1e6; saint().act(); step(170); it = newest(); }
         return it && [it.label, G.arena.free(it.x, it.z, 0.6), Math.abs(G.arena.hAt(it.x, it.z) - p.gy) < 0.2];`);
       check(`${kind} ${turned}: the prize`, prize?.[1] && prize[2], prize);
       await see(`9-${kind}-${turned}`, 1.2);

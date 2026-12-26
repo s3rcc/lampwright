@@ -8,6 +8,7 @@
 // ping.js      pointing at something       comeback.js  after a lost line
 // thralls.js   the dead who follow a friend  captive.js   being held by a foe until a friend frees you
 // lamps.js     the lamps of Two Roads    emoji.js     a picture over a player's head
+// prizes.js    what stands before the One-Armed Saint
 // account.js   what everybody did, once the run is over
 //
 // This file answers what the game asks (SOLO in src/game/party.js) and keeps the beat.
@@ -24,6 +25,7 @@ import * as gates from './gates.js';
 import * as rescue from './rescue.js';
 import * as captive from './captive.js';
 import * as lamps from './lamps.js';
+import * as prizes from './prizes.js';
 import * as journey from './journey.js';
 import * as pings from './ping.js';
 import { emoji } from './emoji.js';
@@ -66,6 +68,9 @@ export const net = {
   freeing: captive.freeing,
   lamp: lamps.lamp,
   light: lamps.light,
+  laid: prizes.laid,
+  took: prizes.took,
+  wants: prizes.wants,
   emoji,
   get on() {
     return link.on;

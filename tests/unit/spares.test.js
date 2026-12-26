@@ -2,9 +2,10 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { VOTIVE_FORMS } from '../../src/models/votives.js';
-import { SPARES, after, fresh, isUsedUp, isWorn, kept, shareOf, toKeep } from '../../src/game/spare/spares.js';
+import { SPARES, after, countOf, fresh, isUsedUp, isWorn, kept, shareOf, toKeep } from '../../src/game/spare/spares.js';
 import { ENGINES } from '../../src/models/player.js';
 import { DOOMS } from '../../src/game/saint/dooms.js';
+import { waitFor } from '../../src/game/saint/floor.js';
 import { FACES, FIRST, SURE, draw, dryAfter, odds, priceOf, pull } from '../../src/game/saint/rolls.js';
 
 const { lance, pilgrim } = SPARES;
@@ -29,6 +30,18 @@ describe('what fits into the second hand', () => {
     expect(isUsedUp(spare)).toBe(true);
     expect(isUsedUp({ ...fresh(pilgrim), hull: 0 })).toBe(true);
     expect(shareOf({ ...fresh(lance), left: lance.most / 2 })).toBe(0.5);
+  });
+
+  it('says what is left as a clock if it burns, and else in blows', () => {
+    expect(['75', '60', '59.2', '9', '0.1', '0'].map((left) => countOf({ ...fresh(pilgrim), left: +left }))).toEqual([
+      '1:15',
+      '1:00',
+      '1:00',
+      '0:09',
+      '0:01',
+      '0:00',
+    ]);
+    expect(countOf({ ...fresh(lance), left: 7 })).toBe('7');
   });
 
   it('comes back from a save as it was', () => {
@@ -76,12 +89,28 @@ describe('the One-Armed Saint', () => {
     expect(dryAfter(2, { id: 'lance' })).toBe(0);
   });
 
+  it('still gives an engine to whoever has every one of them', () => {
+    const engines = Object.values(SPARES).filter(isWorn);
+    const all = engines.map((s) => s.id);
+    const won = Array.from({ length: 50 }, (_, i) => pull(SURE, all, [i / 50, 0.5, 0.5]));
+    expect(won.some((w) => w.pay === 'engine')).toBe(true);
+    for (const w of won) if (w.pay === 'engine') expect(all).toContain(w.id);
+  });
+
+  it('keeps what falls for its owner alone, for five seconds', () => {
+    const friend = { name: 'Ada' };
+    expect(waitFor({ who: null, t: 0 })).toBe(0);
+    expect(waitFor({ who: friend, t: 1 })).toBe(4);
+    expect(waitFor({ who: friend, t: 5 })).toBe(0);
+    expect(waitFor({ who: friend, t: 60 })).toBe(0);
+  });
+
   it('shows on the drums what it pays, and never what the hero already carries', () => {
     const steps = [0, 0.2, 0.4, 0.6, 0.8, 0.999];
     const seen = new Set();
     const dooms = new Set();
     const engines = new Set();
-    for (const held of [undefined, 'lance', 'pilgrim', 'stylite'])
+    for (const held of [[undefined], ['lance'], ['pilgrim', 'maul', 'wheel'], [undefined, 'stylite']])
       for (const dry of [0, SURE])
         for (const a of Array.from({ length: 50 }, (_, i) => i / 50))
           for (const b of steps)
@@ -94,7 +123,7 @@ describe('the One-Armed Saint', () => {
               expect(won.pay === 'doom').toBe(!!won.doom);
               if (won.doom) dooms.add(won.doom);
               if (won.id) {
-                expect(won.id).not.toBe(held);
+                expect(held).not.toContain(won.id);
                 expect(isWorn(SPARES[won.id])).toBe(won.pay === 'engine');
                 if (won.pay === 'engine') engines.add(won.id);
                 expect(won.faces[0]).toBe(SPARES[won.id].icon);

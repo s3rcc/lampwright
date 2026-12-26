@@ -110,7 +110,7 @@ They strike with `damageEnemy()` and the source `thrall`. A hero hears of them t
 | `ui/frame.js`, `ui/frame.css` | `folio()`, the frame of every large window: tabs, head, cross, page, foot, and where each of them goes on a phone |
 | `ui/pages/` | what stands in that frame, one file for each page with a stylesheet of the same name; `ui/menus.js` opens them |
 | `ui/screens/` | windows, one file for each kind |
-| `ui/hud/` | what stays on screen in a fight; `hud.js` has one function for each part of it |
+| `ui/hud/` | what stays on screen in a fight; `hud.js` has one function for each part of it, `gauge.js` is the ring that shows how long the second hand lasts |
 | `ui/finger.js` | presses a button of a window when a finger leaves it, since a phone makes no click of a touch that slipped |
 | `ui/running.js` | a text too long for its place runs through it: `.run` sideways, `.runy` up and down |
 | `ui/windows.js`, `ui/listen.js` | opening and closing; clicks, keys, gamepad |
