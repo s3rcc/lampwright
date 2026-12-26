@@ -329,6 +329,8 @@ try {
       const pair = await host.eval(
         "const p=G.player; return ['rootmother','brute'].map((id,i)=>{ const e=g.spawnFoe(id,p.x+3+i*2,p.z+3,{quick:true}); e.def=Object.assign(Object.create(e.def),{ai:null}); e.armor=0; return e.uid })",
       );
+      // one that is still coming up cannot be hurt, and on a slow machine that takes a while
+      await host.until(`${JSON.stringify(pair)}.every(u=>G.enemies.find(q=>q.uid===u)?.ghost===false)`, 15000);
       await wait(1200);
       await guests[0].eval(
         `const {tellHost}=await import('/src/net/coop/messages.js'); tellHost('hit',{l:${JSON.stringify(pair)}.map(u=>[u,0,0,0,0,0,4,0,0,0,0,0,0])})`,
