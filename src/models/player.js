@@ -1,7 +1,8 @@
 // How the eight Lampwrights move. A motion set: hold (the arms at rest), idle, run, dash, cast, nova, dead,
 // and how loud the feet are.
 // Attack poses live with the moves themselves (game/heroes/*.js) and are laid on top through p.pose.
-import { poseEmote } from './emotes.js';
+import { Body } from './acting/body.js';
+import { EMOTE_CLIPS } from './emotes.js';
 import { PILGRIM } from './pilgrim.js';
 import { STYLITE } from './stylite.js';
 import { LONG } from './votives.js';
@@ -821,6 +822,17 @@ function carryVotive(r, p, t, m) {
   r.set('foreL', -0.35);
 }
 
+/** nothing in the hands, and nothing to do with them */
+function loose(r) {
+  r.set('armL', 0.04, 0, 0.14);
+  r.set('armR', 0.04, 0, -0.14);
+  r.set('foreL', -0.28);
+  r.set('foreR', -0.28);
+}
+
+const AFTER = 0.6; // seconds a body still has its weight after an emote
+const WATCHED = 9; // metres to whoever watches: the camera
+
 /** full-body pose, every frame */
 export function posePlayer(r, p, dt) {
   const t = p.animT;
@@ -829,11 +841,21 @@ export function posePlayer(r, p, dt) {
   r.zero();
   if (p.dead) {
     Z.dead(r, p.deadT || 0);
+    // it lies where they lie, or it would stand up like a flag
+    r.set('sc1', -1.3);
+    r.set('sc2', -0.1);
+    r.set('sc3', 0.1);
     r.rate = 9;
+    if (p.acts) act(r, p, dt);
+    else p.body = null;
     return;
   }
-  if (p.emote) {
-    poseEmote(r, p.emote);
+  if (p.emote && !p.acts) {
+    const o = r.bones[r.ix.hips].pt;
+    Z.idle(r, p, t);
+    r.pos('hips', 0, Math.max(0, o[1]), 0);
+    for (const n of ['hips', 'torso', 'head']) r.set(n);
+    loose(r);
   } else {
     Z.hold(r, p, t, m);
     if (m > 0.1) {
@@ -860,4 +882,34 @@ export function posePlayer(r, p, dt) {
   if (p.pose) p.pose(r, p);
   if (p.dashT > 0) Z.dash(r, p);
   r.rate = p.dashT > 0 ? 40 : p.pose ? p.poseRate || 26 : 16;
+  if (p.acts || p.emote) act(r, p, dt);
+  else if (p.body) {
+    p.body.rest += dt;
+    if (m > 0.1 || p.pose || p.dashT > 0 || p.body.rest > AFTER) p.body = null;
+    else p.body.frame(r, p, null, 0, dt);
+  }
+}
+
+/**
+ * the body plays what it was given: the clip of an emote, or p.acts, { clip, t } and what Body.frame() wants to know of
+ * the ground (scenes/cast.js)
+ */
+function act(r, p, dt) {
+  const { emote, acts } = p;
+  if (p.body?.rig !== r) {
+    const Z = motionOf(p);
+    p.body = new Body(r, p.hid, !!acts);
+    p.body.measure((rig) => Z.idle(rig, p, 0));
+  }
+  p.body.rest = 0;
+  const clip = emote ? EMOTE_CLIPS[emote.id] : acts.clip;
+  const over = clip && clip.loop === undefined && (emote || acts).t > clip.time;
+  if (clip?.bare && !over) {
+    // not quite to nothing: friends are sent the size in thousandths, and 0 means whole
+    r.sc('wL', 0.01);
+    r.sc('wR', 0.01);
+  }
+  if (emote && !acts) p.look = { x: p.x + WATCHED * Math.SQRT1_2, z: p.z + WATCHED * Math.SQRT1_2, y: 4.5 };
+  p.body.frame(r, p, clip, emote ? emote.t : acts.t, dt, acts || undefined);
+  if (emote && !acts) p.look = null;
 }

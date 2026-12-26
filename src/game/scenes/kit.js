@@ -73,7 +73,9 @@ export const onto = (who, up, d, pitch, turn = 0) => {
 /** the last picture before the game goes on: everybody where they really are, seen almost as the game sees them */
 export function* back(me, t = 0.7, d = 19) {
   const p = G.player;
-  me.pose = me.emote = me.way = null;
+  me.rest();
+  me.look = me.spot = null;
+  me.deck = false;
   me.h = me.pitch = me.roll = me.veil = 0;
   me.lamp = me.glow = 1;
   me.put(p.x, p.z, p.yaw);
@@ -135,6 +137,9 @@ export function thud(x, z, c = C.gold, k = 1) {
   fx.burst({ n: 12 * k, x, z, y: 0.2, c, sp: 6, up: 5, life: 0.6, size: 0.1 });
   say('settle', Math.min(1, 0.8 * k));
 }
+
+/** where the camera is: for whoever looks into it */
+export const lens = (d) => ({ x: d.x + 9 * Q, z: d.z + 9 * Q, y: d.h + 2.2 });
 
 export const spark = (x, y, z, c, n = 10) => {
   fx.burst({ n, x, z, y, c, sp: 4, up: 4, life: 0.7, size: 0.1 });
@@ -245,9 +250,14 @@ export function guest(id, x, z, yaw) {
   return n;
 }
 
+export const STEP_UP = 0.22; // metres from the floor to the boards of the lift
+
 /** carries heroes along: they stand on it where they stood when it was called */
 export const aboard = (lift, heroes) => {
-  for (const d of heroes) d.h = lift.h + 0.22;
+  for (const d of heroes) {
+    d.h = lift.h + STEP_UP;
+    d.deck = true;
+  }
 };
 
 export const around = (n, r, turn = 0) =>

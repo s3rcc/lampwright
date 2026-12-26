@@ -2,12 +2,12 @@
 import { G } from '../../core/state.js';
 import { rgb, rand, chance } from '../../core/utils.js';
 import { fx } from '../../render/fx.js';
+import * as moves from '../../models/moves.js';
 import { STATION } from '../../world/isle.js';
 import { C } from '../combat/colors.js';
 import { neighbours } from './cast.js';
 import { MOMENT, scene } from './registry.js';
-import { D, IN, Y0, at, drift, guest, hold, onto, rising, say, shot, speak, veil } from './kit.js';
-import { crossed, falling, liftLamp } from './flourishes.js';
+import { D, IN, Y0, at, drift, guest, hold, lens, onto, rising, say, shot, speak, veil } from './kit.js';
 import { tr } from '../../lang/index.js';
 
 const HOT = rgb(0xff6a24);
@@ -46,10 +46,9 @@ leave('lookedBack', false, {
     drift({ yaw: Y0 + ASIDE, d: 8 }, 1.8);
     yield* hold(1);
     me.way = null;
-    me.pose = (r) => r.set('torso', 0, 0.5, 0) && r.set('head', 0, 0.95, 0);
+    me.play(moves.lookBack);
     speak(me, 'start', 3);
-    yield* hold(0.9);
-    me.pose = null;
+    yield* hold(1.3);
     yield* through(me, C.gold);
   },
 });
@@ -59,21 +58,17 @@ leave('leapt', false, {
   *play(f, [me]) {
     about('gate');
     me.put(...at(5, 3.6), IN + 1);
-    me.walk(...at(1, 1.2), 8.5);
+    me.walk(...at(0, 0.4), 8.5);
     shot(1, 0.8, 0.5, 9, 0.12, ASIDE);
     yield* hold(0.5);
     const [x, z] = at(0);
     const from = { x: me.x, z: me.z };
-    me.way = null;
+    me.halt().play(moves.leap);
     say('coat', 1);
-    me.pose = (r) => {
-      falling(r, me.animT);
-      r.set('armR', -2.4, 0, -0.3);
-    };
     yield* hold(0.42, (k) => {
       me.x = from.x + (x - from.x) * k;
       me.z = from.z + (z - from.z) * k;
-      me.h = Math.sin(k * Math.PI * 0.8) * 1.3;
+      me.h = 0.35 * Math.min(1, k * 12) + Math.sin(k * Math.PI * 0.8) * 1.1;
     });
     yield* through(me, C.gold, 0.35);
   },
@@ -92,6 +87,7 @@ leave('seenOff', false, {
     });
     me.put(...at(1.6, 4.2), IN + 0.4);
     me.walk(...at(0, 1.4), 1.8);
+    me.look = folk[0];
     shot(0, 1, 0.6, 12.5, 0.16, ASIDE);
     drift({ d: 11 }, 2);
     folk[0].talk = 1.6;
@@ -99,6 +95,7 @@ leave('seenOff', false, {
     G.ui.subtitle(folk[0].c.name, tr(`scenes.leave.folk.${Math.floor(rand(5))}`));
     yield* hold(1.6);
     folk[0].hop = chance(0.4);
+    me.look = null;
     yield* through(me, C.gold);
   },
 });
@@ -110,9 +107,9 @@ leave('lampFirst', false, {
     me.put(...at(0, 2.8), IN);
     onto(me, 0.4, 5.4, 0.1, ASIDE);
     drift({ d: 8, yaw: Y0 + ASIDE + 0.15 }, 1.6);
-    me.pose = (r) => liftLamp(r, 0.8);
+    me.play(moves.raise);
     say('kindle', 0.9);
-    yield* hold(1, (k) => (me.lamp = 1 + k * 0.6));
+    yield* hold(1.1, (k) => (me.lamp = 1 + k * 0.6));
     yield* through(me, C.gold);
   },
 });
@@ -124,11 +121,11 @@ leave('howHigh', true, {
   *play(f, [me]) {
     about('spire');
     me.put(...at(0.2, 4), IN);
-    me.pose = (r) => r.set('head', -0.55);
+    me.play(moves.lookUp, { at: 1 });
     shot(0, 0, 15, 44, -0.04, 0.12);
     drift({ y: G.arena.hAt(me.x, me.z) + 0.8, d: 11, pitch: 0.12 }, 1.7);
     yield* hold(1.7);
-    me.pose = null;
+    me.rest();
     if (chance(0.6)) speak(me, 'start', 3);
     me.walk(...at(0), 3.6);
     yield* hold(0.7);
@@ -141,14 +138,16 @@ leave('unimpressed', true, {
   *play(f, [me]) {
     about('spire');
     me.put(...at(0, 3.4), Y0);
-    me.pose = (r) => crossed(r);
+    me.look = lens(me);
+    me.play(moves.unimpressed);
     onto(me, 0.7, 6.6, 0.06, -0.3);
     drift({ d: 7.6 }, 2);
     speak(me, 'start', 3);
-    yield* hold(1.4);
-    me.pose = null;
+    yield* hold(1.65);
+    me.look = null;
+    me.rest();
     me.face = IN;
-    yield* hold(0.3);
+    yield* hold(0.35);
     yield* through(me, HOT);
   },
 });

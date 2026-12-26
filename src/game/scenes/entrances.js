@@ -8,6 +8,7 @@ import {
   IN,
   Y0,
   aboard,
+  after,
   all,
   at,
   back,
@@ -16,6 +17,7 @@ import {
   drift,
   ease,
   hold,
+  lens,
   mist,
   nameCard,
   night,
@@ -29,7 +31,8 @@ import {
   thud,
   veil,
 } from './kit.js';
-import { crossed, falling, flourish, kneeling, landed, liftLamp } from './flourishes.js';
+import * as moves from '../../models/moves.js';
+import { flourish } from './flourishes.js';
 
 const { START, REALM, RESUME } = MOMENT;
 const HOT = rgb(0xff7a30);
@@ -38,6 +41,7 @@ const DEEP = rgb(0x3fa0ff);
 /** who they are: close, then the gesture, then into the room */
 function* reveal(me, { turn = -0.35, T = 1.7 } = {}) {
   me.face = Y0 + turn * 0.4;
+  me.look = lens(me);
   onto(me, 0.75, 7.4, 0.1, turn);
   drift({ d: 6.4, yaw: Y0 + turn * 0.35 }, T + 0.4);
   nameCard(me);
@@ -46,8 +50,9 @@ function* reveal(me, { turn = -0.35, T = 1.7 } = {}) {
 }
 
 function* intoTheRoom(me) {
-  me.face = IN;
-  yield* hold(0.12);
+  me.look = null;
+  me.walk(...at(0, -3), 3.4);
+  yield* hold(0.35);
   yield* back(me);
 }
 
@@ -60,7 +65,7 @@ alone('plunge', {
     clearing(3);
     me.put(...at(0), Y0);
     me.h = 26;
-    me.pose = (r) => falling(r, me.animT);
+    me.play(moves.fall);
     shot(0, 0, 0.2, 12, 0.1, 0.4);
     drift({ pitch: 0.22, yaw: Y0 + 0.2 }, 1.2);
     say('coat', 1, 0.8);
@@ -70,12 +75,10 @@ alone('plunge', {
     });
     me.h = 0;
     thud(me.x, me.z, C.gold, 1.3);
-    me.poseRate = 50;
-    me.pose = (r) => landed(r);
-    yield* hold(0.75);
-    me.poseRate = 9;
-    me.pose = null;
-    yield* hold(0.2);
+    me.play(moves.land);
+    yield* hold(0.95);
+    me.play(moves.arise);
+    yield* hold(0.8);
     yield* reveal(me);
     yield* intoTheRoom(me);
   },
@@ -89,7 +92,7 @@ alone('lift', {
     const lift = piece('lift', ...at(0), 9);
     lift.yaw = Y0;
     me.put(...at(0), Y0);
-    me.pose = (r) => crossed(r);
+    me.play(moves.ride);
     onto(me, 1.5, 11, -0.06, -0.5);
     say('gear', 0.45, 0.7);
     yield* hold(2.1, (k) => {
@@ -99,9 +102,7 @@ alone('lift', {
     });
     thud(me.x, me.z, HOT, 0.8);
     yield* reveal(me);
-    me.face = IN;
-    yield* hold(0.1);
-    yield* back(me);
+    yield* intoTheRoom(me);
   },
 });
 
@@ -118,15 +119,11 @@ alone('mist', {
     say('coat', 0.5, 0.8);
     yield* hold(0.7, () => mist(0, -2.4, 5));
     me.walk(x, z, 1.9);
-    me.pose = (r) => {
-      r.set('armL', -1.3, 0, 0.15);
-      r.set('foreL', -0.2);
-    };
-    yield* hold(1.9, (k) => {
+    me.play(moves.parting, { at: -0.35 });
+    yield* hold(2.1, (k) => {
       me.veil = Math.max(0, 1 - k * 2.2);
       mist(0, -2.4, 5, 1 - k * 0.7);
     });
-    me.pose = null;
     yield* reveal(me);
     yield* intoTheRoom(me);
   },
@@ -141,11 +138,8 @@ alone('vigil', {
     candle.lit = 0;
     me.put(...at(0), Y0 + 0.5);
     me.lamp = 0;
-    me.pose = (r) => {
-      kneeling(r);
-      r.set('armL', -1.1, 0, 0.1);
-      r.set('foreL', -0.3);
-    };
+    me.look = me.spot = { x, z, y: 0.6 };
+    me.play(moves.kindleOwn(1));
     night(1);
     shot(0.4, 0.3, 0.1, 6, 0.16, -0.2);
     drift({ d: 7 }, 2);
@@ -156,14 +150,15 @@ alone('vigil', {
       fx.glow(x, 0.62, z, 0.8 * k, C.gold, 0.95);
       fx.lamp(x, 1, z, C.gold, 6 * k, 1.3);
     };
-    yield* hold(0.9, (k) => {
+    yield* hold(1.05, (k) => {
       flame(Math.min(1, k * 3));
-      me.lamp = k;
+      // it is in their own lantern from where the hand is there
+      if (k > 0.55) me.lamp = (k - 0.55) / 0.45;
     });
-    me.poseRate = 7;
-    me.pose = null;
     D.each = () => flame(1);
-    yield* all(dayAgain(1.1), reveal(me));
+    me.look = null;
+    me.play(moves.arise);
+    yield* all(dayAgain(1.1), after(0.75, reveal(me)));
     yield* intoTheRoom(me);
   },
 });
@@ -175,6 +170,7 @@ alone('embers', {
     me.put(...at(0), Y0);
     me.veil = 1;
     me.lamp = 0;
+    me.play(moves.wonder, { at: -0.5, speed: 1.2 });
     shot(0, 0, 0.5, 9, 0.12, -0.3);
     drift({ d: 7.4, yaw: Y0 }, 2.2);
     say('kindle', 0.9, 0.7);
@@ -203,7 +199,7 @@ alone('stride', {
     const [x, z] = at(0.4, 1.2);
     me.put(...at(-3.6, -2.4), Y0 + 0.6);
     me.walk(x, z, 2.4);
-    onto(me, -0.15, 4.4, 0.15, 0.2);
+    onto(me, -0.3, 4.6, 0.12, 0.2);
     yield* hold(1.1);
     drift({ d: 6.2, pitch: 0.12, yaw: Y0 - 0.15 }, 1.2);
     yield* hold(1.1, (k) => (D.eye.up = lerp(-0.15, 0.7, ease(k))));
@@ -220,11 +216,7 @@ alone('sinking', {
     clearing(3);
     me.put(...at(0), Y0 - 0.5);
     me.h = 7;
-    me.pose = (r) => {
-      falling(r, me.animT * 0.12);
-      r.set('armL', -0.3, 0, 1.4 + Math.sin(me.animT * 1.6) * 0.2);
-      r.set('armR', -0.3, 0, -1.4 - Math.sin(me.animT * 1.4) * 0.2);
-    };
+    me.play(moves.sink);
     onto(me, 0.8, 10, 0, 0.6);
     drift({ yaw: Y0 - 0.1, pitch: 0.1 }, 2.7);
     say('lap', 0.9, 0.8);
@@ -236,7 +228,8 @@ alone('sinking', {
     });
     me.h = 0;
     fx.wave(me.x, me.z, 5, DEEP, 1.2);
-    me.pose = null;
+    me.rest();
+    yield* hold(0.25);
     yield* reveal(me);
     yield* intoTheRoom(me);
   },
@@ -260,15 +253,15 @@ scene('shut', {
     fx.shake(0.2);
     night(1);
     me.lamp = 0.25;
+    me.play(moves.lookBack);
     yield* hold(0.5);
     me.face = Y0;
     onto(me, 0.8, 6, 0.08, 0.1);
-    me.pose = (r) => liftLamp(r);
-    yield* hold(0.9, (k) => {
+    me.play(moves.raise);
+    yield* hold(1.15, (k) => {
       me.lamp = 0.25 + k;
       night(1 - k);
     });
-    me.pose = null;
     me.lamp = 1;
     yield* reveal(me);
     yield* intoTheRoom(me);
@@ -280,8 +273,7 @@ scene('waited', {
   at: [RESUME],
   *play(f, [me]) {
     clearing(2.4);
-    me.put(...at(0), Y0 + 0.3).act('sit');
-    me.emote.t = 2;
+    me.put(...at(0), Y0 + 0.3).act('sit', { at: 2 });
     veil(1, 0);
     onto(me, 0.2, 7, 0.2, -0.25);
     drift({ d: 6.2 }, 2);
@@ -289,8 +281,8 @@ scene('waited', {
     veil(0, 0.7);
     yield* hold(1.1, () => rising(me.x, me.z, C.gold, 1, 1.5));
     nameCard(me);
-    me.emote = null;
-    yield* hold(0.4);
+    me.play(moves.standUp);
+    yield* hold(1);
     yield* intoTheRoom(me);
   },
 });

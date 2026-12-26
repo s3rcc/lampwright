@@ -18,6 +18,7 @@ import {
   drift,
   ease,
   hold,
+  lens,
   mist,
   nameCard,
   onto,
@@ -29,7 +30,8 @@ import {
   speak,
   thud,
 } from './kit.js';
-import { crossed, falling, flourish, landed, liftLamp } from './flourishes.js';
+import * as moves from '../../models/moves.js';
+import { flourish } from './flourishes.js';
 
 const HOT = rgb(0xff7a30);
 const EACH = 1.15; // seconds one hero has the picture to themselves
@@ -42,6 +44,9 @@ function* faces(heroes, T = EACH) {
     onto(d, 0.75, 6.6, 0.08, i % 2 ? 0.3 : -0.3);
     drift({ d: 6 }, T);
     nameCard(d);
+    d.look = lens(d);
+    // the others look on
+    for (const o of heroes) if (o !== d) o.look = d;
     yield* flourish(d, T);
   }
   if (chance(0.8)) speak(order[0], 'start', 3);
@@ -52,15 +57,20 @@ function* leave(heroes) {
   G.ui.hideCaption('who');
   shot(0, 0, 0.5, 8 + heroes.length * 1.4, 0.16, 0);
   drift({ d: 9 + heroes.length * 1.4 }, 1);
-  for (const d of heroes) d.pose = (r) => liftLamp(r);
-  for (const d of heroes) spark(d.x, 2.3, d.z, C.gold, 6);
+  heroes.forEach((d, i) => {
+    d.look = null;
+    d.play(moves.raise, { at: -0.09 * i });
+  });
   say('cloth', 0.9);
-  yield* hold(0.85);
-  for (const d of heroes) {
-    d.pose = null;
-    d.face = IN;
+  yield* hold(0.7);
+  for (const d of heroes) spark(d.x, 2.3, d.z, C.gold, 6);
+  yield* hold(0.4);
+  for (const [i, d] of heroes.entries()) {
+    d.rest();
+    d.walk(d.x - 3 - i * 0.2, d.z - 3, 3 + (i % 2) * 0.5);
+    yield* hold(0.07);
   }
-  yield* hold(0.15);
+  yield* hold(0.25);
   const [me, ...crew] = heroes;
   const spots = row(crew.length + 1).slice(1);
   D.o = { x: me.who.x, z: me.who.z };
@@ -76,7 +86,7 @@ together('crewLift', function* (f, heroes) {
   const spots = row(heroes.length, 0.95);
   heroes.forEach((d, i) => {
     d.put(...at(spots[i], i > 1 ? -0.7 : 0.5), Y0);
-    d.pose = (r) => crossed(r);
+    d.play(moves.ride, { at: i * 1.3 });
   });
   onto(heroes[0], 1.6, 13, -0.08, -0.5);
   drift({ yaw: Y0 - 0.1 }, 2.4);
@@ -100,22 +110,18 @@ together('crewPlunge', function* (f, heroes) {
   heroes.forEach((d, i) => {
     d.put(...at(spots[i], i % 2 ? -0.5 : 0.3), Y0);
     d.h = 28;
-    d.pose = (r) => falling(r, d.animT);
+    d.play(moves.fall, { at: i * 0.23 });
   });
   const drop = function* (d, i) {
     yield* hold(0.7, (k) => (d.h = 28 * (1 - k * k)));
     d.h = 0;
     thud(d.x, d.z, d.who.col, 0.9 + i * 0.1);
-    d.poseRate = 50;
-    d.pose = (r) => landed(r);
+    d.play(moves.land);
+    yield* hold(0.75 + i * 0.05);
+    d.play(moves.arise, { speed: 1.1 });
   };
   yield* all(...heroes.map((d, i) => after(i * 0.35, drop(d, i))));
-  yield* hold(0.4);
-  for (const d of heroes) {
-    d.poseRate = 9;
-    d.pose = null;
-  }
-  yield* hold(0.3);
+  yield* hold(0.65);
   yield* faces(heroes);
   yield* leave(heroes);
 });
@@ -127,6 +133,7 @@ together('crewMist', function* (f, heroes) {
   heroes.forEach((d, i) => {
     d.put(...at(spots[i], -4.4 - (i % 2) * 0.5), Y0);
     d.walk(...at(spots[i], 0.2 - (i % 2) * 0.5), 1.7);
+    if (i % 2 === 0) d.play(moves.parting, { at: -0.5 - i * 0.15 });
     d.veil = 1;
   });
   shot(0, -1, 0.2, 9 + heroes.length * 1.2, 0.05, 0.2);
@@ -149,6 +156,7 @@ together('crewOath', function* (f, heroes) {
   heroes.forEach((d, i) => {
     d.put(x + spots[i][0], z + spots[i][1], Math.atan2(-spots[i][0], -spots[i][1]));
     d.lamp = 0;
+    d.look = { x, z, y: 0.7 };
   });
   shot(0, 0, 0.4, 11, 0.5, -0.5);
   drift({ d: 9, yaw: Y0 + 0.2, pitch: 0.34 }, 2.6);
@@ -158,18 +166,19 @@ together('crewOath', function* (f, heroes) {
   };
   yield* hold(0.6);
   for (const d of heroes) {
-    d.lamp = 1;
-    d.pose = (r) => liftLamp(r);
-    spark(d.x, 2.3, d.z, d.who.col, 10);
-    say('kindle', 0.8);
+    d.play(moves.raise);
     yield* hold(0.35);
+    d.lamp = 1;
+    spark(d.x, 1.2, d.z, d.who.col, 10);
+    say('kindle', 0.8);
   }
-  yield* hold(0.6);
+  yield* hold(1.1);
   for (const d of heroes) {
-    d.pose = null;
+    d.rest();
+    d.look = null;
     d.face = Y0;
   }
-  yield* hold(0.25);
+  yield* hold(0.45);
   yield* faces(heroes);
   D.each = null;
   yield* leave(heroes);

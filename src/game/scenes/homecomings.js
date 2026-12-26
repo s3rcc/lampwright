@@ -17,6 +17,7 @@ import {
   ease,
   guest,
   hold,
+  lens,
   morning,
   nameCard,
   night,
@@ -29,7 +30,8 @@ import {
   tell,
   veil,
 } from './kit.js';
-import { crossed, dusting, falling, flourish, kneeling, liftLamp, lying } from './flourishes.js';
+import * as moves from '../../models/moves.js';
+import { flourish } from './flourishes.js';
 import { tr } from '../../lang/index.js';
 
 const HOT = rgb(0xff6a24);
@@ -70,7 +72,7 @@ home('flameBrought', 'won', {
     about(0, 0);
     me.put(...at(1.2, 6.4), IN);
     me.walk(...at(0.4, 3.1), 2.6);
-    me.pose = (r) => liftLamp(r);
+    me.play(moves.bear);
     me.lamp = 1.4;
     const folk = crowd(4, 5.2);
     shot(0, 1.6, 0.9, 14, 0.2, 0.3);
@@ -90,7 +92,7 @@ home('flameBrought', 'won', {
       rising(0, 0, C.gold, 1, 9);
       rising(0, 0, C.ember, 1.2, 7);
     });
-    me.pose = null;
+    me.rest();
     me.face = Y0;
     speak(me, 'home', 2);
     yield* hold(0.7);
@@ -117,7 +119,6 @@ home('feast', 'won', {
       say('tread', 0.7, 1 + (i % 2) * 0.15);
       if (i === 4) me.act('whirl');
       yield* hold(0.36, () => {
-        if (me.emote?.id === 'whirl') me.yaw = me.face += 0.12;
         const [a, b] = at(rand(-3, 3), rand(-2, 2));
         fx.mote(a, rand(2, 4), b, chance(0.5) ? C.gold : C.ember, 0.09, 1.6, -0.8);
       });
@@ -131,8 +132,7 @@ home('pierEnd', 'won', {
   *play(f, [me]) {
     wake(0.9);
     about(...PIER);
-    me.put(PIER[0], PIER[1], Y0 - 0.9).act('sit');
-    me.emote.t = 2;
+    me.put(PIER[0], PIER[1], Y0 - 0.9).act('sit', { at: 2 });
     guest('wherry', PIER[0] - 2.6, PIER[1] - 0.4, Y0 - 0.5);
     night(0.7);
     shot(-0.6, 0, 0.4, 9, 0.12, 0.5);
@@ -160,6 +160,7 @@ home('firstMorning', 'won', {
     const verse = (i) => G.ui.verse(tr(`scenes.firstMorning.${i}`));
     night(1);
     shot(-1, 0, 1, 16, 0.12, -0.3);
+    me.play(moves.lookUp, { at: -1, speed: 0.7 });
     drift({ d: 12, yaw: Y0 }, 4);
     yield* opened();
     say('lap', 0.8, 0.9);
@@ -174,7 +175,7 @@ home('firstMorning', 'won', {
     verse(2);
     yield* hold(3.4, (k) => morning(0.7 + k * 0.3));
     about(3.4, 3.4);
-    me.put(...at(0, 1), Y0);
+    me.put(...at(0, 1), Y0).rest();
     me.lamp = 1.2;
     const folk = crowd(6, 3.4);
     shot(0, 0, 0.3, 13, 0.42, -0.25);
@@ -209,7 +210,7 @@ home('wokenByLamp', 'lost', {
     wake(1);
     about(...SPAWN);
     me.put(...at(0, -0.3), Y0 - 0.9);
-    me.pose = (r) => lying(r);
+    me.play(moves.lie);
     me.lamp = 0.1;
     shot(0, 0.4, -0.1, 7, 0.5, -0.3);
     drift({ pitch: 0.38, d: 6.4 }, 2.6);
@@ -218,13 +219,10 @@ home('wokenByLamp', 'lost', {
     yield* hold(1.1);
     say('kindle', 0.9, 1.1);
     spark(me.x, 0.6, me.z, C.gold, 8);
-    me.poseRate = 6;
-    me.pose = (r) => kneeling(r, 0.9);
-    me.lamp = 1;
-    yield* hold(0.7);
-    me.pose = null;
+    me.play(moves.wake, { speed: 1.15 });
+    yield* hold(1.1, (k) => (me.lamp = 0.1 + k * 0.9));
     me.face = Y0;
-    yield* hold(0.6);
+    yield* hold(1.3);
     if (chance(0.6)) speak(me, 'home', 2);
     yield* back(me);
   },
@@ -237,7 +235,7 @@ home('ashore', 'lost', {
     about(...PIER);
     const [x, z] = at(0, 0);
     me.put(x, z, Y0 + 0.7);
-    me.pose = (r) => lying(r);
+    me.play(moves.lie);
     me.lamp = 0.15;
     const wherry = guest('wherry', ...at(-2.2, -0.4), 0);
     wherry.yaw = Math.atan2(x - wherry.x, z - wherry.z);
@@ -251,13 +249,14 @@ home('ashore', 'lost', {
     wherry.talk = 1.6;
     yield* hold(1.5);
     wherry.shake = 0.8;
-    me.poseRate = 6;
-    me.pose = (r) => kneeling(r, 0.95);
-    yield* hold(0.6);
-    me.pose = (r) => dusting(r, me.animT);
+    me.play(moves.wake, { speed: 1.25 });
+    me.look = wherry;
+    yield* hold(1.7);
+    me.play(moves.dust);
+    me.look = null;
     me.lamp = 1;
     me.face = Y0;
-    yield* hold(0.9);
+    yield* hold(1.35);
     yield* back(me);
   },
 });
@@ -269,15 +268,12 @@ home('ownGrave', 'lost', {
     wake(0.9);
     about(...GRAVES);
     me.put(3.4, 10.9, Math.PI - 0.1);
-    me.pose = (r) => r.set('head', 0.35, 0.2, 0);
+    me.play(moves.readStone);
     shot(-0.4, 0, 0.3, 8.6, 0.24, -0.35);
     drift({ yaw: Y0 - 0.1, d: 7.6 }, 3);
     yield* opened();
     tell(tr(`scenes.home.grave.${Math.floor(rand(3))}`));
-    yield* hold(1.3);
-    me.pose = (r) => r.set('head', 0.2, Math.sin(me.animT * 7) * 0.35, 0);
-    yield* hold(0.9);
-    me.pose = null;
+    yield* hold(2.2);
     me.face = Y0;
     say('tread', 0.8);
     say('coat', 0.5);
@@ -293,12 +289,13 @@ home('stoodOver', 'lost', {
     wake(0.8);
     about(...SPAWN);
     me.put(...at(0, 0.3), Y0 + 1.2);
-    me.pose = (r) => lying(r);
+    me.play(moves.lie);
     me.lamp = 0.3;
     const others = neighbours(9).slice(1);
     const id = others[Math.floor(rand(others.length))];
     const n = guest(id, ...at(-1.7, -0.5), 0);
     n.yaw = Math.atan2(me.x - n.x, me.z - n.z);
+    me.look = n;
     shot(-0.6, 0, 0.5, 9, 0.24, 0.25);
     drift({ yaw: Y0, d: 8 }, 3);
     yield* opened();
@@ -306,13 +303,12 @@ home('stoodOver', 'lost', {
     G.ui.subtitle(n.c.name, tr(`scenes.home.over.${Math.floor(rand(4))}`));
     yield* hold(1.5);
     n.nod = 0.7;
-    me.poseRate = 6;
-    me.pose = (r) => kneeling(r, 0.9);
-    yield* hold(0.55);
+    me.play(moves.wake, { speed: 1.2 });
+    yield* hold(1);
     me.lamp = 1;
-    me.pose = null;
+    me.look = null;
     me.face = Y0;
-    yield* hold(0.6);
+    yield* hold(1);
     yield* back(me);
   },
 });
@@ -337,8 +333,7 @@ home('spatOut', 'spill', {
     const [x, z] = at(0.3, 4.1);
     const [ax, az] = at(0);
     me.veil = 0;
-    me.poseRate = 30;
-    me.pose = (r) => falling(r, me.animT);
+    me.play(moves.tumble);
     yield* hold(0.6, (k) => {
       me.x = ax + (x - ax) * k;
       me.z = az + (z - az) * k;
@@ -346,19 +341,18 @@ home('spatOut', 'spill', {
       me.pitch = -k * 6.28;
     });
     me.h = me.pitch = 0;
-    me.pose = (r) => lying(r);
+    me.play(moves.sprawl);
     onto(me, 0.3, 6.2, 0.3, 0.2);
     drift({ d: 6.8, yaw: Y0, pitch: 0.2 }, 2.4);
     say('settle', 1);
     fx.shake(0.4);
     fx.burst({ n: 12, x, z, y: 0.2, c: [0.35, 0.3, 0.3], kind: 2, sp: 3, up: 1, size: 0.5, life: 0.9, a: 0.5 });
     tell(tr(`scenes.home.spill.${Math.floor(rand(3))}`));
+    yield* hold(1.1);
+    me.play(moves.sitUp);
+    yield* hold(1.6);
+    me.play(moves.standUp);
     yield* hold(1);
-    me.poseRate = 7;
-    me.pose = (r) => kneeling(r, 0.9);
-    yield* hold(0.45);
-    me.pose = (r) => dusting(r, me.animT);
-    yield* hold(0.8);
     yield* back(me);
   },
 });
@@ -368,8 +362,7 @@ home('doorstep', 'spill', {
   *play(f, [me]) {
     wake(0.8);
     about(...DOOR);
-    me.put(...at(0.2, 2.6), Y0 - 0.4).act('sit');
-    me.emote.t = 2;
+    me.put(...at(0.2, 2.6), Y0 - 0.4).act('sit', { at: 2 });
     me.lamp = 0.3;
     const c = guest('cresset', ...at(-1.9, 2.2), Y0 + 0.7);
     shot(-0.6, 2.4, 0.4, 8.6, 0.18, -0.3);
@@ -378,9 +371,9 @@ home('doorstep', 'spill', {
     G.ui.subtitle(c.c.name, tr(`scenes.home.cresset.${Math.floor(rand(3))}`));
     c.talk = 1.5;
     yield* hold(2);
-    me.act(null);
+    me.play(moves.standUp);
     me.lamp = 1;
-    yield* hold(0.5);
+    yield* hold(1.1);
     yield* back(me);
   },
 });
@@ -403,13 +396,11 @@ home('walkedOut', 'roof', {
     onto(me, 1, 7.4, 0, -0.1);
     drift({ d: 6.4 }, 2.8);
     tell(tr(`scenes.home.roof.${Math.floor(rand(3))}`));
-    me.pose = (r) => {
-      crossed(r);
-      r.set('head', -0.5);
-    };
-    yield* hold(1.2);
-    me.pose = null;
+    me.play(moves.lookUp);
+    yield* hold(1.5);
+    me.rest();
     me.face = Y0;
+    me.look = lens(me);
     if (chance(0.5)) speak(me, 'home', 2);
     yield* flourish(me, 1.4);
     yield* back(me);
@@ -428,7 +419,7 @@ home('turnedBack', 'quit', {
     drift({ yaw: Y0 + 0.7, d: 9 }, 2);
     yield* opened();
     if (chance(0.7)) tell(tr(`scenes.home.quit.${Math.floor(rand(3))}`));
-    me.pose = (r) => r.add('head', 0.25, Math.sin(me.animT * 6) * 0.35, 0);
+    me.play(moves.shrugOff, { at: -0.1 });
     yield* hold(1.5);
     me.way = null;
     yield* back(me);

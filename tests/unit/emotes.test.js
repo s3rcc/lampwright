@@ -6,7 +6,7 @@ import { G } from '../../src/core/state.js';
 import { audio } from '../../src/core/audio.js';
 import { emit } from '../../src/core/events.js';
 import { sector } from '../../src/core/utils.js';
-import { POSES } from '../../src/models/emotes.js';
+import { EMOTE_CLIPS } from '../../src/models/emotes.js';
 import {
   EMOJI,
   EMOTES,
@@ -38,7 +38,7 @@ describe('the set', () => {
 
   it('has a pose for every emote and a flat picture of each, the same in both packs', () => {
     const assets = join(import.meta.dirname, '../../src/assets');
-    expect(Object.keys(POSES).sort()).toEqual(Object.keys(EMOTES).sort());
+    expect(Object.keys(EMOTE_CLIPS).sort()).toEqual(Object.keys(EMOTES).sort());
     for (const { icon } of [...Object.values(EMOTES), ...Object.values(EMOJI)]) {
       expect(existsSync(join(assets, 'icons', `${icon}.webp`)), icon).toBe(true);
       expect(existsSync(join(assets, 'print/icons', `${icon}.webp`)), `${icon} is not cut in wood`).toBe(false);

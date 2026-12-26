@@ -39,6 +39,8 @@ const bones = ({ w = 1, l = 1, a = 1, t = 1, h = 1, lamp = [0.27, 0, 0.02], ...m
   skB: ['hips', 0, 0, -0.1],
   lamp: ['hips', ...lamp],
   ...more,
+  footL: ['shinL', 0, -0.4 * l, 0],
+  footR: ['shinR', 0, -0.4 * l, 0],
 });
 
 /** two arms and two legs in one go */
@@ -71,16 +73,17 @@ const limbs = (g, I, o) => {
     g.sph(0.062 * r, { c: lit || hand, glow: lit ? 0.7 : 0, p: [0, -0.3 * a, 0] }, 8);
     if (ring) g.cyl(0.08 * r, 0.08 * r, 0.03, { c: ring, p: [0, -0.03, 0] }, 8);
   }
-  for (const [A, F] of [
-    [I.legL, I.shinL],
-    [I.legR, I.shinR],
+  for (const [A, F, T] of [
+    [I.legL, I.shinL, I.footL],
+    [I.legR, I.shinR, I.footR],
   ]) {
     g.b(A);
     g.cap(0.085 * q, 0.28 * l, { c: thigh, p: [0, -0.2 * l, 0] });
     g.b(F);
     g.cyl(0.085 * q, 0.065 * q, 0.38 * l, { c: boot, c2: boot2, p: [0, -0.2 * l, 0] }, 8);
-    g.box(0.11 * q, 0.09, 0.24 * q, { c: foot, p: [0, -0.44 * l, 0.045], t: [0.85, 0.85] });
     if (ring) g.cyl(0.097 * q, 0.097 * q, 0.04, { c: ring, p: [0, -0.04, 0] }, 8);
+    g.b(T);
+    g.box(0.11 * q, 0.09, 0.24 * q, { c: foot, p: [0, -0.04 * l, 0.045], t: [0.85, 0.85] });
   }
 };
 

@@ -33,7 +33,20 @@ Every model is written in code. No downloaded meshes, no generators, no texture 
 - `src/render/sculpt.js`: `Sculpt` for bosses. `cap3`, `ball` and `cut` are blended into one skin by `skin()`; `rope` for tails and tentacles, `web` for wings and fins, `mir` for both sides. Horns, plates and blades are plain `Geo` pieces on top.
 - `src/render/rig.js`: `Rig` moves it. `set` turns a bone, `pos` shifts it, `zero` clears the pose, `squash` for weight, `reach` for legs and arms that touch something, `walk` for feet that stay where they stand, `curve` and `spine` for chains.
 
-A skeleton is a table: `head: ['torso', x, y, z]`, the parent and the place relative to it. An animation is a set of poses that are blended while the game runs. There are no clips.
+A skeleton is a table: `head: ['torso', x, y, z]`, the parent and the place relative to it. In a fight an animation is a set of poses that are blended while the game runs. Emotes and scenes are performances: key poses in time, played by a body with weight (see Acting).
+
+## Acting
+
+For emotes (`src/models/emotes.js`), scenes (`moves.js`) and signatures (`signatures.js`). The engine is `src/models/acting/`.
+
+- Say in one line what they are doing and why, then write the keys. The reason decides the pose.
+- Gather, do, come to rest. A big move begins with a small one the other way.
+- Hips first, then the back, then the arm: put their keys 0.05 to 0.15 s apart, never all at one second. The eyes go before all of them.
+- Hands and feet are given as places, not as angles. Feet carry weight or are lifted; they never slide.
+- Hold a pose on a breath, not on nothing: two keys that differ a little.
+- No two of a kind: change the size or the time of each wave, laugh or clap.
+- One performance for eight bodies: look at it on Maren, Bram (wide), Sorrel (low) and Odo (floats, no feet).
+- Judge it from pictures a few frames apart (`tests/scenes.mjs`, `tests/emotes.mjs`), not from the numbers.
 
 ## Budgets
 

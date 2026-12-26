@@ -7,6 +7,7 @@ import { MOMENT, scene } from './registry.js';
 import {
   D,
   IN,
+  STEP_UP,
   Y0,
   all,
   aboard,
@@ -14,6 +15,7 @@ import {
   drift,
   ease,
   hold,
+  lens,
   morning,
   nameCard,
   night,
@@ -29,7 +31,8 @@ import {
   thud,
   veil,
 } from './kit.js';
-import { crossed, dusting, flourish, kneeling, landed, liftLamp } from './flourishes.js';
+import * as moves from '../../models/moves.js';
+import { flourish } from './flourishes.js';
 import { tr } from '../../lang/index.js';
 
 const HOT = rgb(0xff7a30);
@@ -63,7 +66,8 @@ function* takeTheSun(me, f, T = 1) {
   const [x, z] = at(0, 1.1);
   me.put(...at(0), Y0);
   me.lamp = 0.3;
-  me.pose = (r) => kneeling(r, 0.95);
+  me.play(moves.cup);
+  me.spot = me.look = { x, z, y: 0 };
   shot(0, 0.6, 0.1, 6.4, 0.14, -0.35);
   drift({ d: 7.4, yaw: Y0 - 0.1 }, 2.4 * T);
   say('settle', 0.5);
@@ -71,21 +75,21 @@ function* takeTheSun(me, f, T = 1) {
   yield* hold(1.9 * T, (k) => {
     night(Math.min(1, k * 4));
     y = -0.4 + ease(k) * 1.7;
+    me.spot.y = Math.max(0.1, y);
     sun(x, y, z, 0.28 + k * 0.16, k);
   });
-  me.poseRate = 6;
-  me.pose = (r) => {
-    liftLamp(r);
-    r.set('armR', -2.95, 0, -0.12);
-  };
+  // the hands stay on it all the way up
+  me.play(moves.offer);
   say('coat', 0.8, 0.9);
   onto(me, 1, 9, 0.02, -0.1);
   drift({ d: 14, pitch: 0.3, yaw: Y0 + 0.25 }, 2.6 * T);
   epilogue(f);
-  yield* hold(2.3 * T, (k) => {
-    const up = ease(Math.min(1, k * 2.4));
+  yield* hold(2.5 * T, (k) => {
+    const up = ease(Math.min(1, k * 1.9));
+    const s = 0.44 + up * 0.3;
     morning(up);
-    sun(x + (me.x - x) * up, 1.3 + up * 1.5, z + (me.z - z) * up, 0.44 + up * 0.3);
+    Object.assign(me.spot, { x: x + (me.x - x) * up * 0.86, z: z + (me.z - z) * up * 0.86, y: 1.3 + up * 1.1 });
+    sun(me.spot.x, me.spot.y + s * 0.6 * up, me.spot.z, s);
     if (k > 0.35) confetti();
     rising(me.x, me.z, C.gold, 2.4, 6);
   });
@@ -137,23 +141,20 @@ alone('sevenHome', {
     me.put(...at(0), Y0);
     me.lamp = 0.5;
     shot(0, 0, 0.4, 9, 0.24, 0.4);
+    me.play(moves.wonder, { at: -1, speed: 0.8 });
     drift({ yaw: Y0 - 0.2, d: 10 }, 5);
     yield* hold(2.2, (k) => {
       night(Math.min(0.85, k * 2));
       starsRise(me, k * 0.22);
     });
-    me.pose = (r) => {
-      r.set('head', -0.5);
-      r.set('torso', -0.1);
-    };
     epilogue(f);
     yield* hold(2.4, (k) => {
       starsRise(me, 0.22 + ease(k) * 0.78);
       morning(k * 0.8);
     });
-    me.pose = (r) => liftLamp(r);
+    me.play(moves.raise);
     me.lamp = 1.3;
-    yield* hold(0.7);
+    yield* hold(1.1);
   },
 });
 
@@ -175,13 +176,15 @@ alone('liftedOut', {
     });
     thud(x, z, HOT, 0.6);
     me.walk(...at(0, 0.7), 4.4);
-    while (me.way) yield;
-    me.h = 0.22;
+    while (me.way) {
+      if (Math.hypot(me.x - x, me.z - z) < 1.5) me.deck = !!(me.h = STEP_UP);
+      yield;
+    }
     me.face = Y0;
     nameCard(me);
     yield* hold(0.35);
     say('gear', 0.5, 0.9);
-    me.pose = (r) => crossed(r);
+    me.play(moves.ride, { at: 0.4 });
     onto(me, 1.1, 9, -0.1, 0.05);
     drift({ d: 13, pitch: -0.2 }, 2.6);
     epilogue(f);
@@ -223,6 +226,7 @@ alone('unmoved', {
     nameCard(me);
     speak(me, 'won', 2);
     me.way = null;
+    me.look = lens(me);
     yield* flourish(me, 1.6);
   },
 });
@@ -234,11 +238,8 @@ alone('jigged', {
     middle();
     me.put(...at(0), Y0);
     shot(0, 0, 0.3, 9, 0.16, 0.25);
-    me.pose = (r) => {
-      r.set('head', 0, Math.sin(me.animT * 3) * 0.8, 0);
-    };
+    me.play(moves.lookAbout);
     yield* hold(1.1);
-    me.pose = null;
     me.act(chance(0.5) ? 'jig' : 'cheer');
     drift({ yaw: Y0 - 0.3, d: 8 }, 3.4);
     speak(me, 'won', 2);
@@ -247,10 +248,9 @@ alone('jigged', {
       if (i % 3 === 0) spark(...at(rand(-3, 3), -1.5).toSpliced(1, 0, rand(2, 4)), chance(0.5) ? C.gold : C.ember, 16);
       yield* hold(0.36, confetti);
     }
-    me.act(null);
     nameCard(me);
-    me.pose = (r) => liftLamp(r);
-    yield* hold(1, confetti);
+    me.play(moves.raise);
+    yield* hold(1.2, confetti);
   },
 });
 
@@ -264,17 +264,11 @@ alone('barely', {
     me.walk(...at(0), 1.1);
     onto(me, 0.4, 7, 0.1, -0.2);
     drift({ d: 5.6 }, 3.4);
-    me.pose = (r) => {
-      r.set('torso', 0.45, 0, 0.12);
-      r.set('armL', 0.2, 0, -0.4);
-      r.set('foreL', -1.4);
-      r.set('head', 0.3);
-    };
+    me.play(moves.weary);
     yield* hold(1.3, (k) => (me.lamp = 0.6 - k * 0.3));
     me.way = null;
     me.face = Y0;
-    me.poseRate = 8;
-    me.pose = (r) => landed(r);
+    me.play(moves.buckle);
     say('settle', 0.8);
     yield* hold(1.2, (k) => {
       me.lamp = Math.max(0.03, 0.3 * (1 - k * 1.6));
@@ -284,8 +278,8 @@ alone('barely', {
     spark(me.x, 1, me.z, C.gold, 20);
     tell(tr('scenes.end.close'));
     me.lamp = 1.4;
-    me.pose = null;
-    yield* hold(0.8, (k) => night(0.9 * (1 - k)));
+    me.play(moves.arise);
+    yield* hold(1, (k) => night(0.9 * (1 - k)));
     nameCard(me);
     yield* flourish(me, 1.9);
   },
@@ -300,9 +294,8 @@ alone('bowed', {
     me.put(...at(0), Y0);
     shot(0, 0, 0.6, 7, 0.08, -0.3);
     drift({ d: 8.5, yaw: Y0 }, 4.4);
-    me.pose = (r) => dusting(r, me.animT);
-    yield* hold(1.1);
-    me.pose = null;
+    me.play(moves.dust);
+    yield* hold(1.5);
     me.act('bow');
     nameCard(me);
     epilogue(f);
@@ -310,7 +303,6 @@ alone('bowed', {
     yield* hold(2, (k) => {
       if (k > 0.3) confetti();
     });
-    me.act(null);
     yield* flourish(me, 1.6);
   },
 });
@@ -337,10 +329,8 @@ alone('skyHole', {
       night(Math.min(1, k * 2));
       light(k);
     });
-    me.pose = (r) => {
-      liftLamp(r);
-      r.set('head', -0.6);
-    };
+    me.play(moves.raise);
+    me.look = { x, z: z + 0.01, y: 14 };
     onto(me, 1.4, 8, -0.12, -0.5);
     drift({ d: 12, yaw: Y0 - 0.2, pitch: -0.05 }, 2.6);
     say('coat', 0.8, 0.9);
@@ -358,7 +348,7 @@ alone('nineFloors', {
     middle();
     const [x, z] = at(0);
     me.put(x, z, Y0);
-    me.pose = (r) => crossed(r);
+    me.play(moves.ride);
     shot(0, 0, 0.2, 10, 0.1, 0.3);
     drift({ pitch: 0.75, d: 17, yaw: Y0 - 0.2 }, 4.2);
     const n = Math.min(9, f.floor || 3);
@@ -369,7 +359,6 @@ alone('nineFloors', {
       say('kindle', 0.6, 0.75 + i * 0.05);
       yield* hold(3.6 / n);
     }
-    me.pose = null;
     nameCard(me);
     onto(me, 0.7, 7, 0.08, -0.2);
     yield* flourish(me, 1.7);
@@ -384,6 +373,7 @@ alone('letOut', {
     me.put(...at(0), IN);
     const [x, z] = at(0, 4.6);
     shot(0, 0.6, 0.6, 10, 0.16, -0.3);
+    me.play(moves.lookAbout);
     yield* hold(0.8);
     say('hinge', 1);
     const light = (k) => {

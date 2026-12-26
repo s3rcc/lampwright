@@ -1,6 +1,6 @@
 // A shared run is won: everybody gets a moment, a word of praise that is true, and one picture together.
 import { G } from '../../core/state.js';
-import { rgb, chance, pick } from '../../core/utils.js';
+import { rgb, rand, chance, pick } from '../../core/utils.js';
 import { fx } from '../../render/fx.js';
 import { C } from '../combat/colors.js';
 import { TALLY } from '../tally.js';
@@ -9,12 +9,14 @@ import { MOMENT, scene } from './registry.js';
 import {
   D,
   IN,
+  STEP_UP,
   Y0,
   aboard,
   at,
   drift,
   ease,
   hold,
+  lens,
   morning,
   night,
   onto,
@@ -27,11 +29,13 @@ import {
   sun,
   thud,
 } from './kit.js';
-import { crossed, flourish, liftLamp } from './flourishes.js';
+import * as moves from '../../models/moves.js';
+import { flourish } from './flourishes.js';
 import { confetti, epilogue, middle, starsRise } from './victories.js';
 import { num, tr } from '../../lang/index.js';
 
 const HOT = rgb(0xff7a30);
+const OFF_FLOOR = 0.35; // metres: with the first frame of a jump nothing carries them any more
 const CLOSEST = 1.5; // seconds for each hero
 
 const together = (id, def) => scene(id, { at: [MOMENT.WON], party: true, ...def });
@@ -63,6 +67,8 @@ function* honours(heroes, T = CLOSEST) {
     onto(a.d, 0.75, 6.4, 0.06, i % 2 ? 0.28 : -0.28);
     drift({ d: 5.8 }, T);
     card(a);
+    a.d.look = lens(a.d);
+    for (const d of heroes) if (d !== a.d) d.look = a.d;
     yield* flourish(a.d, T);
   }
   G.ui.hideCaption('who');
@@ -72,7 +78,10 @@ function* honours(heroes, T = CLOSEST) {
 function* cheering(heroes, f, T = 2) {
   shot(0, 0, 0.5, 5.5 + heroes.length * 1.3, 0.12, 0.15);
   drift({ d: 7 + heroes.length * 1.3, yaw: Y0 - 0.1, pitch: 0.24 }, T);
-  for (const d of heroes) d.act(pick(['cheer', 'clap', 'jig', 'wave', 'cheer']));
+  for (const d of heroes) {
+    d.look = null;
+    d.act(pick(['cheer', 'clap', 'jig', 'wave', 'cheer']), { at: -rand(0.3) });
+  }
   epilogue(f);
   say('clapping', 0.9);
   yield* hold(T, confetti);
@@ -108,7 +117,8 @@ together('ofTheNight', {
     say('cloth', 0.8, 0.8);
     onto(best.d, 0.5, 10, 0.02, 0.5);
     drift({ d: 6.4, yaw: Y0 - 0.1 }, 1.6);
-    best.d.pose = (r) => crossed(r);
+    best.d.play(moves.ride);
+    best.d.look = lens(best.d);
     const spot = at(0, 2.5);
     D.each = () => fx.lamp(best.d.x + spot[0] - D.o.x, 3.5, best.d.z + spot[1] - D.o.z, C.gold, 9, 1.8);
     yield* hold(1.3, () => rising(best.d.x, best.d.z, best.d.who.col, 1.6, 5));
@@ -150,42 +160,51 @@ together('lastAboard', {
     yield* hold(1.35, () => {
       for (const d of on()) {
         d.face = Y0;
-        d.h = 0.22;
+        d.h = STEP_UP;
+        d.deck = true;
       }
     });
     fx.boom(...at(5, -5), 3, C.gold, 1);
     say('coat', 0.9);
     const from = { x: late.x, z: late.z };
-    late.way = null;
+    late.halt().play(moves.leap);
     const [lx, lz] = at(spots[heroes.length - 1], heroes.length > 2 ? -0.6 : 0.6);
     // the jump, and a hand that is already there
+    const mate = heroes[heroes.length - 2];
+    mate.look = late;
+    mate.play(moves.lendHand);
     yield* hold(0.65, (k) => {
       lift.h = k * 1.2;
       aboard(
         lift,
         heroes.filter((d) => d !== late),
       );
-      for (const d of heroes) if (d !== late) d.face = Y0;
+      mate.spot = { x: late.x, z: late.z, y: late.h + 1.5 };
+      for (const d of heroes) if (d !== late) d.face = d === mate ? Math.atan2(late.x - d.x, late.z - d.z) : Y0;
       late.x = from.x + (lx - from.x) * k;
       late.z = from.z + (lz - from.z) * k;
-      late.h = Math.sin(k * Math.PI * 0.75) * 2.1;
-      late.pose = (r) => liftLamp(r);
+      late.h = OFF_FLOOR * Math.min(1, k * 8) + Math.sin(k * Math.PI * 0.75) * 1.6;
     });
-    late.pose = null;
-    late.face = Y0;
+    late.spot = mate;
+    late.play(moves.caught);
+    late.face = mate.face = Y0;
+    mate.look = null;
     thud(x, z, HOT, 0.4);
     onto(heroes[0], 1, 9 + heroes.length, -0.1, 0.1);
     drift({ d: 12 + heroes.length }, 2.4);
-    for (const d of heroes) d.pose = d === late ? null : (r) => crossed(r);
+    heroes.forEach((d, i) => d !== late && d !== mate && d.play(moves.ride, { at: i }));
     speak(late, 'won', 2);
     yield* hold(1.7, (k) => {
       lift.h = 1.2 + k * k * 6;
       aboard(lift, heroes);
       fx.shaft(x, 0, z, 2, 16, C.gold, 0.35);
     });
-    for (const d of heroes) d.pose = null;
+    for (const d of heroes) {
+      d.rest();
+      d.h = 0;
+      d.deck = false;
+    }
     lift.h = 0;
-    aboard(lift, heroes);
     line(heroes);
     lift.x = 99;
     yield* honours(heroes, 1.35);
@@ -203,27 +222,29 @@ together('manyHands', {
     shot(0, 0.5, 0.3, 8 + heroes.length, 0.12, -0.3);
     drift({ yaw: Y0 + 0.1, d: 9 + heroes.length }, 3.6);
     say('settle', 0.5);
-    for (const d of heroes) d.lamp = 0.3;
+    heroes.forEach((d, i) => {
+      d.lamp = 0.3;
+      d.look = d.spot = { x, z, y: 0 };
+      d.play(moves.wonder, { at: -0.2 - i * 0.15 });
+    });
     yield* hold(1.5, (k) => {
       night(Math.min(1, k * 3));
+      for (const d of heroes) d.spot.y = ease(k) * 1.2;
       sun(x, ease(k) * 1.2, z, 0.3 + k * 0.15, k);
     });
     say('coat', 0.8, 0.9);
-    for (const d of heroes) {
+    heroes.forEach((d, i) => {
       d.lamp = 1;
-      d.poseRate = 7;
-      d.pose = (r) => {
-        liftLamp(r);
-        r.set('armR', -2.9, 0, -0.15);
-      };
-    }
+      d.play(moves.uphold, { at: -i * 0.08 });
+    });
     yield* hold(1.9, (k) => {
       morning(ease(k));
+      for (const d of heroes) d.spot.y = 1.2 + ease(k) * 2.4;
       sun(x, 1.2 + ease(k) * 2.4, z, 0.45 + k * 0.6);
       starsRise({ x, z }, k);
       confetti();
     });
-    for (const d of heroes) d.pose = null;
+    for (const d of heroes) d.rest();
     yield* honours(heroes, 1.35);
     yield* cheering(heroes, f, 1.6);
   },
@@ -245,7 +266,10 @@ together('crewJig', {
     }
     if (chance(0.7)) speak(heroes[0], 'won', 2);
     yield* hold(1.3, confetti);
-    for (const d of heroes) d.act(null);
+    for (const d of heroes) {
+      d.rest();
+      d.face = Y0;
+    }
     yield* honours(heroes);
     yield* cheering(heroes, f, 1.6);
   },

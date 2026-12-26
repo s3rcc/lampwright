@@ -14,7 +14,7 @@ const list = (kind, prefix, entries) =>
 /**
  * time: seconds it takes; without one it goes on until the hero does something else.
  * turn: radians a second. beat: seconds between two sounds of hands or feet, and their pitch.
- * How each one looks is POSES in src/models/emotes.js. Saves and friends know them by id.
+ * How each one looks is EMOTE_CLIPS in src/models/emotes.js. Saves and friends know them by id.
  */
 export const EMOTES = list('act', 'act-', {
   wave: { time: 2.4 },
@@ -66,6 +66,8 @@ export function placed(wheel, place, id) {
 // ------------------------------------------------------------ acting it out
 const CAMERA = Math.PI / 4; // the camera always looks from +x+z, and an emote is played to it
 
+const SWING = 0.5; // seconds until a turn is at full speed
+
 const free = (p) => !p.act && p.dashT <= 0 && !p.dead && !p.captor && p.locked <= 0 && !G.cutscene;
 
 /** false: the hero has no hands for it now */
@@ -88,7 +90,7 @@ export function updateEmote(p, dt, walking) {
     stopEmote(p);
     return;
   }
-  p.yaw += turn ? turn * dt : angDiff(p.yaw, CAMERA) * (1 - Math.exp(-10 * dt));
+  p.yaw += turn ? turn * Math.min(1, m.t / SWING) * dt : angDiff(p.yaw, CAMERA) * (1 - Math.exp(-10 * dt));
   if (beat && m.t >= m.beat) {
     m.beat += beat[0];
     audio.play('step', { v: 0.45, p: beat[1] });

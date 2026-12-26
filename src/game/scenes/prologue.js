@@ -5,8 +5,9 @@ import { fx } from '../../render/fx.js';
 import { SPAWN, STATION } from '../../world/isle.js';
 import { C } from '../combat/colors.js';
 import { MOMENT, scene } from './registry.js';
-import { D, Y0, back, drift, ease, hold, nameCard, night, onto, say, shot, spark, speak, veil } from './kit.js';
-import { flourish, kneeling } from './flourishes.js';
+import { D, Y0, back, drift, ease, hold, lens, nameCard, night, onto, say, shot, spark, speak, veil } from './kit.js';
+import * as moves from '../../models/moves.js';
+import { flourish } from './flourishes.js';
 import { tr } from '../../lang/index.js';
 
 const VERSE = 3.3; // seconds to read one
@@ -50,7 +51,7 @@ scene('drowned', {
     me.veil = 0;
     me.put(SPAWN[0] - 0.1, SPAWN[1] - 0.1, Y0 - 0.5);
     me.lamp = 0;
-    me.pose = (r) => kneeling(r, 0.95);
+    me.play(moves.kneel, { at: 2 });
     onto(me, 0.3, 7, 0.14, 0.2);
     drift({ d: 6, yaw: Y0 }, 3);
     G.ui.verse(tr('scenes.prologue.3'));
@@ -62,13 +63,13 @@ scene('drowned', {
     G.ui.hideCaption('verse');
     say('kindle', 1);
     spark(me.x, 0.9, me.z, C.gold, 18);
-    me.poseRate = 7;
-    me.pose = null;
-    yield* hold(0.7, (k) => {
+    me.play(moves.arise);
+    yield* hold(1, (k) => {
       me.lamp = ease(k);
       night(0.7 * (1 - k));
     });
     me.face = Y0;
+    me.look = lens(me);
     nameCard(me);
     speak(me, 'start', 3);
     yield* flourish(me, 2);

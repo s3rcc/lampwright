@@ -3,12 +3,12 @@
 import { G } from '../../core/state.js';
 import { rgb, rand, chance, hypot, angOf } from '../../core/utils.js';
 import { fx } from '../../render/fx.js';
+import * as moves from '../../models/moves.js';
 import { HEROES } from '../heroes.js';
 import { C } from '../combat/colors.js';
 import { MOMENT, scene } from './registry.js';
 import { join } from './play.js';
 import { D, Y0, drift, ease, hold, night, onto, rising, say, spark, tell, veil } from './kit.js';
-import { kneeling } from './flourishes.js';
 import { tr } from '../../lang/index.js';
 
 const TIDE = rgb(0x2f7fd0);
@@ -40,6 +40,7 @@ const words = (f, id) => {
 alone('gutter', {
   *play(f, [me]) {
     down([me]);
+    me.play(moves.lastReach, { at: -0.3 });
     onto(me, 0, 8, 0.32, -0.2);
     drift({ d: 5.6, pitch: 0.2 }, 3);
     words(f, 'gutter');
@@ -129,6 +130,8 @@ alone('relit', {
     d.veil = 0.6;
     d.rig.u.uTint.value.setRGB(0.5, 0.5, 0.62);
     d.walk(x, z, 3.3);
+    d.look = { x: me.x, z: me.z, y: 0.3 };
+    d.spot = { x: me.x, z: me.z, y: 0.2 };
     onto(me, 0.4, 9, 0.18, -0.15);
     drift({ d: 7 }, 3);
     words(f, 'relit');
@@ -136,14 +139,9 @@ alone('relit', {
       night(Math.min(0.9, k * 2));
       d.veil = 0.6 * (1 - k);
     });
-    d.poseRate = 8;
-    d.pose = (r) => {
-      kneeling(r, 0.9);
-      r.set('armL', -1.2, 0, 0.1);
-      r.set('foreL', -0.2);
-    };
+    d.play(moves.lendLight);
     say('settle', 0.6);
-    yield* hold(0.7);
+    yield* hold(1);
     say('kindle', 1);
     spark(me.x, 0.6, me.z, C.gold, 12);
     yield* hold(0.7, (k) => {
@@ -165,6 +163,7 @@ alone('conquered', {
     const a = angOf(boss.x - me.x, boss.z - me.z);
     const far = hypot(boss.x - me.x, boss.z - me.z);
     onto(me, 0.1, 6.4, 0.16, 0);
+    me.play(moves.lastReach, { at: 0.2, speed: 1.6 });
     yield* hold(0.9);
     me.lamp = 0;
     say('snuff', 0.9);
@@ -183,6 +182,7 @@ alone('darkStair', {
   weight: (f) => (f.spire ? 3 : 0),
   *play(f, [me]) {
     down([me]);
+    me.play(moves.lastReach, { at: -0.6 });
     onto(me, 0.4, 11, 0.5, 0.2);
     drift({ d: 7 }, 3);
     words(f, 'darkStair');
@@ -205,6 +205,7 @@ together('allDown', {
     tell(tr('scenes.lost.allDown'));
     const T = 2.6 / heroes.length;
     for (const [i, d] of heroes.toReversed().entries()) {
+      d.play(moves.lastReach, { at: 0.1, speed: 1.4 });
       onto(d, 0.1, 6.6, 0.3, i % 2 ? 0.25 : -0.25);
       drift({ d: 6 }, T);
       yield* hold(T, (k) => {
@@ -253,6 +254,12 @@ together('sideBySide', {
       .forEach((d, i) =>
         d.put(me.x + 1.3 * (i % 2 ? -1 : 1) * (1 + (i >> 1)), me.z - 1.1 * (i % 2 ? -1 : 1), me.yaw + 0.6 * (i + 1)),
       );
+    // each to the next one, and the last back to the one before
+    heroes.forEach((d, i) => {
+      const next = heroes[i + 1] || heroes[i - 1];
+      d.spot = { x: d.x + (next.x - d.x) * 0.55, z: d.z + (next.z - d.z) * 0.55, y: 0.05 };
+      d.play(moves.reachOver, { at: -0.3 - i * 0.25 });
+    });
     onto(me, 0.1, 10, 0.42, -0.4);
     drift({ yaw: Y0 + 0.2, d: 8 }, 3.2);
     tell(tr('scenes.lost.sideBySide'));

@@ -64,7 +64,7 @@ Heartwick (+max life), Lumen Vial (+max Lumen), Glints (gold), Ash / Starshard (
 ### Emotes and emoji
 Two ways to say something without words, alone or with friends. Neither changes a fight.
 
-- **Nine emotes** the hero acts out, turned to the camera with empty hands: wave, bow, cheer, applaud, laugh, sit down, the Lamplighter's jig, whirl and slow sway. Walking, any move, being hit or being held ends one at once. It protects nobody.
+- **Nine emotes** the hero acts out, turned to the camera with empty hands: wave, bow, cheer, applaud, laugh, sit down, the Lamplighter's jig, whirl and slow sway. Walking, any move, being hit or being held ends one at once. It protects nobody. Each one is a small performance: a breath in before it, weight on the feet, the hands later than the back, and an end that comes to rest.
 - **Nine emoji**, a picture for 2.6 seconds over the head: grin, tears of laughter, weeping, rage, gasp, asleep, in love, cool and thumbs up. The hero goes on fighting meanwhile. Half a second has to pass between two.
 - **The wheel** has eight places for any mix of the eighteen. It opens under the mouse, so every place is equally near, and in the middle of the screen for a finger or a stick. The game goes on under it.
 - **Each player fills their own wheel**: *Change* in its middle, or *Emotes* in the pause menu. Pick a place, then what goes there. A sign that already lies on the wheel changes places with the one it replaces. The choice is kept with the settings; *Reset wheel* brings the first one back.
@@ -611,7 +611,7 @@ Every way into a run and out of it is a short scene, and most have several, so t
 | Moment | Alone | Together |
 |---|---|---|
 | The very first game | The Drowned Sun: the pier, the graves, the way down, and who is left | |
-| Off the isle | a look back, a leap, neighbours who see them off, the lamp first; up the whole Spire and down again, arms crossed | nobody waits for the others at the gate |
+| Off the isle | a look back, a leap, neighbours who see them off, the lamp first; up the whole Spire and down again, a boot that has not got all day | nobody waits for the others at the gate |
 | Into the first chamber, and into each new realm | a plunge, a lift on a chain, mist, one candle, embers, boots first; sinking into the abyss; the Spire's door falls shut | one lift for four, four plunges, abreast out of the mist, an oath round one candle; then everybody has their name and their gesture |
 | Back into a run that was put aside | they were sitting there all the time | |
 | Won | the Sun lifted, seven stars going home, a lift out, an explosion nobody looks round at, a dance; a bow for a run without a scratch, a lamp that all but goes out for a close one. On the roof of the Spire a hole in the sky, nine floors of light, or a door that opens by itself | honours one by one, the Blow of the Night, the last one aboard, many hands on one Sun, a dance |
@@ -620,7 +620,8 @@ Every way into a run and out of it is a short scene, and most have several, so t
 | The first Sun ever brought home | The First Morning, the end of the story | |
 
 - **What is shown** follows from the run: realm, boss, Spire or descent, a close or an untouched victory, difficulty, who has been met on the isle. The last three scenes of a moment do not come again while there are others.
-- **Gestures**: each Lampwright has one, made of their own Cast and Nova, and lines of their own for setting out, winning and waking up.
+- **Gestures**: each Lampwright has one with their own weapon (`src/models/signatures.js`), and lines of their own for setting out, winning and waking up.
+- **Acting**: people, not puppets. They gather themselves before they move and settle after it, feet stay where they stand, eyes go first, nobody is ever quite still, and nobody moves in time with anybody else. Each walks in their own way. What they do fits what has just happened: whoever was thrown out of the Spire sits there first and holds their head.
 - **Praise** in a shared run is true and different for everybody: struck hardest, felled the most, always there, burned longest, got up every time, never once fell.
 - **Together** all see the same scene with the same people in it, without a message: it is chosen by the seed of the chamber. The host's fight does not wait; if it begins, the scene ends for whoever is still watching. Each may skip for themselves.
 - **Length**: an entrance takes 5 to 6 s alone and 7 to 8 s together, a victory 5 s and 7 to 9 s, a defeat about 3 s. Only the prologue (16 s) and the First Morning (20 s) are longer, and each is seen once.
@@ -636,7 +637,7 @@ Every way into a run and out of it is a short scene, and most have several, so t
 Look: *stained glass at the bottom of the sea.* Near-black surroundings, two-band cel light, ink outlines, one saturated accent per realm, HDR glow reserved for things that matter.
 
 - All models are **authored in code** (lathes, tapered prisms, extrusions, tubes) with gradient vertex colours — no downloads.
-- Each character is one mesh with rigid bone weights (max 24 bones), posed by blended procedural animation.
+- Each character is one mesh with rigid bone weights (max 24 bones), posed by blended procedural animation. Emotes and scenes are performed from key poses by a body with weight (`src/models/acting/`).
 - Readability: player warm gold; enemy attacks red-pink; each star owns one hue. Bars over foes are red, bars of allies (friends' life, the time a thrall has left) are green.
 
 | Realm | Ground | Accent | Music |
