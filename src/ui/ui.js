@@ -5,6 +5,7 @@ import { $, el, warm } from './parts.js';
 import { screenWay, onScreenChange, holdStill } from './device.js';
 import { page, combine } from './page.js';
 import { listen } from './listen.js';
+import { readFingers } from './finger.js';
 import { runTexts } from './running.js';
 import { buildHud, HUD } from './hud/hud.js';
 import { buildBanners, BANNERS } from './hud/banners.js';
@@ -48,6 +49,7 @@ export const ui = (G.ui = combine(
         this.sets?.();
       });
       listen(this);
+      readFingers();
       runTexts();
       this.touch();
       this.buildWheel();

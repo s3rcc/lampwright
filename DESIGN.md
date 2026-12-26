@@ -759,6 +759,7 @@ The game owns the screen (`src/ui/touch.css`, all of it under `.touch`; the logi
 - Beside a person, a ware, a gift or a door, the attack button turns into that thing. It waits for half a second without an attack, so a hammering thumb never picks a door by accident.
 - A boss entrance hides the whole interface, and a tap anywhere skips it. Bosses speak in subtitles.
 - Held upright, the camera stands further back than on a desktop.
+- A tap in a window counts when the finger leaves the button, even if it rolled a little (26 px), stayed long or came straight after a drag; a finger that has moved a list presses nothing. A slider goes where it is pressed (`src/ui/finger.js`). `tests/taps.mjs` presses the buttons of every window that way, and with `IPHONE=1` as strictly as Safari.
 - A window never follows the finger: only a `.scroll` in it does (`holdStill()` in `src/ui/device.js`). `tests/touchui.mjs` tries to drag every one of them with a finger, and taps the emote wheel the way Safari does.
 
 ### Effects
