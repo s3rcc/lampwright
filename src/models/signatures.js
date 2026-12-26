@@ -272,4 +272,26 @@ export const SIGNATURES = {
     },
     1.7: { ...END, ...BY },
   }),
+
+  /** the instrument to the heart, one stroke over all of it, and the last note let go with an open hand */
+  ligeia: clip({
+    0: START,
+    0.2: { hips: [-0.04, -0.12, -0.04], lean: [0.06, -0.12, 0], chest: [0.26, -0.24, 0.06], head: [0.24, 0.12, 0.12] },
+    0.24: { handL: ['chest', 0.1, 0.2, 0.32], handR: ['chest', -0.12, 0.34, 0.4] },
+    0.44: { handR: ['chest', -0.16, 0.42, 0.42], hips: [-0.04, -0.14, -0.06], crisp: 2.4 },
+    0.57: {
+      hips: [0.04, 0.2, 0.05],
+      lean: [-0.08, 0.14, 0],
+      chest: [-0.28, 0.34, -0.08],
+      head: [-0.42, 0.06, -0.08],
+      handL: ['chest', 0.3, 0.34, 0.3],
+      handR: ['chest', 0.62, 0.78, 0.2],
+      crisp: 1.8,
+    },
+    0.72: { handR: ['chest', 0.6, 1.02, 0.02], crisp: 1.2 },
+    0.95: { hips: [0.04, 0.13, 0.04], chest: [-0.2, 0.28, -0.07], head: [-0.34, 0.1, -0.1] },
+    1.16: { handR: ['chest', 0.7, 0.84, 0.12], handL: ['chest', 0.28, 0.3, 0.3], hips: [0.02, 0.1, 0.03] },
+    1.42: { hips: [0, -0.05, 0], chest: [0.06, 0.05, 0], head: [0.05, 0, 0], handR: ['chest', 0.4, 0.2, 0.28] },
+    1.7: { ...END, ...BY },
+  }),
 };

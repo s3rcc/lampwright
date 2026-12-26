@@ -32,7 +32,7 @@ export default async (p) => {
       return bad;
     };`);
   const ids = process.env.HEROES?.split(',') || (await run(`return Object.keys(g.HEROES || {})`));
-  if (!ids.length) ids.push('maren', 'sorrel', 'bram', 'ilse', 'odo', 'tove', 'nerys', 'morrow');
+  if (!ids.length) ids.push('maren', 'sorrel', 'bram', 'ilse', 'odo', 'tove', 'nerys', 'morrow', 'ligeia');
   for (const id of ids) {
     await run(
       `shut(); if (!s.awake.includes('${id}')) s.awake.push('${id}'); s.hero = '${id}'; g.seed(5); g.start(); for (let i = 0; i < 40; i++) g.sim(1 / 60);`,

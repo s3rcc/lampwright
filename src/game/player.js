@@ -15,11 +15,12 @@ import { applyGrowth } from './growth.js';
 import { DOOMS } from './saint/dooms.js';
 import { bend, resetAff, tickAff } from './afflict.js';
 import { assisted, LOOK, SPREAD } from './combat/aiming.js';
-import { CHARGES, full, refilled, spent } from './combat/charges.js';
+import { CHARGES, full, refilled, regained, spent } from './combat/charges.js';
 import { C } from './combat/colors.js';
 import { nearest } from './combat/space.js';
 import { status } from './combat/status.js';
 import { hitCircle, heal } from './combat/blows.js';
+import { showCallBack } from './combat/feedback.js';
 import { struggle } from './foes/seize.js';
 import { drawn, soak, stow, swap, tickSpare, useSpare } from './spare/hand.js';
 import { updateEmote, stopEmote } from './emotes.js';
@@ -111,6 +112,9 @@ const v3 = new THREE.Vector3();
 
 /** a button down for longer than this is held, not tapped. s */
 const HOLD = 0.18;
+
+/** what everybody has in store who calls nobody */
+const NO_CALLS = { n: 0, cd: 1 };
 
 /** the ring at your feet is the same for every hero, and nothing else on the floor has this colour */
 const MARK = [1, 0.4, 0.075];
@@ -204,6 +208,7 @@ export class Player {
     this.tr = 0;
     this.trMax = h.trait.max;
     this.charges = full(this.chargesOf());
+    this.calls = full(this.callsOf());
     this.rig?.free();
     this.rig = heroRig(h.id, this.aspect);
     this.spare = null;
@@ -214,6 +219,17 @@ export class Player {
   /** how many Specials the weapon in hand holds, and how soon one is back */
   chargesOf() {
     return this.moves.charges || CHARGES;
+  }
+
+  /** what holding the Attack button keeps in store, for a hero whose Attack calls somebody (summon in heroes/<id>.js) */
+  callsOf() {
+    const { n, cd } = this.moves.summon || NO_CALLS;
+    return { n, cd: cd / (1 + (this.st?.f_spade || 0)) };
+  }
+
+  /** one of those is back before its time */
+  callBack() {
+    this.calls = regained(this.calls, this.callsOf());
   }
 
   /** how they get out of the way: what is worn has a way of its own */
@@ -414,19 +430,19 @@ export class Player {
   /**
    * A button is down: tap or hold? The move begins at once, and its wind-up is the time to find out, so a tap loses
    * nothing by it. A hold leaves the wind-up for the charge without a blow. Who lets go of that too early gets the move.
-   * @param {{kind: string, move: () => Generator, cost: number, time: number, fire: Generator, stance: Function}} o
-   *   cost, time, fire, stance: of the Ω
+   * @param {{kind: string, move: () => Generator, cost: number, time: number, fire: Generator, stance: Function, call?: boolean}} o
+   *   cost, time, fire, stance: of the Ω. call: it is paid with a call in store instead of Lumen, and is no Ω to a hush
    * @returns {Generator<void, boolean>} true if it became the Ω
    */
-  *tapOrHold({ kind, move, cost, time, fire, stance }) {
+  *tapOrHold({ kind, move, cost, time, fire, stance, call }) {
     let go = move();
-    if (G.settings.holdOmega && !this.aff.hush && this.lumen >= cost) {
+    if (call ? this.calls.left > 0 : G.settings.holdOmega && !this.aff.hush && this.lumen >= cost) {
       this.undecided = true;
       while (input.held[kind]) {
         if (input.heldFor(kind) >= HOLD) {
           this.stand();
           this.pose = stance;
-          if (yield* this.omega(kind, cost, time, fire)) return true;
+          if (yield* this.omega(kind, cost, time, fire, call)) return true;
           this.stand();
           go = move();
           break;
@@ -440,7 +456,7 @@ export class Player {
     return false;
   }
 
-  *omega(kind, cost, time, fire) {
+  *omega(kind, cost, time, fire, call) {
     // channel, then release
     this.charge = { kind, t: 0, d: time, c: this.slotCol[kind] || this.col };
     let snd = false;
@@ -487,6 +503,7 @@ export class Player {
     this.charge = null;
     this.lumen -= cost;
     this.lastCost = cost;
+    if (call && !this.moves.summon.free?.(this)) this.calls = spent(this.calls, this.callsOf());
     let h = 0;
     while (h < 0.05) {
       h += G.dt;
@@ -514,10 +531,12 @@ export class Player {
     this.combo = n + 1;
     this.comboT = 0.75;
     this.assist(this.look);
+    const call = !!w.summon;
     const omega = yield* this.tapOrHold({
       kind: 'attack',
+      call,
       move: () => w.attack(this, n),
-      cost: this.cost(w.sk.omA[1]),
+      cost: call ? 0 : this.cost(w.sk.omA[1]),
       time: w.sk.omA[2],
       fire: w.omAttack(this),
       stance: (r) => {
@@ -528,6 +547,8 @@ export class Player {
     });
     if (omega) {
       this.combo = 0;
+      // whoever keeps the button down calls the next one, and then strikes
+      if (call && input.held.attack) input.pressed.attack = 0.1;
       return;
     }
     this.used('attack');
@@ -751,6 +772,9 @@ export class Player {
       return;
     }
     this.charges = refilled(this.charges, this.chargesOf(), dt);
+    const { left } = this.calls;
+    this.calls = refilled(this.calls, this.callsOf(), dt);
+    if (this.calls.left > left) showCallBack(this);
     if (this.captor) struggle(this, dt);
     // aim
     if (input.pad) {
@@ -948,7 +972,7 @@ export class Player {
       if (this.step <= 0) {
         const F = motionOf(this).step || { t: 0.27, v: 0.5, p: 1 };
         this.step = F.t;
-        if (F.v) audio.play('step', { v: F.v, p: F.p });
+        if (F.v) audio.play(F.snd || 'step', { v: F.v, p: F.p });
         if (this.sprint) {
           fx.burst({
             n: 2,

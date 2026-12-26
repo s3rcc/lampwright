@@ -1227,45 +1227,45 @@
       "weapon": "Chain Censers",
       "role": "Area",
       "line": "The choir drowned. I kept the time.",
-      "blurb": "More Lumen than anyone. Drifts slowly through the crowd while the whole floor catches fire.",
+      "blurb": "Swing without a pause. When his Rite is lit the floor around him burns, and every hit keeps it burning.",
       "trait": {
-        "name": "Incense",
-        "d": "Every hit thickens the Incense. When it is full the Rite begins: for 4 s everything around you burns for 11 each pulse, and you regain Lumen."
+        "name": "The Rite",
+        "d": "Fourteen hits light the Rite: the floor around you burns for 10 every 0.4 s, you take 25% less damage, and you regain Lumen. It burns down in 6 s, but every hit feeds it."
       },
       "sk": {
         "attack": {
-          "0": "Four Wide Arcs",
-          "1": "The fourth swings nearly all the way round."
+          "0": "Swing, Swing, Cross, Down",
+          "1": "Two wide arcs, both chains across, then both censers down on one spot. Coals stay there."
         },
         "special": {
-          "0": "Boomerang Censer",
-          "1": "Out, and back through everything again."
+          "0": "Comet Censer",
+          "1": "A censer comes down where you aim for 48 damage, and drags foes along on its way back."
         },
         "cast": {
-          "0": "Hanging Censer",
-          "1": "A wide bed of coals. Standing in it restores Lumen."
+          "0": "Answering Bell",
+          "1": "A bell that tolls over your aim for 24 damage each time. Standing under it restores Lumen."
         },
         "dash": {
-          "0": "Drift",
-          "1": "A slow glide as smoke, untouchable all the way, leaving embers behind you."
+          "0": "Undertow",
+          "1": "Down through the floor and up again, with a wave of coals for 32 damage where you come up."
         },
         "omA": {
-          "0": "Procession",
-          "3": "Three censers circle you for 4 s."
+          "0": "Wheel of Fire",
+          "3": "Seven turns with both chains at full length while you walk, then a blast."
         },
         "omS": {
-          "0": "Row of Pillars",
-          "3": "Five pillars of fire."
+          "0": "Burning Cross",
+          "3": "Pillars of fire in a cross where you aim, 120 damage in the middle."
         },
         "omC": {
           "0": "Vespers",
-          "3": "Three rings of flame roll outward, 48 damage each."
+          "3": "Four strokes, each wider than the last, 54 damage each. They pull foes in."
         }
       },
       "aspects": {
         "base": {
           "name": "Votive Pair",
-          "d": "Cast damage +25%."
+          "d": "Fire that stays where it falls. Cast damage +25%."
         },
         "incense": {
           "name": "Sweet Smoke",
@@ -1283,11 +1283,11 @@
         },
         "twinb": {
           "name": "Both Hands",
-          "d": "Special throws two censers."
+          "d": "Special throws two censers, for a little less damage each."
         },
         "orbit": {
           "name": "Long Procession",
-          "d": "Procession lasts 3 s longer."
+          "d": "Wheel of Fire turns four more times."
         },
         "whirl": {
           "name": "Quickened Rite",
@@ -1295,19 +1295,19 @@
         },
         "pillar": {
           "name": "High Altar",
-          "d": "Pillars are 40% larger."
+          "d": "Burning Cross is 40% larger."
         },
         "rite": {
           "name": "Long Service",
-          "d": "The Rite lasts twice as long."
+          "d": "The Rite takes twice as long to burn down."
         },
         "toll": {
           "name": "Passing Bell",
-          "d": "When Hanging Censer ends it tolls for 70 damage."
+          "d": "When Answering Bell ends it tolls for 100 damage."
         },
         "under": {
           "name": "Undertow",
-          "d": "Drift drags nearby foes along and burns for twice as much."
+          "d": "Undertow drags nearby foes along, and its wave deals 64 damage."
         }
       },
       "mastery": {
@@ -1324,7 +1324,7 @@
             },
             "a3": {
               "name": "Double Peal",
-              "d": "Boomerang Censer deals +40% damage."
+              "d": "Comet Censer deals +40% damage."
             }
           }
         },
@@ -1381,25 +1381,28 @@
       },
       "novas": {
         "wreck": {
-          "name": "Great Censer",
+          "name": "The Wreck Comes In",
           "chips": {
             "0": {
-              "2": "of swinging"
+              "2": "of burning water"
             },
             "1": {
-              "2": "damage a hit"
+              "2": "damage"
             }
           },
-          "d": "A censer as big as a cart swings around you for 4.5 s, 65 damage each time it passes."
+          "d": "The ship that took the choir runs through the room once more, for 190 damage. Everything behind it burns for 4 s."
         },
         "requiem": {
           "name": "Requiem",
           "chips": {
             "1": {
               "2": "Stuns every time"
+            },
+            "0": {
+              "2": "damage"
             }
           },
-          "d": "Four slow tolls. Each deals 65 damage within 10 paces and stuns foes for 0.6 s."
+          "d": "Five slow tolls. Each deals 75 damage within 10 paces, stuns foes for 0.6 s and restores 3 life."
         }
       },
       "callings": {
@@ -1410,7 +1413,7 @@
             "ct0": {
               "name": "Cantor's Oath",
               "d": {
-                "theRiteRestores1": "The Rite restores <b>1</b> life with each pulse. Cast deals <b>+20%</b> damage."
+                "theRiteRestores1": "The Rite restores <b>1</b> life a second. Cast deals <b>+20%</b> damage."
               }
             },
             "ct1": {
@@ -1462,33 +1465,33 @@
         }
       },
       "dash": {
-        "style": "Glide"
+        "style": "Through the floor"
       },
       "strike": "Both censers all the way round, pulling foes in.",
       "forms": {
         "incense": {
           "attack": {
-            "0": "Left, Right, Down",
-            "1": "Each swing leaves smoke that goes on burning foes."
+            "0": "Left, Right, Breathe",
+            "1": "Each swing leaves smoke that goes on burning foes. The breath Dazzles them."
           },
           "special": {
-            "0": "Slow Breath",
-            "1": "A cloud that grows as it drifts away."
+            "0": "Thurible",
+            "1": "Lob one of them. It bursts into a thick cloud that Dazzles."
           },
           "omA": {
-            "0": "Seven Wisps",
-            "3": "Wisps fly out and find foes. Each hit restores 2 Lumen."
+            "0": "Nine Wisps",
+            "3": "Wisps fly out and find foes, each of them twice. Each hit restores 1.5 Lumen."
           },
           "omS": {
-            "0": "Cloud",
-            "3": "A great cloud around you. Foes in it are Dazzled, and you take 25% less damage."
+            "0": "Sanctuary",
+            "3": "A great cloud walks with you for 4.5 s. Foes in it are Dazzled, and you take 25% less damage."
           },
           "strike": "Breathe out: a wide cone that Dazzles.",
           "techs": {
             "trail": "Attacks leave burning ground too.",
-            "twinb": "Slow Breath sends two clouds.",
-            "orbit": "Seven Wisps becomes eleven.",
-            "pillar": "Cloud is 40% larger."
+            "twinb": "Thurible throws two, for a little less damage each.",
+            "orbit": "Nine Wisps becomes fourteen.",
+            "pillar": "Sanctuary is 40% larger."
           }
         },
         "drown": {
@@ -1498,21 +1501,21 @@
           },
           "special": {
             "0": "Sunken Bell",
-            "1": "Throw a bell. It drags foes in, then tolls."
+            "1": "Throw a bell. It drags foes in, then tolls and stuns."
           },
           "omA": {
-            "0": "Five Strokes",
-            "3": "Toll the hour. Each stroke reaches further than the last."
+            "0": "Three Waves",
+            "3": "Three high waves, one after the other, 88 damage each."
           },
           "omS": {
             "0": "The Great Bell",
-            "3": "A huge bell falls where you point, and stuns."
+            "3": "Water pulls everyone in where you aim, and a huge bell falls on them."
           },
           "strike": "An upward stroke that throws foes far away.",
           "techs": {
-            "orbit": "Five Strokes becomes eight.",
+            "orbit": "Three Waves becomes five.",
             "pillar": "The Great Bell is 40% larger.",
-            "twinb": "Sunken Bell throws two."
+            "twinb": "Sunken Bell throws two, for a little less damage each."
           }
         }
       }
@@ -2127,57 +2130,57 @@
     "morrow": {
       "name": "Morrow",
       "title": "The Necromancer",
-      "weapon": "Candlecrook",
+      "weapon": "Candle Scythe",
       "role": "Summoner",
       "line": "I do not raise them. I light a candle, and they come and see who it is for.",
-      "blurb": "Wakes the dead and shows them where to go. Strike a foe, and they strike it with you.",
+      "blurb": "Hold Attack, and the dead get up beside you, two at once if you waited. Then reap with them.",
       "trait": {
         "name": "Wake",
-        "d": "Your hits add 1 Wake, kills add 2. At 12 one of the dead gets up and fights beside you until their candle burns down. They go for the foe you struck last.",
-        "up": "GET UP"
+        "d": "Your blows and those of the dead fill the Wake. When it is full, the dead go wild for 5 s: they are 60% faster and strike 50% harder. One Raise also comes back at once.",
+        "up": "WILD"
       },
       "sk": {
         "attack": {
-          "0": "Hook, Hook, Candle",
-          "1": "Two sweeps of the crook, then a flame that finds its own way."
+          "0": "Reap, Reap, Furrow",
+          "1": "Two wide cuts, then the blade comes down and opens the floor in a long line."
         },
         "special": {
-          "0": "Send Them",
-          "1": "The dead leap to where you aim. A flame of your own goes with them."
+          "0": "Flying Scythe",
+          "1": "The scythe flies out and back through everything. The dead leap to where you aim."
         },
         "cast": {
-          "0": "Fresh Grave",
-          "1": "A grave that holds foes at its edge. One of the dead climbs out of it."
+          "0": "Open Grave",
+          "1": "A grave that pulls foes in and holds them. When it shuts, it deals 62 damage."
         },
         "dash": {
           "0": "Up in Smoke",
-          "1": "You leave smoke behind, and the dead hurry after you."
+          "1": "A candle stays where you stood, and bursts for 30 damage. The dead hurry after you."
         },
         "omA": {
-          "0": "Harvest",
-          "3": "One great reap, nearly all the way round. Each foe it strikes adds Wake."
+          "0": "Raise",
+          "3": "One of the dead gets up where you aim, and the ground bursts for 42 damage. Costs no Lumen."
         },
         "omS": {
-          "0": "Last Errand",
-          "3": "Every candle goes out at once, each with a blast. One more goes off where you aim."
+          "0": "Harvest",
+          "3": "Reap everyone around you. A flame leaves each foe you strike and goes for the next."
         },
         "omC": {
           "0": "All Souls",
-          "3": "A wider grave, and three climb out."
+          "3": "A wide grave that shuts for 135 damage. All your dead leap in."
         }
       },
       "aspects": {
         "base": {
-          "name": "Candlecrook",
-          "d": "Up to three Walkers. Their candles burn 15% longer."
+          "name": "Candle Scythe",
+          "d": "Raise wakes a Walker, four at most. Their candles burn 15% longer."
         },
         "hunt": {
-          "name": "Kennel Lash",
-          "d": "A long lash, and up to four quick Hounds. Wake is full at 8. Move speed +5%."
+          "name": "Kennel Chain",
+          "d": "A long hooked chain. Raise wakes two quick Hounds, six at most. Wake is full 5 sooner. Move speed +5%."
         },
         "barrow": {
-          "name": "Barrow Knocker",
-          "d": "Slow and heavy, with one huge Warden who grows each time you wake him. +20 max life. Move speed -5%."
+          "name": "Barrow Maul",
+          "d": "Slow and very heavy. Raise wakes one huge Warden, and feeds him if he is up. +20 max life. Move speed -5%."
         }
       },
       "techs": {
@@ -2191,23 +2194,23 @@
         },
         "words": {
           "name": "Last Words",
-          "d": "When a candle goes out, it bursts for 45 damage."
+          "d": "When a candle goes out, it bursts for 55 damage."
         },
         "stern": {
           "name": "Stern Voice",
-          "d": "Send Them stuns whoever the dead land on for 0.8 s."
+          "d": "Flying Scythe stuns foes for 0.8 s where you aim."
         },
         "deep": {
           "name": "Dug Too Deep",
-          "d": "One more climbs out of every grave you open."
+          "d": "Your graves are 25% wider and shut for 60% more damage."
         },
         "scythe": {
           "name": "Second Mowing",
-          "d": "Harvest reaps twice, for 52 damage each."
+          "d": "Harvest reaps twice."
         },
         "again": {
           "name": "Not Yet",
-          "d": "After Last Errand the dead get up again with half a candle."
+          "d": "When a candle goes out, its owner gets up once more with half a candle."
         },
         "quick": {
           "name": "Loose Sleeves",
@@ -2216,14 +2219,14 @@
       },
       "mastery": {
         "0": {
-          "name": "The Crook",
+          "name": "The Scythe",
           "nodes": {
             "a1": {
-              "name": "Iron Hook",
+              "name": "Whetstone",
               "d": "Attack deals +10% damage."
             },
             "a2": {
-              "name": "Longer Staff",
+              "name": "Longer Shaft",
               "d": "Reach +10%."
             },
             "a3": {
@@ -2244,8 +2247,8 @@
               "d": "The dead deal +20% damage."
             },
             "b3": {
-              "name": "Nobody Sleeps",
-              "d": "Begin every chamber with full Wake."
+              "name": "Light Sleepers",
+              "d": "Raise comes back 25% faster."
             }
           }
         },
@@ -2289,13 +2292,13 @@
           "name": "The Long Vigil",
           "chips": {
             "0": {
-              "2": "dead"
+              "2": "damage around you"
             },
             "1": {
-              "2": "Quick at first"
+              "2": "Raise without end"
             }
           },
-          "d": "60 damage around you, and five more of the dead get up for 9 seconds, on top of those you have."
+          "d": "110 damage around you, and the dead go wild. For 8 s Raise is free, and as many get up as you can call."
         },
         "king": {
           "name": "The Old King",
@@ -2333,7 +2336,7 @@
             },
             "shc": {
               "name": "The Whole Parish",
-              "d": "Every blow of the dead also strikes everybody within 2 paces of it for <b>14</b>."
+              "d": "Every blow of the dead also strikes everybody within 2 paces of it for <b>16</b>."
             }
           }
         },
@@ -2351,7 +2354,7 @@
             },
             "mo2": {
               "name": "Short Service",
-              "d": "Wake is full <b>3</b> sooner, and candles burn <b>25%</b> shorter."
+              "d": "Wake is full <b>4</b> sooner, and candles burn <b>25%</b> shorter."
             },
             "mo3": {
               "name": "Sharp Grief",
@@ -2367,56 +2370,45 @@
       "dash": {
         "style": "Through smoke"
       },
-      "strike": "The crook goes round their ankles and pulls them in.",
+      "strike": "The scythe goes round their ankles and pulls them in.",
       "forms": {
         "hunt": {
           "attack": {
-            "0": "Crack, Crack, Whistle",
-            "1": "A long lash that bites at its end. The whistle makes the hounds run faster."
+            "0": "Crack, Crack, Round, Crack",
+            "1": "A chain that bites hardest at its end. The last crack comes twice, and the hounds run faster."
           },
           "special": {
             "0": "Fetch",
-            "1": "The hounds leap to where you aim and drag back what they catch."
-          },
-          "omA": {
-            "0": "Full Cry",
-            "3": "Five hounds run the length of the room side by side."
+            "1": "The hook drags back everyone it goes through, and the hounds leap on them."
           },
           "omS": {
-            "0": "At the Throat",
-            "3": "Every hound leaps on one foe. If there are fewer than three, two more come."
+            "0": "Wild Hunt",
+            "3": "Seven hounds run the length of the room, and yours leap on one foe."
           },
-          "strike": "The lash goes once around you, close to the floor.",
+          "strike": "The chain goes once around you, close to the floor.",
           "techs": {
-            "scythe": "Full Cry sends seven hounds.",
-            "again": "After At the Throat the hounds stay quick for 4 s.",
-            "stern": "Fetch stuns whoever the hounds land on for 0.8 s.",
-            "deep": "One more climbs out of every grave you open."
+            "scythe": "Wild Hunt sends eleven hounds.",
+            "stern": "Fetch stuns whoever the hounds land on for 0.8 s."
           }
         },
         "barrow": {
           "attack": {
             "0": "Knock, KNOCK",
-            "1": "Strike the ground twice. The second one is meant."
+            "1": "Strike the ground twice. After the second, three graves burst open in a row."
           },
           "special": {
-            "0": "Shoulder First",
-            "1": "The Warden throws himself at the place you aim at. Hands come up there and hold on."
-          },
-          "omA": {
-            "0": "Row by Row",
-            "3": "Five graves burst open, one behind the other."
+            "0": "Headstone",
+            "1": "A stone breaks out of the floor and stuns. The Warden throws himself at the same place."
           },
           "omS": {
-            "0": "Down and Up Again",
-            "3": "The Warden sinks into the ground, and comes up under the place you aim at. It feeds him."
+            "0": "Row by Row",
+            "3": "Five graves burst open, one behind the other. The Warden comes up out of the last."
           },
-          "strike": "The head of the staff, low and very hard.",
+          "strike": "The whole stone, low and very hard.",
           "techs": {
             "room": "The Warden gets up one size larger.",
             "scythe": "Row by Row opens two rows.",
-            "again": "After Down and Up Again a Walker climbs out behind him.",
-            "stern": "Shoulder First stuns for 1.3 s."
+            "stern": "Headstone stuns for 0.8 s."
           }
         }
       }
@@ -2426,6 +2418,297 @@
       "hound": "Hound",
       "warden": "Warden",
       "king": "The Old King"
+    },
+    "ligeia": {
+      "name": "Ligeia",
+      "title": "The Last Siren",
+      "weapon": "Shell Harp",
+      "role": "Singer",
+      "line": "They tied themselves to the mast. I only wanted to be asked nicely.",
+      "blurb": "Plays from a distance. Never the same thing twice: every third new note comes back as a wave of song.",
+      "strike": "Her tail, once around.",
+      "trait": {
+        "name": "Refrain",
+        "d": "The end of an Attack chain, a Special, a Cast, an Ω and a strike out of a dash each hold a note, if they are different. The third lets them all go: 56 damage around you, foes are Dazzled, and you regain 1 life."
+      },
+      "sk": {
+        "attack": {
+          "0": "Three Notes and a Chord",
+          "1": "Notes that find their way to a foe, then a chord of three."
+        },
+        "special": {
+          "0": "Glissando",
+          "1": "Every string at once. A wall of sound rolls out and throws foes back."
+        },
+        "cast": {
+          "0": "Tide Pool",
+          "1": "A pool of the sea where you aim. It holds foes. Standing in it restores life and Lumen."
+        },
+        "dash": {
+          "0": "Breach",
+          "1": "Leap like a dolphin over everything. The splash deals 28 damage."
+        },
+        "omA": {
+          "0": "Siren Song",
+          "3": "Sing while you move. Foes are drawn to you and Dazzled, then a burst throws them away."
+        },
+        "omS": {
+          "0": "Breaking Wave",
+          "3": "A great wave from behind you, 145 damage to all it rolls over."
+        },
+        "omC": {
+          "0": "Spring Tide",
+          "3": "The pool, and eight jets of water under foes for 62 damage each."
+        }
+      },
+      "aspects": {
+        "base": {
+          "name": "Shell Harp",
+          "d": "Regain 0.8 more Lumen a second."
+        },
+        "conch": {
+          "name": "Fog Conch",
+          "d": "Short of reach and very loud. Special deals +20% damage. +6% Defense."
+        },
+        "fiddle": {
+          "name": "Catgut Fiddle",
+          "d": "Fast, and close enough to touch. Move 6% faster. Critical chance +5%."
+        }
+      },
+      "techs": {
+        "grace": {
+          "name": "Grace Notes",
+          "d": "The chord has five notes, not three."
+        },
+        "canon": {
+          "name": "Canon",
+          "d": "Special sounds a second time, for half the damage."
+        },
+        "lure": {
+          "name": "Never Ending",
+          "d": "Siren Song lasts longer and draws foes harder."
+        },
+        "ninth": {
+          "name": "The Ninth Wave",
+          "d": "Breaking Wave is 40% larger and deals +40% damage."
+        },
+        "geyser": {
+          "name": "Blowholes",
+          "d": "When Tide Pool ends, five jets of water rise for 46 damage each."
+        },
+        "flukes": {
+          "name": "Broad Flukes",
+          "d": "The splash after a dash is wider, deals 62 damage and stuns for 0.6 s."
+        },
+        "coda": {
+          "name": "Coda",
+          "d": "Refrain sounds a second time, for 60% of the damage."
+        },
+        "allegro": {
+          "name": "Allegro",
+          "d": "Attack and charge speed +20%."
+        }
+      },
+      "mastery": {
+        "0": {
+          "name": "The Strings",
+          "nodes": {
+            "a1": {
+              "name": "New Strings",
+              "d": "Attack deals +10% damage."
+            },
+            "a2": {
+              "name": "Open Hand",
+              "d": "Special deals +20% damage."
+            },
+            "a3": {
+              "name": "Full Voice",
+              "d": "Ω moves deal +25% damage."
+            }
+          }
+        },
+        "1": {
+          "name": "The Song",
+          "nodes": {
+            "b1": {
+              "name": "Deep Breath",
+              "d": "+15 max Lumen."
+            },
+            "b2": {
+              "name": "Fair Current",
+              "d": "Move 6% faster."
+            },
+            "b3": {
+              "name": "Perfect Pitch",
+              "d": "Dazzled foes take +15% damage."
+            }
+          }
+        },
+        "2": {
+          "name": "The Pool",
+          "nodes": {
+            "c1": {
+              "name": "Deeper Water",
+              "d": "Cast deals +15% damage and reaches 10% further."
+            },
+            "c2": {
+              "name": "Quick to Dawn",
+              "d": "Nova charges 15% faster."
+            },
+            "c3": {
+              "name": "Learn The Maelstrom",
+              "d": "A second Nova to choose from."
+            }
+          }
+        },
+        "3": {
+          "name": "The Scales",
+          "nodes": {
+            "d1": {
+              "name": "Seal Fat",
+              "d": "+12 max life."
+            },
+            "d2": {
+              "name": "Hard Scales",
+              "d": "+5% Defense."
+            },
+            "d3": {
+              "name": "Slippery",
+              "d": "7% chance to dodge a hit."
+            }
+          }
+        }
+      },
+      "novas": {
+        "siren": {
+          "name": "The Drowned Choir",
+          "chips": {
+            "0": {
+              "2": "damage"
+            },
+            "1": {
+              "2": "life"
+            }
+          },
+          "d": "All her sisters sing with her once more. Six waves of song, each wider than the last. Foes are drawn in and Dazzled."
+        },
+        "maelstrom": {
+          "name": "The Maelstrom",
+          "chips": {
+            "0": {
+              "2": "damage"
+            }
+          },
+          "d": "A hole opens in the sea where you aim. It drags everything in, grinds it, and then the water comes back up."
+        }
+      },
+      "callings": {
+        "lorelei": {
+          "name": "The Lorelei",
+          "line": "There was a rock, and a comb, and a great many ships.",
+          "steps": {
+            "lu0": {
+              "name": "Lorelei's Oath",
+              "d": "Refrain drags foes to you and deals <b>+60%</b> damage."
+            },
+            "lu1": {
+              "name": "High C",
+              "d": "Critical chance <b>+7%</b>. Critical hits deal <b>+30%</b> more."
+            },
+            "lu2": {
+              "name": "On the Rocks",
+              "d": "Dazzled foes take <b>+20%</b> damage."
+            },
+            "lu3": {
+              "name": "By Heart",
+              "d": "Attack <b>10%</b> faster, for <b>+10%</b> damage."
+            },
+            "luc": {
+              "name": "The Last Song",
+              "d": "Every Refrain sounds <b>twice</b> more, for <b>60%</b> of the damage."
+            }
+          }
+        },
+        "nereid": {
+          "name": "The Nereid",
+          "line": "The sea gives, too. People forget to write that down.",
+          "steps": {
+            "ne0": {
+              "name": "Nereid's Oath",
+              "d": "A Refrain that strikes a foe restores <b>4</b> life and <b>10</b> Lumen."
+            },
+            "ne1": {
+              "name": "Still Water",
+              "d": "Tide Pool lasts <b>1.5</b> s longer and is <b>10%</b> larger."
+            },
+            "ne2": {
+              "name": "Sea Fire",
+              "d": "Regain <b>1.5</b> more Lumen a second. <b>+10</b> max Lumen."
+            },
+            "ne3": {
+              "name": "Salt in the Blood",
+              "d": "<b>+20</b> max life. <b>+5%</b> Defense."
+            },
+            "nec": {
+              "name": "The Sea Walks",
+              "d": "Tide Pool follows you and throws up a jet of water every second. Cast deals <b>+25%</b> damage."
+            }
+          }
+        }
+      },
+      "dash": {
+        "style": "Out and in again"
+      },
+      "forms": {
+        "conch": {
+          "attack": {
+            "0": "Short, Short, Long",
+            "1": "Two blasts of the horn, then one that throws foes across the room."
+          },
+          "special": {
+            "0": "Low Note",
+            "1": "A bubble that drifts to a foe and bursts. The note in it stuns."
+          },
+          "omA": {
+            "0": "Fog Horn",
+            "3": "One long breath while you move, and all of it at the end."
+          },
+          "omS": {
+            "0": "The Sea Answers",
+            "3": "Three waves close in on where you aim, and meet."
+          },
+          "strike": "Her tail, once around, and hard.",
+          "techs": {
+            "grace": "The long blast sends a wave out for 44 damage.",
+            "lure": "Fog Horn lasts longer and pulls foes in.",
+            "ninth": "The Sea Answers is 40% larger and deals +40% damage."
+          }
+        },
+        "fiddle": {
+          "attack": {
+            "0": "Up, Down, Up, Down, Through",
+            "1": "Four quick cuts with the bow, and a long thrust."
+          },
+          "special": {
+            "0": "Pizzicato",
+            "1": "Five strings snap forward like needles, and you slip back."
+          },
+          "omA": {
+            "0": "Presto",
+            "3": "Ten cuts faster than anybody can follow, then a thrust."
+          },
+          "omS": {
+            "0": "Heartstrings",
+            "3": "A string to each foe near you. Play on them four times, then let go."
+          },
+          "strike": "The bow, all the way through.",
+          "techs": {
+            "grace": "The thrust is followed by two more cuts.",
+            "lure": "Presto has fourteen cuts and pulls foes in.",
+            "ninth": "Heartstrings reaches further, ties more foes and deals +30% damage."
+          }
+        }
+      }
     }
   }
 }

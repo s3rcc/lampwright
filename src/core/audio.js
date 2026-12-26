@@ -54,6 +54,12 @@ const KEYED = new Set([
   'oath',
   'tally',
   'toll',
+  'pluck',
+  'chord',
+  'gliss',
+  'horn',
+  'fiddle',
+  'pizz',
 ]);
 // long tails that make way when a window with a choice opens
 const TAIL = new Set(['coin', 'boon', 'nova', 'ready', 'clear', 'heal', 'pickup', 'temper', 'bell', 'death', 'kill']);
@@ -520,7 +526,7 @@ export const music = {
   },
 };
 
-ahead(['fx', 'cards', 'foley'], SOON);
+ahead(['fx', 'cards', 'foley', 'song'], SOON);
 ahead(['hub', 'bed_hub', 'fall']);
 // the music of the whole way down goes into the browser's own store, not into memory: nobody waits for it later
 for (const f of new Set([

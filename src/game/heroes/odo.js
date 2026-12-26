@@ -1,12 +1,14 @@
-// ODO, the Drowned Cantor. Chain Censers. Nobody told him the service is over. Everything near him burns.
+// ODO, the Drowned Cantor. Chain Censers. Nobody told him the service is over. Everything near him burns, for as long as
+// he goes on striking.
 import { G, later } from '../../core/state.js';
 import { fx } from '../../render/fx.js';
 import { audio } from '../../core/audio.js';
-import { rnd, rand, TAU, angOf, hypot } from '../../core/utils.js';
+import { rand, TAU, angOf, hypot } from '../../core/utils.js';
 import { C } from '../combat/colors.js';
-import { hitCircle, heal, damageEnemy } from '../combat/blows.js';
+import { hitCircle, heal } from '../combat/blows.js';
 import { hazard, zone } from '../combat/hazards.js';
-import { eachIn, alive, gap } from '../combat/space.js';
+import { eachIn } from '../combat/space.js';
+import { shoot } from '../combat/projectiles.js';
 import { status } from '../combat/status.js';
 import {
   T,
@@ -14,7 +16,7 @@ import {
   col,
   face,
   swing,
-  bolt,
+  front,
   pose,
   duo,
   lamp,
@@ -52,34 +54,40 @@ export const blaze = (z, r, c, a) => {
   }
 };
 
-/** the gauge is full: the Rite begins, and it walks with him */
+const RITE = 6; // seconds until a Rite that nobody feeds has burnt down
+const BURN = 10; // what its floor deals, every 0.4 s
+const FED = 0.3; // what a hit puts back on the fire
+
+/** the gauge is full: the Rite begins, and it walks with him. The gauge now says how much of it is left (trait.tick) */
 const rite = (p) => {
-  p.tr = 0;
   const c = p.col;
-  const D = T(p).has('rite') ? 8 : 4;
-  const R = 3.3 + (p.st.f_nave || 0);
+  const R = 3.5 + (p.st.f_nave || 0);
   if (p.riteZ) p.riteZ.kill = true;
-  audio.play('bell', { v: 0.55, p: 1.2 });
+  audio.play('bell', { v: 0.5, p: 1.2 });
   audio.play('fire', { v: 0.6 });
   say(p, tr('heroes.rite.rite'), c);
   fx.wave(p.x, p.z, R + 1, c, 0.5);
+  hitCircle(p.x, p.z, R + 0.6, 40, 'zone', { c, heavy: true, kb: 5, noProc: true });
   const z = (p.riteZ = zone({
     x: p.x,
     z: p.z,
     r: R,
     own: 0,
-    dur: D,
+    dur: 999,
     every: 0.4,
-    dmg: 13,
+    dmg: BURN,
     src: 'zone',
     c,
 
     move: (z) => {
       z.x = p.x;
       z.z = p.z;
+      if (p.riteZ !== z) z.kill = true; // he began something else without it
     },
 
-    draw: (z, k, a) => {
+    draw: (z) => {
+      // it sinks as it burns down
+      const a = Math.min(1, z.t * 4) * (0.45 + 0.55 * Math.min(1, (p.tr / p.trMax) * 1.6));
       fx.rune(z.x, z.z, R, c, 0.85 * a, 1, -0.7);
       fx.ring(z.x, z.z, R, c, a, 0.08);
       blaze(z, R, c, a);
@@ -87,8 +95,9 @@ const rite = (p) => {
     },
 
     tick: (z) => {
-      hitCircle(z.x, z.z, R, 11, 'zone', { c, soft: true, kb: 0, noProc: true });
-      p.gainLumen(1.5);
+      p.ward = Math.max(p.ward, 0.5);
+      hitCircle(z.x, z.z, R, BURN, 'zone', { c, soft: true, kb: 0, noProc: true });
+      p.gainLumen(1.2);
       if (p.st.f_hymn) heal(p.st.f_hymn, true);
     },
 
@@ -96,6 +105,60 @@ const rite = (p) => {
       if (p.riteZ === z) p.riteZ = null;
     },
   }));
+};
+
+/** coals that lie where something burning came down */
+const coals = (x, z, r, dur, dmg, c) =>
+  zone({ x, z, r, own: 0, dur, every: 0.4, dmg, c, draw: (q, k, a) => blaze(q, r, c, a) });
+
+/** a censer on its way through the air: a ball of coals, and the chain back to his hand */
+const censer = (p, x, y, z, c, size = 0.7) => {
+  fx.beam(p.x, 1.2, p.z, x, y, z, 0.09, C.gold, 0.7);
+  fx.orb(x, y, z, size, c, 1.4);
+  fx.pool(x, z, 2, c, 0.5);
+  fx.burst({ n: 1, x, z, y, c, sp: 1, kind: 0, size: 0.17, grav: -2, life: 0.35 });
+};
+
+const BRONZE = [0.62, 0.38, 0.12];
+const HULL = [0.5, 0.26, 0.1];
+const WATER2 = [0.02, 0.06, 0.2];
+
+/** the way back of the Comet: along the chain to his hand, with everybody it meets */
+const haul = (p, h, c) => {
+  const a = angOf(p.x - h.x, p.z - h.z);
+  const far = hypot(p.x - h.x, p.z - h.z);
+  if (far < 1.5) return;
+  shoot({
+    x: h.x,
+    z: h.z,
+    ang: a,
+    sp: 21,
+    life: (far - 1) / 21,
+    dmg: 28,
+    src: 'special',
+    r: 1.1,
+    pierce: 99,
+    wall: false,
+    kb: 0,
+    pc: 0.5,
+    c,
+    style: 'none',
+    draw: (q) => censer(p, q.x, q.y, q.z, c),
+
+    onHit: (e) => {
+      if (e.boss || e.def?.fixed) return;
+      const k = Math.min(17, hypot(p.x - e.x, p.z - e.z) * 5) / Math.sqrt(e.def?.mass || 1);
+      e.kx += Math.sin(a) * k;
+      e.kz += Math.cos(a) * k;
+    },
+  });
+};
+
+/** Spilled Oil: whatever he swings over catches fire */
+export const spill = (p, c) => {
+  if (!T(p).has('trail')) return;
+  for (let i = -1; i < 2; i++)
+    coals(p.x + Math.sin(p.yaw + i * 0.7) * 2.8, p.z + Math.cos(p.yaw + i * 0.7) * 2.8, 1, 1.8, 7, c);
 };
 
 export default {
@@ -107,17 +170,29 @@ export default {
   icon: 'bell',
   cost: 90,
   size: 1.07,
-  rate: [3, 3, 3, 5],
+  rate: [4, 3, 3, 5],
   line: tr('heroes.odo.line'),
   blurb: tr('heroes.odo.blurb'),
-  base: { life: 105, lumen: 80, speed: 6.5, regen: 5.2, armor: 0.08 },
+  base: { life: 110, lumen: 85, speed: 6.7, regen: 5.4, armor: 0.08 },
   trait: {
     name: tr('heroes.odo.trait.name'),
     icon: 'haze',
     max: 14,
     d: tr('heroes.odo.trait.d'),
     hit: (p) => {
-      if (!p.riteZ && gain(p, 1)) rite(p);
+      if (p.riteZ) {
+        if (G.time - (p.fedAt ?? -9) < 0.08) return;
+        p.fedAt = G.time;
+        gain(p, FED);
+      } else if (gain(p, 1)) {
+        rite(p);
+      }
+    },
+
+    tick: (p, dt) => {
+      if (!p.riteZ) return;
+      p.tr = Math.max(0, p.tr - (dt * p.trMax) / (T(p).has('rite') ? RITE * 2 : RITE));
+      if (!p.tr) p.riteZ.kill = true;
     },
   },
   combo: 4,
@@ -128,8 +203,8 @@ export default {
     special: [tr('heroes.odo.sk.special.0'), tr('heroes.odo.sk.special.1')],
     cast: [tr('heroes.odo.sk.cast.0'), tr('heroes.odo.sk.cast.1')],
     dash: [tr('heroes.odo.sk.dash.0'), tr('heroes.odo.sk.dash.1')],
-    omA: [tr('heroes.odo.sk.omA.0'), 18, 0.6, tr('heroes.odo.sk.omA.3')],
-    omS: [tr('heroes.odo.sk.omS.0'), 22, 0.7, tr('heroes.odo.sk.omS.3')],
+    omA: [tr('heroes.odo.sk.omA.0'), 20, 0.55, tr('heroes.odo.sk.omA.3')],
+    omS: [tr('heroes.odo.sk.omS.0'), 22, 0.65, tr('heroes.odo.sk.omS.3')],
     omC: [tr('heroes.odo.sk.omC.0'), 28, 0.7, tr('heroes.odo.sk.omC.3')],
   },
   aspects: [
@@ -306,45 +381,47 @@ export default {
     },
   ],
 
+  /** left, right, both across, and both down on somebody */
   *attack(p, n) {
     face(p);
-    p.lunge(4.5);
-    const s = n % 2 ? 1 : -1;
-    const last = n === 3;
-    pose(p, s > 0 ? duo([-1.2, 0.9], [-0.4, -0.5], 0.9) : duo([-0.4, 0.5], [-1.2, -0.9], -0.9), 28);
-    yield* w(p, last ? 0.12 : 0.07);
-    pose(p, s > 0 ? duo([-1.5, -0.8], [-0.4, -0.5], -0.9) : duo([-0.4, 0.5], [-1.5, 0.8], 0.9), 34);
-    swing(p, {
-      dmg: last ? 30 : 16,
-      arc: last ? 4.6 : 3.1,
-      r: last ? 4 : 3.6,
-      r0: 1.4,
-      dir: -s,
-      kb: last ? 10 : 4,
-      heavy: last,
-      pc: last ? 1.2 : 0.75,
-      d: 0.28,
-      tilt: 0.12 * s,
-      p: 0.85,
-    });
-    audio.play('fire', { v: 0.25, p: 1.4 });
-    if (T(p).has('trail')) {
-      for (let i = -1; i < 2; i++) {
-        zone({
-          x: p.x + Math.sin(p.yaw + i * 0.7) * 2.8,
-          z: p.z + Math.cos(p.yaw + i * 0.7) * 2.8,
-          r: 0.9,
-          dur: 1.8,
-          every: 0.4,
-          own: 0,
-          dmg: 5,
-          c: col(p, 'attack'),
-        });
-      }
+    const c = col(p, 'attack');
+    if (n < 3) {
+      p.lunge(5);
+      const s = n % 2 ? 1 : -1;
+      const cross = n === 2;
+      if (cross) pose(p, duo([-1.4, 1.5, -0.3], [-1.4, -1.5, -0.3], 0, -0.05), 30);
+      else pose(p, s > 0 ? duo([-1.2, 0.9], [-0.4, -0.5], 0.9) : duo([-0.4, 0.5], [-1.2, -0.9], -0.9), 28);
+      yield* w(p, cross ? 0.1 : 0.07);
+      if (cross) pose(p, duo([-1.5, -0.9, -0.2], [-1.5, 0.9, -0.2], 0, 0.35), 42);
+      else pose(p, s > 0 ? duo([-1.5, -0.8], [-0.4, -0.5], -0.9) : duo([-0.4, 0.5], [-1.5, 0.8], 0.9), 36);
+      const o = { arc: 3.1, r: 3.7, r0: 1.4, kb: 4, pc: 0.75, d: 0.28, p: 0.85 };
+      if (cross) for (const q of [-1, 1]) swing(p, { ...o, dmg: 17, dir: q, tilt: 0.16 * q, pc: 0.5 });
+      else swing(p, { ...o, dmg: 22, dir: -s, tilt: 0.12 * s });
+      audio.play('fire', { v: 0.25, p: 1.4 });
+      spill(p, c);
+      yield* w(p, 0.15);
+      return;
     }
-    yield* w(p, last ? 0.27 : 0.16);
+    pose(p, duo([-2.9, 0.3], [-2.9, -0.3], 0, -0.25), 28);
+    yield* w(p, 0.13);
+    p.lunge(6);
+    pose(p, duo([-0.9, 0.1], [-0.9, -0.1], 0, 0.6), 48);
+    yield* w(p, 0.03);
+    const x = p.x + Math.sin(p.yaw) * 2.3;
+    const z = p.z + Math.cos(p.yaw) * 2.3;
+    const R = 2.6 * (1 + p.st.reach);
+    audio.play('slam', { x, z, v: 0.45, p: 1.2 });
+    audio.play('fire', { x, z, v: 0.4 });
+    fx.art('quake', x, 0, z, c, R, p.yaw);
+    fx.light(x, 1.4, z, c, 6, 0.3, 3);
+    fx.shake(0.25);
+    hitCircle(x, z, R, 44, 'attack', { heavy: true, kb: 9, pc: 1.4, stag: 0.35 });
+    coals(x, z, 1.8, 1.8, 6, c);
+    spill(p, c);
+    yield* w(p, 0.24);
   },
 
+  /** it comes down like something out of the sky, and on the way back it brings whoever it finds */
   *special(p) {
     face(p);
     pose(p, duo([-0.4, 0.5], [0.8, -0.6], -0.8), 34);
@@ -352,186 +429,192 @@ export default {
     pose(p, duo([-0.4, 0.5], [-1.6, 0], 0.6), 40);
     audio.play('throw', { v: 0.7, p: 0.8 });
     const c = col(p, 'special');
-    for (const o of T(p).has('twinb') ? [-0.3, 0.3] : [0]) {
-      bolt(p, {
-        off: o,
+    const t = p.aimPoint(8);
+    const two = T(p).has('twinb');
+    for (const q of two ? [-1, 1] : [0]) {
+      const x0 = p.x;
+      const z0 = p.z;
+      hazard({
+        own: 0,
+        hide: true,
+        x: t.x + Math.cos(p.yaw) * 1.4 * q,
+        z: t.z - Math.sin(p.yaw) * 1.4 * q,
+        r: 2.3,
+        delay: q > 0 ? 0.34 : 0.26,
+        dmg: two ? 34 : 48,
         src: 'special',
-        sp: 25,
-        acc: -62,
-        minSp: -99,
-        ret: 0.4,
-        life: 1.5,
-        dmg: 26,
-        r: 0.65,
-        size: 0.6,
-        pierce: 99,
-        kb: 5,
-        pc: 0.9,
-        lit: 1,
-        wall: false,
+        c,
+        o: { heavy: true, kb: 2, pc: 1, stag: 0.35 },
 
-        draw: (q) => {
-          fx.beam(p.x, 1.1, p.z, q.x, q.y, q.z, 0.09, C.gold, 0.7);
-          if (rnd() < 0.4) fx.burst({ n: 1, x: q.x, z: q.z, c, sp: 1.5, kind: 0, size: 0.16, grav: -2 });
+        draw: (h, k) => {
+          fx.circ(h.x, h.z, 2.3, c, 0.35, k);
+          censer(p, x0 + (h.x - x0) * k, 1.2 + Math.sin(k * Math.PI) * 2.6, z0 + (h.z - z0) * k, c);
+        },
+
+        fn: (h) => {
+          fx.art('quake', h.x, 0, h.z, c, 2.3, 0);
+          fx.light(h.x, 1.4, h.z, c, 6, 0.3, 3);
+          audio.play('slam', { x: h.x, z: h.z, v: 0.5, p: 1.25 });
+          haul(p, h, c);
         },
       });
     }
     yield* w(p, 0.22);
   },
 
+  /** both chains at full length, round and round, and then he lets the heat go */
   *omAttack(p) {
-    audio.play('fire', { v: 0.9 });
     const c = col(p, 'attack');
-    const D = T(p).has('orbit') ? 7 : 4;
-    pose(p, duo([-1.4, 1.2], [-1.4, -1.2], 0, 0));
-    if (p.orbitZ) p.orbitZ.kill = true;
-    p.orbitZ = zone({
-      x: p.x,
-      z: p.z,
-      r: 3,
-      dur: D,
-      every: 0.12,
-      own: 0,
-
-      move: (z) => {
-        z.x = p.x;
-        z.z = p.z;
-      },
-
-      draw: (z, k, a) => {
-        z.h ||= new Map();
-        for (let i = 0; i < 3; i++) {
-          const an = z.t * 5.5 + (i * TAU) / 3;
-          const x = p.x + Math.sin(an) * 2.9;
-          const zz = p.z + Math.cos(an) * 2.9;
-          fx.orb(x, 1, zz, 0.85, c, 1.3 * a);
-          fx.beam(p.x, 1, p.z, x, 1, zz, 0.08, C.gold, 0.5 * a);
-          fx.pool(x, zz, 2, c, 0.5 * a);
-          fx.burst({ n: 1, x, z: zz, c, sp: 0.6, kind: 0, size: 0.17, grav: -2, life: 0.35 });
+    const turns = T(p).has('orbit') ? 11 : 7;
+    const R = 3.9 * (1 + p.st.reach);
+    const TURN = 0.16;
+    pose(p, duo([-1.5, 1.4, 0], [-1.5, -1.4, 0], 0, 0.05), 34);
+    p.free = 0.75;
+    let k = 0;
+    for (let i = 0; i < turns; i++) {
+      audio.play('swing1', { v: 0.35, p: 0.75 + i * 0.03 });
+      if (i % 2 === 0) audio.play('fire', { v: 0.3, p: 1.2 });
+      hitCircle(p.x, p.z, R, 30, 'attack', { om: 1, pc: 0.6, kb: 2, soft: true, stag: 0.2 });
+      while (k < (i + 1) * TURN) {
+        k += G.dt * p.aspd;
+        p.spin = (k / (TURN * 2)) * TAU;
+        for (const q of [0, Math.PI]) {
+          const a = p.yaw + p.spin + Math.PI / 2 + q;
+          censer(p, p.x + Math.sin(a) * (R - 0.6), 1.1, p.z + Math.cos(a) * (R - 0.6), c, 0.95);
         }
-        fx.lamp(p.x, 1.5, p.z, c, 6, 1);
-      },
-
-      tick: (z) => {
-        for (const e of G.enemies) {
-          if (alive(e) && !e.ghost && hypot(e.x - p.x, e.z - p.z) < 3.7 + e.r && G.time - (z.h.get(e) || -9) > 0.38) {
-            z.h.set(e, G.time);
-            damageEnemy(e, 24, 'attack', { om: 1, pc: 0.6, soft: true, kb: 4 });
-          }
-        }
-      },
-    });
+        yield;
+      }
+    }
+    p.spin = 0;
+    p.free = 0;
+    pose(p, duo([-1.1, 0.2], [-1.1, -0.2], 0, 0.5), 46);
+    fx.art('quake', p.x, 0, p.z, c, R + 1, 0);
+    fx.wave(p.x, p.z, R + 1.2, c, 0.4, 0.2);
+    audio.play('slam', { v: 0.55, p: 1 });
+    fx.shake(0.4);
+    hitCircle(p.x, p.z, R + 1, 70, 'attack', { om: 1, heavy: true, kb: 13, pc: 1.2 });
     yield* w(p, 0.2);
   },
 
+  /** a cross of fire, out of the floor and as wide as a nave */
   *omSpecial(p) {
     face(p);
     pose(p, duo([-2.6, 0.2], [-2.6, -0.2], 0, -0.1), 30);
     yield* w(p, 0.06);
     pose(p, duo([-0.9, 0.1], [-0.9, -0.1], 0, 0.6), 44);
-    audio.play('slam', { v: 0.7 });
+    audio.play('slam', { v: 0.6 });
     const c = col(p, 'special');
-    const R = T(p).has('pillar') ? 2.2 : 1.55;
-    const a = p.yaw;
-    for (let i = 0; i < 5; i++) {
+    const k = T(p).has('pillar') ? 1.4 : 1;
+    const t = p.aimPoint(8);
+    const pillar = (x, z, r, dmg, delay) =>
       hazard({
         own: 0,
         c,
         hide: true,
-        x: p.x + Math.sin(a) * (2.4 + i * 2.3),
-        z: p.z + Math.cos(a) * (2.4 + i * 2.3),
-        r: R,
-        delay: 0.05 + i * 0.09,
-        dmg: 62,
+        x,
+        z,
+        r,
+        delay,
+        dmg,
         src: 'special',
         o: { om: 1, heavy: true, kb: 5, pc: 1.2 },
+        draw: (h, q) => fx.circ(h.x, h.z, r, c, 0.4, q),
 
         fn: (h) => {
-          fx.boom(h.x, h.z, R, c, 0.6);
-          fx.bolt(h.x, 0, h.z, h.x, 7, h.z, c, 0.5, R * 0.9, 3);
-          audio.play('fire', { x: h.x, z: h.z, v: 0.6 });
-          zone({ x: h.x, z: h.z, r: R, dur: 2.2, every: 0.4, own: 0, dmg: 8, c });
+          fx.art('quake', h.x, 0, h.z, c, r, 0);
+          fx.bolt(h.x, 0, h.z, h.x, 7, h.z, c, 0.45, r * 0.9, 3);
+          fx.light(h.x, 1.6, h.z, c, 6, 0.3, 3);
+          audio.play('fire', { x: h.x, z: h.z, v: 0.5, gap: 0.04 });
+          coals(h.x, h.z, r, 2.2, 9, c);
         },
       });
+    pillar(t.x, t.z, 2.1 * k, 120, 0.12);
+    for (let arm = 0; arm < 4; arm++) {
+      const a = p.yaw + (arm * Math.PI) / 2;
+      for (let i = 1; i <= (arm ? 2 : 3); i++) {
+        const d = (0.6 + i * 2.1) * k;
+        pillar(t.x + Math.sin(a) * d, t.z + Math.cos(a) * d, 1.5 * k, 60, 0.12 + i * 0.09);
+      }
     }
     yield* w(p, 0.3);
   },
 
+  /** a bell over the middle of the room. It answers every few words, and in its light the oil runs back into the lamp */
   cast(p, om) {
     const c = p.slotCol.cast || C.ember;
     const t = p.aimPoint(6.5);
-    audio.play('fire', { v: 0.7, p: 0.9 });
+    audio.play('bell', { v: 0.4, p: 1.3 });
     fx.bolt(p.x, 1.4, p.z, t.x, 2.4, t.z, C.gold, 0.25, 0.3, 3);
-    const z = lamp(p, {
+    let rung = -9;
+    lamp(p, {
       ...t,
-      r: 3.4,
-      dmg: 9,
+      r: 3.5,
+      dmg: 24,
+      every: 0.75,
       c: C.ember,
+
       tick: (z) => {
-        if (inLamp(p, z)) p.gainLumen(1.5 + (p.st.f_font || 0));
+        rung = z.t;
+        fx.art('toll', z.x, 0, z.z, c, z.r, 0);
+        audio.play('bell', { x: z.x, z: z.z, v: 0.28, p: 1.25 });
+        if (inLamp(p, z)) p.gainLumen(4);
       },
 
       draw: (z, k, a, c, R) => {
-        const s = Math.sin(z.t * 2.2) * 0.8;
-        fx.rune(z.x, z.z, R, c, a * 0.8, 1, 0.5);
-        blaze(z, R, c, a);
-        fx.beam(z.x, 5.5, z.z, z.x + s, 2, z.z + s * 0.4, 0.07, C.gold, 0.7 * a);
-        fx.orb(z.x + s, 1.9, z.z + s * 0.4, 0.75, c, 1.4 * a);
+        // it swings hardest right after a stroke
+        const s = Math.sin(z.t * 8) * Math.max(0.15, 1 - (z.t - rung) * 1.5) * 0.3;
+        fx.rune(z.x, z.z, R, c, a * 0.7, 1, 0.5);
+        blaze(z, R, c, a * 0.7);
+        fx.beam(z.x, 6, z.z, z.x + s, 3, z.z, 0.07, C.gold, 0.7 * a);
+        fx.show('bell', z.x + s, 1.7, z.z, BRONZE, 0.8, 0, 0, a);
+        fx.orb(z.x + s * 1.6, 1.75, z.z, 0.35, c, 1.4 * a);
         fx.lamp(z.x + s, 2, z.z, c, R * 2, 1.5 * a);
       },
 
       end: (z) => {
         if (!T(p).has('toll')) return;
         audio.play('bell', { x: z.x, z: z.z, v: 0.6 });
-        fx.boom(z.x, z.z, z.r, c, 0.8);
-        hitCircle(z.x, z.z, z.r, 70, 'cast', { heavy: true, kb: 8, pc: 1 });
+        fx.art('toll', z.x, 0, z.z, c, z.r * 1.3, 0);
+        hitCircle(z.x, z.z, z.r * 1.2, 100, 'cast', { heavy: true, kb: 8, pc: 1 });
       },
     });
-    if (om) {
-      for (let i = 0; i < 3; i++) {
-        hazard({
-          own: 0,
-          hide: true,
-          x: t.x,
-          z: t.z,
-          r: 2.6 + i * 1.5,
-          delay: 0.25 + i * 0.32,
+    if (!om) return;
+    for (let i = 0; i < 4; i++) {
+      hazard({
+        own: 0,
+        hide: true,
+        x: t.x,
+        z: t.z,
+        r: 3 + i * 1.2,
+        delay: 0.2 + i * 0.3,
+        dmg: 54,
+        src: 'cast',
+        c,
+        o: { om: 1, heavy: true, kb: 0, pc: 0.9 },
 
-          fn: (h) => {
-            fx.wave(h.x, h.z, h.r, c, 0.4, 0.25, 1.5);
-            fx.boom(h.x, h.z, h.r * 0.7, c, 0.6);
-            for (let j = 0; j < 14; j++) {
-              const q = (j / 14) * TAU;
-              fx.burst({
-                n: 1,
-                x: h.x + Math.sin(q) * h.r * 0.85,
-                z: h.z + Math.cos(q) * h.r * 0.85,
-                y: 0.3,
-                c,
-                sp: 0.5,
-                up: 6,
-                grav: -1,
-                kind: 0,
-                size: 0.34,
-                life: 0.6,
-              });
-            }
-            audio.play('bell', { x: h.x, z: h.z, v: 0.6, p: 1.3 - i * 0.2 });
-            hitCircle(h.x, h.z, h.r, 48, 'cast', { om: 1, heavy: true, kb: 5, pc: 0.9 });
-          },
-        });
-      }
+        fn: (h) => {
+          fx.art('toll', h.x, 0, h.z, c, h.r, 0);
+          fx.wave(h.x, h.z, h.r, c, 0.4, 0.25, 1.5);
+          draw(h.x, h.z, h.r + 1, 7);
+          for (let j = 0; j < 14; j++) {
+            const q = (j / 14) * TAU;
+            const x = h.x + Math.sin(q) * h.r * 0.85;
+            const z = h.z + Math.cos(q) * h.r * 0.85;
+            fx.burst({ n: 1, x, z, y: 0.3, c, sp: 0.5, up: 6, grav: -1, kind: 0, size: 0.34, life: 0.6 });
+          }
+          audio.play('bell', { x: h.x, z: h.z, v: 0.5, p: 1.3 - i * 0.15 });
+        },
+      });
     }
-    void z;
   },
 
-  /** he does not run. he is simply further along */
+  /** down through the floor, and up again a little further on, with a wave of coals */
   dash: {
     style: tr('heroes.odo.dash.style'),
-    t: 0.42,
-    v: 14,
-    inv: 0.47,
-    cd: 0.8,
+    t: 0.3,
+    v: 19.5,
+    inv: 0.38,
+    cd: 0.62,
     n: 1,
 
     start(p) {
@@ -549,6 +632,15 @@ export default {
         life: 0.8,
         a: 0.45,
       });
+    },
+
+    end(p) {
+      const c = p.slotCol.dash || p.col;
+      const hard = T(p).has('under');
+      audio.play('fire', { v: 0.4, p: 0.9 });
+      fx.art('quake', p.x, 0, p.z, c, 2.5, 0);
+      fx.wave(p.x, p.z, 2.7, c, 0.3, 0.2);
+      hitCircle(p.x, p.z, 2.5, hard ? 64 : 32, 'dash', { heavy: true, kb: 7, pc: 0.7, c });
     },
 
     during(p, dt) {
@@ -593,7 +685,7 @@ export default {
     const c = col(p, 'attack');
     pose(p, duo([-1.4, 1.2], [-1.4, -1.2], 0, 0.1), 40);
     let k = 0;
-    swing(p, { dmg: 30, arc: TAU, r: 3.9, r0: 1.3, kb: -7, heavy: true, pc: 1.1, d: 0.34, p: 0.8 });
+    swing(p, { dmg: 48, arc: TAU, r: 4.1, r0: 1.3, kb: -7, heavy: true, pc: 1.1, d: 0.34, p: 0.8 });
     audio.play('fire', { v: 0.4, p: 1.2 });
     fx.wave(p.x, p.z, 4, c, 0.35);
     while (k < 0.3) {
@@ -609,68 +701,48 @@ export default {
       name: tr('heroes.odo.novas.wreck.name'),
       icon: 'brazier',
       chips: [
-        ['clock', '4.5 s', tr('heroes.odo.novas.wreck.chips.0.2')],
-        ['might', '65', tr('heroes.odo.novas.wreck.chips.1.2')],
+        ['might', '190', tr('heroes.odo.novas.wreck.chips.1.2')],
+        ['clock', '4 s', tr('heroes.odo.novas.wreck.chips.0.2')],
       ],
       d: tr('heroes.odo.novas.wreck.d'),
 
+      /** the ship that took the choir down comes in once more, burning */
       *run(p) {
-        audio.play('nova', { v: 0.8, p: 0.7 });
-        audio.play('fire', { v: 0.9 });
-        fx.shake(0.6);
-        const c = C.ember;
-        const L = 4.6;
+        audio.play('nova', { v: 0.7, p: 0.7 });
+        audio.play('water', { v: 0.9, p: 0.7 });
+        face(p);
         pose(p, duo([-2.6, 0.5], [-2.6, -0.5], 0, -0.1));
-        if (p.wreckZ) p.wreckZ.kill = true;
-        p.wreckZ = zone({
-          x: p.x,
-          z: p.z,
-          r: L,
-          own: 0,
-          dur: 4.5,
-          every: 0.05,
+        const c = p.col;
+        const a = p.yaw;
+        const HALF = 3.6;
+        let next = 0;
+        yield* w(p, 0.12);
+        pose(p, duo([-1.3, 0.2], [-1.3, -0.2], 0, 0.5), 40);
+        fx.shake(0.6);
+        front(p.x - Math.sin(a) * 1.5, p.z - Math.cos(a) * 1.5, {
+          a,
+          half: HALF,
+          L: 16,
+          v: 13,
+          dmg: 190,
+          src: 'nova',
+          kb: 16,
 
-          move: (z) => {
-            z.x = p.x;
-            z.z = p.z;
-          },
-
-          draw: (z, k, a) => {
-            const an = z.t * 4.6;
-            const x = p.x + Math.sin(an) * L;
-            const q = p.z + Math.cos(an) * L;
-            z.bx = x;
-            z.bz = q;
-            fx.beam(p.x, 2.4, p.z, x, 1.4, q, 0.16, C.gold, a);
-            fx.orb(x, 1.4, q, 2.6, c, 1.6 * a);
-            fx.glow(x, 1.4, q, 4.2, c, 0.8 * a);
-            fx.pool(x, q, 4, c, 0.8 * a);
-            fx.lamp(x, 1.6, q, c, 10, 2.4 * a);
-            fx.burst({
-              n: 3,
-              x,
-              z: q,
-              y: 1.2,
-              rad: 0.8,
-              c,
-              sp: 1,
-              up: 3,
-              grav: -2,
-              kind: 0,
-              size: 0.34,
-              life: 0.5,
-            });
-          },
-
-          tick: (z) => {
-            z.h ||= new Map();
-            for (const e of G.enemies) {
-              if (alive(e) && !e.ghost && gap(e, z.bx ?? p.x, z.bz ?? p.z) < 2 && G.time - (z.h.get(e) || -9) > 0.45) {
-                z.h.set(e, G.time);
-                fx.shake(0.25);
-                damageEnemy(e, 65, 'nova', { heavy: true, kb: 9, pc: 0.8 });
-              }
+          draw: (q) => {
+            const [s, k] = [Math.sin(a), Math.cos(a)];
+            const up = Math.min(1, q.t * 5) * Math.min(1, (q.dur - q.t) * 4);
+            fx.show('mast', q.x - s * 1.6, 0, q.z - k * 1.6, HULL, 3.1, 0, q.t, up, [0.05, 0.02, 0.02]);
+            for (const l of [-1, 0, 1]) {
+              const [x, z] = [q.x + k * l * HALF * 0.62, q.z - s * l * HALF * 0.62];
+              fx.show('crest', x, 0, z, c, 1.7, a, q.t + l * 0.2, up, WATER2, l > 0);
+              fx.lamp(x, 1.6, z, c, 7, up);
+              fx.burst({ n: 1, x, z, y: 1, rad: 0.8, c, sp: 1, up: 3, grav: -2, kind: 0, size: 0.34, life: 0.5 });
             }
+            next -= G.dt;
+            if (next > 0) return;
+            next = 0.2;
+            fx.shake(0.12);
+            coals(q.x, q.z, HALF * 0.8, 4, 14, c);
           },
         });
         yield* w(p, 0.35);
@@ -680,7 +752,7 @@ export default {
       name: tr('heroes.odo.novas.requiem.name'),
       icon: 'bell',
       chips: [
-        ['might', '4 × 65', 'damage'],
+        ['might', '5 × 75', tr('heroes.odo.novas.requiem.chips.0.2')],
         ['dizzy', '', tr('heroes.odo.novas.requiem.chips.1.2')],
       ],
       d: tr('heroes.odo.novas.requiem.d'),
@@ -688,8 +760,8 @@ export default {
       *run(p) {
         pose(p, duo([-2.8, 0.3], [-2.8, -0.3], 0, -0.25));
         audio.play('nova', { v: 0.6 });
-        for (let i = 0; i < 4; i++) {
-          later(i * 0.55, () => {
+        for (let i = 0; i < 5; i++) {
+          later(i * 0.5, () => {
             audio.play('bell', { v: 1, p: 1 - i * 0.1, rv: 0.6 });
             for (const [r, d] of [
               [10, 0.8],
@@ -701,7 +773,8 @@ export default {
             fx.glow(p.x, 3.2, p.z, 4, C.dawn, 1);
             fx.shake(0.4);
             eachIn(p.x, p.z, 10, (e) => stun(e, 0.6));
-            hitCircle(p.x, p.z, 10, 65, 'nova', { heavy: true, kb: 3, stag: 0.5 });
+            hitCircle(p.x, p.z, 10, 75, 'nova', { heavy: true, kb: 3, stag: 0.5 });
+            heal(3, true);
           });
         }
         yield* w(p, 0.4);
@@ -722,7 +795,7 @@ export default {
           d: tr('heroes.odo.callings.cantor.steps.ct0.d.theRiteRestores1'),
 
           st: (s) => {
-            s.f_hymn = 1;
+            s.f_hymn = 0.4;
             s.cast += 0.2;
           },
         },

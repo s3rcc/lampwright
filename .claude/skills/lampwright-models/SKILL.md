@@ -20,7 +20,7 @@ Every model is written in code. No downloaded meshes, no generators, no texture 
 | What | Model | Notes |
 |---|---|---|
 | Heroes | `src/models/heroes.js`, `src/models/player.js` | one skeleton, other proportions |
-| Weapons | `src/models/weapons.js` | eight, three forms each. Hangs from the wrist, points along +z |
+| Weapons | `src/models/weapons.js` | nine, three forms each. Hangs from the wrist, points along +z |
 | Thralls | `src/models/thralls.js` | the dead who follow the Necromancer: an entry in `THRALLS`, poses in `poseThrall`. They have a rim of light, foes an ink outline |
 | Foes | `src/models/foes.js`, `src/models/foes2.js` | an entry in `FOES`; its poses are `pose` in `src/game/foes` |
 | Bosses | `src/models/bosses/` | sculpted with `model()` from `src/render/sculpt.js` |
@@ -45,7 +45,7 @@ For emotes (`src/models/emotes.js`), scenes (`moves.js`) and signatures (`signat
 - Hands and feet are given as places, not as angles. Feet carry weight or are lifted; they never slide.
 - Hold a pose on a breath, not on nothing: two keys that differ a little.
 - No two of a kind: change the size or the time of each wave, laugh or clap.
-- One performance for eight bodies: look at it on Maren, Bram (wide), Sorrel (low) and Odo (floats, no feet).
+- One performance for nine bodies: look at it on Maren, Bram (wide), Sorrel (low), Odo (floats, no feet) and Ligeia (a tail: `src/models/swim.js` moves it after every pose, so a performance may do with the legs what it likes).
 - Judge it from pictures a few frames apart (`tests/scenes.mjs`, `tests/emotes.mjs`), not from the numbers.
 
 ## Budgets

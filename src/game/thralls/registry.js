@@ -8,6 +8,7 @@ import { tr } from '../../lang/index.js';
  * @typedef {object} ThrallKind
  * @property {string} name
  * @property {number} cap how many of them may stand at once
+ * @property {number} [litter] how many come at one call, if it is more than one
  * @property {number} wax seconds their candle burns
  * @property {number} dmg one blow
  * @property {number} sp walking speed
@@ -18,8 +19,6 @@ import { tr } from '../../lang/index.js';
  * @property {number} [wide] radius of the blow, if it hits more than the one it is meant for
  * @property {number} [stun] seconds
  * @property {boolean} [grows] one of a kind: calling another feeds this one
- * @property {boolean} [stays] does not go out when the others are told to
- * @property {number} burst damage when it goes out all at once
  * @property {number} size
  * @property {number[]} c its light
  */
@@ -28,29 +27,28 @@ import { tr } from '../../lang/index.js';
 export const THRALL = {
   walker: {
     name: tr('heroes.thralls.walker'),
-    cap: 3,
+    cap: 4,
     wax: 18,
-    dmg: 15,
+    dmg: 17,
     sp: 6.4,
     r: 0.38,
     reach: 1,
     wind: 0.34,
     rest: 0.62,
-    burst: 66,
     size: 0.9,
     c: C.wake,
   },
   hound: {
     name: tr('heroes.thralls.hound'),
-    cap: 4,
-    wax: 12,
-    dmg: 9,
+    cap: 6,
+    litter: 2,
+    wax: 13,
+    dmg: 7,
     sp: 9.4,
     r: 0.36,
     reach: 0.8,
     wind: 0.16,
     rest: 0.4,
-    burst: 44,
     size: 0.95,
     c: C.bone,
   },
@@ -66,7 +64,6 @@ export const THRALL = {
     rest: 0.75,
     wide: 2.3,
     grows: true,
-    burst: 130,
     size: 1.25,
     c: C.tallow,
   },
@@ -82,8 +79,6 @@ export const THRALL = {
     rest: 0.55,
     wide: 3.4,
     stun: 0.7,
-    stays: true,
-    burst: 120,
     size: 1.85,
     c: C.wake,
   },

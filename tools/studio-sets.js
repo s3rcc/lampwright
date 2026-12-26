@@ -16,6 +16,9 @@ const LAY = {
   pike: { roll: -0.62, R: [-H, 0, 0], crop: [0.42, 0, 1, 0.58] },
   cleaver: { roll: -0.62, R: [-H, 0, 0] },
   crook: { roll: -0.62, R: [-H, 0, 0], crop: [0.36, 0, 1, 0.64] },
+  harp: { roll: -0.12, L: [0, 0.62, 0] },
+  harp_conch: { roll: 0.3, L: [0, 1.05, 0] },
+  harp_fiddle: { roll: -0.35, L: [-H, Math.PI, 0, 0.35, -0.1], R: [-H, 0, 0, -0.2, -0.75] },
   bow: { roll: 0.35, L: [0, H, 0] },
   daggers: { roll: 0, R: [-H, 0.0, -0.62, -0.3, -0.36], L: [-H, 0, 0.62, 0.3, -0.36] },
   censers: { roll: 0, R: [H, 0, -0.45, -0.12, 0.62], L: [H, 0, 0.42, 0.12, 0.42] },
@@ -31,7 +34,7 @@ const weapon = (id) => {
   const form = Object.values(HEROES)
     .find((h) => h.arm === w)
     .aspects.find((q) => q.id === f);
-  const L = LAY[w];
+  const L = LAY[id] || LAY[w];
   const hand = (o) => (o ? ['root', o[3] || 0, o[4] || 0, 0] : ['root', 0, 0, 0]);
   const r = prop('studio_' + id, {
     outline: 0.018,
@@ -213,7 +216,7 @@ const folk = (id, w, h) => {
   });
 };
 
-/** the eight: h_ from the chest up, f_ the whole figure with each weapon (STANCE). How each likes to be looked at */
+/** the nine: h_ from the chest up, f_ the whole figure with each weapon (STANCE). How each likes to be looked at */
 const down = (r) => {
   r.set('armR', 0.1, 0, -0.16);
   r.set('armL', 0.1, 0, 0.16);
@@ -263,7 +266,24 @@ const SIT = {
       r.set('foreR', -0.5);
     },
   },
-  odo: { yaw: -0.3, bust: [0.0, 0, 1, 0.42] },
+  // one of his suns up on its chain, the other at his side
+  odo: {
+    yaw: -0.35,
+    fy: 0.35,
+    bust: [0.0, 0, 1, 0.52],
+
+    pose: (r) => {
+      r.pos('hips', 0, 0.12, 0);
+      r.set('torso', -0.08, 0.15, 0);
+      r.set('head', 0.06, -0.12, 0);
+      r.set('armR', -1.5, 0, -0.75);
+      r.set('foreR', -0.9);
+      r.set('wR', 1.9, 0, 0.1);
+      r.set('armL', 0.1, 0, 0.75);
+      r.set('foreL', -0.45);
+      r.set('wL', 1.1, 0, 0);
+    },
+  },
   tove: {
     yaw: -0.4,
     bust: [0.0, 0, 1, 0.54],
@@ -288,7 +308,23 @@ const SIT = {
       r.set('foreL', -1.5, 0, -0.5);
     },
   },
-  // the crook planted, a hand round the flame that nobody may blow out
+  // up on her swell with the harp at her shoulder, the hand already on its way to the strings
+  ligeia: {
+    yaw: -0.35,
+    fy: -0.35,
+    bust: [0.14, 0.0, 0.72, 0.28],
+
+    pose: (r) => {
+      r.set('torso', -0.04, 0.12, 0.08);
+      r.set('head', 0.04, -0.1, -0.1);
+      r.set('armL', -0.75, 0, 0.35);
+      r.set('foreL', -1.0);
+      r.set('wL', 1.75, 0.1, 0);
+      r.set('armR', -0.9, 0, -0.1);
+      r.set('foreR', -1.0);
+    },
+  },
+  // the scythe planted, a hand held out for whoever is on the way up
   morrow: {
     yaw: -0.4,
     fy: 0.4,
@@ -318,6 +354,64 @@ const lay = (o) => (r) => {
  * fy: turn towards the camera. Arms: x forward is minus, z outward is minus for the right and plus for the left
  */
 const STANCE = {
+  // both lamps low and wide, so that the smoke can choose
+  odo_incense: {
+    fy: 0.2,
+    b: {
+      at: [0, 0.14, 0],
+      torso: [0.08, 0, 0],
+      head: [0.2, 0, 0.05],
+      armR: [-0.35, 0, -0.95],
+      foreR: -0.5,
+      wR: [0.9, 0, 0],
+      armL: [-0.35, 0, 0.95],
+      foreL: -0.5,
+      wL: [0.9, 0, 0],
+    },
+  },
+  // the bell goes up over the shoulder. It has to come down again
+  odo_drown: {
+    fy: 0.6,
+    b: {
+      at: [0, 0.1, 0],
+      hips: [0, 0.2, 0],
+      torso: [-0.15, -0.45, 0],
+      head: [0, 0.35, 0],
+      armR: [-2.5, 0, -0.55],
+      foreR: -0.7,
+      wR: [-0.1, 0, 0],
+      armL: [-1.1, 0, 0.4],
+      foreL: -0.3,
+      wL: [1.2, 0, 0],
+    },
+  },
+  // a chest full of air, and the whole bay behind it
+  ligeia_conch: {
+    fy: 1.2,
+    b: {
+      torso: [-0.2, -0.15, 0],
+      head: [-0.05, 0.15, 0],
+      armL: [-1.3, 0, 0.35],
+      foreL: -1.15,
+      wL: [2.35, 0, 0],
+      armR: [-1.35, 0, -0.1],
+      foreR: -0.85,
+    },
+  },
+  // the fiddle at the chin, the bow all the way out
+  ligeia_fiddle: {
+    fy: 0.2,
+    b: {
+      torso: [-0.05, -0.2, -0.08],
+      head: [0.1, 0.35, 0.22],
+      armL: [-1.35, 0, 0.5],
+      foreL: -0.75,
+      wL: [2.0, 0.2, 0],
+      armR: [-1.0, 0, -0.85],
+      foreR: -0.75,
+      wR: [1.4, 0.9, 0],
+    },
+  },
   // the hounds are already running: the lash thrown back over the shoulder, a finger pointing after them
   morrow_hunt: {
     fy: 0.55,
@@ -591,7 +685,15 @@ const hero = (key, w, h) => {
       { bare: !full },
     ),
   );
-  const p = { hid: id, animT: 0.9, moveAmt: 0, speedNow: 0, pose: full ? q.pose : down, dashT: 0 };
+  const p = {
+    hid: id,
+    aspect: { id: form },
+    animT: 0.9,
+    moveAmt: 0,
+    speedNow: 0,
+    pose: full ? q.pose : down,
+    dashT: 0,
+  };
   posePlayer(r, p, 0.016);
   for (const b of r.names) r.snap(b);
   r.update(0.001);

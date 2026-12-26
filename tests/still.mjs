@@ -10,7 +10,7 @@ export default async (p) => {
       `const g = __THREE_GAME_TEST_HOOKS__, G = g.G, u = g.ui, S = G.save, top = () => [...document.querySelectorAll('#modals .modal:not(.out)')].at(-1); ${s}`,
     );
   await run(`G.settings.reduced = true; document.body.classList.add('calm'); g.hub(); u.guard = 0;
-    S.awake = Object.keys(g.HEROES || {}).filter((id) => id !== 'nerys' && id !== 'morrow'); if (!S.awake.length) S.awake = ['maren', 'sorrel', 'bram', 'ilse', 'odo', 'tove'];
+    S.awake = Object.keys(g.HEROES || {}).filter((id) => !['nerys', 'morrow', 'ligeia'].includes(id)); if (!S.awake.length) S.awake = ['maren', 'sorrel', 'bram', 'ilse', 'odo', 'tove'];
     S.ash = 2093; S.shards = 90; S.runs = 12; S.cards = [...new Set([...(S.cards || []), 'hearth'])];`);
   await p.wait(500);
   const WINDOWS = {

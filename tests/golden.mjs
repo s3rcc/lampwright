@@ -104,7 +104,7 @@ const PARTS = {
     'left and resumed': `begin(740); g.seed(741); g.room(1, 5, 'elite', { kind: 'heart' }); sim(60, alive); snap('before'); g.leaveRun(); sim(70); snap('title'); g.resumeRun(); sim(70, alive); snap('back');`,
   },
   heroes: Object.fromEntries(
-    ['maren', 'sorrel', 'bram', 'ilse', 'odo', 'tove', 'nerys', 'morrow'].map((id, i) => [
+    ['maren', 'sorrel', 'bram', 'ilse', 'odo', 'tove', 'nerys', 'morrow', 'ligeia'].map((id, i) => [
       id,
       `begin(${800 + i}, '${id}'); g.seed(${810 + i}); g.room(${i % 3}, 5, 'combat'); G.run.lvl = 1;
        sim(1500, (n) => { alive(); G.player.lumen = G.player.maxLumen; if (n % 300 === 0) G.player.nova = 100;

@@ -8,6 +8,7 @@ import { hold, rising, say, spark, thud } from './kit.js';
 
 const TIDE = rgb(0x4fc3ff);
 const BONE = rgb(0xc6f25a);
+const SONG = rgb(0x58f0d8);
 const S = Math.sin;
 const COAT = ['coat', 0.8];
 
@@ -93,6 +94,19 @@ const FLOURISH = {
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * TAU + d.animT * 0.8;
         fx.glow(d.x + S(a) * 1.5, 0.5 + d.h + k * 1.6, d.z + Math.cos(a) * 1.5, 0.55, BONE, 0.9);
+      }
+    },
+  },
+  ligeia: {
+    snd: ['gliss', 0.8],
+    hit(d) {
+      fx.wave(d.x, d.z, 5.5, SONG, 0.8);
+      fx.burst({ n: 22, x: d.x, z: d.z, y: 0.3, rad: 0.9, c: SONG, sp: 2, up: 9, life: 0.8, size: 0.13 });
+    },
+    air(d, k) {
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * TAU + d.animT * 1.6;
+        fx.glow(d.x + S(a) * 1.4, 1 + d.h + k * 1.4, d.z + Math.cos(a) * 1.4, 0.6, SONG, 0.9);
       }
     },
   },

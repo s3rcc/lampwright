@@ -13,6 +13,7 @@ import {
   paceOfThrall,
   placeOf,
   quarryOf,
+  rankOf,
   strengthOfThrall,
   waxOf,
 } from '../../src/game/thralls/rules.js';
@@ -54,8 +55,8 @@ test('without a foe they walk behind the hero, each in a place of its own', () =
 
 test('upgrades raise the number of ordinary kinds; one of a kind stays one', () => {
   const st = { ...S0(), f_more: 1 };
-  expect(capOf(THRALL.walker, S0())).toBe(3);
-  expect(capOf(THRALL.walker, st)).toBe(4);
+  expect(capOf(THRALL.walker, S0())).toBe(4);
+  expect(capOf(THRALL.walker, st)).toBe(5);
   expect(capOf(THRALL.warden, st)).toBe(1);
 });
 
@@ -90,4 +91,19 @@ test('a leap starts and ends on the floor', () => {
   const end = leapAt(leap, 1.4);
   expect(end.x).toBe(4);
   expect(end.y).toBeCloseTo(0);
+});
+
+test('wild, they strike harder and hurry, and it does not add to other haste', () => {
+  const t = { def: THRALL.walker, fed: 0, wildTime: 0, swiftTime: 0 };
+  const wild = { ...t, wildTime: 1 };
+  expect(strengthOfThrall(wild)).toBeCloseTo(strengthOfThrall(t) * 1.5);
+  expect(paceOfThrall(wild, S0())).toBeCloseTo(1.6);
+  expect(paceOfThrall({ ...wild, swiftTime: 1 }, S0())).toBeCloseTo(1.6);
+});
+
+test('who answers one call together gets up side by side', () => {
+  expect(rankOf(0, 1, { x: 2, z: 3 }, 1)).toEqual({ x: 2, z: 3 });
+  const [a, b] = [0, 1].map((i) => rankOf(i, 2, { x: 0, z: 0 }, 0));
+  expect(a.x).toBeCloseTo(-b.x);
+  expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(1);
 });

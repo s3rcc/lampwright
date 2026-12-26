@@ -6,10 +6,11 @@ A fast action roguelike for the browser. Carry a lantern down through three drow
 
 ![A fight with Ossuar, the Gravewright](docs/fight.jpg)
 
-- 8 heroes, each bound to one weapon, with their own moves, dash, trait, animations, stats and upgrades
-- 24 aspects: every weapon comes in 3 makes, each with its own combo, special, Ω moves and dash strike
-- 64 techniques, 16 callings, 16 novas, and blessings from 7 fallen stars
-- A Necromancer whose dead get up, walk beside you and fight until their candles burn down
+- 9 heroes, each bound to one weapon, with their own moves, dash, trait, animations, stats and upgrades
+- 27 aspects: every weapon comes in 3 makes, each with its own combo, special, Ω moves and dash strike
+- 72 techniques, 18 callings, 18 novas, and blessings from 7 fallen stars
+- A Necromancer whose dead get up when you hold the attack, walk beside you and fight until their candles burn down
+- A mermaid who fights with a harp, a conch or a fiddle, and brings her own water to swim on
 - 33 kinds of foe, 18 bosses, two for every hall, 3 of them each run. One you have beaten before may be Restless, and get up again as somebody else
 - Generated maps in 9 themes, 4 difficulty levels
 - A home island to explore on several levels, with 9 people and 23 errands

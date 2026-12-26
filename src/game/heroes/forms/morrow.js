@@ -1,22 +1,25 @@
-// Morrow's other two crooks. The Kennel Lash shows the hounds whom to bite; the Barrow Knocker wakes one very large
-// neighbour, and keeps him fed.
+// Morrow's other two weapons. The Kennel Chain bites at its end and brings back what it has caught; the Barrow Maul is
+// somebody's headstone, and wakes whoever lies under it. The dead are called with both as with the scythe (summon in
+// heroes/morrow.js); only who gets up is another.
 import { G, later } from '../../../core/state.js';
 import { audio } from '../../../core/audio.js';
 import { TAU } from '../../../core/utils.js';
 import { fx } from '../../../render/fx.js';
 import { damageEnemy, hitCircle, hitLine } from '../../combat/blows.js';
 import { hazard, zone } from '../../combat/hazards.js';
-import { alive, eachIn, gap, nearest } from '../../combat/space.js';
-import { hurryThralls, raiseThrall, sendThralls, thrallsUp, unearthThrall } from '../../thralls/thralls.js';
-import { T, w, col, face, swing, pose, both, draw, stun } from '../../kit.js';
-import { DEEP, flash, hands } from './ink.js';
+import { alive, eachIn, gap, inLine, nearest } from '../../combat/space.js';
+import { hurryThralls, sendThralls, unearthThrall } from '../../thralls/thralls.js';
+import { T, w, col, face, swing, pose, both, stun } from '../../kit.js';
+import { order } from '../morrow.js';
+import { DEEP, cord, flash, hands } from './ink.js';
 
 const S = Math.sin;
 const K = Math.cos;
 const { earth: EARTH } = DEEP;
+const STONE = [0.3, 0.28, 0.34];
 
 // ------------------------------------------------------------ hunt
-/** the lash runs out over the floor and cracks at its end: only the end is meant */
+/** the chain runs out over the floor and bites at its end: the end is meant more than the rest */
 const lash = (p, o) => {
   const L = o.len * (1 + p.st.reach);
   const a = p.yaw + (o.off || 0);
@@ -25,121 +28,139 @@ const lash = (p, o) => {
   const z = p.z + K(a) * L;
   fx.art('lash', p.x + S(a) * 0.5, 1, p.z + K(a) * 0.5, c, L - 0.3, a, EARTH, o.flip);
   audio.play('swing2', { v: 0.45, p: 1.5 });
-  hitLine(p.x, p.z, a, L - 1, 0.55, o.dmg * 0.6, o.src || 'attack', { pc: 0.4, kb: 1, soft: true });
-  const n = hitCircle(x, z, 1.35, o.dmg, o.src || 'attack', { pc: 0.7, kb: o.kb ?? 2, heavy: o.heavy, stag: o.stag });
-  if (n) audio.play('zap', { x, z, v: 0.3, p: 1.7 });
+  const seen = new Set();
+  eachIn(x, z, 1.5, (e) => seen.add(e));
+  hitCircle(x, z, 1.5, o.dmg, o.src || 'attack', {
+    pc: 0.8,
+    kb: o.kb ?? 2,
+    heavy: o.heavy,
+    stag: o.stag,
+    om: o.om,
+  });
+  for (const e of [...G.enemies]) {
+    if (!alive(e) || e.ghost || seen.has(e) || !inLine(e, p.x, p.z, a, L - 1, 0.75)) continue;
+    damageEnemy(e, o.dmg * 0.85, o.src || 'attack', { pc: 0.6, kb: 1, om: o.om, ox: p.x, oz: p.z });
+  }
+  if (seen.size) audio.play('zap', { x, z, v: 0.25, p: 1.7 });
   flash(x, z, c, 1.4, 0.16);
 };
 
 const hunt = {
   thrall: 'hound',
-  rate: [2, 5, 2, 3],
-  combo: 3,
-  range: 4.6,
+  rate: [3, 5, 3, 3],
+  combo: 4,
+  range: 4.8,
 
-  /** crack, crack, and a whistle */
+  /** crack, crack, once around, and one that is heard in the next room */
   *attack(p, n) {
     face(p);
     const s = n % 2 ? -1 : 1;
+    if (n === 2) {
+      yield* around(p, 3.5, 26);
+      return;
+    }
+    const last = n === 3;
     pose(p, both(s * 0.9, -2.1, 0.6, -0.05, 0.5, s * 0.6), 34);
-    yield* w(p, n === 2 ? 0.11 : 0.07);
+    yield* w(p, last ? 0.13 : 0.08);
     pose(p, both(-s * 0.7, -1.4, 1.7, 0.25, 0.1, -s * 0.5), 46);
-    if (n < 2) {
-      lash(p, { len: 4.6, dmg: 14, flip: n });
+    if (!last) {
+      lash(p, { len: 4.8, dmg: 18, flip: n });
       yield* w(p, 0.13);
       return;
     }
-    lash(p, { len: 5.4, dmg: 24, heavy: true, kb: 5, stag: 0.35 });
-    audio.play('ready', { v: 0.25, p: 1.9 });
+    for (const q of [0, 1]) {
+      lash(p, { len: 5.6, dmg: 20, heavy: true, kb: 5, stag: 0.35, flip: q, off: q ? 0.12 : -0.12 });
+      yield* w(p, 0.07);
+    }
     hurryThralls(1.6);
-    yield* w(p, 0.24);
+    yield* w(p, 0.16);
   },
 
-  /** whatever they get their teeth into comes back with them */
+  /** the hook goes out, and what it catches comes back with it: to the hero, and to the hounds */
   *special(p) {
     face(p);
     pose(p, both(0.6, -2.4, 0.5, -0.1), 36);
     yield* w(p, 0.08);
     pose(p, both(-0.4, -1.4, 1.7, 0.3), 46);
-    const t = p.aimPoint(10);
-    const stern = T(p).has('stern');
     const c = col(p, 'special');
-    lash(p, { len: 4.6, dmg: 24, src: 'special' });
+    const a = p.yaw;
+    const L = 8.5 * (1 + p.st.reach);
     const x = p.x;
     const z = p.z;
-    const sent = sendThralls(t.x, t.z, {
-      dmg: 17,
-      r: 1.6,
-      src: 'special',
-      pc: 0.3,
-      stag: stern ? 0.9 : 0.3,
-      stun: stern ? 0.8 : 0,
-      land: (X, Z) => draw(x, z, Math.hypot(X - x, Z - z) + 2, 7),
-    });
-    if (sent) fx.wave(t.x, t.z, 1.6, c, 0.34, 0.1);
-    yield* w(p, 0.2);
+    audio.play('throw', { v: 0.55, p: 1.2 });
+    fx.art('lash', x + S(a) * 0.5, 1, z + K(a) * 0.5, c, L, a, EARTH);
+    hitLine(x, z, a, L, 0.95, 56, 'special', { kb: 0, pc: 1, heavy: true, stag: 0.5 });
+    const caught = G.enemies.filter((e) => alive(e) && !e.ghost && inLine(e, x, z, a, L, 0.95));
+    for (const e of caught) {
+      if (e.boss || e.def?.fixed) continue;
+      const far = Math.max(0, Math.hypot(e.x - x, e.z - z) - 1.9);
+      const k = (far * 8.5) / Math.sqrt(e.def?.mass || 1);
+      e.kx -= S(a) * k;
+      e.kz -= K(a) * k;
+    }
+    const prey = caught[0];
+    if (prey) p.marked = prey;
+    const t = prey ? { x: x + S(a) * 2.2, z: z + K(a) * 2.2 } : p.aimPoint(8);
+    order(p, t, { dmg: 20, r: 1.7 });
+    hurryThralls(2);
+    let k = 0;
+    while (k < 0.2) {
+      k += G.dt * p.aspd;
+      if (prey && alive(prey)) cord('lash', p, prey, c, EARTH);
+      yield;
+    }
   },
 
-  /** all the dogs there ever were, for one moment */
-  *omAttack(p) {
+  /** all the dogs there ever were, for one moment, and your own at the same throat */
+  *omSpecial(p) {
     face(p);
     pose(p, both(0, -2.8, 0.2, -0.25), 32);
-    audio.play('ready', { v: 0.6, p: 1.5 });
+    audio.play('ready', { v: 0.5, p: 1.5 });
     yield* w(p, 0.12);
     pose(p, both(-0.3, -1.4, 1.7, 0.35), 46);
-    const c = col(p, 'attack');
-    const n = T(p).has('scythe') ? 7 : 5;
+    const c = col(p, 'special');
+    const n = T(p).has('scythe') ? 11 : 7;
     const a = p.yaw;
     for (let i = 0; i < n; i++) {
-      const o = (i - (n - 1) / 2) * 1.05;
+      const o = (i - (n - 1) / 2) * 0.8;
       const x = p.x + K(a) * o;
       const z = p.z - S(a) * o;
       // they run the whole room, side by side, and are gone
       later(Math.abs(o) * 0.05, () => pack(x, z, a, c));
     }
+    const t = p.aimPoint(10);
+    const foe = nearest(t.x, t.z, 5);
+    const at = foe || t;
+    sendThralls(at.x, at.z, { dmg: 46, r: 2, src: 'special', om: 1, pc: 0.6, stag: 0.5, all: true, foe });
+    if (foe) foe.vuln = Math.max(foe.vuln || 0, 1.5);
     hurryThralls(3);
     yield* w(p, 0.3);
   },
 
-  /** every one of them at the same throat */
-  *omSpecial(p) {
-    face(p);
-    pose(p, both(0.4, -2.7, 0.3, -0.2), 32);
-    yield* w(p, 0.08);
-    pose(p, both(-0.2, -1.3, 1.7, 0.35), 48);
-    const t = p.aimPoint(10);
-    const foe = nearest(t.x, t.z, 5);
-    const [x, z] = foe ? [foe.x, foe.z] : [t.x, t.z];
-    const again = T(p).has('again');
-    if (thrallsUp() < 3)
-      for (const o of [-0.8, 0.8]) raiseThrall(p, 'hound', { x: p.x + K(p.yaw) * o, z: p.z - S(p.yaw) * o });
-    audio.play('ready', { v: 0.5, p: 1.7 });
-    fx.wave(x, z, 2.2, col(p, 'special'), 0.34, 0.2);
-    sendThralls(x, z, { dmg: 52, r: 2, src: 'special', om: 1, pc: 0.6, stag: 0.5, all: true, foe });
-    if (again) hurryThralls(4);
-    if (foe) foe.vuln = Math.max(foe.vuln || 0, 0.8);
-    yield* w(p, 0.3);
-  },
-
-  /** the lash goes round once, close to the floor */
+  /** the chain goes round once, close to the floor */
   *dashAttack(p) {
-    pose(p, both(0.9, -1.3, 1.6, 0.3, 0.3, 0.8), 44);
-    const c = col(p, 'attack');
-    const R = 3.7 * (1 + p.st.reach);
-    fx.art('spin', p.x, 0.5, p.z, c, R, p.yaw, EARTH, 0, 0, p);
-    audio.play('swing2', { v: 0.6, p: 1.2 });
-    hitCircle(p.x, p.z, R, 27, 'attack', { kb: 5, heavy: true, pc: 1 });
-    let k = 0;
-    while (k < 0.26) {
-      k += G.dt * p.aspd;
-      p.spin = (k / 0.26) * TAU;
-      yield;
-    }
-    p.spin = 0;
+    yield* around(p, 4, 46, 5);
   },
 };
 
-/** one of the hounds of Full Cry: not a thrall, only the run of one. Bites everybody on its way once */
+/** once around the hero */
+function* around(p, r, dmg, kb = 3) {
+  pose(p, both(0.9, -1.3, 1.6, 0.3, 0.3, 0.8), 44);
+  const c = col(p, 'attack');
+  const R = r * (1 + p.st.reach);
+  fx.art('spin', p.x, 0.5, p.z, c, R, p.yaw, EARTH, 0, 0, p);
+  audio.play('swing2', { v: 0.6, p: 1.2 });
+  hitCircle(p.x, p.z, R, dmg, 'attack', { kb, heavy: true, pc: 1 });
+  let k = 0;
+  while (k < 0.24) {
+    k += G.dt * p.aspd;
+    p.spin = Math.min(1, k / 0.24) * TAU;
+    yield;
+  }
+  p.spin = 0;
+}
+
+/** one of the hounds of the Wild Hunt: not a thrall, only the run of one. Bites everybody on its way once */
 const pack = (x, z, a, c) => {
   const seen = new Set();
   const floor = G.arena.hAt(x, z);
@@ -162,9 +183,9 @@ const pack = (x, z, a, c) => {
       h.x = X;
       h.z = Z;
       for (const e of G.enemies) {
-        if (!alive(e) || e.ghost || seen.has(e) || gap(e, X, Z) > 0.95) continue;
+        if (!alive(e) || e.ghost || seen.has(e) || gap(e, X, Z) > 1) continue;
         seen.add(e);
-        damageEnemy(e, 38, 'attack', { om: 1, pc: 0.5, kb: 5, ox: X - S(a), oz: Z - K(a), stag: 0.3 });
+        damageEnemy(e, 44, 'special', { om: 1, pc: 0.5, kb: 5, ox: X - S(a), oz: Z - K(a), stag: 0.3 });
       }
     },
 
@@ -201,22 +222,37 @@ const barrow = {
   thrall: 'warden',
   rate: [5, 2, 3, 4],
   combo: 2,
-  range: 3,
+  range: 3.2,
 
-  /** knock. Then knock as if you meant it */
+  /** knock. Then knock as if you meant it: the crack runs on to the next door */
   *attack(p, n) {
     face(p);
-    pose(p, both(0.2, -2.5, 0.2, -0.15), 24);
-    yield* w(p, n ? 0.21 : 0.15);
+    pose(p, both(0.2, -2.6, 0.2, -0.18), 24);
+    yield* w(p, n ? 0.2 : 0.15);
     p.lunge(n ? 7 : 5);
-    pose(p, both(-0.1, -1, 0.6, 0.45), 48);
+    pose(p, both(-0.1, -1, 0.6, 0.48), 50);
     yield* w(p, 0.03);
-    if (n) knock(p, 2, 2.5, 38, { stag: 0.4, kb: 11, pc: 1.6 });
-    else knock(p, 1.8, 1.9, 23);
-    yield* w(p, n ? 0.32 : 0.21);
+    if (n) {
+      knock(p, 2, 2.6, 58, { stag: 0.45, kb: 11, pc: 1.6 });
+      const a = p.yaw;
+      const c = col(p, 'attack');
+      for (let i = 0; i < 3; i++)
+        opened(p, p.x + S(a) * (4.4 + i * 1.7), p.z + K(a) * (4.4 + i * 1.7), {
+          r: 1.3,
+          dmg: 20,
+          c,
+          a,
+          delay: 0.05 + i * 0.07,
+          src: 'attack',
+          pc: 0.6,
+        });
+    } else {
+      knock(p, 1.8, 2.1, 36);
+    }
+    yield* w(p, n ? 0.29 : 0.2);
   },
 
-  /** the big one goes first, shoulder down. Something reaches up where he lands */
+  /** a stone gets up out of the floor under them, and the big one runs to see whose it is */
   *special(p) {
     face(p);
     pose(p, both(0.5, -2.5, 0.4, -0.1), 30);
@@ -224,61 +260,69 @@ const barrow = {
     pose(p, both(-0.3, -1.2, 1.4, 0.35), 44);
     const t = p.aimPoint(8);
     const c = col(p, 'special');
-    const stern = T(p).has('stern');
-    audio.play('throw', { v: 0.6, p: 0.7 });
-    sendThralls(t.x, t.z, { dmg: 58, r: 2.7, src: 'special', pc: 0.8, stag: 0.5, stun: stern ? 1.3 : 0.4 });
+    const R = 2.4;
     hazard({
       own: 0,
       hide: true,
       x: t.x,
       z: t.z,
-      r: 1.7,
-      delay: 0.3,
-      dmg: 32,
+      r: R,
+      delay: 0.26,
+      dmg: 66,
       src: 'special',
       c,
-      o: { kb: 0, pc: 0.9 },
-      draw: (h, k) => fx.circ(h.x, h.z, 1.7, c, 0.4, k),
+      o: { kb: 4, pc: 1.2, heavy: true, stag: 0.5 },
+      draw: (h, k) => fx.circ(h.x, h.z, R, c, 0.45, k),
 
       fn: (h) => {
-        hands(h.x, h.z, 1.7, c, EARTH);
-        audio.play('hit1', { x: h.x, z: h.z, v: 0.4, p: 0.8 });
-        eachIn(h.x, h.z, 1.7, (e) => (e.snare = Math.max(e.snare || 0, 0.9)));
+        fx.art('grave', h.x, 0, h.z, c, R, 0, EARTH);
+        fx.art('tomb', h.x, 0, h.z, STONE, 1.5, 0, EARTH);
+        hands(h.x, h.z, R, c, EARTH);
+        flash(h.x, h.z, c, R);
+        audio.play('slam', { x: h.x, z: h.z, v: 0.55, p: 0.9 });
+        fx.shake(0.3);
+        eachIn(h.x, h.z, R, (e) => {
+          e.snare = Math.max(e.snare || 0, 1.2);
+          stun(e, 0.5);
+        });
       },
     });
+    order(p, t, { dmg: 48, r: 2.7, stun: 0.4 });
     yield* w(p, 0.27);
   },
 
-  /** a row of graves opens, one behind the other */
-  *omAttack(p) {
+  /** a row of graves opens, one behind the other, and he comes up at the end of it */
+  *omSpecial(p) {
     face(p);
     pose(p, both(0, -2.9, 0.1, -0.2), 30);
     yield* w(p, 0.1);
     pose(p, both(0, -0.9, 0.5, 0.55), 48);
     fx.shake(0.35);
-    const c = col(p, 'attack');
+    const c = col(p, 'special');
     const a = p.yaw;
     const rows = T(p).has('scythe') ? 2 : 1;
+    const far = 5;
     for (let q = 0; q < rows; q++) {
       const b = a + (rows > 1 ? (q - 0.5) * 0.5 : 0);
-      for (let i = 0; i < 5; i++) {
-        hazard({
-          own: 0,
-          hide: true,
-          x: p.x + S(b) * (2 + i * 2),
-          z: p.z + K(b) * (2 + i * 2),
-          r: 1.6,
-          delay: 0.04 + i * 0.09,
-          dmg: rows > 1 ? 48 : 64,
-          src: 'attack',
+      for (let i = 0; i < far; i++) {
+        const last = i === far - 1;
+        opened(p, p.x + S(b) * (2 + i * 1.9), p.z + K(b) * (2 + i * 1.9), {
+          r: last ? 3 : 2,
+          dmg: last ? 120 : 84,
           c,
-          o: { om: 1, heavy: true, kb: 3, pc: 1, stag: 0.5 },
+          a: b,
+          delay: 0.04 + i * 0.09 + (last ? 0.1 : 0),
+          src: 'special',
+          om: 1,
+          pc: 1.2,
+          pitch: 1.3 - i * 0.06,
 
-          fn: (h) => {
-            fx.art('grave', h.x, 0, h.z, c, 1.7, b, EARTH);
-            hands(h.x, h.z, 1.5, c, EARTH);
-            flash(h.x, h.z, c, 1.6, 0.25);
-            audio.play('slam', { x: h.x, z: h.z, v: 0.35, p: 1.3 - i * 0.06 });
+          then: (h) => {
+            hands(h.x, h.z, h.r, c, EARTH);
+            if (!last) return;
+            fx.art('gush', h.x, 0, h.z, c, 1.2, 0, EARTH);
+            eachIn(h.x, h.z, h.r, (e) => stun(e, 0.8));
+            if (!q) unearthThrall(p, 'warden', h.x, h.z);
           },
         });
       }
@@ -286,67 +330,48 @@ const barrow = {
     yield* w(p, 0.32);
   },
 
-  /** he goes down here and comes up there, and he has eaten */
-  *omSpecial(p) {
-    face(p);
-    pose(p, both(0, -2.9, 0.1, -0.2), 30);
-    yield* w(p, 0.14);
-    pose(p, both(0, -0.8, 0.4, 0.6), 48);
-    const t = p.aimPoint(9);
-    const c = col(p, 'special');
-    const R = 3.2;
-    audio.play('charge', { x: t.x, z: t.z, v: 0.4, p: 0.7 });
-    hazard({
-      own: 0,
-      hide: true,
-      x: t.x,
-      z: t.z,
-      r: R,
-      delay: 0.4,
-      dmg: 125,
-      src: 'special',
-      c,
-      o: { om: 1, heavy: true, kb: 12, pc: 2, stag: 0.6 },
-
-      draw: (h, k) => {
-        fx.circ(h.x, h.z, R, c, 0.7, k);
-        fx.show('pit', h.x, 0, h.z, c, R * k, 0, h.t, k, EARTH);
-      },
-
-      fn: (h) => {
-        fx.art('grave', h.x, 0, h.z, c, R * 1.05, 0, EARTH);
-        fx.art('gush', h.x, 0, h.z, c, 1.3, 0, EARTH);
-        flash(h.x, h.z, c, R);
-        audio.play('boom', { x: h.x, z: h.z, v: 0.7, p: 0.8 });
-        fx.shake(0.6);
-        eachIn(h.x, h.z, R, (e) => stun(e, 0.8));
-        unearthThrall(p, 'warden', h.x, h.z);
-        if (T(p).has('again')) raiseThrall(p, 'walker', { x: h.x, z: h.z, extra: true, wax: 0.6 });
-      },
-    });
-    yield* w(p, 0.32);
-  },
-
-  /** the head of the staff, low, with everything behind it */
+  /** the whole stone, low, with everything behind it */
   *dashAttack(p) {
     p.lunge(8);
     pose(p, both(0.8, -1.1, 1.3, 0.3, 0.4, 0.8), 44);
     yield* w(p, 0.06);
     pose(p, both(-0.9, -1.2, 1.6, 0.35, 0.2, -0.8), 44);
     swing(p, {
-      dmg: 38,
-      arc: 2.2,
-      r: 3.4,
+      dmg: 54,
+      arc: 2.4,
+      r: 3.7,
       kb: 17,
       heavy: true,
-      pc: 1.2,
+      pc: 1.4,
       p: 0.7,
       art: 'chop',
       deep: EARTH,
       snd: 'swing2',
     });
-    yield* w(p, 0.26);
+    yield* w(p, 0.24);
   },
 };
+
+/** one grave bursts open. o: r, dmg, c, a, delay, src, om, pc, pitch, then(h) */
+const opened = (p, x, z, o) =>
+  hazard({
+    own: 0,
+    hide: true,
+    x,
+    z,
+    r: o.r,
+    delay: o.delay,
+    dmg: o.dmg,
+    src: o.src,
+    c: o.c,
+    o: { om: o.om, heavy: true, kb: 3, pc: o.pc, stag: 0.4 },
+
+    fn: (h) => {
+      fx.art('grave', h.x, 0, h.z, o.c, o.r * 1.05, o.a, EARTH);
+      flash(h.x, h.z, o.c, o.r, 0.25);
+      audio.play('slam', { x: h.x, z: h.z, v: 0.3, p: o.pitch || 1.4 });
+      o.then?.(h);
+    },
+  });
 
 export default { hunt, barrow };

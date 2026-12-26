@@ -1,4 +1,4 @@
-// The eight Lampwrights. One hero, one weapon: each has its own numbers, trait, moves, Novas, Aspects,
+// The nine Lampwrights. One hero, one weapon: each has its own numbers, trait, moves, Novas, Aspects,
 // Techniques, Callings and Mastery.
 // heroes/<id>.js holds everything about one of them; this file knows which are awake, what they have learned,
 // and how to read an old save.
@@ -11,6 +11,7 @@ import odo from './heroes/odo.js';
 import tove from './heroes/tove.js';
 import nerys from './heroes/nerys.js';
 import morrow from './heroes/morrow.js';
+import ligeia from './heroes/ligeia.js';
 import marenForms from './heroes/forms/maren.js';
 import sorrelForms from './heroes/forms/sorrel.js';
 import bramForms from './heroes/forms/bram.js';
@@ -19,9 +20,10 @@ import odoForms from './heroes/forms/odo.js';
 import toveForms from './heroes/forms/tove.js';
 import nerysForms from './heroes/forms/nerys.js';
 import morrowForms from './heroes/forms/morrow.js';
+import ligeiaForms from './heroes/forms/ligeia.js';
 import { tr, has } from '../lang/index.js';
 
-export const HEROES = { maren, sorrel, bram, ilse, odo, tove, nerys, morrow };
+export const HEROES = { maren, sorrel, bram, ilse, odo, tove, nerys, morrow, ligeia };
 /** how each Aspect fights: heroes/forms/<id>.js. The first Aspect fights as the hero file says */
 const FORMS = {
   maren: marenForms,
@@ -32,6 +34,7 @@ const FORMS = {
   tove: toveForms,
   nerys: nerysForms,
   morrow: morrowForms,
+  ligeia: ligeiaForms,
 };
 /** every calling and every step of one, by id */
 export const CALLINGS = {};
@@ -51,7 +54,7 @@ const dressed = (h, a) => {
       ...h.sk,
       attack: [tr(`heroes.${h.id}.forms.${a.id}.attack.0`), tr(`heroes.${h.id}.forms.${a.id}.attack.1`)],
       special: [tr(`heroes.${h.id}.forms.${a.id}.special.0`), tr(`heroes.${h.id}.forms.${a.id}.special.1`)],
-      omA: omega('omA'),
+      omA: h.summon ? h.sk.omA : omega('omA'), // calling the dead is one and the same skill, whatever is in the hand
       omS: omega('omS'),
     },
     strike: tr(`heroes.${h.id}.forms.${a.id}.strike`),

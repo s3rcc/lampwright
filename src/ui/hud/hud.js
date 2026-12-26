@@ -58,7 +58,7 @@ export function buildHud() {
                 markup`
                   <span data-k="${k}">
                     ${img(k)}${['special', 'cast', 'dash'].includes(k) ? '<i class="cd"></i>' : ''}
-                    ${k === 'special' ? '<i class="uses"></i>' : ''}
+                    ${k === 'special' || k === 'attack' ? '<i class="uses"></i>' : ''}
                     <i class="bdg"></i>
                     ${k === 'lumen' ? '' : `<u data-key-of="${k}"></u>`}
                     <em>${SLOTS[k]}</em>
@@ -131,7 +131,8 @@ export function buildHud() {
     lumF: '.lum .f',
     lumT: '.lum span',
     usesI: '.abil [data-k=special] .cd',
-    uses: '.abil .uses',
+    uses: '.abil [data-k=special] .uses',
+    calls: '.abil [data-k=attack] .uses',
     cast: '.abil [data-k=cast]',
     castI: '.abil [data-k=cast] .cd',
     dash: '.abil [data-k=dash]',
@@ -181,6 +182,21 @@ function life(p) {
   });
 }
 
+const EIGHTHS = 8; // steps in which a dot fills up
+
+/** what is in store, as dots over a button, also over the one on a phone. The next one fills up like a clock.
+ *  k: name of the row in H, act: the button */
+function dots(k, act, { left, wait }, { n, cd }) {
+  const next = left < n ? EIGHTHS - Math.ceil(clamp(wait / cd, 0, 1) * EIGHTHS) : 0;
+  set(k, `${left}/${n}/${next}`, () => {
+    const row = Array.from({ length: n }, (_, i) =>
+      i < left ? '<b class="on"></b>' : i === left ? `<b style="--k:${(next / EIGHTHS) * 100}%"></b>` : '<b></b>',
+    ).join('');
+    H[k].innerHTML = row;
+    H.tb[act].querySelector('.uses').innerHTML = row;
+  });
+}
+
 /** how far each ability is from being ready */
 function abilities(p) {
   set('nova', p.nova | 0, (v) => {
@@ -188,13 +204,10 @@ function abilities(p) {
     H.nova.classList.toggle('full', v >= 100);
     H.tb.nova.classList.toggle('full', v >= 100);
   });
-  const { n, cd } = p.chargesOf();
+  const { cd } = p.chargesOf();
   const { left, wait } = p.charges;
-  set('uses', `${left}/${n}`, () => {
-    const dots = Array.from({ length: n }, (_, i) => `<b class="${i < left ? 'on' : ''}"></b>`).join('');
-    H.uses.innerHTML = dots;
-    H.tb.special.querySelector('.uses').innerHTML = dots;
-  });
+  dots('uses', 'special', p.charges, p.chargesOf());
+  dots('calls', 'attack', p.calls, drawn(p) ? { n: 0, cd: 1 } : p.callsOf());
   set('specialwait', !left && !drawn(p), (v) => H.tb.special.classList.toggle('wait', v));
   set('usescd', left ? 0 : Math.ceil(clamp(wait / cd, 0, 1) * 20), (v) => {
     H.usesI.style.transform = `scaleY(${v / 20})`;

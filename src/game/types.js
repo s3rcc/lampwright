@@ -19,6 +19,7 @@
  * @property {number} lumen what casting costs
  * @property {number} maxLumen
  * @property {{left: number, wait: number}} charges Specials that are ready, and seconds until the next (combat/charges.js)
+ * @property {{left: number, wait: number}} calls the same for the dead a Necromancer can call; everybody else has none
  * @property {number} nova 0 to 100; at 100 the nova is ready
  * @property {number} wicks lives left
  * @property {boolean} dead
@@ -182,6 +183,8 @@
  * @property {number} fullWax how long it burnt when it was new
  * @property {number} restTime countdown until it may strike again
  * @property {number} swiftTime countdown: it hurries
+ * @property {number} wildTime countdown: it hurries, and strikes harder
+ * @property {boolean} risen it has got up a second time already
  * @property {number} tiredTime countdown until it can be sent again
  * @property {number} strikeTime countdown: its arm is still out from the last blow
  * @property {number} fed how often it has grown

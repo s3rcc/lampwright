@@ -1,10 +1,11 @@
-// How the eight Lampwrights move. A motion set: hold (the arms at rest), idle, run, dash, cast, nova, dead,
+// How the nine Lampwrights move. A motion set: hold (the arms at rest), idle, run, dash, cast, nova, dead,
 // and how loud the feet are.
 // Attack poses live with the moves themselves (game/heroes/*.js) and are laid on top through p.pose.
 import { Body } from './acting/body.js';
 import { EMOTE_CLIPS } from './emotes.js';
 import { PILGRIM } from './pilgrim.js';
 import { STYLITE } from './stylite.js';
+import { swim } from './swim.js';
 import { LONG } from './votives.js';
 export { heroDef, heroRig, BODY } from './heroes.js';
 const S = Math.sin;
@@ -779,6 +780,107 @@ export const MOTION = {
     step: { t: 0.34, v: 0.55, p: 0.95 },
     scarf: [0.7, 1.1],
   },
+  /** she swims. There is no water here, so she brought some: it carries her, and the tail does the rest (swim.js) */
+  ligeia: {
+    hold(r, p, t, m) {
+      // the instrument in the crook of the left arm, the right hand not far from it
+      const s = S(t * 1.6) * 0.03;
+      if (p.aspect?.id === 'fiddle') {
+        r.set('armL', -0.3 - m * 0.2, 0, 0.24);
+        r.set('foreL', -1.0 + s);
+        r.set('wL', 1.0, 0.25, 0);
+        r.set('armR', 0.12 + m * 0.35, 0, -0.32);
+        r.set('foreR', -0.4 - m * 0.2);
+        r.set('wR', 1.0 + m * 0.5, -0.15, 0);
+        return;
+      }
+      r.set('armL', -0.62 - m * 0.1, 0, 0.12);
+      r.set('foreL', -1.15 + s);
+      r.set('wL', 1.7 + m * 0.15 - s, 0.12, 0);
+      r.set('armR', -0.3 + m * 0.5, 0, -0.28 - m * 0.2);
+      r.set('foreR', -0.95 + m * 0.4 + s * 2);
+    },
+
+    idle(r, p, t) {
+      const s = S(t * 1.1);
+      r.pos('hips', s * 0.03, 0.03 + S(t * 2.2) * 0.022, 0);
+      r.set('hips', 0, s * 0.05, -s * 0.05);
+      r.set('torso', 0.02 + S(t * 1.6) * 0.02, -0.06, s * 0.07);
+      r.set('head', 0.05, 0.1 + S(t * 0.5) * 0.12, -s * 0.04 + 0.06);
+      r.set('skB', S(t * 1.5) * 0.06);
+      r.set('hair', 0.1 + S(t * 1.2) * 0.07, 0, S(t * 0.9) * 0.08);
+    },
+
+    run(r, p, t, m) {
+      const q = p.sprint ? 1.45 : 1;
+      const s = S(t * 7.5);
+      // the stroke goes through all of her: hips first, then the chest against them
+      r.pos('hips', 0, 0.04 + s * 0.045 * m, 0);
+      r.set('hips', (0.34 + s * 0.07) * m * q, 0, S(t * 3.7) * 0.05 * m);
+      r.set('torso', (0.04 - S(t * 7.5 - 0.7) * 0.1) * m, S(t * 3.7) * 0.07, 0);
+      r.set('head', (-0.34 - s * 0.05) * m * q, 0, 0);
+      r.set('hair', 0.85 * m + S(t * 7.5 - 1.4) * 0.16, 0, S(t * 3.7) * 0.12);
+      if (!p.pose) {
+        r.add('armR', S(t * 7.5 - 0.5) * 0.14 * m);
+        r.add('armL', -s * 0.05 * m);
+      }
+    },
+
+    /** a dolphin: up over the top of it, and down head first */
+    dash: (r, p) => {
+      const k = Math.min(1, Math.max(0, 1 - p.dashT / 0.32));
+      r.set('hips', 0.35 + k * 1.1, 0, 0);
+      r.set('torso', -0.25 + k * 0.4);
+      r.set('head', -0.55 + k * 0.25);
+      r.set('armL', -0.9 - k * 1.1, 0, 0.3);
+      r.set('foreL', -0.9);
+      r.set('armR', 0.7 - k * 0.3, 0, -0.7);
+      r.set('foreR', -0.2);
+      r.set('hair', 1.0 - k * 0.4);
+    },
+
+    cast: (r) => {
+      r.pos('hips', 0, 0.1, 0);
+      r.set('hips', -0.1);
+      r.set('torso', -0.18, 0.4, 0);
+      r.set('head', -0.05, -0.3, 0);
+      r.set('armR', -2.3, 0, -0.45);
+      r.set('foreR', -0.25);
+      r.set('armL', -0.6, 0, 0.35);
+      r.set('foreL', -1.1);
+      r.set('wL', 1.7);
+    },
+
+    nova: (r) => {
+      r.pos('hips', 0, 0.28, 0);
+      r.set('torso', -0.32);
+      r.set('head', -0.4);
+      r.set('armR', -2.4, 0, -0.9);
+      r.set('foreR', -0.2);
+      r.set('armL', -1.9, 0, 0.9);
+      r.set('foreL', -0.5);
+      r.set('hair', 0.5);
+    },
+
+    /** the water runs out from under her, and she lies down where it was */
+    dead: (r, t) => {
+      const k = Math.min(1, t * 1.15);
+      const q = k * k * (3 - 2 * k);
+      r.pos('hips', 0, -0.76 * q, 0);
+      r.set('hips', 0.95 * q, 0.2 * q, 0);
+      r.set('torso', 0.35 * q, 0, 0.15 * q);
+      r.set('head', 0.3 * q, 0.5 * q, 0);
+      r.set('armR', -1.7 * q, 0, -0.5);
+      r.set('foreR', -0.6 * q);
+      r.set('armL', -1.4 * q, 0, 0.4);
+      r.set('foreL', -0.8 * q);
+      r.set('wL', 1.2);
+      r.set('hair', -0.3 * q);
+    },
+
+    step: { t: 0.42, v: 0.4, p: 1.1, snd: 'lap' },
+    scarf: [0.8, 1.2],
+  },
 };
 
 /** the engines of war, by their id in SPARES */
@@ -835,6 +937,11 @@ const WATCHED = 9; // metres to whoever watches: the camera
 
 /** full-body pose, every frame */
 export function posePlayer(r, p, dt) {
+  stance(r, p, dt);
+  swim(r, p, dt); // a tail is moved after everything else
+}
+
+function stance(r, p, dt) {
   const t = p.animT;
   const m = p.moveAmt;
   const Z = motionOf(p);

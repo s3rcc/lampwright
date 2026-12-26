@@ -65,6 +65,15 @@
           "They are all applauding. You will have to believe me."
         ],
         "home": ["I have been dead. It is very quiet.", "They let me out early. They always do."]
+      },
+      "ligeia": {
+        "start": [
+          "Every ship I ever sang to is down there. I owe them the second verse.",
+          "Stop your ears, if you like. It will not help them.",
+          "It smells of home. That is not a compliment."
+        ],
+        "won": ["Listen. Nobody is drowning.", "That was the refrain. You may all join in."],
+        "home": ["Somebody carried me up. My tail is full of sand.", "I came in half a beat early. Again."]
       }
     },
     "praise": {

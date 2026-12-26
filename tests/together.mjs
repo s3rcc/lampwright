@@ -140,7 +140,7 @@ const blow = (n) =>
 // in the house with the light on; one figure that stands nowhere would turn the whole picture black
 const atHome = `G.mode==='hub' && !net.live && !G.swap && g.R.fade<0.05 && G.enemies.length
   && G.enemies.every((e) => !e.net && [e.x, e.z, e.rig.x, e.rig.z].every(Number.isFinite))`;
-const HEROES = ['morrow', 'tove', 'ilse', 'bram'];
+const HEROES = ['morrow', 'ligeia', 'odo', 'ilse'];
 const state = `({ mode: G.mode, s: net.serial, here: net.here, live: net.live, st: G.run?.state, type: G.run?.type,
   foes: G.enemies.filter(e=>!e.dead).map(e=>e.uid+e.id).sort(), hp: G.enemies.filter(e=>!e.dead).reduce((a,e)=>a+e.hp,0),
   obs: G.arena.obs.length + ':' + G.arena.obs.slice(0,6).map(o=>o.x.toFixed(1)).join(), doors: G.run?.doors?.length,

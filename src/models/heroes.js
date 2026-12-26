@@ -1,7 +1,7 @@
-// Eight Lampwrights: how each is built and how each moves. A body is one mesh on up to 24 bones; a motion is
+// Nine Lampwrights: how each is built and how each moves. A body is one mesh on up to 24 bones; a motion is
 // a set of poses.
 // Tell them apart from the outline alone: a scarf, a hood, a headstone, antlers, a bell, a boiler, a sou'wester,
-// a crown of candles.
+// a crown of candles, a fish's tail.
 import { Geo } from '../render/geo.js';
 import { Rig } from '../render/rig.js';
 import { TAU } from '../core/utils.js';
@@ -42,6 +42,9 @@ const bones = ({ w = 1, l = 1, a = 1, t = 1, h = 1, lamp = [0.27, 0, 0.02], ...m
   footL: ['shinL', 0, -0.4 * l, 0],
   footR: ['shinR', 0, -0.4 * l, 0],
 });
+
+/** how high the foam climbs toward the middle of a swell */
+const S5 = [0, 0.015, 0.035, 0.06, 0.09, 0.11];
 
 /** two arms and two legs in one go */
 const limbs = (g, I, o) => {
@@ -731,159 +734,232 @@ export const BODY = {
       lantern(g, I, 0xffe9a0, GOLD, 0.8);
     },
   },
-  // -------------------- a robe to the floor and no feet under it, a drowned choir's mitre, a veil, a bell on the chest
+  // ----------- the choir-master the sea kept: a bell off his own tower on his back, coral on his mitre, no feet at all
   odo: {
     bones: bones({
-      w: 1.06,
+      w: 1.16,
       h: 0.8,
-      l: 1.06,
-      a: 1.06,
-      t: 1.08,
-      lamp: [0, 0.34, 0.24],
-      stL: ['torso', 0.11, 0.42, 0.2],
-      stR: ['torso', -0.11, 0.42, 0.2],
+      l: 1.08,
+      a: 1.1,
+      t: 1.1,
+      lamp: [0, 0.3, 0.27],
+      stL: ['torso', 0.13, 0.4, 0.33],
+      stR: ['torso', -0.13, 0.4, 0.33],
     }),
 
     geo(g, I) {
-      const ROBE = 0x2f5a66;
-      const ROBE2 = 0x122a36;
-      const WAXY = 0xe9e0c8;
-      const WAXY2 = 0x9aa89a;
-      const KELP = 0x4a7a4a;
-      const COAL = 0xff7a30;
-      const PALE = 0xa8c0b8;
+      const ROBE = 0x25505a;
+      const ROBE2 = 0x0c2028;
+      const COPE = 0xb23c2c;
+      const COPE2 = 0x4a1420;
+      const LACE = 0xe9e0c8;
+      const LACE2 = 0x93a698;
+      const VERD = 0x4fae94;
+      const VERD2 = 0x7a5226;
+      const CORAL = 0xff7a58;
+      const CORAL2 = 0xa83a48;
+      const KELP = 0x4d8a4c;
+      const KELP2 = 0x1c3c28;
+      const COAL = 0xff8a30;
+      const PALE = 0xa9c6bd;
+      const TRIM = 0xe0a848;
+      // the robe comes to an end before the floor does: what hangs from it is weed and water
       g.b(I.hips);
       g.lathe(
         [
-          [0.36, -0.93],
-          [0.345, -0.82],
-          [0.27, -0.4],
-          [0.2, 0.02],
-          [0.19, 0.14],
+          [0.3, -0.7],
+          [0.31, -0.6],
+          [0.25, -0.3],
+          [0.19, 0.02],
+          [0.2, 0.14],
         ],
         { c: ROBE, c2: ROBE2 },
-        13,
+        11,
       );
-      g.tor(0.352, 0.028, { c: GOLD, p: [0, -0.86, 0], r: [1.57, 0, 0] }, TAU, 14);
-      g.tor(0.205, 0.035, { c: 0xa06a3a, p: [0, 0.07, 0], r: [1.57, 0, 0] }, TAU, 11);
-      for (let i = 0; i < 5; i++) {
-        const a = i * 1.26 + 0.4;
-        g.ico(0.045, {
-          c: 0xc8c4b0,
-          c2: 0x7a8078,
-          p: [Math.sin(a) * 0.335, -0.72 + (i % 3) * 0.12, Math.cos(a) * 0.335],
-        });
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU + 0.3;
+        const l = [0.32, 0.2, 0.36, 0.24, 0.34, 0.18, 0.3, 0.26][i];
+        g.ext(
+          [
+            [-0.12, 0.03],
+            [0.12, 0.03],
+            [0.07, -l * 0.55],
+            [0.01, -l],
+            [-0.05, -l * 0.6],
+          ],
+          0.03,
+          {
+            c: i % 3 ? ROBE2 : KELP,
+            c2: i % 3 ? 0x081418 : KELP2,
+            p: [Math.sin(a) * 0.27, -0.66, Math.cos(a) * 0.27],
+            r: [-0.12, a, 0],
+          },
+        );
       }
+      g.tor(0.21, 0.04, { c: TRIM, p: [0, 0.08, 0], r: [1.57, 0, 0] }, TAU, 10);
       g.b(I.skF);
       g.ext(
         [
-          [-0.1, 0],
-          [0.1, 0],
-          [0.13, -0.8],
-          [0, -0.88],
-          [-0.13, -0.8],
+          [-0.11, 0],
+          [0.11, 0],
+          [0.15, -0.68],
+          [0, -0.8],
+          [-0.15, -0.68],
         ],
         0.03,
-        { c: WAXY, c2: WAXY2, p: [0, 0.05, 0.13], r: [-0.17, 0, 0] },
+        { c: LACE, c2: LACE2, p: [0, 0.05, 0.15], r: [-0.17, 0, 0] },
       );
-      g.oct(0.055, { c: COAL, glow: 1.2, p: [0, -0.52, 0.235], s: [0.7, 1.9, 0.4] });
+      g.box(0.05, 0.3, 0.02, { c: COAL, glow: 1.1, p: [0, -0.42, 0.25], r: [-0.17, 0, 0] });
+      g.box(0.17, 0.05, 0.02, { c: COAL, glow: 1.1, p: [0, -0.35, 0.24], r: [-0.17, 0, 0] });
+      // the cope: as wide as he is tall, in rags at the hem
       g.b(I.skB);
       g.ext(
         [
-          [-0.2, 0],
-          [0.2, 0],
-          [0.33, -0.74],
-          [0.14, -0.9],
-          [0, -0.8],
-          [-0.16, -0.94],
-          [-0.33, -0.76],
+          [-0.24, 0.1],
+          [0.24, 0.1],
+          [0.5, -0.62],
+          [0.36, -0.56],
+          [0.24, -0.78],
+          [0.08, -0.64],
+          [-0.06, -0.82],
+          [-0.2, -0.62],
+          [-0.34, -0.74],
+          [-0.5, -0.58],
         ],
-        0.035,
-        { c: ROBE, c2: ROBE2, p: [0, 0.05, -0.11], r: [0.17, 0, 0] },
+        0.04,
+        { c: COPE, c2: COPE2, p: [0, 0.06, -0.15], r: [0.26, 0, 0] },
       );
       g.b(I.torso);
       g.lathe(
         [
-          [0.18, 0],
-          [0.18, 0.16],
-          [0.23, 0.38],
-          [0.22, 0.5],
-          [0.12, 0.62],
-          [0.08, 0.66],
+          [0.19, 0],
+          [0.19, 0.16],
+          [0.25, 0.4],
+          [0.23, 0.52],
+          [0.1, 0.66],
         ],
-        { c: ROBE, c2: ROBE2, s: [1, 1, 0.8] },
-        12,
+        { c: ROBE, c2: ROBE2, s: [1, 1, 0.82] },
+        10,
       );
+      // shoulders like a roof
       g.lathe(
         [
-          [0.36, 0.3],
-          [0.33, 0.42],
-          [0.22, 0.56],
-          [0.11, 0.64],
+          [0.46, 0.27],
+          [0.43, 0.36],
+          [0.27, 0.55],
+          [0.13, 0.64],
         ],
-        { c: WAXY, c2: WAXY2, s: [1, 1, 0.84] },
+        { c: COPE, c2: COPE2, s: [1, 1, 0.8] },
         11,
       );
-      g.tor(0.355, 0.02, { c: GOLD, p: [0, 0.31, 0], r: [1.57, 0, 0], s: [1, 0.84, 1] }, TAU, 13);
+      g.tor(0.45, 0.026, { c: TRIM, p: [0, 0.28, 0], r: [1.57, 0, 0], s: [1, 0.8, 1] }, TAU, 13);
+      g.oct(0.075, { c: COAL, glow: 1.6, p: [0, 0.46, 0.25], s: [1, 1.3, 0.6] });
       for (const s of ['stL', 'stR']) {
         g.b(I[s]);
-        g.box(0.1, 0.62, 0.03, { c: 0xc8542a, c2: 0x7a2a1a, p: [0, -0.3, 0.02], t: [0.85, 1] });
-        g.box(0.11, 0.05, 0.04, { c: GOLD, p: [0, -0.58, 0.02] });
+        g.box(0.11, 0.62, 0.03, { c: LACE, c2: LACE2, p: [0, -0.32, 0.03], t: [0.85, 1] });
+        g.box(0.12, 0.06, 0.04, { c: TRIM, p: [0, -0.6, 0.03] });
       }
+      // the bell. It hangs mouth down between his shoulders, from a beam he carries like a yoke
+      g.b(I.torso);
+      g.cyl(0.036, 0.036, 0.78, { c: 0x7a5a44, c2: 0x3a2a26, p: [0, 0.74, -0.25], r: [0, 0, 1.57] }, 6);
+      for (const s of [-1, 1]) g.sph(0.06, { c: TRIM, p: [s * 0.4, 0.74, -0.25] }, 6);
+      g.lathe(
+        [
+          [0.05, 0.36],
+          [0.17, 0.32],
+          [0.2, 0.1],
+          [0.31, -0.1],
+          [0.2, -0.05],
+        ].reverse(),
+        { c: VERD, c2: VERD2, p: [0, 0.35, -0.42], r: [0.12, 0, 0] },
+        12,
+      );
+      g.tor(0.29, 0.026, { c: TRIM, p: [0, 0.27, -0.43], r: [1.69, 0, 0] }, TAU, 12);
+      g.sph(0.085, { c: COAL, glow: 1.8, p: [0, 0.2, -0.44] }, 7);
       g.b(I.head);
-      g.sph(0.165, { c: PALE, p: [0, 0.13, 0.01], s: [0.92, 1.12, 0.95] }, 12);
-      eyes(g, 0xffc080, { x: 0.06, y: 0.15, z: 0.155, w: 0.05, h: 0.02, glow: 2 });
-      g.box(0.09, 0.018, 0.02, { c: 0x5a7a78, p: [0, 0.045, 0.155] });
-      // a tall split mitre, a little crooked since the flood
-      for (const z of [0.05, -0.07]) {
+      g.sph(0.165, { c: PALE, p: [0, 0.13, 0.01], s: [0.9, 1.14, 0.95] }, 10);
+      eyes(g, 0xffc070, { x: 0.062, y: 0.155, z: 0.152, w: 0.058, h: 0.024, glow: 2.2, brow: KELP2 });
+      // a beard of weed: five strands, none the length of the next
+      for (const [x, l, t] of [
+        [-0.12, 0.26, -0.3],
+        [-0.055, 0.4, -0.1],
+        [0.01, 0.48, 0.06],
+        [0.07, 0.36, 0.14],
+        [0.125, 0.24, 0.3],
+      ]) {
+        g.tube(
+          [
+            [x, 0.06, 0.13],
+            [x * 1.15 + t * 0.05, 0.04 - l * 0.5, 0.21],
+            [x * 1.1 + t * 0.18, 0.02 - l, 0.17],
+          ],
+          0.045,
+          { c: KELP, c2: KELP2 },
+          4,
+          0.014,
+        );
+      }
+      // the mitre, split by the tower that came down with him. Something has been growing in it since
+      for (const z of [0.06, -0.08]) {
         g.ext(
           [
             [-0.18, 0],
             [0.18, 0],
-            [0.21, 0.2],
-            [0.1, 0.42],
-            [0, 0.54],
-            [-0.1, 0.42],
-            [-0.21, 0.2],
+            [0.25, 0.24],
+            [0.15, 0.46],
+            [0.05, 0.62],
+            [0, 0.44],
+            [-0.06, 0.58],
+            [-0.17, 0.42],
+            [-0.25, 0.22],
           ],
           0.06,
-          { c: WAXY, c2: WAXY2, p: [0.01, 0.2, z], r: [z > 0 ? 0.12 : -0.16, 0, 0.07] },
+          { c: LACE, c2: LACE2, p: [0.01, 0.21, z], r: [z > 0 ? 0.13 : -0.18, 0, 0.05] },
           0.01,
         );
       }
-      g.cyl(0.195, 0.19, 0.1, { c: GOLD, c2: 0x9a6a2a, p: [0, 0.23, 0] }, 12);
-      g.oct(0.11, { c: COAL, glow: 1.4, p: [0, 0.47, 0.095], r: [0.12, 0, 0.07], s: [0.7, 1.9, 0.5] });
-      for (const s of [-1, 1]) g.oct(0.03, { c: GOLD, p: [s * 0.1, 0.4, 0.09], s: [0.7, 1.6, 0.6] });
-      for (const s of [-1, 1]) {
+      g.cyl(0.2, 0.19, 0.1, { c: TRIM, c2: 0x8a5a26, p: [0, 0.24, -0.005] }, 11);
+      g.box(0.045, 0.26, 0.03, { c: COAL, glow: 1.5, p: [0.01, 0.44, 0.125], r: [0.13, 0, 0.05] });
+      g.box(0.15, 0.045, 0.03, { c: COAL, glow: 1.5, p: [0.015, 0.49, 0.13], r: [0.13, 0, 0.05] });
+      for (const [x, y, dx, l] of [
+        [0.17, 0.42, 0.16, 0.26],
+        [-0.16, 0.4, -0.2, 0.32],
+        [-0.1, 0.55, -0.1, 0.24],
+        [0.11, 0.57, 0.07, 0.2],
+      ]) {
+        const top = [x + dx, y + l, -0.05];
+        g.tube([[x, y, -0.01], [x + dx * 0.75, y + l * 0.4, -0.02], top], 0.036, { c: CORAL, c2: CORAL2 }, 4, 0.018);
         g.tube(
           [
-            [s * 0.17, 0.2, 0.04],
-            [s * 0.21, 0.02, 0.07],
-            [s * 0.18, -0.2, 0.09],
+            [x + dx * 0.6, y + l * 0.34, -0.02],
+            [x + dx * 0.3, y + l * 0.72, 0.03],
+            [x + dx * 0.36, y + l * 0.95, 0.03],
           ],
-          0.03,
-          { c: KELP, c2: 0x24442c },
-          5,
+          0.025,
+          { c: CORAL, c2: CORAL2 },
+          3,
           0.012,
         );
+        g.sph(0.03, { c: 0xffc8a8, p: top }, 5);
       }
       g.b(I.hair);
-      g.ext(
-        [
-          [-0.17, 0.05],
-          [0.17, 0.05],
-          [0.2, -0.34],
-          [0.07, -0.46],
-          [-0.05, -0.38],
-          [-0.2, -0.44],
-        ],
-        0.03,
-        { c: 0x3f7a80, c2: 0x173a44, p: [0, 0, -0.03], r: [0.1, 0, 0] },
-      );
+      for (const s of [-1, 0, 1]) {
+        g.ext(
+          [
+            [-0.06, 0.05],
+            [0.06, 0.05],
+            [0.05, -0.36],
+            [0, -0.5 - s * 0.07],
+            [-0.06, -0.3],
+          ],
+          0.03,
+          { c: KELP, c2: KELP2, p: [s * 0.11, 0.02, -0.02], r: [0.14, 0, s * 0.12] },
+        );
+      }
       limbs(g, I, {
-        a: 1.06,
+        a: 1.1,
         l: 0.4,
-        r: 1.02,
+        r: 1.08,
         q: 0.3,
         sleeve: ROBE,
         cuff: ROBE,
@@ -897,22 +973,23 @@ export const BODY = {
       });
       for (const F of [I.foreL, I.foreR]) {
         g.b(F);
-        g.cone(0.145, 0.26, { c: ROBE, c2: ROBE2, p: [0, -0.13, 0] }, 8);
-        g.tor(0.135, 0.018, { c: GOLD, p: [0, -0.255, 0], r: [1.57, 0, 0] }, TAU, 8);
+        g.cone(0.175, 0.3, { c: COPE, c2: COPE2, p: [0, -0.13, -0.01], s: [0.85, 1, 1.15] }, 8);
+        g.tor(0.16, 0.022, { c: TRIM, p: [0, -0.27, -0.01], r: [1.57, 0, 0], s: [0.85, 1.15, 1] }, TAU, 8);
       }
-      tail(g, I, [0.001, 0.001, 0.001, 0.001], ROBE, ROBE2, 0.02, 0.02);
+      tail(g, I, [0.13, 0.11, 0.09, 0.05], KELP, KELP2, 0.3, 0.4); // weed, from under the bell
+      // a little censer on his breast, always lit
       g.b(I.lamp);
       g.lathe(
         [
-          [0.1, -0.16],
-          [0.075, -0.1],
-          [0.055, -0.02],
-          [0.02, 0.02],
+          [0.08, -0.16],
+          [0.09, -0.1],
+          [0.045, -0.02],
+          [0.015, 0.05],
         ],
-        { c: GOLD, c2: 0x9a6a2a },
-        8,
+        { c: TRIM, c2: 0x9a6a2a },
+        7,
       );
-      g.sph(0.04, { c: COAL, glow: 2.4, p: [0, -0.17, 0] }, 7);
+      g.sph(0.05, { c: COAL, glow: 2.4, p: [0, -0.17, 0] }, 7);
     },
   },
   // ------------------------------- short, square and hot: goggles, singed hair, a boiler strapped on with two chimneys
@@ -1211,175 +1288,542 @@ export const BODY = {
       lantern(g, I, 0xffc050, 0x4a9a8c, 1.05);
     },
   },
-  // ------------------------------------------ a crown of lit candles, a winding sheet for a mantle, a robe to the floor
+  // --- a bishop of the dead: a cowl with nothing but a mask and two lights in it, a crown of candles, ribs worn outside
   morrow: {
-    bones: bones({ w: 0.94, l: 1.06, a: 1.04, t: 1.04, h: 0.9, lamp: [0.24, -0.02, 0.06] }),
+    bones: bones({ w: 1.06, l: 1.12, a: 1.1, t: 1.08, h: 0.9, lamp: [0.27, 0, 0.08] }),
 
     geo(g, I) {
-      const ROBE = 0x553c80;
-      const ROBE2 = 0x22173f;
-      const SHEET = 0xc2bba8;
-      const SHEET2 = 0x6a6460;
-      const WAX = 0xf2e6c4;
+      const COAT = 0x5c4596;
+      const COAT2 = 0x1c1440;
+      const COWL = 0x35604e;
+      const COWL2 = 0x12282a;
+      const BONES = 0xeadfc6;
+      const BONES2 = 0x8f8066;
+      const WAX = 0xf4e8c8;
       const WAX2 = 0xb09a6c;
-      const PALE = 0xe2cdbb;
-      const HAIR = 0x2c2838;
-      const HAIR2 = 0x16141f;
       const WAKE = 0xc6f25a;
-      const flame = (x, y, z, k = 1) => g.oct(0.034 * k, { c: WAKE, glow: 2.4, p: [x, y, z], s: [0.75, 1.9, 0.75] });
+      const OLD = 0x9a8a5a;
+      const flame = (x, y, z, k = 1) => g.oct(0.034 * k, { c: WAKE, glow: 1.5, p: [x, y, z], s: [0.75, 1.9, 0.75] });
       g.b(I.hips);
-      g.cyl(0.15, 0.2, 0.22, { c: ROBE, c2: ROBE2, p: [0, 0, 0] });
-      g.tor(0.18, 0.026, { c: 0x9a8a5a, p: [0, 0.08, 0], r: [1.57, 0, 0] }, TAU, 11);
-      for (const [x, z] of [
-        [-0.12, 0.14],
-        [-0.17, 0.05],
-      ]) {
-        g.cap(0.024, 0.11, { c: WAX, c2: WAX2, p: [x, -0.02, z] }, 5); // spare candles
-      }
-      // the robe: four long panels that open when they walk
+      g.cyl(0.15, 0.2, 0.22, { c: COAT, c2: COAT2, p: [0, 0, 0] }, 9);
+      // the belt: finger bones on a cord, and a skull that used to be somebody
+      g.tor(0.185, 0.028, { c: OLD, p: [0, 0.08, 0], r: [1.57, 0, 0] }, TAU, 10);
+      g.sph(0.075, { c: BONES, c2: BONES2, p: [-0.02, 0.06, 0.2], s: [1, 1.05, 0.8] }, 7);
+      for (const s of [-1, 1]) g.oct(0.022, { c: WAKE, glow: 1.8, p: [-0.02 + s * 0.03, 0.06, 0.255] });
       g.b(I.skF);
-      g.ext(
-        [
-          [-0.17, 0.05],
-          [0.17, 0.05],
-          [0.25, -0.74],
-          [0.09, -0.7],
-          [0, -0.4],
-          [-0.09, -0.7],
-          [-0.25, -0.74],
-        ],
-        0.045,
-        { c: ROBE, c2: ROBE2, p: [0, 0, 0.08], r: [-0.1, 0, 0] },
-      );
+      for (const s of [-1, 1]) {
+        g.ext(
+          [
+            [0, 0.05],
+            [0.17, 0.05],
+            [0.32, -0.7],
+            [0.2, -0.84],
+            [0.15, -0.66],
+            [0.08, -0.78],
+          ].map(([x, y]) => [x * s, y]),
+          0.045,
+          { c: COAT, c2: COAT2, p: [0, 0, 0.09], r: [-0.12, 0, 0] },
+        );
+      }
       g.b(I.skB);
       g.ext(
         [
-          [-0.19, 0.05],
-          [0.19, 0.05],
-          [0.33, -0.8],
-          [0.16, -0.74],
-          [0.02, -0.86],
-          [-0.14, -0.74],
-          [-0.33, -0.8],
+          [-0.2, 0.05],
+          [0.2, 0.05],
+          [0.46, -0.72],
+          [0.34, -0.94],
+          [0.24, -0.76],
+          [0.12, -1],
+          [0, -0.8],
+          [-0.14, -0.98],
+          [-0.22, -0.78],
+          [-0.36, -0.92],
+          [-0.46, -0.7],
         ],
         0.045,
-        { c: ROBE, c2: ROBE2, p: [0, 0, -0.08], r: [0.14, 0, 0] },
+        { c: COAT, c2: COAT2, p: [0, 0, -0.09], r: [0.2, 0, 0] },
       );
-      for (const [L, s] of [
-        [I.legL, 1],
-        [I.legR, -1],
-      ]) {
-        g.b(L);
-        g.box(0.13, 0.62, 0.27, { c: ROBE, c2: ROBE2, p: [s * 0.07, -0.26, 0], r: [0, 0, s * 0.1], t: [0.7, 0.75] });
-      }
       g.b(I.torso);
       g.lathe(
         [
-          [0.15, 0],
-          [0.135, 0.15],
-          [0.18, 0.36],
-          [0.18, 0.47],
-          [0.08, 0.6],
+          [0.14, 0],
+          [0.125, 0.16],
+          [0.19, 0.38],
+          [0.18, 0.5],
+          [0.08, 0.62],
         ],
-        { c: ROBE, c2: ROBE2, s: [1, 1, 0.76] },
-        11,
+        { c: COAT, c2: COAT2, s: [1, 1, 0.76] },
+        10,
       );
-      // the sheet, thrown over both shoulders: flat on top, and in rags at the hem
+      // the ribs, buckled on like a breastplate, with a light behind them
+      g.sph(0.085, { c: WAKE, glow: 1.5, p: [0, 0.32, 0.1] }, 6);
+      g.box(0.05, 0.32, 0.03, { c: BONES, c2: BONES2, p: [0, 0.31, 0.185], r: [-0.1, 0, 0] });
+      for (const s of [-1, 1]) {
+        for (let i = 0; i < 4; i++) {
+          const y = 0.44 - i * 0.085;
+          const w = 0.19 - i * 0.022;
+          g.tube(
+            [
+              [s * 0.02, y, 0.195],
+              [s * w * 0.75, y + 0.025, 0.18],
+              [s * w * 1.08, y - 0.005, 0.03],
+            ],
+            0.022,
+            { c: BONES, c2: BONES2 },
+            4,
+            0.014,
+          );
+        }
+        // somebody else's hand on each shoulder. It does not let go
+        g.sph(0.115, { c: COWL, c2: COWL2, p: [s * 0.255, 0.5, 0], s: [1.15, 0.8, 1.1] }, 7);
+        g.sph(0.05, { c: BONES, c2: BONES2, p: [s * 0.27, 0.59, -0.03], s: [1.2, 0.6, 1.2] }, 6);
+        for (let i = 0; i < 4; i++) {
+          const x = s * (0.19 + i * 0.055);
+          g.tube(
+            [
+              [x * 0.97, 0.6, 0.0],
+              [x, 0.63, 0.075],
+              [x * 1.02, 0.53, 0.13],
+            ],
+            0.017,
+            { c: BONES, c2: BONES2 },
+            3,
+            0.008,
+          );
+        }
+        g.cyl(0.036, 0.044, 0.16, { c: WAX, c2: WAX2, p: [s * 0.3, 0.68, -0.05], r: [0, 0, -s * 0.12] }, 6);
+        flame(s * 0.31, 0.82, -0.05, 1.05);
+      }
+      // the cowl over his shoulders, in points
       g.lathe(
         [
-          [0.3, 0.4],
-          [0.27, 0.49],
-          [0.15, 0.565],
-          [0.085, 0.61],
+          [0.25, 0.49],
+          [0.21, 0.56],
+          [0.1, 0.66],
         ],
-        { c: SHEET, c2: SHEET2, s: [1.08, 1, 0.74] },
+        { c: COWL, c2: COWL2, s: [1, 1, 0.8] },
         9,
       );
-      for (let i = 0; i < 9; i++) {
-        const a = ((i + 0.5) / 9) * TAU;
-        const drop = [0.2, 0.12, 0.17, 0.1, 0.24, 0.13, 0.2, 0.11, 0.18][i];
+      for (let i = 0; i < 7; i++) {
+        const a = ((i + 0.5) / 7) * TAU;
         g.ext(
           [
-            [-0.1, 0],
-            [0.1, 0],
-            [0.06, -drop * 0.6],
-            [0.01, -drop],
-            [-0.07, -drop * 0.5],
+            [-0.13, 0],
+            [0.13, 0],
+            [0.02, i % 2 ? -0.2 : -0.13],
           ],
           0.025,
-          { c: 0xa8a090, c2: 0x5c5650, p: [Math.sin(a) * 0.31, 0.42, Math.cos(a) * 0.215], r: [-0.12, a, 0] },
+          { c: COWL, c2: COWL2, p: [Math.sin(a) * 0.235, 0.5, Math.cos(a) * 0.19], r: [-0.2, a, 0] },
         );
-      }
-      g.sph(0.05, { c: SHEET, p: [0, 0.44, 0.215], s: [1.2, 1, 0.8] }, 7);
-      for (const s of [-1, 1]) {
-        g.ext(
-          [
-            [-0.03, 0],
-            [0.03, 0],
-            [0.055, -0.3],
-            [-0.02, -0.25],
-          ],
-          0.025,
-          { c: SHEET, c2: SHEET2, p: [s * 0.035, 0.43, 0.22], r: [-0.04, 0, s * 0.16] },
-        );
-        // a candle on each shoulder, and what has run down from it
-        g.cyl(0.036, 0.042, 0.13, { c: WAX, c2: WAX2, p: [s * 0.225, 0.54, 0] }, 6);
-        g.sph(0.06, { c: WAX, c2: WAX2, p: [s * 0.23, 0.46, 0.02], s: [1.1, 0.6, 1.1] }, 6);
-        flame(s * 0.225, 0.66, 0);
       }
       g.b(I.head);
-      g.sph(0.155, { c: PALE, p: [0, 0.14, 0.015], s: [0.92, 1.12, 0.96] }, 12);
-      g.cone(0.024, 0.06, { c: PALE, p: [0, 0.12, 0.175], r: [1.57, 0, 0] }, 4);
-      eyes(g, WAKE, { x: 0.058, y: 0.155, z: 0.158, w: 0.045, h: 0.028, glow: 1.8, brow: HAIR });
-      g.sph(0.18, { c: HAIR, c2: HAIR2, p: [0, 0.19, -0.035], s: [1.02, 1, 1] }, 12);
+      // half a skull for a face, and the dark behind it
+      g.sph(0.15, { c: 0x0c0816, p: [0, 0.14, 0.0], s: [0.95, 1.12, 0.95] }, 9);
+      g.sph(0.135, { c: BONES, c2: BONES2, p: [0, 0.165, 0.05], s: [0.92, 0.92, 0.9] }, 10);
+      g.box(0.13, 0.07, 0.07, { c: BONES, c2: BONES2, p: [0, 0.055, 0.115], t: [1.2, 1] });
+      for (const x of [-0.036, 0, 0.036]) g.box(0.009, 0.05, 0.01, { c: 0x3a2f2c, p: [x, 0.045, 0.152] });
       for (const s of [-1, 1]) {
-        g.cone(0.06, 0.52, { c: HAIR, c2: HAIR2, p: [s * 0.145, -0.02, 0.05], r: [Math.PI, 0, s * 0.04] }, 5);
+        g.oct(0.045, { c: 0x120d1c, p: [s * 0.055, 0.15, 0.148], s: [1.05, 1.05, 0.6] });
+        g.oct(0.024, { c: WAKE, glow: 2.6, p: [s * 0.054, 0.15, 0.176] });
       }
-      // the crown. A dish of wax, and as many flames as will stand in it
-      g.cyl(0.215, 0.18, 0.05, { c: 0x9a8a5a, c2: 0x4a3c24, p: [0, 0.285, 0] }, 11);
-      g.cyl(0.17, 0.2, 0.05, { c: WAX, c2: WAX2, p: [0, 0.32, 0] }, 9);
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * TAU;
-        const h = [0.24, 0.13, 0.19, 0.28, 0.27, 0.12, 0.2][i];
-        const [x, z] = [Math.sin(a) * 0.165, Math.cos(a) * 0.165];
-        g.cyl(0.03, 0.037, h, { c: WAX, c2: WAX2, p: [x, 0.31 + h / 2, z] }, 5);
-        flame(x, 0.355 + h, z);
-        if (i % 2 === 0) g.cap(0.014, 0.09, { c: WAX, p: [x * 1.24, 0.25, z * 1.24] }, 4); // it has run over
+      g.cone(0.02, 0.045, { c: 0x120d1c, p: [0, 0.1, 0.165], s: [1, 1, 0.5] }, 3);
+      // the hood: a shell round the skull, open in front, with a peak that falls back
+      g.lathe(
+        [
+          [0.19, -0.06],
+          [0.225, 0.1],
+          [0.21, 0.26],
+          [0.12, 0.37],
+          [0.01, 0.4],
+        ],
+        { c: COWL, c2: COWL2, p: [0, 0, -0.075], s: [0.95, 1, 0.92] },
+        10,
+      );
+      g.cone(0.12, 0.34, { c: COWL, c2: COWL2, p: [0, 0.27, -0.25], r: [-1.95, 0, 0] }, 6);
+      for (const s of [-1, 1]) {
+        g.tube(
+          [
+            [0, 0.345, 0.12],
+            [s * 0.15, 0.27, 0.115],
+            [s * 0.175, 0.1, 0.1],
+            [s * 0.1, -0.05, 0.12],
+          ],
+          0.042,
+          { c: COAT, c2: COWL2 },
+          5,
+          0.03,
+        );
+      }
+      // the crown. A ring of black iron, and as many candles as he has buried friends
+      g.tor(0.2, 0.026, { c: OLD, p: [0, 0.32, -0.04], r: [1.45, 0, 0] }, TAU, 11);
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * TAU;
+        const h = [0.26, 0.14, 0.09, 0.11, 0.17][i];
+        const [x, z] = [Math.sin(a) * 0.2, Math.cos(a) * 0.2 - 0.04];
+        const y = 0.33 + Math.cos(a) * 0.024;
+        g.cyl(0.03, 0.04, h, { c: WAX, c2: WAX2, p: [x, y + h / 2, z] }, 5);
+        flame(x, y + h + 0.045, z);
+        if (i % 2 === 0) g.cap(0.015, 0.1, { c: WAX, p: [x * 1.15, y - 0.03, z * 1.15 + 0.006] }, 4);
       }
       g.b(I.hair);
       g.ext(
         [
-          [-0.13, 0.06],
-          [0.13, 0.06],
-          [0.1, -0.44],
-          [0.03, -0.6],
-          [-0.08, -0.46],
+          [-0.1, 0.05],
+          [0.1, 0.05],
+          [0.06, -0.3],
+          [0, -0.44],
+          [-0.05, -0.28],
         ],
-        0.07,
-        { c: HAIR, c2: HAIR2, p: [0, -0.02, -0.01], r: [0.12, 0, 0] },
+        0.05,
+        { c: COWL, c2: COWL2, p: [0, 0, -0.03], r: [0.2, 0, 0] },
       );
       limbs(g, I, {
-        a: 1.04,
-        l: 1.06,
-        r: 0.9,
-        q: 0.92,
-        sleeve: ROBE,
-        cuff: ROBE,
-        cuff2: ROBE2,
-        hand: PALE,
-        thigh: 0x2a2438,
-        boot: 0x4a3830,
-        boot2: 0x241a18,
+        a: 1.1,
+        l: 1.12,
+        r: 0.88,
+        q: 0.9,
+        sleeve: COAT,
+        cuff: COWL,
+        cuff2: COWL2,
+        hand: BONES,
+        thigh: 0x1c1630,
+        boot: 0x3a2f3c,
+        boot2: 0x17121e,
         ring: 0,
-        foot: 0x2a1e1a,
+        foot: 0x241c28,
       });
       for (const F of [I.foreL, I.foreR]) {
         g.b(F);
-        g.cone(0.125, 0.26, { c: ROBE, c2: ROBE2, p: [0, -0.15, -0.015], s: [0.85, 1, 1.15] }, 7); // wide sleeves
-        g.tor(0.052, 0.016, { c: SHEET, p: [0, -0.285, 0], r: [1.57, 0, 0] }, TAU, 7);
+        // torn sleeves, and fingers too long for a glove
+        g.cone(0.15, 0.32, { c: COAT, c2: COAT2, p: [0, -0.12, -0.03], s: [0.75, 1, 1.25] }, 7);
+        for (const x of [-0.03, 0, 0.03]) g.cone(0.014, 0.1, { c: BONES, p: [x, -0.39, 0.02], r: [Math.PI, 0, 0] }, 3);
       }
-      tail(g, I, [0.13, 0.12, 0.1, 0.08], SHEET, SHEET2, 0.36, 0.46);
-      lantern(g, I, WAKE, 0x9a8a5a, 0.95);
+      tail(g, I, [0.16, 0.15, 0.13, 0.1], COAT, COAT2, 0.36, 0.5);
+      lantern(g, I, WAKE, OLD, 1.05);
+    },
+  },
+  // ------------------------------------ the last siren: a tail as long as her legs would be, hair like a sail, a crown
+  // of coral, and the little piece of sea she takes everywhere
+  ligeia: {
+    bones: bones({
+      w: 0.94,
+      a: 1.0,
+      t: 1.02,
+      lamp: [0.23, 0.02, 0.06],
+      sc2: ['sc1', 0, -0.03, -0.2],
+      sc3: ['sc2', 0, -0.03, -0.2],
+      swell: [null, 0, 0, 0],
+    }),
+
+    geo(g, I) {
+      const SCALE = 0x22b8a4;
+      const SCALE2 = 0x0d4c74;
+      const FIN = 0xff8a9a;
+      const FIN2 = 0x8a2a78;
+      const SKIN = 0xf2cdb8;
+      const HAIR = 0xff6a4e;
+      const HAIR2 = 0xa02858;
+      const SHELL = 0xc58af2;
+      const SHELL2 = 0x6234a8;
+      const PEARL = 0xfff4ec;
+      const CORAL = 0xffb0a0;
+      const AWAY = -0.12; // the left leg stands beside the middle; a tail does not
+      // a flat fin with rays: points outward along +x
+      const fan = (l, w, o) =>
+        g.ext(
+          [
+            [0, -w * 0.18],
+            [l * 0.55, -w * 0.62],
+            [l * 0.62, -w * 0.3],
+            [l * 0.95, -w * 0.28],
+            [l * 0.86, w * 0.06],
+            [l, w * 0.3],
+            [l * 0.6, w * 0.4],
+            [0, w * 0.2],
+          ],
+          0.022,
+          { c: FIN, c2: FIN2, ...o },
+        );
+      g.b(I.hips);
+      g.lathe(
+        [
+          [0.17, -0.12],
+          [0.215, -0.02],
+          [0.19, 0.08],
+          [0.145, 0.16],
+        ],
+        { c: SCALE, c2: 0x178a96, s: [1, 1, 0.86] },
+        10,
+      );
+      // a girdle of pearls, and a scallop to hold it
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * TAU + 0.35;
+        g.oct(0.036, { c: PEARL, p: [Math.sin(a) * 0.205, 0.05 - Math.cos(a) * 0.03, Math.cos(a) * 0.18] });
+      }
+      g.sph(0.075, { c: GOLD, c2: 0xb0702a, p: [0, 0.02, 0.185], s: [1.15, 1, 0.45] }, 7);
+      for (const s of [-1, 1])
+        fan(0.3, 0.3, { p: [s * 0.17, -0.02, -0.02], r: [0.1, s > 0 ? 0.35 : Math.PI - 0.35, -0.6] });
+      // the tail itself, in three pieces that overlap
+      g.b(I.legL);
+      g.lathe(
+        [
+          [0.125, -0.47],
+          [0.17, -0.28],
+          [0.205, -0.08],
+          [0.18, 0.05],
+        ],
+        { c: 0x1ea69c, c2: 0x15829a, p: [AWAY, 0, 0], s: [1, 1, 0.88] },
+        10,
+      );
+      for (const y of [-0.1, -0.22, -0.34]) {
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * TAU + y * 14;
+          const r = 0.2 + (y + 0.1) * 0.22;
+          g.oct(0.034, {
+            c: 0x7ff0d0,
+            c2: SCALE,
+            p: [AWAY + Math.sin(a) * r, y, Math.cos(a) * r * 0.88],
+            s: [1, 1.3, 0.5],
+            r: [0, a, 0],
+          });
+        }
+      }
+      g.b(I.shinL);
+      g.lathe(
+        [
+          [0.07, -0.44],
+          [0.1, -0.24],
+          [0.132, -0.03],
+          [0.12, 0.05],
+        ],
+        { c: 0x15829a, c2: 0x105c84, p: [AWAY, 0, 0], s: [1, 1, 0.88] },
+        9,
+      );
+      for (const s of [-1, 1])
+        fan(0.2, 0.2, { p: [AWAY + s * 0.09, -0.12, 0], r: [0, s > 0 ? 0.3 : Math.PI - 0.3, -0.9] });
+      g.b(I.footL);
+      g.lathe(
+        [
+          [0.05, -0.2],
+          [0.06, -0.12],
+          [0.074, 0.05],
+        ],
+        { c: 0x105c84, c2: FIN2, p: [AWAY, 0, 0], s: [1, 1, 0.7] },
+        7,
+      );
+      // the flukes: as wide as her shoulders and then some
+      for (const s of [-1, 1]) {
+        g.ext(
+          [
+            [0, 0.02],
+            [0.1, -0.05],
+            [0.3, -0.06],
+            [0.5, -0.2],
+            [0.42, -0.24],
+            [0.4, -0.38],
+            [0.27, -0.33],
+            [0.2, -0.44],
+            [0.11, -0.3],
+            [0, -0.24],
+          ].map(([x, y]) => [x * s, y]),
+          0.028,
+          { c: FIN2, c2: FIN, p: [AWAY, -0.13, 0] },
+        );
+        for (const [x, y] of [
+          [0.44, -0.2],
+          [0.35, -0.34],
+          [0.17, -0.38],
+        ]) {
+          g.tube(
+            [
+              [AWAY + s * 0.02, -0.16, 0.02],
+              [AWAY + s * x * 0.55, -0.13 + y * 0.42, 0.024],
+              [AWAY + s * x, -0.13 + y, 0.018],
+            ],
+            0.016,
+            { c: 0xffc4c0 },
+            3,
+            0.006,
+          );
+        }
+      }
+      g.b(I.torso);
+      g.lathe(
+        [
+          [0.14, 0],
+          [0.115, 0.14],
+          [0.15, 0.32],
+          [0.155, 0.44],
+          [0.07, 0.57],
+          [0.052, 0.62],
+        ],
+        { c: SKIN, s: [1, 1, 0.76] },
+        10,
+      );
+      // a bodice of scales, laced with weed, and two shells
+      g.lathe(
+        [
+          [0.152, -0.02],
+          [0.128, 0.13],
+          [0.165, 0.3],
+          [0.176, 0.43],
+          [0.135, 0.465],
+        ],
+        { c: 0x2ccab0, c2: SCALE2, s: [1, 1, 0.8] },
+        10,
+      );
+      for (const s of [-1, 1]) {
+        g.sph(0.088, { c: SHELL, c2: SHELL2, p: [s * 0.075, 0.36, 0.105], s: [1.05, 1, 0.65], r: [0, s * 0.3, 0] }, 7);
+        // scallops for shoulders
+        g.sph(
+          0.115,
+          { c: SHELL, c2: SHELL2, p: [s * 0.225, 0.485, 0], s: [1.05, 0.62, 1.05], r: [0, 0, -s * 0.35] },
+          8,
+        );
+        for (const q of [-0.8, 0, 0.8]) {
+          g.cone(0.03, 0.12, { c: SHELL, c2: SHELL2, p: [s * 0.32, 0.47, q * 0.09], r: [q * 0.5, 0, -s * 1.9] }, 4);
+        }
+      }
+      g.tor(0.075, 0.018, { c: GOLD, p: [0, 0.57, 0], r: [1.45, 0, 0] }, TAU, 9);
+      g.oct(0.036, { c: PEARL, glow: 0.8, p: [0, 0.5, 0.115] });
+      g.b(I.head);
+      g.sph(0.158, { c: SKIN, p: [0, 0.13, 0.012], s: [0.92, 1.1, 0.95] }, 9);
+      g.cone(0.02, 0.045, { c: SKIN, p: [0, 0.115, 0.168], r: [1.57, 0, 0] }, 4);
+      eyes(g, 0x5af0e0, { x: 0.06, y: 0.15, z: 0.152, w: 0.05, h: 0.036, glow: 1.5, brow: HAIR2 });
+      g.box(0.05, 0.016, 0.02, { c: 0xc83a50, p: [0, 0.052, 0.152] });
+      g.sph(0.185, { c: HAIR, c2: HAIR2, p: [0, 0.17, -0.045], s: [1.02, 1.04, 1] }, 9);
+      // it falls over one eye and to the waist on that side
+      for (const [x0, x1, x2, l, r] of [
+        [0.11, 0.2, 0.17, 0.52, 0.07],
+        [-0.13, -0.19, -0.14, 0.34, 0.055],
+      ]) {
+        g.tube(
+          [
+            [x0 * 0.3, 0.3, 0.11],
+            [x1, 0.17, 0.09],
+            [x2 * 1.15, -0.05, 0.1],
+            [x2, 0.12 - l, 0.13],
+          ],
+          r,
+          { c: HAIR, c2: HAIR2 },
+          5,
+          0.016,
+        );
+      }
+      // ears that are fins
+      for (const s of [-1, 1]) {
+        fan(0.27, 0.24, {
+          p: [s * 0.14, 0.13, -0.01],
+          r: [0, s > 0 ? 0.5 : Math.PI - 0.5, 0.55],
+          c: 0x6af0d8,
+          c2: SCALE2,
+        });
+      }
+      // the crown: coral, a star, and the pearl nobody ever got back
+      g.tor(0.175, 0.022, { c: GOLD, p: [0, 0.265, -0.01], r: [1.42, 0, 0] }, TAU, 11);
+      for (const [a, h] of [
+        [0, 0.3],
+        [0.55, 0.22],
+        [-0.55, 0.24],
+        [1.15, 0.17],
+        [-1.15, 0.15],
+      ]) {
+        const [x, z] = [Math.sin(a) * 0.165, Math.cos(a) * 0.165 - 0.01];
+        g.tube(
+          [
+            [x, 0.27, z],
+            [x * 1.25, 0.27 + h * 0.5, z * 1.05],
+            [x * 1.5, 0.27 + h, z * 0.75],
+          ],
+          0.028,
+          { c: CORAL, c2: 0xe0505a },
+          3,
+          0.012,
+        );
+        g.tube(
+          [
+            [x * 1.2, 0.27 + h * 0.4, z],
+            [x * 1.2 + 0.05, 0.27 + h * 0.62, z * 1.1],
+            [x * 1.25 + 0.05, 0.27 + h * 0.85, z],
+          ],
+          0.018,
+          { c: CORAL, c2: 0xe0505a },
+          2,
+          0.008,
+        );
+      }
+      g.sph(0.045, { c: PEARL, glow: 1.1, p: [0, 0.29, 0.185] }, 7);
+      // the rest of it: a wave of its own down her back
+      g.b(I.hair);
+      for (const [x, l, r, c] of [
+        [0, 0.72, 0.12, HAIR],
+        [0.11, 0.56, 0.085, 0xff8a5a],
+        [-0.11, 0.62, 0.085, HAIR],
+      ]) {
+        g.tube(
+          [
+            [x * 0.6, 0.08, 0.02],
+            [x * 1.1, -l * 0.25, -0.13],
+            [x * 1.5, -l * 0.55, -0.06],
+            [x * 1.3, -l * 0.8, -0.16],
+            [x * 1.9, -l, -0.1],
+          ],
+          r,
+          { c, c2: HAIR2 },
+          5,
+          0.018,
+        );
+      }
+      g.oct(0.05, { c: GOLD, p: [0.06, -0.02, -0.1], s: [1, 1, 0.5] });
+      for (const [A, F] of [
+        [I.armL, I.foreL],
+        [I.armR, I.foreR],
+      ]) {
+        const s = A === I.armL ? 1 : -1;
+        g.b(A);
+        g.cap(0.052, 0.22, { c: SKIN, p: [0, -0.14, 0] }, 5);
+        g.b(F);
+        g.cyl(0.056, 0.042, 0.24, { c: SKIN, p: [0, -0.13, 0] }, 7);
+        g.cyl(0.068, 0.056, 0.13, { c: 0x2ccab0, c2: SCALE2, p: [0, -0.18, 0] }, 7);
+        g.tor(0.06, 0.014, { c: GOLD, p: [0, -0.105, 0], r: [1.57, 0, 0] }, TAU, 7);
+        g.sph(0.052, { c: SKIN, p: [0, -0.3, 0] }, 7);
+        fan(0.2, 0.26, {
+          p: [s * 0.03, -0.17, -0.03],
+          r: [0, s > 0 ? 0.9 : Math.PI - 0.9, 0.35],
+          c: 0x6af0d8,
+          c2: SCALE2,
+        });
+      }
+      // a strip of net at her shoulder: no more, or nobody behind her would see that she has a tail
+      tail(g, I, [0.09, 0.1, 0.09, 0.06], 0x9af0e8, 0x3a9ac8, 0.2, 0.24);
+      lantern(g, I, 0x9affea, GOLD, 0.85);
+      // what she stands in: the sea, as much of it as one person needs
+      g.b(I.swell);
+      const SEA = 0x2f9fd0;
+      g.lathe(
+        [
+          [0.5, 0.0],
+          [0.44, 0.05],
+          [0.27, 0.075],
+          [0.13, 0.13],
+          [0.02, 0.14],
+        ],
+        { c: 0x58d0e8, c2: 0x1a5aa0 },
+        10,
+      );
+      for (let i = 0; i < 3; i++) {
+        const arm = [];
+        for (let j = 0; j <= 5; j++) {
+          const a = (i / 3) * TAU + j * 0.42;
+          const r = 0.54 - j * 0.065;
+          arm.push([Math.sin(a) * r, 0.045 + S5[j], Math.cos(a) * r]);
+        }
+        g.tube(arm, 0.045, { c: 0xf0ffff, c2: SEA }, 4, 0.018);
+      }
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.05 + 0.4;
+        g.oct(0.045 + (i % 3) * 0.012, { c: 0xffffff, c2: 0x9ae0f4, p: [Math.sin(a) * 0.5, 0.05, Math.cos(a) * 0.5] });
+      }
     },
   },
 };
@@ -1421,4 +1865,5 @@ const ARM = {
   tove: 'fists',
   nerys: 'pike',
   morrow: 'crook',
+  ligeia: 'harp',
 };

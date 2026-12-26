@@ -726,7 +726,7 @@ aside.detail p {
   height: 9px;
   border-radius: 50%;
   border: 1px solid #1a0d10;
-  background: #4a2c2a;
+  background: conic-gradient(#ffc65a var(--k, 0%), #4a2c2a 0);
 }
 .uses b.on {
   background: #ffc65a;

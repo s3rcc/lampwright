@@ -359,6 +359,19 @@ export function showKindled(thrall) {
   audio.play('fire', { x, z, v: 0.3, p: 1.6 });
 }
 
+/** it has gone wild */
+export function showWild(thrall) {
+  const { x, z, def } = thrall;
+  fx.art('snuff', x, 0.2, z, def.c, 1.1 * def.size, 0, gloomOf(thrall));
+  fx.light(x, 1.2, z, def.c, 4, 0.4, 2);
+}
+
+/** one more of the dead can be called */
+export function showCallBack(hero) {
+  fx.wave(hero.x, hero.z, 1.2, hero.col, 0.35, 0.12);
+  audio.play('kindle', { v: 0.28, p: 1.5 });
+}
+
 /** a thrall's blow, at the end of its arm. A big one shakes the floor */
 export function showBite(thrall) {
   const { def, yaw } = thrall;
@@ -389,25 +402,15 @@ export function showSnuffed(thrall) {
   audio.play('die', { x, z, v: 0.2, p: 1.7 });
 }
 
-/** all of its light at once */
-export function showBurst(thrall, r) {
-  const { x, z, def } = thrall;
-  fx.art('grave', x, 0, z, def.c, r, 0, gloomOf(thrall));
-  fx.art('snuff', x, 0, z, def.c, r * 0.8, 0, gloomOf(thrall));
-  fx.light(x, 1.2, z, def.c, r * 2, 0.35, 2.4);
-  audio.play('boom', { x, z, v: 0.5, p: 1.3, gap: 0.04 });
-  fx.shake(0.2);
-}
-
 /** the candle on its head: the lower the wax, the smaller the flame. It gutters before it goes out */
 export function showCandle(thrall) {
-  const { def, rig, wax, fullWax, swiftTime } = thrall;
+  const { def, rig, wax, fullWax, swiftTime, wildTime } = thrall;
   const left = clamp(wax / fullWax, 0, 1);
   const gutter = wax < 3 ? 0.55 + 0.45 * Math.sin(G.time * 22 + thrall.uid) : 1;
   rig.at('candle', v3);
-  const size = (0.26 + 0.2 * left) * def.size * gutter * (swiftTime > 0 ? 1.35 : 1);
+  const size = (0.26 + 0.2 * left) * def.size * gutter * (wildTime > 0 ? 1.9 : swiftTime > 0 ? 1.35 : 1);
   fx.glow(v3.x, v3.y - fx.H(v3.x, v3.z), v3.z, size, def.c, 0.6);
-  fx.pool(thrall.x, thrall.z, thrall.r * 3.4, def.c, 0.14 + 0.1 * left);
+  fx.pool(thrall.x, thrall.z, thrall.r * 3.4, def.c, (wildTime > 0 ? 0.4 : 0.14) + 0.1 * left);
   showTimeLeft(rig, def.size, left);
 }
 

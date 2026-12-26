@@ -21,7 +21,7 @@ export const TOUCH = {
             ${['attack', 'special', 'cast', 'dash', 'nova', 'interact']
               .map(
                 (k) =>
-                  `<button data-t="${k}" aria-label="${k}">${flat(k === 'interact' ? 'event' : k)}${k === 'special' ? '<i class="uses"></i>' : ''}</button>`,
+                  `<button data-t="${k}" aria-label="${k}">${flat(k === 'interact' ? 'event' : k)}${k === 'special' || k === 'attack' ? '<i class="uses"></i>' : ''}</button>`,
               )
               .join('')}
             <button data-t="swap" aria-label="${tr('spare.hand')}" hidden><i class="ic0">${img('armoury')}</i><b class="left"></b></button>
@@ -153,7 +153,7 @@ export const TOUCH = {
     this.usenow = !!it && !fight && now - this.useAt > 250 && now - (this.hitAt || 0) > 500 && !input.held.attack;
     set('t-use', this.usenow ? it.mark || 'event' : '', (v) => {
       document.body.classList.toggle('usenow', !!v);
-      H.tb.attack.innerHTML = v
+      H.tb.attack.firstElementChild.outerHTML = v
         ? img(v)
         : `<img class="ic" alt="" draggable="false" src="${icon('attack', '#ffffff')}">`;
     });

@@ -10,12 +10,12 @@ import { stun } from '../combat/poise.js';
 import { closestPart, gap } from '../combat/space.js';
 import {
   showBite,
-  showBurst,
   showCandle,
   showKindled,
   showLanding,
   showRise,
   showSnuffed,
+  showWild,
 } from '../combat/feedback.js';
 import { THRALL } from './registry.js';
 import {
@@ -29,6 +29,7 @@ import {
   paceOfThrall,
   placeOf,
   quarryOf,
+  rankOf,
   strengthOfThrall,
   turned,
   waxOf,
@@ -97,6 +98,8 @@ export function raiseThrall(p, kind, o = {}) {
     fullWax: wax,
     restTime: 0,
     swiftTime: 0,
+    wildTime: 0,
+    risen: false,
     tiredTime: 0,
     strikeTime: 0,
     fed: def.grows ? p.st.f_more || 0 : 0,
@@ -125,10 +128,30 @@ function kindle(t, wax) {
   return t;
 }
 
+/**
+ * One call: as many of a kind as come together, side by side at one place.
+ * @param {Hero} p
+ * @param {string} kind in THRALL
+ * @param {{x: number, z: number}} at
+ * @param {{extra?: boolean, wax?: number}} [o] as in raiseThrall
+ */
+export function callThralls(p, kind, at, o = {}) {
+  const n = THRALL[kind].litter || 1;
+  for (let i = 0; i < n; i++) raiseThrall(p, kind, { ...rankOf(i, n, at, p.yaw), ...o });
+}
+
 // ------------------------------------------------------------ what their hero can ask of them
 /** everybody hurries for a while */
 export function hurryThralls(seconds) {
   for (const t of standing()) t.swiftTime = Math.max(t.swiftTime, seconds);
+}
+
+/** everybody hurries for a while, and strikes harder */
+export function maddenThralls(seconds) {
+  for (const t of standing()) {
+    t.wildTime = Math.max(t.wildTime, seconds);
+    showWild(t);
+  }
 }
 
 /**
@@ -150,32 +173,13 @@ export function sendThralls(x, z, o) {
   return l.length;
 }
 
-/** goes under here and comes up there, with a new candle; if nobody of this kind is up, one is called there */
+/** goes under here and comes up there, with a new candle. Returns null if nobody of this kind is up */
 export function unearthThrall(p, kind, x, z) {
   const t = lowest(standing().filter((q) => q.kind === kind));
-  if (!t) return raiseThrall(p, kind, { x, z });
+  if (!t) return null;
   kindle(t, waxOf(t.def, p.st));
   comeUp(t, x, z);
   return t;
-}
-
-/** All of them go out at once, except who is meant to stay, each with a blow around it. o: dmg (share of the usual), src, om. Returns the spots */
-export function burstThralls(o = {}) {
-  const spots = [];
-  for (const t of standing()) {
-    if (t.def.stays) continue;
-    spots.push({ x: t.x, z: t.z, kind: t.kind });
-    burst(t, o);
-  }
-  return spots;
-}
-
-function burst(t, o) {
-  const R = 2.5 + t.r;
-  const dmg = t.def.burst * (1 + 0.25 * t.fed) * (o.dmg ?? 1);
-  enter(t, 'fall');
-  showBurst(t, R);
-  hitCircle(t.x, t.z, R, dmg, o.src || 'thrall', { om: o.om, heavy: true, kb: 9, pc: 0.5, c: t.def.c });
 }
 
 /** one of them goes out. Returns false if nobody is there */
@@ -187,12 +191,16 @@ export function snuffThrall() {
 }
 
 function goOut(t) {
+  if (t.owner.st.f_twice && !t.risen && !t.extra) {
+    t.risen = true;
+    t.wax = t.fullWax / 2;
+    showKindled(t);
+    return;
+  }
   enter(t, 'fall');
   showSnuffed(t);
   t.owner.hero.trait.out?.(t.owner, t);
 }
-
-export const thrallsUp = () => standing().length;
 
 /** a new place: nobody comes along */
 export function clearThralls() {
@@ -362,6 +370,7 @@ function live(t, i, dt) {
   t.phaseAge += own;
   if (t.restTime > 0) t.restTime -= own;
   if (t.swiftTime > 0) t.swiftTime -= dt;
+  if (t.wildTime > 0) t.wildTime -= dt;
   if (t.tiredTime > 0) t.tiredTime -= dt;
   if (t.strikeTime > 0) t.strikeTime -= dt;
   const { x, z } = t;

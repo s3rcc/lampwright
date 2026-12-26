@@ -17,7 +17,7 @@ export default async (p) => {
       for (let i = 0; i < 60; i++) g.sim(1 / 60);
     `,
   );
-  for (const id of (process.env.HEROES || 'maren,sorrel,bram,ilse,odo,tove,nerys,morrow').split(',')) {
+  for (const id of (process.env.HEROES || 'maren,sorrel,bram,ilse,odo,tove,nerys,morrow,ligeia').split(',')) {
     const acts = (process.env.ACTS || 'idle,run,dash,attack,special,cast,oattack,ospecial,ocast,nova,dead').split(',');
     const r = await p.eval(`
         const g = __THREE_GAME_TEST_HOOKS__,

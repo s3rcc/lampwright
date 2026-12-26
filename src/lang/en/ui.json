@@ -681,7 +681,8 @@
       "chooseWeapon": "Choose a weapon",
       "withWeapon": "With {name}",
       "goDown": "Go down tonight",
-      "goAs": "{name}, {weapon}"
+      "goAs": "{name}, {weapon}",
+      "holdToCall": "<b>Hold for {o}</b> {o3}"
     },
     "masteryPage": {
       "learnedForGood": "Learned for good",
@@ -840,6 +841,9 @@
       },
       "vsLow": {
         "1": "To the wounded"
+      },
+      "f_spade": {
+        "1": "Raise returns faster"
       }
     },
     "chips": {

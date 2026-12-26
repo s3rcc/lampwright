@@ -1,6 +1,6 @@
 // How many Specials there are and when they come back.
 import { describe, expect, it } from 'vitest';
-import { CHARGES, full, refilled, spent } from '../../src/game/combat/charges.js';
+import { CHARGES, full, refilled, regained, spent } from '../../src/game/combat/charges.js';
 import { HEROES } from '../../src/game/heroes.js';
 
 const later = (c, seconds, of = CHARGES) => {
@@ -30,6 +30,23 @@ describe('the charges of a Special', () => {
     const half = later(spent(full(CHARGES), CHARGES), 1);
     expect(spent(half, CHARGES).wait).toBeCloseTo(CHARGES.cd - 1);
   });
+});
+
+it('gives one back before its time, never more than there are, and leaves the wait of the other alone', () => {
+  const none = later(spent(spent(full(CHARGES), CHARGES), CHARGES), 1);
+  const one = regained(none, CHARGES);
+  expect(one).toEqual({ left: 1, wait: none.wait });
+  expect(regained(one, CHARGES)).toEqual(full(CHARGES));
+  expect(regained(full(CHARGES), CHARGES)).toEqual(full(CHARGES));
+});
+
+it('keeps two calls for the Necromancer, the same with every weapon, and none for anybody else', () => {
+  const calls = Object.values(HEROES).flatMap((h) =>
+    h.aspects.filter((a) => a.moves.summon).map((a) => [`${h.id}.${a.id}`, a.moves.summon.n, a.moves.summon.cd]),
+  );
+  expect(calls).toEqual(['base', 'hunt', 'barrow'].map((a) => [`morrow.${a}`, 2, HEROES.morrow.summon.cd]));
+  const kinds = HEROES.morrow.aspects.map((a) => a.moves.thrall);
+  expect(kinds).toEqual(['walker', 'hound', 'warden']);
 });
 
 it('gives more of them only to the turning blade and the volley, not to their other forms', () => {

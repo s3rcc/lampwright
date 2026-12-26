@@ -45,6 +45,8 @@ LEVEL = dict(
     card=-30, cardUp=-37, deal=-29, take=-27, rare=-30, oath=-25,
     # the end of a run, line by line
     tally=-26, toll=-25,
+    # an instrument that is a weapon: heard three times a second, so never above the blow it deals
+    pluck=-23, chord=-20, gliss=-20.5, horn=-19, fiddle=-22, pizz=-20,
     # what the people of a scene do: close, and never as loud as a fight
     tread=-25, cloth=-28, coat=-25, settle=-22.5, pouch=-31, kindle=-27, snuff=-27, hinge=-24, lap=-26, clapping=-28,
     pickup=-20.5, boon=-18, heal=-20, clear=-16.5, blip=-28, battle=-12.5, wave=-15, kill=-11.5, rage=-10.5,
@@ -55,6 +57,7 @@ SHEETS = {
     'cards': ['card', 'cardUp', 'deal', 'take', 'rare', 'oath'],
     'foley': ['tread', 'cloth', 'coat', 'settle', 'pouch', 'kindle', 'snuff', 'hinge', 'lap', 'clapping'],
     'end': ['tally', 'toll'],
+    'song': ['pluck', 'chord', 'gliss', 'horn', 'fiddle', 'pizz'],
 }
 NAMES = {'hit_h': 'hitH', 'ui_ok': 'uiOk', 'ui_no': 'uiNo', 'card_up': 'cardUp', 'card_take': 'take', 'card_rare': 'rare'}
 

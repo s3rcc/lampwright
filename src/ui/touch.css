@@ -150,6 +150,9 @@ body.rest .acts :is([data-t='special'], [data-t='cast'], [data-t='nova']) {
   border-color: #ffc65a;
 }
 .acts [data-t='nova'].full .ic,
+.usenow .acts [data-t='attack'] .uses {
+  display: none;
+}
 .usenow .acts [data-t='attack'] .ic {
   opacity: 1;
 }

@@ -64,6 +64,9 @@ glass = lambda notes, length, gain=0, **k: inst('vcsl_world', 92, notes, length,
 chime = lambda notes, length, gain=0, **k: inst('vcsl_world', 14, notes, length, gain, **k)
 folk = lambda notes, length, gain=0, **k: inst('vcsl_world', 25, notes, length, gain, which=128, drums=True, **k)
 kit = lambda notes, length, gain=0, **k: inst('vcsl', 48, notes, length, gain, which=128, drums=True, **k)
+horn = lambda notes, length, gain=0, **k: inst('vsco', 60, notes, length, gain, **k)
+fiddle = lambda notes, length, gain=0, **k: inst('vsco', 40, notes, length, gain, which=1, **k)
+pizz = lambda notes, length, gain=0, **k: inst('vsco', 45, notes, length, gain, which=1, **k)
 run = lambda ps, gap, long, v0=70, v1=92: [
     (round(i * gap, 3), p, long, round(v0 + (v1 - v0) * i / max(1, len(ps) - 1)))
     for i, p in enumerate(ps)
@@ -1267,6 +1270,76 @@ S += [
         variants=2,
         chain=near,
         trim_db=-10,
+    ),
+    # Ligeia's instruments, all in D. The game tunes them to the music and plays them higher and lower
+    sound(
+        'pluck',
+        'foley',
+        'One string of a harp, and a drop that falls off it.',
+        [
+            harp([(0, 74, .7, 92)], .8),
+            r(.01, .1, d('164594', .09), e('381243', .1), gain=-20, filt=hp(1800)),
+        ],
+        variants=1,
+        trim_db=-6,
+    ),
+    sound(
+        'chord',
+        'foley',
+        'Four strings under one hand.',
+        [
+            harp([(0, 62, 1.1, 88), (.018, 69, 1.1, 84), (.036, 74, 1.1, 90), (.054, 78, 1.1, 96)], 1.3),
+            glass([(.03, 86, .8, 60)], 1, gain=-16),
+        ],
+        variants=1,
+        trim_db=-4,
+    ),
+    sound(
+        'gliss',
+        'foley',
+        'The whole hand over all of them.',
+        [
+            harp(run([50, 54, 57, 62, 64, 66, 69, 74, 76, 78, 81, 86], .032, 1.4, 66, 104), 1.9),
+            r(.05, .5, e('381243', .1), gain=-20, filt=hp(1500), env=clip(.5, .12, .3)),
+        ],
+        variants=1,
+        trim_db=-4,
+    ),
+    sound(
+        'horn',
+        'foley',
+        'A conch: breath first, then the note, then the bay behind it.',
+        [
+            r(0, .3, d('60013'), d('60007'), gain=-13, cents=-500, filt=bp(900, .5)),
+            horn([(.015, 50, .5, 104)], .75, gain=0, env=clip(.75, .012, .3)),
+            horn([(.015, 57, .45, 88)], .7, gain=-7, env=clip(.7, .012, .3)),
+        ],
+        variants=1,
+        chain=hall,
+        trim_db=-3,
+    ),
+    sound(
+        'fiddle',
+        'foley',
+        'One short stroke of the bow, down on two strings.',
+        [
+            fiddle([(0, 74, .22, 112)], .42, gain=0),
+            fiddle([(0, 69, .22, 100)], .42, gain=-5),
+            r(0, .07, d('395368'), gain=-16, filt=hp(2200)),
+        ],
+        variants=1,
+        trim_db=-5,
+    ),
+    sound(
+        'pizz',
+        'foley',
+        'Strings let go with a finger.',
+        [
+            pizz([(0, 62, .5, 112), (.012, 69, .5, 104)], .7),
+            r(0, .05, d('395368'), gain=-16, filt=lp(2600)),
+        ],
+        variants=1,
+        trim_db=-5,
     ),
     bed(
         'bed_hub',

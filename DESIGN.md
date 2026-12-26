@@ -11,7 +11,7 @@ the world, characters, names, art and music are original.
 The Sun did not set. It was *drowned*. Orrhal, the Tide King, dragged it into the Underdeep,
 and every star that dived after it went dark.
 
-You are one of **eight Lampwrights**, Maren first among them. Your lantern can still hold a spark, and the fallen
+You are one of **nine Lampwrights**, Maren first among them. Your lantern can still hold a spark, and the fallen
 stars will lend you theirs. Go down through three drowned realms, reach the King, and relight the Sun.
 When you die, your lantern gutters and you wake in the **Lamphouse**, a little warmer than before.
 
@@ -75,7 +75,7 @@ Two ways to say something without words, alone or with friends. Neither changes 
 ## 4. Combat model
 
 - **Life** 80 to 140 by hero. No natural regeneration. **Second Wick** revives once per charge.
-- **Lumen** 50 to 80 by hero. Ω moves spend it; it refills slowly, faster once out of combat.
+- **Lumen** 50 to 90 by hero. Ω moves spend it; it refills slowly, faster once out of combat.
 - **Specials** cost nothing but come in charges: two, each back after 2.5 s, one after the other (`src/game/combat/charges.js`). Bram's Turning Guard has three at 1.8 s, one for each turn, and Ilse's Cone Volley three at 1.6 s, because it is what keeps foes away from her. Before, a Special used 150 times a minute was worth more than all other moves together. Its Ω form needs a charge and Lumen. Dots over the button show what is ready.
 - **Dash**: cancels any action and cannot be hit while it lasts. Style, distance and cooldown belong to the hero (see 5). Sprint while held.
 - **Defense**: a share taken off every blow, 0 to 14% by hero, raised by Mastery, Kindlings and Callings, 60% at most. Shown on the hero page and the pause page.
@@ -159,7 +159,7 @@ A hero has a second hand. What is in it is very strong and does not last. One bu
 
 ---
 
-## 5. The eight Lampwrights (one hero, one weapon)
+## 5. The nine Lampwrights (one hero, one weapon)
 
 A hero and a weapon are one thing. Nobody can carry another's weapon; choosing how to fight means choosing who goes down.
 
@@ -169,10 +169,11 @@ A hero and a weapon are one thing. Nobody can carry another's weapon; choosing h
 | **Sorrel**, the Candle Thief | Twin Snuffers | 80 / 50 / 7.6 | *Shade*: crits and hits from behind fill it, full means unseen and every hit a crit | Flurry | Fan of Knives | Smoke Lantern | Slip (two blinks) |
 | **Bram**, the Gravedigger | Gloamcleaver | 140 / 50 / 6.3 | *Grudge*: being hurt and blocking store it, the slam and Ω spend it | Sweep and Slam | Turning Guard | Grave Marker | Shoulder |
 | **Ilse**, the Winter Archer | Sunstring | 85 / 60 / 7.1 | *Focus*: far hits add damage, being hurt breaks it | Three Arrows | Cone Volley | Hunting Post | Vault |
-| **Odo**, the Drowned Cantor | Chain Censers | 105 / 80 / 6.5 | *Incense*: hits fill it, full begins the Rite | Four Wide Arcs | Boomerang Censer | Hanging Censer | Drift |
+| **Odo**, the Drowned Cantor | Chain Censers | 110 / 85 / 6.7 | *The Rite*: fourteen hits light it; the floor around him burns, he takes less damage and regains Lumen. It burns down in 6 s, and every hit feeds it | Swing, Swing, Cross, Down | Comet Censer | Answering Bell | Undertow |
 | **Tove**, the Stoker | Furnace Fists | 115 / 50 / 7.2 | *Heat*: hits build speed, then an overheat that burns | Relentless | Uppercut | Pressure Boiler | Boiler Kick |
 | **Nerys**, the Ferrykeeper | Tidepike | 110 / 55 / 6.9 | *Tide*: hits with the point, more than 2 paces away, fill it; full, the next Attack breaks as a wave | Stab, Stab, Sweep | Harpoon | Ferry Lamp | Slack Line |
-| **Morrow**, the Necromancer | Candlecrook | 90 / 70 / 6.7 | *Wake*: hits and kills fill it; full, one of the dead gets up and fights along until their candle burns down | Hook, Hook, Candle | Send Them | Fresh Grave | Up in Smoke |
+| **Morrow**, the Necromancer | Candle Scythe | 100 / 80 / 6.8 | *Wake*: blows and those of the dead fill it; full, the dead go wild for 5 s and one Raise comes back | Reap, Reap, Furrow; **held: Raise** | Flying Scythe | Open Grave | Up in Smoke |
+| **Ligeia**, the Last Siren | Shell Harp | 95 / 90 / 6.8 | *Refrain*: every different kind of move holds a note, the third lets them all go | Three Notes and a Chord | Glissando | Tide Pool | Breach |
 
 **Defense and dashes.** Each dash is a different answer to danger; distances differ by no more than two to one.
 
@@ -182,10 +183,11 @@ A hero and a weapon are one thing. Nobody can carry another's weapon; choosing h
 | Sorrel | 0%, 6% dodge | Blink: gone and there | 4.1 | 2 | 0.6 s |
 | Bram | 14% | Charge: slow to start, shoves foes | 6.8 | 1 | 0.85 s |
 | Ilse | 2% | Leap: over everything | 7.3 | 1 | 0.7 s |
-| Odo | 8% | Glide: long and slow | 5.9 | 1 | 0.8 s |
+| Odo | 8% | Through the floor: gone, and up again with a wave of coals | 5.9 | 1 | 0.62 s |
 | Tove | 10% | Kick: tiny, back at once | 3.7 | 1 | 0.28 s |
 | Nerys | 10% | There and back: the second dash hauls her to where the first began | 5.1 | 2 | 0.65 s |
-| Morrow | 4% | Smoke: gone in a cloud, and the dead hurry after | 5.4 | 1 | 0.62 s |
+| Morrow | 5% | Smoke: gone in a cloud, a candle stays and bursts, and the dead hurry after | 5.7 | 1 | 0.6 s |
+| Ligeia | 5% | Breach: a dolphin's leap over everything, and a splash | 6.1 | 1 | 0.62 s |
 
 Every hero also owns three Ω moves, a dash attack and two Novas. Maren and Sorrel are awake from the start; the others cost Ash.
 
@@ -211,10 +213,15 @@ Every hero also owns three Ω moves, a dash attack and two Novas. Maren and Sorr
 | Sorrel | **Viper Pair**: Long, thin stabs from further away, and poison in every bite. *Strike, Strike, Bite* | **Mist Cutters**: Never stand where you were. *Cut, Cut, Turn, Throw* |
 | Bram | **Bulwark Edge**: The blade is a door. *Bash, Chop, Bash, Gate* | **Red Harvest**: Drag them in and cut them down together. *Pull, Pull, Reap* |
 | Ilse | **Hart Hunter**: Patient. *Two Heavy Arrows* | **Hailstring**: Fast and light, on the move, until everything is frozen. *Four Flicks and a Handful* |
-| Odo | **Sweet Smoke**: Fill the room, and let them walk through it. *Left, Right, Down* | **Drowned Bells**: Slow, deep and very heavy. *Ding, Dong* |
+| Odo | **Sweet Smoke**: Fill the room, and let them walk through it. *Left, Right, Breathe* | **Drowned Bells**: Slow, deep and very heavy. *Ding, Dong* |
 | Tove | **Titan Knuckle**: Fewer blows, and the floor feels all of them. *Hook, Hook, Floor* | **Sparkplugs**: Faster than anyone can count, and it spreads. *Six and a Kick* |
 | Nerys | **Whaler's Iron**: Two hard hits, and everything on the end of a rope. *In, and Out* | **Moon Gaff**: Always turning, and cold. *Three Turns, a Ring, a Point* |
-| Morrow | **Kennel Lash**: Keep away and let the pack do the biting. *Crack, Crack, Whistle* | **Barrow Knocker**: Few, heavy knocks, and one huge servant. *Knock, KNOCK* |
+| Morrow | **Kennel Chain**: A long hooked chain, and a pack that does the biting. *Crack, Crack, Round, Crack* | **Barrow Maul**: Few, heavy knocks, and one huge servant. *Knock, KNOCK* |
+| Ligeia | **Fog Conch**: Short of reach and very loud. *Short, Short, Long* | **Catgut Fiddle**: Fast, and close enough to touch. *Up, Down, Up, Down, Through* |
+
+**Ligeia on dry land.** She has a tail and no legs, and she does not hop. A swell of her own sea carries her: it goes with her over the floor, turns slowly under her, and is gone while she leaps or lies down. Standing, she is upright with the flukes behind her on the water; the faster she goes, the more she leans into it and the stroke runs through hips, chest and tail one after the other. Her step is the sound of water. Terraces, stairs and pits are the same for her as for the others. The tail hangs on the bones that are the left leg on everybody else and is moved last (`src/models/swim.js`), so every emote and scene fits her.
+
+**Odo and Morrow were made again** because blow for blow they were the weakest: an Attack chain dealt 38 to 114 to one foe where the others deal about 120, and a Special 14 to 58 where the others deal about 65. Only the bot, which never forgets the trait, made up for it against a boss. Morrow's dead came by chance. Both now have a trait that answers to every hit, moves that leave something behind, and for Morrow a call of their own.
 
 **Movement is part of the kit.** `MOTION` in `src/models/player.js` gives every hero a stance, idle, walk, dash, cast, Nova and death of their own.
 
@@ -222,11 +229,13 @@ Every hero also owns three Ω moves, a dash attack and two Novas. Maren and Sorr
 
 | Kind | Aspect | At once | Candle | Blow | Told apart by |
 |---|---|---|---|---|---|
-| Walker | Candlecrook | 3 | 18 s | 15 | a sheet, and a candle on the head |
-| Hound | Kennel Lash | 4 | 12 s | 9, quickly | ribs, long and low |
-| Warden | Barrow Knocker | 1, stronger each time it is called | 26 s | 42 around it | armour, a coffin lid for a shield |
+| Walker | Candle Scythe | 4 | 18 s | 17 | a sheet, and a candle on the head |
+| Hound | Kennel Chain | 6, two at a call | 13 s | 7, quickly | ribs, long and low |
+| Warden | Barrow Maul | 1, stronger each time it is called | 26 s | 42 around it | armour, a coffin lid for a shield |
 | The Old King | the second Nova | 1 | 10 s | 72 around it, and stuns | twice as tall, crowned |
 
+- **Raise is one skill, the same with every weapon: hold the Attack.** A tap stays the ordinary Attack. Two calls are kept in store, each back after 5 s, one after the other (`summon` in `src/game/heroes/morrow.js`). They cost no Lumen, and work with the setting for held Ω moves off. Who keeps the button down calls the second one too, and then strikes. The weapon only says which kind gets up. The calls stand as candles in a ring beside the charges of the Special.
+- **Wild** (a full Wake): 60% faster, 50% harder blows, for 5 s.
 - The candle is the clock: it burns down on the figure itself, a small green bar above says how much is left, and they go out with it. Calling somebody when all are up gives the lowest candle a new one.
 - They go for the foe Morrow struck last, else for the nearest, and keep within 13 paces of Morrow.
 - **Foes take no notice of them and cannot hurt them.** Morrow stays the one in danger; the dead are a weapon, not a wall.

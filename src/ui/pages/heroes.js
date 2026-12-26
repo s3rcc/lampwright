@@ -53,12 +53,21 @@ const dashChips = (D) =>
   `;
 
 /** how many Specials in a row, and how soon one is back */
-const chargeChips = ({ n, cd }) =>
+const chargeChips = ({ n, cd }, ic = 'special') =>
   markup`
     <span class="chs">
-      ${chip('special', n, tr('heroPages.chargeChips.inARow'))}${chip('clock', tr('parts.seconds', { n: cd.toFixed(1) }), tr('heroPages.chargeChips.forOne'))}
+      ${chip(ic, n, tr('heroPages.chargeChips.inARow'))}${chip('clock', tr('parts.seconds', { n: cd.toFixed(1) }), tr('heroPages.chargeChips.forOne'))}
     </span>
   `;
+
+/** the little picture in front of a move. Who calls somebody with a held Attack pays no Lumen for it */
+const signOf = (k, m) => (k === 'omA' && m.summon ? 'skull' : k === 'omA' || k === 'omS' ? 'lumen' : k);
+
+/** what holding the button does. calls: how many of it are kept, if it is paid like that */
+const held = (o, calls) =>
+  calls
+    ? `<p class="om">${tr('heroPages.heroPage.holdToCall', { o: o[0], o3: bold(o[3]) })}</p>${chargeChips(calls, 'skull')}`
+    : `<p class="om">${tr('heroPages.heroPage.holdFor', { o: o[0], img: img('lumen'), o2: o[1], o3: bold(o[3]) })}</p>`;
 
 /** what lies behind each weapon on its card */
 const COUNTRY = {
@@ -86,6 +95,9 @@ const COUNTRY = {
   crook_base: 'night',
   crook_hunt: 'moth',
   crook_barrow: 'ember',
+  harp_base: 'tide',
+  harp_conch: 'dawn',
+  harp_fiddle: 'moth',
 };
 
 /** at this Reach and above somebody fights from afar */
@@ -144,7 +156,7 @@ export function heroPage(draw, ui) {
             <p>${bold(a.d)}</p>
             <p class="kit">
               ${['attack', 'special', 'omA', 'omS']
-                .map((q) => `<span>${img(q === 'omA' || q === 'omS' ? 'lumen' : q)}${a.moves.sk[q][0]}</span>`)
+                .map((q) => `<span>${img(signOf(q, a.moves))}${a.moves.sk[q][0]}</span>`)
                 .join('')}
             </p>
           </div>
@@ -158,7 +170,7 @@ export function heroPage(draw, ui) {
         <h3 class="run">${m.sk[k][0]}</h3>
         <div class="tells runy">
           <p>${bold(m.sk[k][1])}</p>
-          ${k === 'special' ? chargeChips(m.charges || CHARGES) : ''}${k === 'dash' ? `${dashChips(h.dash)}<p class="om">${tr('heroPages.heroPage.outOfDash', { key: key('attack'), d: m.strike })}</p>` : ''}${o ? `<p class="om">${tr('heroPages.heroPage.holdFor', { o: o[0], img: img('lumen'), o2: o[1], o3: bold(o[3]) })}</p>` : ''}
+          ${k === 'special' ? chargeChips(m.charges || CHARGES) : ''}${k === 'dash' ? `${dashChips(h.dash)}<p class="om">${tr('heroPages.heroPage.outOfDash', { key: key('attack'), d: m.strike })}</p>` : ''}${o ? held(o, k === 'attack' && m.summon) : ''}
         </div>
       </div>
     `;

@@ -1,5 +1,7 @@
 // Tap or hold, for Attack and Special of every Aspect. A tap strikes at once. A hold charges without striking first. Who
 // lets go too early gets the ordinary move. Without Lumen, or with the setting off, holding repeats the ordinary move.
+// Whose Attack calls the dead (moves.summon) pays with a call in store: as many as are kept go one after the other while
+// the button is down, whatever the Lumen and the setting say. With none left, holding repeats the ordinary move.
 //   HEROES=maren,bram node tests/cdp.mjs tests/hold.mjs --url http://localhost:5199/?debug
 // Prints for each: ms until a tap strikes, ms until a hold starts to charge, ms until its Ω goes.
 export default async (p) =>
@@ -23,22 +25,23 @@ export default async (p) =>
     }
     I.touch = true;
     /** press for so many frames and write down when what happened, in ms */
-    const press = (kind, frames, { lumen = 1, on = true, T = 200, tr = 0 } = {}) => {
+    const press = (kind, frames, { lumen = 1, on = true, T = 200, tr = 0, calls = true } = {}) => {
       for (const e of G.enemies) { e.dead = true; e.deadT = 9; }
       // nothing left over from the press before, and nobody else who bites
       G.zones.length = G.proj.length = G.thralls.length = 0;
       I.clear();
       pl.stop(); pl.reset(); pl.recalc();
       pl.charges = { left: pl.chargesOf().n, wait: 0 };
+      pl.calls = calls ? { left: pl.callsOf().n, wait: 0 } : { left: 0, wait: 99 };
       pl.x = x0; pl.z = z0; pl.hp = pl.maxHp;
       G.settings.holdOmega = on;
       for (let i = 0; i < 20; i++) g.sim(1 / 60);
       const e = g.spawnFoe('husk', x0, z0 + 1.7, { quick: true, hpm: 9000 });
-      const r = { hit: null, charge: null, omega: null, used: 0, low: 9 };
+      const r = { hit: null, charge: null, omega: null, omegas: 0, used: 0, low: 9 };
       const used = pl.used;
       pl.used = function (k) { r.used++; return used.call(this, k); };
       let now = 0, h0 = 0;
-      const saw = () => { r.omega ??= now; };
+      const saw = () => { r.omega ??= now; r.omegas++; };
       pl.onOmega.push(saw);
       for (let i = -30; i < T; i++) {
         now = Math.round((i * 1000) / 60);
@@ -60,7 +63,7 @@ export default async (p) =>
       G.settings.holdOmega = true;
       return r;
     };
-    for (const id of ${JSON.stringify((process.env.HEROES || 'maren,sorrel,bram,ilse,odo,tove,nerys,morrow').split(','))}) {
+    for (const id of ${JSON.stringify((process.env.HEROES || 'maren,sorrel,bram,ilse,odo,tove,nerys,morrow,ligeia').split(','))}) {
       const h = g.HEROES[id], m = g.mine(id);
       m.learned = []; m.nova = null; m.aspects = h.aspects.map((a) => a.id);
       for (const a of h.aspects) {
@@ -74,7 +77,8 @@ export default async (p) =>
           const hold = press(kind, 150);
           const full = press(kind, 150, { tr: 1 });
           const early = press(kind, 16);
-          const dry = press(kind, 150, { lumen: 0 });
+          const calls = kind === 'attack' ? pl.callsOf().n : 0;
+          const dry = press(kind, 150, calls ? { calls: false } : { lumen: 0 });
           const off = press(kind, 150, { on: false });
           if (tap.omega !== null || tap.charge !== null || !tap.used) no('a tap is no ordinary move', tap);
           for (const r of [hold, full]) {
@@ -83,7 +87,11 @@ export default async (p) =>
           }
           if (kind === 'special' && [tap, early, hold].some((r) => r.low !== pl.chargesOf().n - 1)) no('the wrong price', [tap.low, early.low, hold.low]);
           if (early.omega !== null || !early.used) no('let go early, and nothing comes', early);
-          for (const r of [dry, off]) if (r.charge !== null || r.used < (kind === 'attack' ? 2 : 1)) no('holding does not repeat', r);
+          if (calls) {
+            if (calls !== 2) no('not two calls in store', { calls });
+            for (const r of [hold, off, press(kind, 150, { lumen: 0 })]) if (r.omegas !== calls || !r.used) no('not every call, and then the ordinary move', r);
+          }
+          for (const r of calls ? [dry] : [dry, off]) if (r.charge !== null || r.used < (kind === 'attack' ? 2 : 1)) no('holding does not repeat', r);
           out[name] = [tap.hit, hold.charge, hold.omega, 'dry ' + dry.hit].join(' ');
         }
       }

@@ -61,7 +61,7 @@ const play = ({ id, at, party }) => `
   while (G.swap) sim(1);
   R.fade = R.fadeT = 0;
   const p = G.player;
-  const crew = ${party} ? ['tove', 'nerys', 'bram', 'ilse', 'odo'].filter((h) => h !== p.hid).slice(0, ${HEADS} - 1).map((h, i) => ({
+  const crew = ${party} ? ['tove', 'ligeia', 'nerys', 'bram', 'ilse', 'odo'].filter((h) => h !== p.hid).slice(0, ${HEADS} - 1).map((h, i) => ({
     hid: h, hero: HEROES[h], aspect: HEROES[h].aspects[0], col: rgb(HEROES[h].aspects[0].c), name: ['Ada', 'Ben', 'Cleo'][i],
     x: p.x + 1.6 * (i + 1), z: p.z - 1.4 * (i + 1), yaw: 4, dead: at === 'lost', kills: 30 + i * 9, dealt: 9000 - i * 2000, assists: i * 7, streak: 12, downs: i,
   })) : [];

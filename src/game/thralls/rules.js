@@ -14,6 +14,7 @@ export const LOST = 17;
 
 const GROWTH = 0.25; // how much stronger each feeding makes a kind that grows
 const FULL = 3; // how often it can be fed
+const FURY = 1.5; // how much harder a wild one strikes
 
 /** a foe a thrall may go for. ghost: still appearing */
 const open = (foe) => !!foe && !foe.dead && !foe.gone && !foe.ghost;
@@ -63,13 +64,20 @@ export const waxOf = (kind, st) => kind.wax * (1 + (st.f_wax || 0));
 export const lowest = (list) => list.reduce((a, t) => (!a || t.wax < a.wax ? t : a), null);
 
 /** what a blow of it does before the hero's own gifts */
-export const strengthOfThrall = (t) => t.def.dmg * (1 + GROWTH * (t.fed || 0));
+export const strengthOfThrall = (t) =>
+  t.def.dmg * (1 + GROWTH * (t.fed || 0)) * (t.wildTime > 0 ? FURY : 1);
 
 /** fed once more, if it is of a kind that grows */
 export const fedOnce = (t) => (t.def.grows ? Math.min(FULL, (t.fed || 0) + 1) : 0);
 
-/** how fast its time runs. swiftTime: countdown while it hurries */
-export const paceOfThrall = (t, st) => (1 + (st.f_brisk || 0)) * (t.swiftTime > 0 ? 1.6 : 1);
+/** how fast its time runs. swiftTime, wildTime: countdowns while it hurries */
+export const paceOfThrall = (t, st) => (1 + (st.f_brisk || 0)) * (t.swiftTime > 0 || t.wildTime > 0 ? 1.6 : 1);
+
+/** where the i-th of n goes that answer one call: side by side, across the way their hero looks */
+export function rankOf(i, n, at, yaw) {
+  const o = (i - (n - 1) / 2) * 1.1;
+  return { x: at.x + Math.cos(yaw) * o, z: at.z - Math.sin(yaw) * o };
+}
 
 /** where a leaping thrall is, k from 0 to 1: on the floor, and how high above it */
 export function leapAt(leap, k) {

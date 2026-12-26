@@ -1,5 +1,5 @@
 // How a hero acts out each emote (EMOTES in src/game/emotes.js), as key poses (acting/clip.js says what a key can say).
-// The hands are empty, and one performance fits all eight bodies. The camera looks steeply down: what is held out in
+// The hands are empty, and one performance fits all nine bodies. The camera looks steeply down: what is held out in
 // front seems to hang, so hands go up or to the side.
 import { beats, clip, together } from './acting/clip.js';
 

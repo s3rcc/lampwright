@@ -1,4 +1,4 @@
-// Odo's other two pairs. Sweet Smoke hangs in the air after every swing; the Drowned Bells only know how to toll.
+// Odo's other two pairs. Sweet Smoke hangs in the air after every swing; the Drowned Bells bring the sea with them.
 import { G } from '../../../core/state.js';
 import { fx } from '../../../render/fx.js';
 import { audio } from '../../../core/audio.js';
@@ -9,7 +9,8 @@ import { eachIn, alive, gap } from '../../combat/space.js';
 import { status } from '../../combat/status.js';
 import { shoot } from '../../combat/projectiles.js';
 import { T, w, col, face, swing, pose, duo, draw, stun } from '../../kit.js';
-import { DEEP, flash, shot } from './ink.js';
+import { spill } from '../odo.js';
+import { DEEP, flash, shot, surf } from './ink.js';
 
 const S = Math.sin;
 const K = Math.cos;
@@ -73,183 +74,187 @@ const cloud = (p, x, z, o) => {
   });
 };
 
-const trail = (p) => {
-  if (!T(p).has('trail')) return;
-  for (let i = -1; i < 2; i++) {
-    const a = p.yaw + i * 0.7;
-    zone({
-      x: p.x + S(a) * 2.8,
-      z: p.z + K(a) * 2.8,
-      r: 0.9,
-      dur: 1.8,
-      every: 0.4,
-      own: 0,
-      dmg: 5,
-      c: col(p, 'attack'),
-    });
-  }
-};
-
 const incense = {
-  rate: [2, 3, 4, 5],
+  rate: [3, 3, 4, 5],
   combo: 3,
   range: 3.6,
 
-  /** left, right, and both down together. The smoke stays */
+  /** left, right, and a long breath out. The smoke stays */
   *attack(p, n) {
     face(p);
     const c = col(p, 'attack');
     if (n < 2) {
       const s = n ? 1 : -1;
-      p.lunge(4);
+      p.lunge(4.5);
       pose(p, s > 0 ? duo([-1.2, 0.9], [-0.4, -0.5], 0.9) : duo([-0.4, 0.5], [-1.2, -0.9], -0.9), 26);
       yield* w(p, 0.08);
-      pose(p, s > 0 ? duo([-1.5, -0.8], [-0.4, -0.5], -0.9) : duo([-0.4, 0.5], [-1.5, 0.8], 0.9), 32);
-      swing(p, { dmg: 17, arc: 2.6, r: 3.6, r0: 1.4, dir: -s, kb: 3, pc: 0.8, p: 0.95, art: 'reap', deep: PLUM });
-      cloud(p, p.x + S(p.yaw - s * 0.4) * 2.5, p.z + K(p.yaw - s * 0.4) * 2.5, { r: 1.5, dur: 1.7, dmg: 3, c });
-      trail(p);
-      yield* w(p, 0.18);
+      pose(p, s > 0 ? duo([-1.5, -0.8], [-0.4, -0.5], -0.9) : duo([-0.4, 0.5], [-1.5, 0.8], 0.9), 34);
+      swing(p, { dmg: 17, arc: 2.9, r: 3.7, r0: 1.4, dir: -s, kb: 3, pc: 0.8, p: 0.95, art: 'reap', deep: PLUM });
+      cloud(p, p.x + S(p.yaw - s * 0.4) * 2.5, p.z + K(p.yaw - s * 0.4) * 2.5, { r: 1.6, dur: 1.8, dmg: 3, c });
+      spill(p, c);
+      yield* w(p, 0.16);
       return;
     }
-    pose(p, duo([-2.8, 0.3], [-2.8, -0.3], 0, -0.2), 28);
-    yield* w(p, 0.15);
-    p.lunge(5);
-    pose(p, duo([-0.9, 0.1], [-0.9, -0.1], 0, 0.6), 46);
+    pose(p, duo([0.5, 0.9], [0.5, -0.9], 0, -0.25), 28);
+    yield* w(p, 0.13);
+    pose(p, duo([-1.5, 0.35, 0], [-1.5, -0.35, 0], 0, 0.45), 44);
     yield* w(p, 0.03);
-    const x = p.x + S(p.yaw) * 2.2;
-    const z = p.z + K(p.yaw) * 2.2;
-    audio.play('fire', { v: 0.5, p: 0.8 });
-    fx.art('moonburst', x, 0, z, c, 2.4, p.yaw, PLUM);
-    flash(x, z, c, 2.2);
-    hitCircle(x, z, 2.2, 29, 'attack', { heavy: true, kb: 6, pc: 1.2 });
-    cloud(p, x, z, { r: 2.2, dur: 2.4, dmg: 5, c });
-    trail(p);
-    yield* w(p, 0.29);
+    exhale(p, 5, 34, c, 'attack');
+    cloud(p, p.x + S(p.yaw) * 2.7, p.z + K(p.yaw) * 2.7, { r: 2.2, dur: 2.4, dmg: 3, c });
+    spill(p, c);
+    yield* w(p, 0.24);
   },
 
-  /** a slow thought that gets bigger the longer it goes on */
+  /** he lobs one of them, and it goes off softly, over the whole room if it is let */
   *special(p) {
     face(p);
     pose(p, duo([-0.4, 0.5], [0.8, -0.6], -0.8), 34);
     yield* w(p, 0.1);
-    pose(p, duo([-0.4, 0.5], [-1.6, 0], 0.6), 40);
-    audio.play('fire', { v: 0.5, p: 1.2 });
+    pose(p, duo([-0.4, 0.5], [-1.9, 0], 0.6), 40);
+    audio.play('throw', { v: 0.55, p: 1 });
     const c = col(p, 'special');
-    for (const off of T(p).has('twinb') ? [-0.35, 0.35] : [0]) {
-      const a = p.yaw + off;
-      cloud(p, p.x + S(a) * 1.3, p.z + K(a) * 1.3, {
-        r: 0.9,
-        dur: 1.7,
-        every: 0.24,
-        dmg: 11,
+    const t = p.aimPoint(8);
+    const x0 = p.x;
+    const z0 = p.z;
+    const two = T(p).has('twinb');
+    for (const q of two ? [-1, 1] : [0]) {
+      hazard({
+        own: 0,
+        hide: true,
+        x: t.x + K(p.yaw) * 1.8 * q,
+        z: t.z - S(p.yaw) * 1.8 * q,
+        r: 2.4,
+        delay: 0.28 + (q > 0 ? 0.1 : 0),
+        dmg: two ? 28 : 40,
         src: 'special',
-        dense: 0.9,
         c,
+        o: { heavy: true, kb: 3, pc: 0.9, stag: 0.4 },
 
-        move: (z, dt) => {
-          const v = 5.6 * (1 - (z.t / z.dur) * 0.75);
-          z.x += S(a) * v * dt;
-          z.z += K(a) * v * dt;
-          z.r = 0.9 + z.t * 1.05;
-          G.arena.collide(z, 0.4);
+        draw: (h, k) => {
+          fx.circ(h.x, h.z, 2.4, c, 0.3, k);
+          fx.orb(x0 + (h.x - x0) * k, 1.2 + S(k * Math.PI) * 2.4, z0 + (h.z - z0) * k, 0.6, c, 1.2);
+        },
+
+        fn: (h) => {
+          fx.art('moonburst', h.x, 0, h.z, c, 2.5, 0, PLUM);
+          flash(h.x, h.z, c, 2.4);
+          audio.play('fire', { x: h.x, z: h.z, v: 0.5, p: 0.8 });
+          for (const e of G.enemies) if (alive(e) && gap(e, h.x, h.z) < 2.4) status.dazzle(e, 1.6);
+          cloud(p, h.x, h.z, { r: 2.4, dur: 2.2, every: 0.25, dmg: 6, src: 'special', dense: 1, c });
         },
       });
     }
-    yield* w(p, 0.24);
+    yield* w(p, 0.22);
   },
 
-  /** he breathes out, and they go to find somebody to sit beside */
+  /** he breathes out, and they go to find somebody to sit beside. Each of them gets up again once */
   *omAttack(p) {
-    const n = T(p).has('orbit') ? 11 : 7;
+    const n = T(p).has('orbit') ? 14 : 9;
     const c = col(p, 'attack');
     pose(p, duo([-1.4, 1.2], [-1.4, -1.2], 0, -0.1), 30);
-    audio.play('bell', { v: 0.4, p: 1.5 });
-    p.free = 0.4;
+    audio.play('bell', { v: 0.35, p: 1.5 });
+    p.free = 0.55;
     for (let i = 0; i < n; i++) {
-      const a = p.aim + (i % 2 ? 1 : -1) * (0.5 + (i / n) * 1.6);
-      shoot({
-        x: p.x + S(a) * 0.8,
-        z: p.z + K(a) * 0.8,
-        y: 1.2,
-        ang: a,
-        sp: 9,
-        acc: 9,
-        home: 5.5,
-        dmg: 34,
-        r: 0.5,
-        size: 0.5,
-        style: 'none',
-        life: 2.1,
-        pierce: 1,
-        kb: 2,
-        om: 1,
-        pc: 0.6,
-        c,
-        lit: i % 2 === 0,
-        onHit: () => p.gainLumen(2),
-
-        draw: shot('puff', 0.62, {
-          deep: PLUM,
-          at: 0.3,
-
-          also: (q, dt) => {
-            q.ang += S(q.t * 9 + i) * 2.4 * dt;
-            q.owe = (q.owe || 0) + dt;
-            if (q.owe < 0.12) return;
-            q.owe = 0;
-            fx.art('puff', q.x, q.y - 0.2, q.z, c, 0.4, 0, PLUM, i & 1, 0.5);
-          },
-        }),
-      });
-      audio.play('fire', { v: 0.2, p: 1.6 });
-      yield* w(p, 0.055);
+      const side = i % 2 ? 1 : -1;
+      const a = p.aim + side * (0.5 + (i / n) * 1.6);
+      wisp(p, p.x + S(a) * 0.8, p.z + K(a) * 0.8, a, i, c, true);
+      if (i % 2 === 0) audio.play('fire', { v: 0.2, p: 1.6 });
+      yield* w(p, 0.045);
     }
     p.free = 0;
-    yield* w(p, 0.12);
+    yield* w(p, 0.1);
   },
 
-  /** for a while there is no room, no floor, and nobody to hit */
+  /** for a while there is no room, no floor, and nobody to hit. It walks with him */
   *omSpecial(p) {
     pose(p, duo([-2.6, 0.9], [-2.6, -0.9], 0, -0.2), 30);
     const c = col(p, 'special');
-    const R = T(p).has('pillar') ? 5.9 : 4.2;
-    audio.play('bell', { v: 0.6, p: 0.9 });
-    audio.play('fire', { v: 0.7, p: 0.7 });
+    const R = T(p).has('pillar') ? 5.9 : 4.4;
+    audio.play('bell', { v: 0.5, p: 0.9 });
+    audio.play('fire', { v: 0.6, p: 0.7 });
     fx.art('toll', p.x, 0, p.z, c, R, 0, PLUM);
-    const x = p.x;
-    const z = p.z;
-    cloud(p, x, z, {
+    hitCircle(p.x, p.z, R, 46, 'special', { om: 1, heavy: true, kb: 5, pc: 0.8 });
+    cloud(p, p.x, p.z, {
       r: R,
-      dur: 3.4,
+      dur: 4.5,
       every: 0.25,
-      dmg: 10,
+      dmg: 6,
       src: 'special',
       om: 1,
       dense: 1,
       c,
 
+      move: (z) => {
+        z.x = p.x;
+        z.z = p.z;
+      },
+
       seen: (q) => {
         for (const e of G.enemies) if (alive(e) && gap(e, q.x, q.z) < R) status.dazzle(e, 1);
-        if (Math.hypot(p.x - q.x, p.z - q.z) < R) p.ward = Math.max(p.ward, 0.35);
+        p.ward = Math.max(p.ward, 0.35);
       },
     });
-    yield* w(p, 0.32);
+    yield* w(p, 0.3);
   },
 
   *dashAttack(p) {
     p.lunge(-3);
     pose(p, duo([-1.5, 0.3], [-1.5, -0.3], 0, 0.5), 50);
     yield* w(p, 0.03);
-    const c = col(p, 'attack');
-    const a = p.yaw;
-    fx.art('breath', p.x, 0.5, p.z, c, 4.9, a, PLUM);
-    fx.art('shove', p.x, 0.9, p.z, c, 4.4, a, PLUM);
-    audio.play('fire', { v: 0.5, p: 1.3 });
-    for (const e of G.enemies) if (alive(e) && gap(e, p.x + S(a) * 2.4, p.z + K(a) * 2.4) < 2.2) status.dazzle(e, 2);
-    hitArc(p.x, p.z, a, 1.6, 4.6, 32, 'attack', { kb: 5, pc: 1 });
-    yield* w(p, 0.24);
+    exhale(p, 5.2, 48, col(p, 'attack'), 'attack');
+    yield* w(p, 0.22);
   },
 };
+
+/** a cone of smoke. Nobody in it sees straight */
+const exhale = (p, L, dmg, c, src) => {
+  const a = p.yaw;
+  fx.art('breath', p.x, 0.5, p.z, c, L, a, PLUM);
+  fx.art('shove', p.x, 0.9, p.z, c, L * 0.9, a, PLUM);
+  audio.play('fire', { v: 0.45, p: 1.3 });
+  for (const e of G.enemies) if (alive(e) && gap(e, p.x + S(a) * 2.4, p.z + K(a) * 2.4) < 2.3) status.dazzle(e, 2);
+  hitArc(p.x, p.z, a, 1.7, L, dmg, src, { kb: 5, pc: 1.1, heavy: true });
+};
+
+/** a small light with smoke round it, looking for somebody. again: it goes for one more */
+const wisp = (p, x, z, a, i, c, again) =>
+  shoot({
+    x,
+    z,
+    y: 1.2,
+    ang: a,
+    sp: 9,
+    acc: 9,
+    home: 6.5,
+    dmg: again ? 20 : 15,
+    r: 0.5,
+    size: 0.5,
+    style: 'none',
+    life: 2.1,
+    kb: 2,
+    om: 1,
+    pc: 0.5,
+    c,
+    lit: i % 2 === 0,
+
+    onHit: (e, q) => {
+      p.gainLumen(1.5);
+      if (again) wisp(p, q.x, q.z, q.ang + (i % 2 ? 1 : -1) * 2.2, i, c, false);
+    },
+
+    draw: shot('puff', 0.62, {
+      deep: PLUM,
+      at: 0.3,
+
+      also: (q, dt) => {
+        q.ang += S(q.t * 9 + i) * 2.4 * dt;
+        q.owe = (q.owe || 0) + dt;
+        if (q.owe < 0.12) return;
+        q.owe = 0;
+        fx.art('puff', q.x, q.y - 0.2, q.z, c, 0.4, 0, PLUM, i & 1, 0.5);
+      },
+    }),
+  });
 
 /** one stroke of a very large bell */
 const toll = (x, z, R, c, pitch = 1, v = 0.6) => {
@@ -260,7 +265,7 @@ const toll = (x, z, R, c, pitch = 1, v = 0.6) => {
 };
 
 const drown = {
-  rate: [5, 1, 3, 4],
+  rate: [5, 2, 3, 4],
   combo: 2,
   range: 3.4,
 
@@ -270,13 +275,13 @@ const drown = {
     const c = col(p, 'attack');
     if (!n) {
       pose(p, duo([0.9, 0.5], [0.9, -0.5], 0, -0.1), 22);
-      yield* w(p, 0.17);
+      yield* w(p, 0.15);
       p.lunge(8);
       pose(p, duo([-2, 0.1], [-2, -0.1], 0, 0.15), 38);
       swing(p, {
-        dmg: 28,
-        arc: 2,
-        r: 3.5,
+        dmg: 44,
+        arc: 2.3,
+        r: 3.6,
         r0: 0.8,
         dir: 1,
         roll: 1.2,
@@ -288,10 +293,10 @@ const drown = {
         deep: SEA,
       });
       toll(p.x + S(p.yaw) * 2.4, p.z + K(p.yaw) * 2.4, 1.8, c, 1.35, 0.35);
-      yield* w(p, 0.24);
+      yield* w(p, 0.21);
     } else {
       pose(p, duo([-3, 0.3], [-3, -0.3], 0, -0.25), 22);
-      yield* w(p, 0.2);
+      yield* w(p, 0.18);
       p.lunge(7);
       pose(p, duo([-0.9, 0.1], [-0.9, -0.1], 0, 0.65), 48);
       yield* w(p, 0.04);
@@ -300,10 +305,10 @@ const drown = {
       const R = 2.6 * (1 + p.st.reach);
       toll(x, z, R + 0.8, c, 0.9);
       fx.shake(0.4);
-      hitCircle(x, z, R, 48, 'attack', { heavy: true, kb: 13, pc: 1.6, stag: 0.4 });
-      yield* w(p, 0.33);
+      hitCircle(x, z, R, 74, 'attack', { heavy: true, kb: 13, pc: 1.7, stag: 0.4 });
+      yield* w(p, 0.29);
     }
-    trail(p);
+    spill(p, c);
   },
 
   /** it sinks where he drops it, and takes the water with it */
@@ -327,8 +332,8 @@ const drown = {
         x,
         z,
         r: 2.6,
-        delay: 0.42 + (q > 0 ? 0.16 : 0),
-        dmg: two ? 38 : 52,
+        delay: 0.38 + (q > 0 ? 0.16 : 0),
+        dmg: two ? 56 : 78,
         src: 'special',
         c,
         o: { heavy: true, kb: 9, pc: 1.2 },
@@ -356,52 +361,59 @@ const drown = {
 
         fn: (h) => {
           toll(h.x, h.z, 3, c, 1.05);
+          eachIn(h.x, h.z, 2.6, (e) => stun(e, 0.5));
         },
       });
     }
     yield* w(p, 0.24);
   },
 
-  /** the hour, struck on everybody nearby */
+  /** three waves, each as high as the one that took the choir. He conducts */
   *omAttack(p) {
-    const n = T(p).has('orbit') ? 8 : 5;
+    const n = T(p).has('orbit') ? 5 : 3;
     const c = col(p, 'attack');
-    p.free = 0.5;
     for (let i = 0; i < n; i++) {
-      const R = 2.6 + Math.min(i, 5) * 0.55;
-      const last = i === n - 1;
-      pose(p, i % 2 ? duo([-1.4, 1.2], [-0.5, -0.4], 0.8) : duo([-0.5, 0.4], [-1.4, -1.2], -0.8), 34);
-      toll(p.x, p.z, R + 0.4, c, last ? 0.7 : 1.2 - (i % 2) * 0.15);
-      fx.shake(last ? 0.5 : 0.2);
-      hitCircle(p.x, p.z, R, last ? 58 : 38, 'attack', { om: 1, heavy: last, kb: last ? 15 : 5, pc: 1, stag: 0.35 });
-      yield* w(p, last ? 0.24 : 0.23);
+      face(p);
+      const s = i % 2 ? 1 : -1;
+      pose(p, duo([-2.7, s * 0.5], [-2.7, s * 0.5], s * 0.4, -0.2), 28);
+      yield* w(p, 0.13);
+      pose(p, duo([-1.2, 0.2], [-1.2, -0.2], -s * 0.3, 0.5), 46);
+      const a = p.yaw;
+      audio.play('water', { v: 0.7, p: 0.8 + i * 0.05 });
+      audio.play('bell', { v: 0.3, p: 0.9 });
+      fx.shake(0.3);
+      surf(p.x + S(a) * 0.4, p.z + K(a) * 0.4, { a, half: 2.6, L: 9, v: 17, dmg: 88, om: 1, src: 'attack', kb: 10, c });
+      yield* w(p, 0.15);
     }
-    p.free = 0;
+    yield* w(p, 0.1);
   },
 
-  /** the big one, from the tower that is not there any more */
+  /** the water comes in from every side, and then what hung over it comes down */
   *omSpecial(p) {
     face(p);
     pose(p, duo([-2.8, 0.2], [-2.8, -0.2], 0, -0.2), 32);
     const t = p.aimPoint(9);
     const c = col(p, 'special');
-    const R = T(p).has('pillar') ? 4.8 : 3.4;
-    audio.play('charge', { x: t.x, z: t.z, v: 0.4, p: 0.6 });
+    const R = T(p).has('pillar') ? 5 : 3.6;
+    const DROP = 0.75;
+    audio.play('water', { x: t.x, z: t.z, v: 0.7, p: 0.6 });
     hazard({
       own: 0,
       hide: true,
       x: t.x,
       z: t.z,
       r: R,
-      delay: 0.55,
-      dmg: 138,
+      delay: DROP,
+      dmg: 165,
       src: 'special',
       c,
-      o: { om: 1, heavy: true, kb: 14, pc: 2.2, stag: 0.6 },
+      o: { om: 1, heavy: true, kb: 12, pc: 2.2, stag: 0.6 },
 
       draw: (h, k) => {
         const y = 9 * (1 - k * k * k) + 0.2;
+        draw(h.x, h.z, R + 3, 40 * G.dt);
         fx.circ(h.x, h.z, R, c, 0.85, k);
+        fx.show('whirl', h.x, 0, h.z, c, R * (0.4 + 0.6 * k), 0, h.t, Math.min(1, k * 3), SEA);
         fx.show('bell', h.x, y, h.z, BRONZE, 1.75, 0, 0, 1, DUSK);
         for (const q of [-1.2, 0, 1.2]) {
           if (k < 0.96) fx.streak(h.x + q, y + 4.6, h.z, 0, 1.1, 0, 0.12, c, 0.7);
@@ -409,14 +421,14 @@ const drown = {
       },
 
       fn: (h) => {
-        toll(h.x, h.z, R + 1, c, 0.55, 1);
+        toll(h.x, h.z, R + 1, c, 0.55, 0.9);
         fx.art('quake', h.x, 0, h.z, STONE, R * 1.05, 0, SEA);
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * TAU + 0.5;
           fx.art('gush', h.x + S(a) * R * 0.75, 0, h.z + K(a) * R * 0.75, c, 0.85, 0, SEA, i & 1, 0.6);
         }
         fx.shake(0.75);
-        eachIn(h.x, h.z, R, (e) => stun(e, 1));
+        eachIn(h.x, h.z, R, (e) => stun(e, 1.2));
         zone({
           x: h.x,
           z: h.z,
@@ -424,7 +436,7 @@ const drown = {
           own: 0,
           dur: 2.4,
           every: 0.4,
-          dmg: 7,
+          dmg: 9,
           c,
 
           draw: (z, k, a) => {
@@ -435,7 +447,7 @@ const drown = {
         });
       },
     });
-    yield* w(p, 0.36);
+    yield* w(p, 0.34);
   },
 
   *dashAttack(p) {
@@ -445,9 +457,9 @@ const drown = {
     pose(p, duo([-2.2, 0.2], [-2.2, -0.2], 0, 0.1), 44);
     const c = col(p, 'attack');
     swing(p, {
-      dmg: 40,
-      arc: 2.6,
-      r: 3.7,
+      dmg: 56,
+      arc: 2.8,
+      r: 3.8,
       r0: 0.9,
       roll: 1.2,
       kb: 19,

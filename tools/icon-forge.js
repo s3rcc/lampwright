@@ -980,6 +980,22 @@ export const I = {
         carve: all(L('M-28 8L28 8M-33 20L33 20', 2)),
       }),
 
+  // two horns of coral, five strings between them, and one pearl that is always humming
+  lyre: (i) =>
+    i
+      .a('gold', 'M-31 -38L31 -38L31 -29L-31 -29Z', { bevel: 4 })
+      .a('steel', all(...[-14, -7, 0, 7, 14].map((x) => L(`M${x} -32L${x} 24`, 2.4))), { bevel: 1, gain: 0.2 })
+      .a(
+        'crimson',
+        all(
+          'M-24 22C-44 6 -44 -16 -33 -27C-40 -36 -38 -46 -28 -47C-32 -38 -22 -34 -23 -24C-32 -12 -29 4 -13 14Z',
+          'M24 22C44 6 44 -16 33 -27C40 -36 38 -46 28 -47C32 -38 22 -34 23 -24C32 -12 29 4 13 14Z',
+        ),
+        { bevel: 6, gain: 0.1 },
+      )
+      .a('gold', 'M-31 16C-20 24 20 24 31 16C32 40 16 48 0 48C-16 48 -32 40 -31 16Z', { bevel: 8 })
+      .a('cream', O(0, 32, 7.5), { bevel: 5, gain: 0.2 }),
+
   // vows
   weight: (i) =>
     i
