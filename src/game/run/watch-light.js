@@ -52,7 +52,6 @@ export function drawLamp(x, z, L) {
 
 export function showLit(x, z) {
   audio.play('fire', { x, z, v: 1, p: 0.9 });
-  audio.play('battle', { v: 0.8 });
   fx.wave(x, z, 12, C.gold, 0.9, 0.2, 1.6);
   fx.light(x, 3, z, C.gold, 16, 0.9, 5);
 }

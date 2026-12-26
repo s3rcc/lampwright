@@ -39,6 +39,8 @@ const FEW = 2; // so many foes are left when the next wave comes
 const LATE = 30; // seconds after which it comes anyway
 const AWAY = 5; // metres between a new foe and every hero
 const EDGE = 1; // and between a new foe and the light
+/** what a vote for the lamp is called among the votes for doors (net/coop/gates.js) */
+export const LAMP = 7;
 
 /** @param {{ realm: string, theme: string, vows: object, diff: string, heads: number }} o as for plan() */
 export function planWatch(o) {
@@ -80,7 +82,7 @@ export function buildWatch(r) {
     label: tr('vigil.lamp'),
     sub: tr('vigil.lightIt'),
     draw: () => drawLamp(x, z, here()),
-    act: kindle,
+    act: () => G.net.vote(LAMP) || kindle(),
   });
   layGifts(r, A.spots.gifts);
 }
@@ -105,12 +107,13 @@ function layGifts(r, spots) {
 }
 
 // ------------------------------------------------------------ host
-/** somebody lights the lamp, and the dark has noticed */
+/** the lamp is lit, by the hero alone or when everybody is ready, and the dark has noticed */
 export function kindle() {
   const r = G.run;
   if (!here() || r.state !== ROOM_STATE.QUIET) return;
   r.state = ROOM_STATE.FIGHT;
   r.t = 0;
+  audio.play('battle', { v: 0.8 });
 }
 
 /** every frame of the fight; true when it is won */
@@ -131,6 +134,7 @@ export function fightWatch(r, live) {
   if (last) callGuardian(r);
   else send(r.plan[r.wave++]);
   if (r.wave > 1) audio.play('wave', { v: 0.75 });
+  tellOil(L);
   return false;
 }
 
@@ -167,12 +171,23 @@ function outside(high) {
 function callGuardian(r) {
   const at = outside(false);
   const foe = spawnFoe(MINIS[REALM_ORDER[r.realm]], at.x, at.z);
+  G.net.guardian(foe);
   meetGuardian(foe);
 }
 
-const feed = (L, oil) => {
+function feed(L, oil) {
   L.oil = fed(L.oil, oil);
-};
+  tellOil(L);
+}
+
+const tellOil = (L) => G.net.oil(L.oil, G.run.wave);
+
+/** a guest hears how much there is, and which wave has come */
+export function hearOil(oil, wave) {
+  if (!here()) return;
+  here().oil = oil;
+  G.run.wave = wave;
+}
 
 on('foeKilled', (foe) => {
   if (foe.oil && here()) feed(here(), foe.oil);
@@ -180,6 +195,7 @@ on('foeKilled', (foe) => {
 
 // ------------------------------------------------------------ everybody
 export function meetGuardian(foe) {
+  if (!here()) return;
   here().guardian = foe;
   G.bosses = [foe];
   music.target = 1;

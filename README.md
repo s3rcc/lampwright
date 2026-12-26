@@ -78,7 +78,7 @@ node tests/cdp.mjs tests/resume.mjs --url "http://localhost:5199/?debug"
 
 `tests/onlineui.mjs`, `tests/account.mjs` and `tests/stale.mjs` walk through the Online window against `tests/standin.mjs`, a small server that forgets everything when it stops, so no real account is touched. `tests/phone.mjs` checks zoom and full screen on phones, `tests/sharp.mjs` that the picture uses every pixel of phones and scaled desktops, `tests/newversion.mjs` the button that loads a newer version.
 
-`PART` is any of meet, emote, fight, gate, quiet, saint, late, boss, win, climb, fall, part. Each opens its own browser, so two or three can run side by side.
+`PART` is any of meet, emote, fight, gate, quiet, saint, late, boss, win, climb, vigil, fall, part. Each opens its own browser, so two or three can run side by side.
 
 ## Code style
 

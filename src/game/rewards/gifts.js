@@ -91,30 +91,27 @@ export function placeChoice(spots, rewards, set) {
   for (const it of its) it.sub = tr('rush.landing.takeOneOfThe', { sub: it.sub });
 }
 
-/** the gifts nobody has opened here; of those that belong together only the first */
-function unopened() {
+/** whatever is still waiting to be taken here goes along to the next place. May be asked twice: nothing counts double */
+export function keepGifts() {
+  const r = G.run;
+  if (!r) return;
   const sets = new Set();
-  const left = [];
+  const left = [r.taking, r.due];
   for (const it of G.interactables) {
     if (it.gift && !sets.has(it.set)) left.push(it.gift);
     if (it.set) sets.add(it.set);
     it.gift = null;
   }
-  return left;
-}
-
-/** whatever is still waiting to be taken here goes along to the next place. May be asked twice: nothing counts double */
-export function keepGifts() {
-  const r = G.run;
-  if (!r) return;
-  r.carry.push(...[r.taking, r.due, ...unopened()].filter(Boolean));
+  r.carry.push(...left.filter(Boolean));
   r.taking = r.due = null;
 }
 
-/** a fight begins where gifts still stand: they are out of the way, and opened when it is won */
+/** a fight begins where gifts still stand, or while one is being chosen: they are opened when it is won */
 export function packGifts() {
   const its = G.interactables.filter((it) => it.gift);
-  G.run.carry.push(...unopened());
+  const choosing = !!G.run.taking;
+  keepGifts();
+  if (choosing) G.ui.close(true);
   for (const it of its) {
     loseChest(it.box);
     removeInteractable(it);

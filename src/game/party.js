@@ -77,6 +77,10 @@ export const SOLO = {
   /** a lamp is used. true: the host has been asked to light it */
   light: () => false,
 
+  // the lamp of a Vigil (run/watch.js)
+  oil: nothing, // (how much, wave): the host's word on it
+  guardian: nothing, // (foe): it has come
+
   // what stands before the One-Armed Saint (saint/floor.js)
   laid: nothing, // (thing): something of this player's stands there
   took: nothing, // (thing, id of the friend who has it now, or null)

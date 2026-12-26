@@ -69,6 +69,7 @@ function enter(d) {
   const p = G.player;
   r.type = STOPS.includes(d.type) ? d.type : ROOM_TYPE.VIGIL;
   const fight = r.type === ROOM_TYPE.VIGIL;
+  const seed = fight ? r.ground : irand(1, 1e9); // before anything that depends on the hero: friends build it too
   if (fight) r.watch++;
   const W = WATCHES[r.watch - 1];
   const D = diff();
@@ -99,7 +100,7 @@ function enter(d) {
     realm: REALM_ORDER[r.soil],
     theme: r.themes[r.soil][0],
     kind: kind.arena,
-    seed: fight ? r.ground : irand(1, 1e9),
+    seed,
     doors: fight ? DOORS : 1,
     level: LEVEL,
   });

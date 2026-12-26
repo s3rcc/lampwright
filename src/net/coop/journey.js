@@ -22,6 +22,7 @@ import { session, hosting, on, emit } from './session.js';
 import { hear, tell, tellAll, catchUp, num, own, list } from './messages.js';
 import { foeBy } from './foes.js';
 import { raise, rested, LIFE } from './rescue.js';
+import { canAll } from './knows.js';
 import { tr } from '../../lang/index.js';
 import { ROOM_STATE, ROOM_TYPE } from '../../constants/rooms.js';
 
@@ -40,6 +41,9 @@ const SHARED = [
   'bossId',
   'lairs',
   'restless',
+  'watch',
+  'soil',
+  'ground',
 ];
 const GRACE = 0.9; // seconds everybody has to be down before the run is lost
 const SLOW = 6; // seconds a fight waits for somebody whose computer is still building the place
@@ -83,6 +87,7 @@ export function start(kind, level, len) {
     G.ui.toast(tr('coop.start.theHostLeadsThe'), tr('coop.start.whoeverOpenedTheRoom'));
     return false;
   }
+  if (!canAll(session.friends.values(), kind)) return false;
   session.party = new Set([...session.friends.keys()]);
   emit('run');
   run = {
@@ -101,7 +106,7 @@ export function room(place, d, seed) {
   emit('place');
   // whoever has come since the last place joins here, with the levels and some of the gifts they missed
   for (const f of session.friends.values()) {
-    if (session.party.has(f.id) || home.has(f.id)) continue;
+    if (session.party.has(f.id) || home.has(f.id) || !canAll([f], run.kind)) continue;
     session.party.add(f.id);
     tell(f, 'start', { ...run, lvl: G.run.lvl, gifts: Math.min(4, Math.ceil(G.runStats.rooms / 3)) });
   }
@@ -178,6 +183,7 @@ export const drop = () => {
 export function again() {
   const q = led();
   if (!q) return;
+  if (!canAll(session.friends.values(), q.run.kind)) return;
   session.party = new Set(session.friends.keys());
   emit('run');
   run = q.run;

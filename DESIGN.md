@@ -613,6 +613,8 @@ What was taken from where: striking a fallen friend to raise them, and each fall
 | `coop/captive.js` | Being held by a foe, and freeing a friend; the rule itself is `src/game/foes/seize.js` |
 | `coop/account.js` | What everybody did, for the windows at the end |
 | `coop/lamps.js` | The lamps of Two Roads; the rule itself is `src/game/run/two-roads.js` |
+| `coop/vigil.js` | The oil and the guardian of a Vigil; the rule itself is `src/game/run/watch.js`. Lighting the lamp is a vote like the one for a door (`gates.js`) |
+| `coop/knows.js` | Which ways to play a friend's version has. Nobody is taken along to a place their version cannot build |
 | `coop/prizes.js` | What stands before the One-Armed Saint, and who gets it; the rule itself is `src/game/saint/floor.js` |
 | `coop/journey.js` | Starting, places, winning, losing, coming back |
 | `coop/comeback.js` | What happens after a lost line, and which room this tab belongs to |

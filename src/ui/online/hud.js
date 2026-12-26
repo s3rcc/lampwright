@@ -3,6 +3,7 @@ import { G } from '../../core/state.js';
 import { R } from '../../render/renderer.js';
 import { clamp, css } from '../../core/utils.js';
 import { tallOf } from '../../game/spare/spares.js';
+import { LAMP } from '../../game/run/watch.js';
 import { link } from '../../net/link.js';
 import { net } from '../../net/coop/index.js';
 import { tr } from '../../lang/index.js';
@@ -92,6 +93,9 @@ const gateText = () => {
   const { votes, of, left } = net.gate;
   if (net.live && votes.size && of) {
     const n = votes.size;
+    if ([...votes.values()].includes(LAMP)) {
+      return left === null ? tr('vigil.ready', { n, of }) : tr('vigil.lighting', { n, of, left });
+    }
     return left === null ? tr('online.hud.readyOf', { n, of }) : tr('online.hud.leavingIn', { n, of, left });
   }
   // a direct link takes a few seconds: say so, or the room looks empty

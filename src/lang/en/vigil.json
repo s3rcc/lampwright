@@ -76,6 +76,13 @@
         "name": "Steady Flame",
         "d": "Finish a watch of the Vigil with the lamp never below half its oil."
       }
-    }
+    },
+    "vote": "The lamp is lit when everybody is ready.",
+    "old": {
+      "name": "Somebody cannot come along",
+      "d": "{name} has an older version of the game. Loading the page again brings the new one."
+    },
+    "ready": "{n} of {of} ready to light the lamp",
+    "lighting": "{n} of {of} ready to light the lamp. Lit in {left}"
   }
 }

@@ -29,3 +29,9 @@ test('nobody is a guest before the first place stands', () => {
   session.serial = 0;
   expect(guesting()).toBe(false);
 });
+
+test('a friend who has not loaded the new page cannot come along to what is new', async () => {
+  const { knows } = await import('../../src/net/coop/knows.js');
+  expect(['run', 'climb', 'vigil'].map((kind) => knows({}, kind))).toEqual([true, true, false]);
+  expect(knows({ ways: ['run', 'climb', 'vigil'] }, 'vigil')).toBe(true);
+});

@@ -1,5 +1,5 @@
 // Co-op in several tabs of one browser, joined over ?localnet (no server needed; works on the dev server only).
-// PART=meet,emote,scenes,fight,seize,roads,alone,gate,quiet,saint,late,boss,win,home,climb,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
+// PART=meet,emote,scenes,fight,seize,roads,alone,gate,quiet,saint,late,boss,win,home,climb,vigil,fall,back,part  PLAYERS=3  node tests/together.mjs [url]
 import { enterHall } from './bossrooms.mjs';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
@@ -272,7 +272,7 @@ try {
     await Promise.all([host.shot(picture), guests[0].shot(picture + '-guest')]);
   };
 
-  if (PARTS.some((k) => k !== 'meet' && k !== 'climb')) {
+  if (PARTS.some((k) => !['meet', 'climb', 'vigil'].includes(k))) {
     await host.eval("g.start('med')");
     if (PARTS.includes('scenes')) await theSame('way in', 't-scene-in', 1500);
     await every('all in the first room', "G.mode==='run' && net.serial===1 && !G.swap && net.here===1", 15000);
@@ -959,6 +959,147 @@ try {
     await host.shot('t-landing');
     await go();
     await on(4, 'the second floor');
+  }
+  if (PARTS.includes('vigil')) {
+    await Promise.all(P.map((p) => p.eval("u.close(true); if (G.mode!=='hub') g.hub()")));
+    await every(
+      'home before the night',
+      "G.mode==='hub' && !G.swap && !net.live && net.friends.size && [...net.friends.values()].every(f=>f.place===0)",
+    );
+    // somebody with a version from before the Vigil would wait for ever for a place it does not know
+    await host.eval(
+      "const f=[...net.friends.values()][0]; window.__ways=f.ways; f.ways=undefined; g.vigil({level:'med'})",
+    );
+    await wait(1200);
+    check('an older version is not taken along', await host.eval("return G.mode==='hub' && !net.live"));
+    await host.eval('[...net.friends.values()][0].ways=window.__ways');
+    await Promise.all(
+      P.map((p) =>
+        p.eval('window.__h=setInterval(()=>{ if(G.run && !G.player.dead) G.player.hp=G.player.maxHp; u.guard=0 },100)'),
+      ),
+    );
+    await host.eval("g.vigil({level:'med'})");
+    await every(
+      'the ferry takes everybody',
+      "G.run?.type==='vigil' && G.run.watch===1 && net.live && !G.swap && net.here===1",
+      15000,
+    );
+    const ground = await Promise.all(
+      P.map((p) =>
+        p.eval(
+          'return JSON.stringify([G.run.soil, G.run.ground, G.arena.opt.theme, G.arena.obs.length, G.arena.doors])',
+        ),
+      ),
+    );
+    check(
+      'the same ground for all',
+      ground.every((q) => q === ground[0]),
+      ground.map((q) => q.slice(0, 60)),
+    );
+    await every('gifts for everybody', "G.run.state==='quiet' && G.interactables.filter(i=>i.gift).length===3", 4000);
+    const lamp = "G.interactables.find(i=>i.mark==='lantern')";
+    await Promise.all(P.map((p, i) => p.eval(`const l=${lamp}; G.player.x=l.x+${2 - i}; G.player.z=l.z+${2 + i}`)));
+    await guests[0].eval(`${lamp}.act()`);
+    await wait(1500);
+    check('one alone does not light it', (await host.eval('return G.run.state')) === 'quiet');
+    await every('everybody sees who is ready', 'net.gate.votes.size===1', 1500);
+    await guests[0].shot('t-vigil-ready');
+    await Promise.all(P.filter((p) => p !== guests[0]).map((p) => p.eval(`${lamp}.act()`)));
+    await every('all ready, and it burns', "G.run.state==='fight' && G.run.lamp.lit && net.gate.votes.size===0", 5000);
+    await every('gifts are kept for later', 'G.run.carry.length===3 && !G.interactables.some(i=>i.gift)', 1500);
+    await every('foes come for all', 'G.enemies.filter(e=>!e.dead).length>2 && G.run.wave===1', 6000);
+    await host.eval('G.run.lamp.oil = 40');
+    await host.until('G.run.lamp.oil < 39.5', 3000);
+    const beat = async (until, ms = 25000) => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms && !(await host.eval(`return !!(${until})`))) {
+        await host.eval(
+          "g.later(0,()=>{ for (const e of G.enemies) if(!e.dead) { e.armor=0; g.hit(e, e.mini ? e.maxHp/5 : 1e6,'attack') } })",
+        );
+        await wait(250);
+      }
+    };
+    await host.eval("g.later(0,()=>{ const e=G.enemies.find(e=>!e.dead); e.armor=0; g.hit(e,1e6,'attack') })");
+    await wait(900);
+    const oils = await Promise.all(P.map((p) => p.eval('return G.run.lamp.oil')));
+    check('a fallen foe feeds the lamp for all', oils[0] > 40 && oils.every((o) => Math.abs(o - oils[0]) < 2.5), oils);
+    await guests[0].shot('t-vigil-fight');
+    // the dark goes only for the one who walks into it
+    await guests[0].eval(
+      'clearInterval(window.__h); u.guard=0; const a=G.arena, k=[...a.cells].sort((q,w)=>Math.hypot(a.X(w),a.Z(w))-Math.hypot(a.X(q),a.Z(q))).find(k=>a.free(a.X(k),a.Z(k),0.8)); G.player.x=a.X(k); G.player.z=a.Z(k); G.player.gy=a.hAt(G.player.x,G.player.z)',
+    );
+    await wait(3200);
+    const strayed = await Promise.all(P.map((p) => p.eval('return G.run.lamp.strayed')));
+    check("the dark is everybody's own", strayed[1] > 1.5 && strayed[0] < 1.5, strayed);
+    await guests[0].eval(
+      `window.__h=setInterval(()=>{ if(G.run && !G.player.dead) G.player.hp=G.player.maxHp; u.guard=0 },100); const [x,z]=G.arena.spots.lamp; G.player.x=x+2; G.player.z=z+2`,
+    );
+    await beat('G.run.lamp.guardian');
+    await every('the guardian comes for all', "G.run.lamp.guardian?.id==='rootmother' && G.bosses?.length===1", 3000);
+    await guests[0].shot('t-vigil-guardian');
+    const stay = 'G.run.wave===5';
+    await every('and everybody knows the wave', stay, 1500);
+    await beat("G.run.state==='clear'");
+    await every(
+      'the watch is kept for all',
+      "G.run.state==='clear' && G.run.lamp.oil===100 && !G.enemies.some(e=>!e.dead)",
+      3000,
+    );
+    const paid = await Promise.all(P.map((p) => p.eval('return G.runStats.shards')));
+    check(
+      'everybody is paid',
+      paid.every((n) => n >= 1),
+      paid,
+    );
+    // on through the door of the stall, and the last watch at once
+    const go = () => Promise.all(P.map((p) => p.eval('u.close(true); net.vote(0)')));
+    await wait(1500);
+    await go();
+    await every('the stall between two watches', "G.run.type==='shop' && !G.swap && net.here===2", 15000);
+    const stalls = await Promise.all(P.map((p) => p.eval('return G.arena.opt.seed')));
+    check(
+      'the same stall for all',
+      stalls.every((s) => s === stalls[0]),
+      stalls,
+    );
+    await host.eval('G.run.watch = 2');
+    await wait(1200);
+    await go();
+    await every('the last watch', 'G.run.watch===3 && G.run.lamp && !G.swap && net.here===3', 15000);
+    await every('its gifts', "G.run.state==='quiet'", 4000);
+    const again = await Promise.all(
+      P.map((p) =>
+        p.eval(
+          'return JSON.stringify([G.run.soil, G.run.ground, G.arena.opt.theme, G.arena.obs.length, G.arena.doors])',
+        ),
+      ),
+    );
+    check(
+      'it is the same ground',
+      again.every((q) => q === ground[0]),
+    );
+    await Promise.all(P.map((p) => p.eval('net.vote(7)')));
+    await every('lit again', "G.run.state==='fight'", 5000);
+    await beat('G.run.lamp.guardian');
+    await beat('G.run.done');
+    await every('the morning comes for all', 'G.run.done', 3000);
+    await every('and its window', "!!document.querySelector('.end.won')", 12000);
+    await wait(1500);
+    await guests[0].shot('t-vigil-dawn');
+    const books = await Promise.all(
+      P.map((p) => p.eval('return [G.save.vigil.clears.med, G.save.vigil.runs, G.runStats.kept]')),
+    );
+    check(
+      "it is in everybody's book",
+      books.every((b) => b[0] === 1 && b[1] === 1 && b[2] === 3),
+      books,
+    );
+    await Promise.all(
+      P.map((p) => p.eval("clearInterval(window.__h); document.querySelector('.end [data-a=ok]').click()")),
+    );
+    await wait(400);
+    await Promise.all(P.map((p) => p.eval("document.querySelector('.end [data-a=ok]')?.click()")));
+    await every('home, all of them', "G.mode==='hub' && !G.swap && !net.live", 15000);
   }
   if (PARTS.includes('back')) {
     const at = (n) => `net.live && net.here===${n} && !G.swap && !net.comeback && !G.paused`;

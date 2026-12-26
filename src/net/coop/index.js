@@ -9,6 +9,7 @@
 // thralls.js   the dead who follow a friend  captive.js   being held by a foe until a friend frees you
 // lamps.js     the lamps of Two Roads    emoji.js     a picture over a player's head
 // prizes.js    what stands before the One-Armed Saint
+// vigil.js     the lamp of a Vigil       knows.js     which ways to play a friend's version has
 // account.js   what everybody did, once the run is over
 //
 // This file answers what the game asks (SOLO in src/game/party.js) and keeps the beat.
@@ -26,6 +27,8 @@ import * as rescue from './rescue.js';
 import * as captive from './captive.js';
 import * as lamps from './lamps.js';
 import * as prizes from './prizes.js';
+import * as vigil from './vigil.js';
+import { tellWays } from './knows.js';
 import * as journey from './journey.js';
 import * as pings from './ping.js';
 import { emoji } from './emoji.js';
@@ -68,6 +71,8 @@ export const net = {
   freeing: captive.freeing,
   lamp: lamps.lamp,
   light: lamps.light,
+  oil: vigil.oil,
+  guardian: vigil.guardian,
   laid: prizes.laid,
   took: prizes.took,
   wants: prizes.wants,
@@ -212,6 +217,7 @@ link.onJoin = (p, named) => {
   if (!session.friends.has(p.id)) {
     const f = new Friend(p);
     session.friends.set(p.id, f);
+    tellWays(f);
     emit('came', f);
   }
   if (named) net.onRoster?.('join', p);
