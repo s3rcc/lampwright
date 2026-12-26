@@ -345,8 +345,14 @@ try {
       await host.eval(
         "const p=G.player; const {raiseThrall}=await import('/src/game/thralls/thralls.js'); for (let i=0;i<3;i++) raiseThrall(p,'walker',{x:p.x+i-1,z:p.z+1})",
       );
-      await wait(900);
       const up = await host.eval('return G.thralls.length');
+      // building the first of them takes a machine about a second
+      await Promise.all(
+        guests.map((p) =>
+          p.eval(`const {shownThralls}=await import('/src/net/coop/thralls.js');
+        for (let i=0;i<40 && shownThralls()!==${up};i++) await new Promise((r)=>setTimeout(r,100))`),
+        ),
+      );
       const shown = await Promise.all(
         guests.map((p) => p.eval("return (await import('/src/net/coop/thralls.js')).shownThralls()")),
       );
